@@ -19,7 +19,8 @@ target/
 *.jar
 *.war
 .m2/
-data/
+/data/
+!ayurwell-frontend/src/data/
 
 # IDE & OS
 .idea/
