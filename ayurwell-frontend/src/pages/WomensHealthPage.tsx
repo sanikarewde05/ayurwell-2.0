@@ -1120,31 +1120,23 @@ export const WomensHealthPage: React.FC = () => {
             </div>
           </div>
 
-          {/* 2. USER PROFILE & BIOMETRIC CONTEXT BAR (ICMR-NIN 2024 DYNAMIC ENGINE) */}
+          {/* 2. USER PROFILE & BIOMETRIC CONTEXT BAR */}
           <div className="bg-white p-5 rounded-3xl border border-ivory-dark shadow-ayur space-y-3.5">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-ivory-dark pb-3">
+            <div className="flex items-center justify-between border-b border-ivory-dark pb-3">
               <div className="flex items-center space-x-2">
                 <Heart className="w-4 h-4 text-rose-600 fill-rose-500/20" />
                 <h2 className="text-xs font-bold uppercase tracking-wider text-forest">
-                  User Profile & Biometric Context (ICMR-NIN Reference)
+                  User Profile & Biometric Context
                 </h2>
-                <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold">
-                  Live Calibrated
-                </span>
               </div>
-              <div className="flex items-center space-x-3">
-                <span className="text-[11px] text-charcoal-muted">
-                  Authenticated as: <strong className="text-forest">{user?.fullName || user?.email || 'Logged In User'}</strong>
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setShowSetupModal(true)}
-                  className="text-[11px] font-bold text-forest hover:text-forest-dark bg-ivory hover:bg-forest/10 px-2.5 py-1 rounded-xl border border-ivory-dark flex items-center space-x-1 transition-all"
-                >
-                  <Sparkles className="w-3 h-3 text-gold" />
-                  <span>✎ Edit Biometrics</span>
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => setShowSetupModal(true)}
+                className="text-[11px] font-bold text-forest hover:text-forest-dark bg-ivory hover:bg-forest/10 px-3 py-1.5 rounded-xl border border-ivory-dark flex items-center space-x-1.5 transition-all shadow-2xs"
+              >
+                <Sparkles className="w-3 h-3 text-gold" />
+                <span>✎ Edit Biometrics</span>
+              </button>
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-8 gap-2.5 text-center">
@@ -1203,32 +1195,6 @@ export const WomensHealthPage: React.FC = () => {
                   {latestWellnessScore ? `${latestWellnessScore} / 100` : '75 / 100'}
                 </span>
               </div>
-            </div>
-
-            {/* Live Computed Metabolic & ICMR Metrics Strip */}
-            <div className="pt-2 border-t border-ivory-dark/60 flex flex-wrap items-center justify-between gap-2 text-xs">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-[11px] font-bold text-charcoal-muted">ICMR-NIN Asian Body Metrics:</span>
-                <span className={`text-[11px] font-bold px-2 py-0.5 rounded-lg border ${
-                  effectiveBmiCat.includes('Normal')
-                    ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                    : effectiveBmiCat.includes('Underweight')
-                    ? 'bg-amber-50 text-amber-800 border-amber-200'
-                    : 'bg-rose-50 text-rose-800 border-rose-200'
-                }`}>
-                  BMI {effectiveBmi} • {effectiveBmiCat}
-                </span>
-                <span className="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-ivory border border-ivory-dark text-forest">
-                  BMR: {calculatedBmr} kcal/day
-                </span>
-                <span className="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-forest/10 border border-forest/20 text-forest">
-                  Target Caloric Needs: {calculatedTargetCalories} kcal/day
-                </span>
-              </div>
-
-              <span className="text-[11px] text-charcoal-muted italic">
-                Calculated per ICMR-NIN 2024 Reference Woman (Mifflin-St Jeor + PAL {activityMultiplier}x)
-              </span>
             </div>
           </div>
 
@@ -1373,35 +1339,6 @@ export const WomensHealthPage: React.FC = () => {
                             Duration: {cycleMetrics.periodDurationDays} days
                           </span>
                         </div>
-                      </div>
-
-                      {/* Live Cycle Phase Biological Guidance Strip */}
-                      <div className="p-4 rounded-2xl bg-gradient-to-r from-rose-50/80 via-sage-light/30 to-ivory border border-rose-200/70 flex flex-col md:flex-row items-start md:items-center justify-between gap-3 shadow-2xs">
-                        <div className="space-y-1">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <span className="text-xs font-bold text-rose-950 uppercase tracking-wide">
-                              {cycleMetrics.phaseName} • {cycleMetrics.ayurvedicPhase}
-                            </span>
-                            <span className="text-[10px] px-2 py-0.5 rounded-full bg-white font-bold text-forest border border-forest/20">
-                              {cycleMetrics.doshaDominance}
-                            </span>
-                            {cycleMetrics.isFlowActive && (
-                              <span className="text-[10px] px-2 py-0.5 rounded-full bg-rose-600 text-white font-bold">
-                                Active Flow Window
-                              </span>
-                            )}
-                          </div>
-                          <p className="text-xs text-charcoal/80 leading-relaxed max-w-3xl">
-                            {cycleMetrics.phaseDesc}
-                          </p>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => setShowSetupModal(true)}
-                          className="shrink-0 px-3.5 py-1.5 rounded-xl bg-white hover:bg-forest hover:text-white border border-forest/30 text-xs font-bold text-forest transition-all shadow-2xs"
-                        >
-                          ✎ Adjust Cycle / LMP
-                        </button>
                       </div>
 
                       {/* Symptom Tracking Cards */}
