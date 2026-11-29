@@ -175,41 +175,83 @@ export const WomensSafetyAlerts: React.FC<WomensSafetyAlertsProps> = ({
         </div>
       )}
 
-      {/* 4. DRUG-NUTRIENT TIMING & INTERACTION RULES */}
-      <div className="bg-white border border-ivory-dark rounded-3xl p-6 sm:p-7 shadow-sm space-y-4">
-        <div className="flex items-center space-x-2.5 text-forest border-b border-ivory-dark pb-3">
-          <Clock className="w-5 h-5 text-gold" />
-          <h3 className="text-lg font-serif font-bold text-forest-dark">
-            Clinical Drug-Nutrient Timing & Bioavailability Guidelines
-          </h3>
+      {/* 4. DRUG-NUTRIENT TIMING & INTERACTION RULES (HIGHLIGHTED & ESSENTIAL) */}
+      <div className="bg-gradient-to-br from-amber-50/90 via-white to-amber-50/40 border-2 border-amber-300 rounded-3xl p-6 sm:p-7 shadow-md space-y-4 relative overflow-hidden">
+        {/* Luminous Glow Effect */}
+        <div className="absolute top-0 right-0 w-40 h-40 bg-amber-200/25 rounded-full blur-3xl pointer-events-none" />
+
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-amber-200/80 pb-3 relative z-10">
+          <div className="flex items-center space-x-2.5">
+            <div className="w-9 h-9 rounded-xl bg-amber-100 flex items-center justify-center text-amber-800 shadow-2xs">
+              <Clock className="w-5 h-5 text-amber-700" />
+            </div>
+            <div>
+              <h3 className="text-base sm:text-lg font-serif font-bold text-forest-dark tracking-tight">
+                Drug-Nutrient Timing & Bioavailability Guidelines
+              </h3>
+              <span className="text-[11px] text-charcoal-muted block">
+                Crucial timing separation rules to avoid medicine blocking and maximize nutrient uptake
+              </span>
+            </div>
+          </div>
+          <span className="self-start sm:self-auto text-[10px] font-extrabold uppercase px-3 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300 shadow-2xs">
+            ★ Crucial Timing Rules
+          </span>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-          <div className="bg-ivory p-4 rounded-2xl border border-ivory-dark space-y-2">
-            <div className="font-bold text-forest text-sm font-serif">
-              Iron & Calcium 2-Hour Gap
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs relative z-10">
+          {/* Rule 1: Iron & Calcium */}
+          <div className="bg-white/95 p-4 rounded-2xl border-2 border-amber-200/90 shadow-2xs space-y-2.5 flex flex-col justify-between">
+            <div>
+              <div className="flex items-center justify-between mb-1.5">
+                <span className="font-bold text-forest text-sm font-serif">Iron & Calcium</span>
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-50 text-rose-800 border border-rose-200">
+                  2-Hour Gap
+                </span>
+              </div>
+              <p className="text-charcoal leading-relaxed font-sans">
+                <strong>Never take iron and calcium together.</strong> Calcium, milk, tea, and coffee block iron absorption in the gut. Keep at least a <strong>2-hour gap</strong> between them.
+              </p>
             </div>
-            <p className="text-charcoal/80 leading-relaxed font-sans">
-              Calcium directly competes with iron for binding to the DMT-1 mucosal transporter in the duodenum. Always keep a <strong>minimum 2-hour separation</strong> between iron-rich meals/supplements and dairy or calcium tablets.
-            </p>
+            <div className="pt-2 border-t border-ivory-dark text-[11px] text-forest font-semibold bg-ivory/60 p-2 rounded-xl">
+              💡 Take iron with lemon water or amla (Vitamin C boosts absorption).
+            </div>
           </div>
 
-          <div className="bg-ivory p-4 rounded-2xl border border-ivory-dark space-y-2">
-            <div className="font-bold text-forest text-sm font-serif">
-              Thyroid (Levothyroxine) 4-Hour Rule
+          {/* Rule 2: Thyroid / Levothyroxine */}
+          <div className="bg-white/95 p-4 rounded-2xl border-2 border-amber-200/90 shadow-2xs space-y-2.5 flex flex-col justify-between">
+            <div>
+              <div className="flex items-center justify-between mb-1.5">
+                <span className="font-bold text-forest text-sm font-serif">Thyroid (Levothyroxine)</span>
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300">
+                  4-Hour Window
+                </span>
+              </div>
+              <p className="text-charcoal leading-relaxed font-sans">
+                <strong>Take first thing in the morning</strong> on an empty stomach with plain water. Maintain a strict <strong>4-hour window</strong> before taking iron, calcium, or soy foods.
+              </p>
             </div>
-            <p className="text-charcoal/80 leading-relaxed font-sans">
-              If prescribed thyroid medication, take it on an empty stomach with plain water. Maintain a strict <strong>4-hour window</strong> before taking iron supplements, calcium tablets, or consuming concentrated soy products.
-            </p>
+            <div className="pt-2 border-t border-ivory-dark text-[11px] text-forest font-semibold bg-ivory/60 p-2 rounded-xl">
+              💡 Minerals bind to thyroid hormone and stop the medicine from working.
+            </div>
           </div>
 
-          <div className="bg-ivory p-4 rounded-2xl border border-ivory-dark space-y-2">
-            <div className="font-bold text-forest text-sm font-serif">
-              Vitamin A Safety in Pregnancy
+          {/* Rule 3: Vitamin A in Pregnancy */}
+          <div className="bg-white/95 p-4 rounded-2xl border-2 border-amber-200/90 shadow-2xs space-y-2.5 flex flex-col justify-between">
+            <div>
+              <div className="flex items-center justify-between mb-1.5">
+                <span className="font-bold text-forest text-sm font-serif">Vitamin A in Pregnancy</span>
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
+                  Food Source Safe
+                </span>
+              </div>
+              <p className="text-charcoal leading-relaxed font-sans">
+                <strong>Avoid high-dose Retinol supplements</strong> during pregnancy. Natural beta-carotene from food (carrots, sweet potatoes, greens) is <strong>100% safe</strong>.
+              </p>
             </div>
-            <p className="text-charcoal/80 leading-relaxed font-sans">
-              Excess preformed Vitamin A (retinol) is teratogenic. Avoid supplements containing {'>'}3000 mcg retinol during pregnancy. Beta-carotene from food (carrots, sweet potatoes) is completely safe because the body regulates conversion.
-            </p>
+            <div className="pt-2 border-t border-ivory-dark text-[11px] text-forest font-semibold bg-ivory/60 p-2 rounded-xl">
+              💡 The body limits conversion naturally so baby remains protected.
+            </div>
           </div>
         </div>
       </div>
