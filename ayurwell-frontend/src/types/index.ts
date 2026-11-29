@@ -149,8 +149,10 @@ export interface WomensHealthPlan {
 
 export interface WomensHealthProfileData {
   id?: number;
+  userId?: number;
   stage: WomensHealthStage | null;
   pregnancyTrimester?: number | null;
+  trimester?: number | null;
   cyclePhase?: string | null;
   symptoms?: string[];
   lastPeriodDate?: string | null;
@@ -167,6 +169,7 @@ export interface WomensHealthProfileData {
   menopauseSymptoms?: string[];
   hotFlashFrequency?: number | null;
   sleepQualityRating?: number | null;
+  sleepQualityScore?: number | null;
   dailyIronTargetMg?: number;
   dailyIronIntakeMg?: number;
   isBreastfeeding?: boolean | null;
@@ -180,6 +183,8 @@ export interface WomensHealthProfileData {
   medicalConditions?: string[] | null;
   plan?: WomensHealthPlan | null;
 }
+
+export type WomensHealthProfileRequest = WomensHealthProfileData;
 
 export interface WomensHealthLogItem {
   id?: number;

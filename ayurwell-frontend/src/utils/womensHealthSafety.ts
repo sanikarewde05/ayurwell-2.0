@@ -3,7 +3,6 @@
 // Mandated by Section 8: Health Safety and Validation Engine
 // ============================================================================
 
-import { SCIENTIFIC_REFERENCES } from '../data/womensHealthData';
 import type { EvidenceClassification } from '../data/womensHealthData';
 
 export type AlertSeverity = 'CRITICAL_ESCALATION' | 'RESTRICTION' | 'ALLERGY_ALERT' | 'CLINICAL_NOTICE' | 'SAFE';
@@ -81,30 +80,56 @@ export const MEDICAL_ESCALATION_RULES: MedicalEscalationRule[] = [
 ];
 
 // 2. Pregnancy Food Safety Blacklist (Strictly Applied)
-export const PREGNANCY_STRICT_RESTRICTIONS = [
+export interface PregnancyRestrictionItem {
+  foodOrCategory: string;
+  reason: string;
+  food: string;
+  risk: string;
+  safeAlternative: string;
+}
+
+export const PREGNANCY_STRICT_RESTRICTIONS: PregnancyRestrictionItem[] = [
   {
     foodOrCategory: 'Raw, Undercooked, or Runny Eggs',
     reason: 'Risk of Salmonella infection leading to severe maternal dehydration and fever.',
+    food: 'Raw, Undercooked Eggs',
+    risk: 'Salmonella infection & maternal fever',
+    safeAlternative: 'Hard-boiled eggs or thoroughly cooked paneer',
   },
   {
     foodOrCategory: 'Unpasteurized Milk, Soft Cheeses (e.g., raw Brie, Camembert, Feta)',
     reason: 'High susceptibility to Listeria monocytogenes, which can cross the placenta and cause miscarriage or fetal infection.',
+    food: 'Unpasteurized Dairy / Soft Cheeses',
+    risk: 'Listeria monocytogenes crossing placenta',
+    safeAlternative: 'Boiled pasteurized A2 cow milk, well-cooked fresh paneer',
   },
   {
     foodOrCategory: 'Raw Sprouts (Alfalfa, Clover, Radish, Raw Moong Sprouts)',
     reason: 'Warm, humid sprouting conditions harbor bacteria like E. coli and Salmonella that cannot be completely washed away without thorough cooking.',
+    food: 'Raw Sprouts',
+    risk: 'Bacterial contamination (E. coli & Salmonella)',
+    safeAlternative: 'Steamed or sautéed sprout usal / cooked moong dal',
   },
   {
     foodOrCategory: 'Raw / Unripe Papaya & Excessive Pineapple',
     reason: 'Unripe papaya contains concentrated latex and papain enzymes that can stimulate uterine smooth muscle contractions; pineapple contains high levels of bromelain.',
+    food: 'Unripe Papaya & Excessive Pineapple',
+    risk: 'Uterine smooth muscle contractions from latex/bromelain',
+    safeAlternative: 'Ripe sweet mango, pomegranate (Dadima), sweet apples',
   },
   {
     foodOrCategory: 'High-Mercury Apex Predator Fish (Shark, Swordfish, King Mackerel)',
     reason: 'Methylmercury accumulation is toxic to developing fetal central nervous system and brain tissue.',
+    food: 'High-Mercury Predator Fish',
+    risk: 'Neurotoxic methylmercury accumulation',
+    safeAlternative: 'Plant omega-3 from soaked chia seeds, walnuts, or mild freshwater fish',
   },
   {
     foodOrCategory: 'Excessive Caffeine (> 200 mg per day / > 2 small cups)',
     reason: 'Crosses the placental barrier freely; excess caffeine is associated with fetal growth restriction and low birth weight.',
+    food: 'Excessive Caffeine (>200 mg/day)',
+    risk: 'Fetal growth restriction and sleep disruption',
+    safeAlternative: 'Warm CCF tea (Coriander-Cumin-Fennel) or saffron almond milk',
   },
 ];
 
@@ -125,7 +150,7 @@ export function validateWomensHealthSafety(params: {
     declaredAllergies = [],
     diagnosedConditions = [],
     userSymptoms = [],
-    pregnancyTrimester,
+    pregnancyTrimester: _pregnancyTrimester,
     isBreastfeeding,
   } = params;
 

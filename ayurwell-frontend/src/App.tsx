@@ -34,9 +34,14 @@ export function App() {
   const dispatch = useDispatch();
   const { isAuthenticated } = useSelector((state: RootState) => state.auth);
   
-  // Startup Flow: Bypass forced splash/onboarding on reload so Dashboard is immediately visible
-  const [showSplash, setShowSplash] = useState<boolean>(false);
+  // Splash & Onboarding State: Splash -> 4-Slide Onboarding -> Main App
+  const [showSplash, setShowSplash] = useState<boolean>(true);
   const [showOnboarding, setShowOnboarding] = useState<boolean>(false);
+
+  const handleSplashFinish = () => {
+    setShowSplash(false);
+    setShowOnboarding(true);
+  };
 
   const handleOnboardingComplete = () => {
     localStorage.setItem('ayurwell_onboarded', 'true');
@@ -101,7 +106,7 @@ export function App() {
 
   // 1. Display Splash Screen on initial launch (2.8 seconds)
   if (showSplash) {
-    return <SplashScreen onFinish={() => setShowSplash(false)} />;
+    return <SplashScreen onFinish={handleSplashFinish} />;
   }
 
   // 2. Display Interactive 4-Step Onboarding Screen (Splash -> Onboarding -> Auth)

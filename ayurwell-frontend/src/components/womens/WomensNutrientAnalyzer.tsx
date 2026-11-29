@@ -4,7 +4,6 @@ import {
   SCIENTIFIC_REFERENCES,
 } from '../../data/womensHealthData';
 import type {
-  NutrientProfile,
   EvidenceClassification,
 } from '../../data/womensHealthData';
 import type { WomensHealthStage } from '../../types';
@@ -12,10 +11,7 @@ import {
   Sparkles,
   ShieldCheck,
   Info,
-  CheckCircle2,
   ExternalLink,
-  ChevronDown,
-  ChevronUp,
   Calculator,
   AlertTriangle,
   BookOpen,
@@ -30,25 +26,18 @@ interface WomensNutrientAnalyzerProps {
 export const WomensNutrientAnalyzer: React.FC<WomensNutrientAnalyzerProps> = ({
   currentStage,
   journeyKey: propJourneyKey,
-  dietaryPreference = 'All',
+  dietaryPreference: _dietaryPreference = 'All',
 }) => {
   const journeyKey = currentStage || propJourneyKey || 'MENSTRUATION';
   const [selectedNutrientId, setSelectedNutrientId] = useState<string>('iron');
   const [calcFoodIndex, setCalcFoodIndex] = useState<number>(0);
   const [calcQuantityGrams, setCalcQuantityGrams] = useState<number>(100);
-  const [expandedCards, setExpandedCards] = useState<Record<string, boolean>>({
-    iron: true,
-  });
 
   const nutrientsList = useMemo(() => {
     return Object.values(VERIFIED_NUTRIENTS);
   }, []);
 
   const activeNutrient = VERIFIED_NUTRIENTS[selectedNutrientId] || VERIFIED_NUTRIENTS.iron;
-
-  const toggleExpand = (id: string) => {
-    setExpandedCards((prev) => ({ ...prev, [id]: !prev[id] }));
-  };
 
   const activeRda = activeNutrient?.recommendedIntakes?.[journeyKey] || activeNutrient?.recommendedIntakes?.MENSTRUATION || { targetAmount: '18-29 mg', basis: 'ICMR-NIN 2024', clinicalJustification: 'Maintenance' };
   const activeReference = (activeNutrient?.scientificReferenceKey && SCIENTIFIC_REFERENCES[activeNutrient.scientificReferenceKey]) || SCIENTIFIC_REFERENCES.ICMR_NIN_2024;

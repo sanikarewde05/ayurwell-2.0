@@ -12,7 +12,6 @@ import {
   Clock,
   Sparkles,
   ShieldCheck,
-  ChevronDown,
   Filter,
 } from 'lucide-react';
 

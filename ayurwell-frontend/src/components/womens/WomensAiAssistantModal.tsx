@@ -7,10 +7,8 @@ import {
   Bot,
   User,
   ShieldCheck,
-  AlertCircle,
   X,
   BookOpen,
-  Info,
 } from 'lucide-react';
 
 interface WomensAiAssistantModalProps {
@@ -58,6 +56,15 @@ const PRESET_PROMPTS: Record<WomensHealthStage, string[]> = {
     'Which foods contain natural phytoestrogens to ease hot flashes?',
     'What does Ayurveda recommend for perimenopausal sleep disturbance?',
     'What is the recommended daily calcium and Vitamin D intake for women over 50?',
+  ],
+  ANEMIA: [
+    'How can I naturally boost hemoglobin with Ayurvedic foods?',
+    'Which foods inhibit iron absorption that I should avoid?',
+    'What are the best Vitamin C pairings for iron-rich meals?',
+  ],
+  NONE: [
+    'How can I balance my daily nutrition with Ayurveda?',
+    'What are the seasonal diet recommendations for women?',
   ],
 };
 

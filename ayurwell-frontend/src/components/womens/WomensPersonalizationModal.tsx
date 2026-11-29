@@ -9,10 +9,7 @@ import {
   Sparkles,
   Save,
   X,
-  Heart,
   Calendar,
-  AlertCircle,
-  ShieldCheck,
   RefreshCw,
 } from 'lucide-react';
 
@@ -58,7 +55,7 @@ export const WomensPersonalizationModal: React.FC<WomensPersonalizationModalProp
   const journey = WOMENS_HEALTH_JOURNEYS[currentStage] || WOMENS_HEALTH_JOURNEYS.MENSTRUATION;
 
   // Form State initialized from initialProfile
-  const [stage, setStage] = useState<WomensHealthStage>(currentStage);
+  const [stage] = useState<WomensHealthStage>(currentStage);
   const [dietaryPreference, setDietaryPreference] = useState(
     initialProfile?.dietaryPreference || 'Vegetarian'
   );
@@ -96,7 +93,7 @@ export const WomensPersonalizationModal: React.FC<WomensPersonalizationModalProp
   const [pcosDiagnosed, setPcosDiagnosed] = useState(
     initialProfile?.pcosDiagnosed ?? (currentStage === 'PCOS')
   );
-  const [dailyIronTarget, setDailyIronTarget] = useState(
+  const [dailyIronTarget] = useState(
     initialProfile?.dailyIronTargetMg || 29.0
   );
 

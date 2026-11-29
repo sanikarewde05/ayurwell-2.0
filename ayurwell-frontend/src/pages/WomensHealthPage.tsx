@@ -40,7 +40,6 @@ import {
   Utensils,
   Activity,
   Bot,
-  MessageSquare,
 } from 'lucide-react';
 import { WomensNutrientAnalyzer } from '../components/womens/WomensNutrientAnalyzer';
 import { WomensMealPlanner } from '../components/womens/WomensMealPlanner';
@@ -431,8 +430,10 @@ export const WomensHealthPage: React.FC = () => {
           medicalConditions: payload.medicalConditions || [],
         };
         dispatch(setWomensProfileData(updatedProfile));
-        dispatch(setStage(payload.stage));
-        setFormStage(payload.stage);
+        if (payload.stage) {
+          dispatch(setStage(payload.stage));
+          setFormStage(payload.stage);
+        }
       }
 
       setShowSetupModal(false);

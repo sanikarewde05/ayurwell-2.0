@@ -8,11 +8,8 @@ import {
   ShieldAlert,
   AlertTriangle,
   AlertCircle,
-  Info,
-  CheckCircle2,
   PhoneCall,
   Clock,
-  ShieldCheck,
   XCircle,
 } from 'lucide-react';
 
@@ -30,12 +27,14 @@ export const WomensSafetyAlerts: React.FC<WomensSafetyAlertsProps> = ({
   // Safe computation of safety alerts
   const safetyReport = useMemo(() => {
     try {
-      return validateWomensHealthSafety(
-        profileData,
-        currentStage,
-        [],
-        reportedSymptoms
-      );
+      return validateWomensHealthSafety({
+        journey: currentStage,
+        declaredAllergies: profileData?.allergies || [],
+        diagnosedConditions: profileData?.medicalConditions || [],
+        userSymptoms: reportedSymptoms,
+        pregnancyTrimester: profileData?.trimester || profileData?.pregnancyTrimester || undefined,
+        isBreastfeeding: profileData?.isBreastfeeding || undefined,
+      });
     } catch (err) {
       console.error('Error running safety validation:', err);
       return {

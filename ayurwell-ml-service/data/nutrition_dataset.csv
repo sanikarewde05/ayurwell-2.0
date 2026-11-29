@@ -1,0 +1,21 @@
+food_id,food_name,category,calories,protein_g,carbs_g,fat_g,fiber_g,iron_mg,calcium_mg,vitamin_b12_mcg,vitamin_d_iu,folate_mcg,vitamin_c_mg,rasa,virya,vipaka,dosha_effect
+1,Warm Cow Milk,Dairy,150,8.0,12.0,8.0,0.0,0.1,300.0,1.2,100,12.0,0.0,Sweet,Cooling (Shita),Sweet (Madhura),V- P- K+
+2,Freshwater Fish,Protein,200,22.0,0.0,12.0,0.0,1.2,40.0,2.8,250,8.0,0.0,Salty/Sweet,Heating (Ushna),Sweet (Madhura),V- P+ K+
+3,Pure Raw Honey,Sweetener,64,0.1,17.0,0.0,0.0,0.4,6.0,0.0,0,2.0,0.5,Sweet/Astringent,Heating (Ushna),Pungent (Katu),V= P= K-
+4,A2 Cow Ghee,Fat,120,0.0,0.0,14.0,0.0,0.0,2.0,0.0,15,0.0,0.0,Sweet,Cooling (Shita),Sweet (Madhura),V- P- K=
+5,Fresh Spinach (Palak),Vegetable,23,2.9,3.6,0.4,2.2,2.7,99.0,0.0,0,194.0,28.1,Bitter/Astringent,Cooling (Shita),Pungent (Katu),V+ P- K-
+6,Yellow Moong Dal,Pulse,150,12.0,26.0,0.8,8.0,3.5,45.0,0.0,0,140.0,0.0,Sweet/Astringent,Cooling (Shita),Sweet (Madhura),V= P- K-
+7,Finger Millet (Ragi),Grain,336,7.3,72.0,1.3,3.6,3.9,344.0,0.0,0,18.0,0.0,Sweet/Astringent,Cooling (Shita),Sweet (Madhura),V- P- K+
+8,Barley (Jav),Grain,354,12.5,73.5,2.3,17.3,3.6,33.0,0.0,0,19.0,0.0,Sweet/Astringent,Cooling (Shita),Pungent (Katu),V+ P- K-
+9,Pomegranate,Fruit,83,1.7,18.7,1.2,4.0,0.3,10.0,0.0,0,38.0,10.2,Sweet/Sour,Cooling (Shita),Sweet (Madhura),V- P- K-
+10,Soaked Black Raisins,Dry Fruit,299,3.1,79.0,0.5,3.7,1.9,50.0,0.0,0,5.0,2.3,Sweet,Cooling (Shita),Sweet (Madhura),V- P- K=
+11,White Sesame Seeds,Seed,573,17.7,23.4,49.7,11.8,14.6,975.0,0.0,0,97.0,0.0,Sweet/Bitter,Heating (Ushna),Sweet (Madhura),V- P+ K+
+12,Amla (Indian Gooseberry),Fruit,44,0.9,10.1,0.6,4.3,1.2,25.0,0.0,0,6.0,600.0,Sour/5-Tastes,Cooling (Shita),Sweet (Madhura),V- P- K-
+13,Bottle Gourd (Lauki),Vegetable,15,0.6,3.4,0.1,0.6,0.2,26.0,0.0,0,6.0,10.1,Sweet,Cooling (Shita),Sweet (Madhura),V= P- K-
+14,Bitter Gourd (Karela),Vegetable,17,1.0,3.7,0.1,2.8,0.4,19.0,0.0,0,72.0,84.0,Bitter,Heating (Ushna),Pungent (Katu),V+ P- K-
+15,Whole Wheat Phulka,Grain,120,4.0,24.0,0.5,3.0,1.2,20.0,0.0,0,24.0,0.0,Sweet,Cooling (Shita),Sweet (Madhura),V- P+ K+
+16,Almonds (Soaked),Nut,579,21.2,21.6,49.9,12.5,3.7,269.0,0.0,0,44.0,0.0,Sweet,Heating (Ushna),Sweet (Madhura),V- P= K+
+17,Curd / Dahi (Fresh),Dairy,98,3.5,4.7,4.3,0.0,0.1,121.0,0.4,10,7.0,0.5,Sour,Heating (Ushna),Sour (Amla),V- P+ K+
+18,Beetroot,Vegetable,43,1.6,9.6,0.2,2.8,0.8,16.0,0.0,0,109.0,4.9,Sweet,Cooling (Shita),Sweet (Madhura),V- P= K+
+19,Dates (Khajur),Fruit,277,1.8,75.0,0.2,6.7,1.0,64.0,0.0,0,15.0,0.4,Sweet,Cooling (Shita),Sweet (Madhura),V- P- K+
+20,Jaggery (Gur),Sweetener,383,0.4,98.0,0.1,0.0,11.0,80.0,0.0,0,1.0,0.0,Sweet,Heating (Ushna),Sweet (Madhura),V- P+ K+

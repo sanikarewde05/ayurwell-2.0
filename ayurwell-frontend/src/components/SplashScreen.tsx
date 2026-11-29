@@ -96,13 +96,6 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onFinish, duration =
         <p className="text-sm sm:text-base font-normal text-white/90 tracking-wide font-sans max-w-md leading-relaxed select-none">
           Your Personalized Ayurvedic Wellness Companion
         </p>
-
-        {/* Enter Prompt */}
-        <div className="mt-8 flex items-center space-x-2 text-xs text-white/70 bg-white/10 hover:bg-white/20 transition-all px-4 py-2 rounded-full border border-white/20 animate-pulse">
-          <span>Click anywhere to continue</span>
-          <span>→</span>
-        </div>
-
       </div>
     </div>
   );
