@@ -6,7 +6,6 @@ import {
   setWomensProfileData,
   setWomensLogs,
   addWomensLog,
-  removeWomensLog,
 } from '../store/slices/womensHealthSlice';
 import { setProfile } from '../store/slices/authSlice';
 import { axiosClient } from '../api/axiosClient';
@@ -17,10 +16,8 @@ import type {
 } from '../types';
 import {
   Heart,
-  Calendar as CalendarIcon,
   Sparkles,
   Plus,
-  Trash2,
   CheckCircle2,
   AlertCircle,
   ShieldAlert,
@@ -28,13 +25,10 @@ import {
   Droplets,
   Moon,
   Leaf,
-  ChevronLeft,
-  ChevronRight,
   RefreshCw,
   Save,
   X,
   Apple,
-  TrendingUp,
   ArrowRight,
   ArrowLeft,
   RotateCcw,
@@ -49,30 +43,6 @@ import { WomensSafetyAlerts } from '../components/womens/WomensSafetyAlerts';
 import { WomensAiAssistantModal } from '../components/womens/WomensAiAssistantModal';
 import { WomensPersonalizationModal } from '../components/womens/WomensPersonalizationModal';
 import { ErrorBoundary } from '../components/common/ErrorBoundary';
-import {
-  Chart as ChartJS,
-  CategoryScale,
-  LinearScale,
-  PointElement,
-  LineElement,
-  Title,
-  Tooltip,
-  Legend,
-  Filler,
-} from 'chart.js';
-import { Line } from 'react-chartjs-2';
-
-// Register Chart.js components
-ChartJS.register(
-  CategoryScale,
-  LinearScale,
-  PointElement,
-  LineElement,
-  Title,
-  Tooltip,
-  Legend,
-  Filler
-);
 
 interface JourneyCardConfig {
   id: WomensHealthStage;
@@ -292,7 +262,7 @@ export const WomensHealthPage: React.FC = () => {
   const dispatch = useDispatch();
   const { user, profile } = useSelector((state: RootState) => state.auth);
   const { result: doshaResult } = useSelector((state: RootState) => state.dosha);
-  const { profileData, logs } = useSelector((state: RootState) => state.womensHealth);
+  const { profileData } = useSelector((state: RootState) => state.womensHealth);
 
   // Tab Navigation for Completed Modules
   const [activeModuleTab, setActiveModuleTab] = useState<'overview' | 'nutrients' | 'meals' | 'ayurveda'>('overview');
@@ -340,11 +310,6 @@ export const WomensHealthPage: React.FC = () => {
   const [logNotes, setLogNotes] = useState<string>('');
   const [savingLog, setSavingLog] = useState<boolean>(false);
 
-  // Calendar View State
-  const [calendarDate, setCalendarDate] = useState<Date>(new Date());
-  const [selectedCalendarDay, setSelectedCalendarDay] = useState<string>(
-    new Date().toISOString().split('T')[0]
-  );
 
   // 1. Fetch Profile & Logs on Mount
   useEffect(() => {
@@ -692,32 +657,9 @@ export const WomensHealthPage: React.FC = () => {
     }
   };
 
-  // Delete Tracking Log
-  const handleDeleteLog = async (id: number) => {
-    if (!window.confirm('Are you sure you want to delete this log entry?')) return;
-    try {
-      await axiosClient.delete(`/womens-health/logs/${id}`);
-    } catch {
-      // Offline fallback
-    }
-    dispatch(removeWomensLog(id));
-    setSuccessMsg('Log entry removed.');
-    setTimeout(() => setSuccessMsg(null), 3000);
-  };
-
   // User Prakriti computation
   const userPrakriti =
     profile?.primaryDosha || doshaResult?.primaryPrakriti || 'TRIDOSHA';
-
-  // Women's Wellness Score (0-100)
-  const latestWellnessScore = useMemo(() => {
-    if (!logs || logs.length === 0) {
-      return profileData ? 75 : null;
-    }
-    const recent = logs.slice(0, 5);
-    const sum = recent.reduce((acc, l) => acc + (l.wellnessScore || 70), 0);
-    return Math.round(sum / recent.length);
-  }, [logs, profileData]);
 
   // ---------------------------------------------------------------------------
   // DYNAMIC PHYSIOLOGICAL & BIOMETRIC ENGINE (ICMR-NIN 2024 / WHO ASIAN REFERENCE)
@@ -731,48 +673,6 @@ export const WomensHealthPage: React.FC = () => {
   const effectivePrakriti = (profileData?.prakriti || profile?.primaryDosha || doshaResult?.primaryPrakriti || 'PITTA_KAPHA')
     .toString()
     .replace('_', '-');
-
-  // Asian BMI (WHO Asian Cutoffs: <18.5 Underweight, 18.5-22.9 Normal, 23-24.9 Overweight, >=25 Obese)
-  const effectiveBmi = useMemo(() => {
-    const bmiVal = effectiveWeight / Math.pow(effectiveHeight / 100, 2);
-    return isNaN(bmiVal) ? '21.3' : bmiVal.toFixed(1);
-  }, [effectiveWeight, effectiveHeight]);
-
-  const effectiveBmiCat = useMemo(() => {
-    const bmiNum = parseFloat(effectiveBmi);
-    if (bmiNum < 18.5) return 'Underweight';
-    if (bmiNum <= 22.9) return 'Normal (ICMR Asian Range)';
-    if (bmiNum <= 24.9) return 'Overweight';
-    return 'Obese';
-  }, [effectiveBmi]);
-
-  // ICMR-NIN 2024 Reference Woman Basal Metabolic Rate (BMR) - Mifflin-St Jeor Formula
-  const calculatedBmr = useMemo(() => {
-    const bmr = 10 * effectiveWeight + 6.25 * effectiveHeight - 5 * effectiveAge - 161;
-    return Math.round(bmr);
-  }, [effectiveWeight, effectiveHeight, effectiveAge]);
-
-  // Physical Activity Level (PAL) Factor
-  const activityMultiplier = useMemo(() => {
-    const act = effectiveActivity.toLowerCase();
-    if (act.includes('sedentary')) return 1.2;
-    if (act.includes('heavy') || act.includes('athlete')) return 1.75;
-    return 1.55; // Moderately Active
-  }, [effectiveActivity]);
-
-  // Stage-adjusted Caloric Target (EER) per ICMR-NIN 2024
-  const calculatedTargetCalories = useMemo(() => {
-    let base = calculatedBmr * activityMultiplier;
-    const stage = profileData?.stage || 'MENSTRUATION';
-    if (stage === 'PREGNANCY') {
-      const trim = profileData?.pregnancyTrimester || 1;
-      if (trim === 2) base += 350;
-      if (trim === 3) base += 450;
-    } else if (stage === 'POSTPARTUM') {
-      if (profileData?.isBreastfeeding !== false) base += 520;
-    }
-    return Math.round(base);
-  }, [calculatedBmr, activityMultiplier, profileData]);
 
   // Physiological Cycle Calculation Engine
   const cycleMetrics = useMemo(() => {
@@ -852,82 +752,6 @@ export const WomensHealthPage: React.FC = () => {
     'Hot Flashes',
     'Joint Pain',
   ];
-
-  // Calendar Days Calculation
-  const calendarDays = useMemo(() => {
-    const year = calendarDate.getFullYear();
-    const month = calendarDate.getMonth();
-    const firstDay = new Date(year, month, 1).getDay();
-    const totalDays = new Date(year, month + 1, 0).getDate();
-
-    const days: Array<{ dayNum: number; dateStr: string; isCurrentMonth: boolean }> = [];
-
-    // Leading empty slots
-    for (let i = 0; i < firstDay; i++) {
-      days.push({ dayNum: 0, dateStr: '', isCurrentMonth: false });
-    }
-
-    // Days of current month
-    for (let d = 1; d <= totalDays; d++) {
-      const monthStr = String(month + 1).padStart(2, '0');
-      const dayStr = String(d).padStart(2, '0');
-      days.push({
-        dayNum: d,
-        dateStr: `${year}-${monthStr}-${dayStr}`,
-        isCurrentMonth: true,
-      });
-    }
-
-    return days;
-  }, [calendarDate]);
-
-  // Logs mapped by date
-  const logsByDate = useMemo(() => {
-    const map: Record<string, WomensHealthLogItem[]> = {};
-    logs.forEach((log) => {
-      if (!map[log.logDate]) map[log.logDate] = [];
-      map[log.logDate].push(log);
-    });
-    return map;
-  }, [logs]);
-
-  // Selected calendar day's logs
-  const selectedDayLogs = useMemo(() => {
-    return logsByDate[selectedCalendarDay] || [];
-  }, [logsByDate, selectedCalendarDay]);
-
-  // Chart Data for Progress & Analytics
-  const chartData = useMemo(() => {
-    if (logs.length === 0) return null;
-    const sorted = [...logs].reverse().slice(-7);
-    const labels = sorted.map((l) => l.logDate.slice(5));
-    const scores = sorted.map((l) => l.wellnessScore || 65);
-    const ironVals = sorted.map((l) => l.ironIntakeMg || 0);
-
-    return {
-      labels,
-      datasets: [
-        {
-          label: "Women's Wellness Score (0-100)",
-          data: scores,
-          borderColor: '#d97706',
-          backgroundColor: 'rgba(217, 119, 6, 0.1)',
-          fill: true,
-          tension: 0.3,
-          yAxisID: 'y',
-        },
-        {
-          label: 'Dietary Iron Intake (mg)',
-          data: ironVals,
-          borderColor: '#e11d48',
-          backgroundColor: 'rgba(225, 29, 72, 0.1)',
-          fill: false,
-          tension: 0.3,
-          yAxisID: 'y1',
-        },
-      ],
-    };
-  }, [logs]);
 
   // Active Journey Resolution
   const currentActiveJourney: WomensHealthStage =
