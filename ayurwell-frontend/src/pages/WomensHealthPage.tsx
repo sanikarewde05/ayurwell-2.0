@@ -79,6 +79,9 @@ interface JourneyCardConfig {
   subtitle: string;
   icon: string;
   badge: string;
+  cuteTag: string;
+  cuteBadgeText: string;
+  image: string;
   colorScheme: {
     bg: string;
     border: string;
@@ -86,10 +89,60 @@ interface JourneyCardConfig {
     text: string;
     accent: string;
     btn: string;
+    badgeBg: string;
+    glow: string;
+    avatarBorder: string;
   };
   description: string;
   features: string[];
 }
+
+const CuteConditionAvatar: React.FC<{ stage: WomensHealthStage }> = ({ stage }) => {
+  switch (stage) {
+    case 'MENSTRUATION':
+      return (
+        <div className="relative w-12 h-12 flex items-center justify-center">
+          <div className="absolute inset-0 rounded-2xl bg-rose-100/80 animate-pulse-subtle" />
+          <span className="relative text-2xl transform group-hover:scale-125 transition-transform duration-300">🌙</span>
+          <span className="absolute -top-1 -right-1 text-xs animate-bounce">✨</span>
+        </div>
+      );
+    case 'PCOS':
+      return (
+        <div className="relative w-12 h-12 flex items-center justify-center">
+          <div className="absolute inset-0 rounded-2xl bg-purple-100/80 animate-pulse-subtle" />
+          <span className="relative text-2xl transform group-hover:scale-125 transition-transform duration-300">🌸</span>
+          <span className="absolute -top-1 -right-1 text-xs animate-bounce">🦋</span>
+        </div>
+      );
+    case 'PREGNANCY':
+      return (
+        <div className="relative w-12 h-12 flex items-center justify-center">
+          <div className="absolute inset-0 rounded-2xl bg-amber-100/80 animate-pulse-subtle" />
+          <span className="relative text-2xl transform group-hover:scale-125 transition-transform duration-300">🤰</span>
+          <span className="absolute -top-1 -right-1 text-xs animate-bounce">💛</span>
+        </div>
+      );
+    case 'POSTPARTUM':
+      return (
+        <div className="relative w-12 h-12 flex items-center justify-center">
+          <div className="absolute inset-0 rounded-2xl bg-emerald-100/80 animate-pulse-subtle" />
+          <span className="relative text-2xl transform group-hover:scale-125 transition-transform duration-300">🤱</span>
+          <span className="absolute -top-1 -right-1 text-xs animate-bounce">🍼</span>
+        </div>
+      );
+    case 'MENOPAUSE':
+      return (
+        <div className="relative w-12 h-12 flex items-center justify-center">
+          <div className="absolute inset-0 rounded-2xl bg-teal-100/80 animate-pulse-subtle" />
+          <span className="relative text-2xl transform group-hover:scale-125 transition-transform duration-300">🌿</span>
+          <span className="absolute -top-1 -right-1 text-xs animate-bounce">🕊️</span>
+        </div>
+      );
+    default:
+      return <span className="text-2xl">🌸</span>;
+  }
+};
 
 const JOURNEY_OPTIONS: JourneyCardConfig[] = [
   {
@@ -98,13 +151,19 @@ const JOURNEY_OPTIONS: JourneyCardConfig[] = [
     subtitle: 'Rajaswala Paricharya',
     icon: '🩸',
     badge: 'Monthly Rhythm',
+    cuteTag: '🌙 Monthly Cycle',
+    cuteBadgeText: '🌸 Warm Self-Care',
+    image: 'https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=800&q=80',
     colorScheme: {
       bg: 'bg-rose-50/70',
       border: 'border-rose-200',
       hoverBorder: 'hover:border-rose-400',
       text: 'text-rose-950',
       accent: 'text-rose-700',
-      btn: 'bg-rose-700 hover:bg-rose-800 text-white',
+      btn: 'bg-gradient-to-r from-rose-600 to-rose-700 hover:from-rose-700 hover:to-rose-800 text-white',
+      badgeBg: 'bg-rose-100/90 text-rose-800 border-rose-300',
+      glow: 'hover:shadow-rose-100/80',
+      avatarBorder: 'border-rose-200 group-hover:border-rose-400',
     },
     description: 'Track your natural monthly rhythm, period symptoms, cycle phases, and phase-specific Ayurvedic nutrition.',
     features: [
@@ -120,13 +179,19 @@ const JOURNEY_OPTIONS: JourneyCardConfig[] = [
     subtitle: 'Artava Kshaya Harmony',
     icon: '🌸',
     badge: 'Hormonal Balance',
+    cuteTag: '🦋 Hormone Harmony',
+    cuteBadgeText: '✨ Metabolic Glow',
+    image: 'https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&w=800&q=80',
     colorScheme: {
       bg: 'bg-purple-50/70',
       border: 'border-purple-200',
       hoverBorder: 'hover:border-purple-400',
       text: 'text-purple-950',
       accent: 'text-purple-700',
-      btn: 'bg-purple-700 hover:bg-purple-800 text-white',
+      btn: 'bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 text-white',
+      badgeBg: 'bg-purple-100/90 text-purple-800 border-purple-300',
+      glow: 'hover:shadow-purple-100/80',
+      avatarBorder: 'border-purple-200 group-hover:border-purple-400',
     },
     description: 'Support hormonal harmony, insulin sensitivity, seed cycling, and ovarian health with tailored Ayurvedic protocols.',
     features: [
@@ -142,13 +207,19 @@ const JOURNEY_OPTIONS: JourneyCardConfig[] = [
     subtitle: 'Garbhini Paricharya',
     icon: '🤰',
     badge: 'Prenatal Vitality',
+    cuteTag: '🤰 Trimester Glow',
+    cuteBadgeText: '💛 Maternal Ojas',
+    image: 'https://images.unsplash.com/photo-1516585427167-9f4af9627e6c?auto=format&fit=crop&w=800&q=80',
     colorScheme: {
       bg: 'bg-amber-50/70',
       border: 'border-amber-200',
       hoverBorder: 'hover:border-amber-400',
       text: 'text-amber-950',
       accent: 'text-amber-800',
-      btn: 'bg-amber-700 hover:bg-amber-800 text-white',
+      btn: 'bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-700 hover:to-amber-800 text-white',
+      badgeBg: 'bg-amber-100/90 text-amber-900 border-amber-300',
+      glow: 'hover:shadow-amber-100/80',
+      avatarBorder: 'border-amber-200 group-hover:border-amber-400',
     },
     description: 'Nourish maternal Ojas, fetal tissue development, and trimester-by-trimester Garbhini Paricharya.',
     features: [
@@ -164,13 +235,19 @@ const JOURNEY_OPTIONS: JourneyCardConfig[] = [
     subtitle: 'Sutika Paricharya',
     icon: '🤱',
     badge: 'Sacred 40-Day Healing',
+    cuteTag: '🤱 Sacred 40 Days',
+    cuteBadgeText: '🌿 Tender Recovery',
+    image: 'https://images.unsplash.com/photo-1555252333-9f8e92e65df9?auto=format&fit=crop&w=800&q=80',
     colorScheme: {
       bg: 'bg-emerald-50/70',
       border: 'border-emerald-200',
       hoverBorder: 'hover:border-emerald-400',
       text: 'text-emerald-950',
       accent: 'text-emerald-700',
-      btn: 'bg-emerald-700 hover:bg-emerald-800 text-white',
+      btn: 'bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800 text-white',
+      badgeBg: 'bg-emerald-100/90 text-emerald-900 border-emerald-300',
+      glow: 'hover:shadow-emerald-100/80',
+      avatarBorder: 'border-emerald-200 group-hover:border-emerald-400',
     },
     description: 'Rebuild maternal vitality, calm aggravated Vata, support lactation (Stanya), and rejuvenate depleted Dhatus.',
     features: [
@@ -186,13 +263,19 @@ const JOURNEY_OPTIONS: JourneyCardConfig[] = [
     subtitle: 'Vata Longevity Transition',
     icon: '🌿',
     badge: 'Graceful Transition',
+    cuteTag: '🕊️ Graceful Vitality',
+    cuteBadgeText: '🪷 Cooling Balance',
+    image: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=800&q=80',
     colorScheme: {
       bg: 'bg-teal-50/70',
       border: 'border-teal-200',
       hoverBorder: 'hover:border-teal-400',
       text: 'text-teal-950',
       accent: 'text-teal-800',
-      btn: 'bg-teal-700 hover:bg-teal-800 text-white',
+      btn: 'bg-gradient-to-r from-teal-600 to-teal-700 hover:from-teal-700 hover:to-teal-800 text-white',
+      badgeBg: 'bg-teal-100/90 text-teal-900 border-teal-300',
+      glow: 'hover:shadow-teal-100/80',
+      avatarBorder: 'border-teal-200 group-hover:border-teal-400',
     },
     description: 'Pacify Vata, sustain bone mineral density, soothe hot flashes, and cultivate vitality during this natural transition.',
     features: [
@@ -671,22 +754,32 @@ export const WomensHealthPage: React.FC = () => {
       {/* ========================================================================= */}
       {shouldShowSelectionScreen && (
         <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
-          {/* Hero Header */}
-          <div className="bg-white p-8 md:p-12 rounded-3xl border border-ivory-dark shadow-ayur text-center space-y-3 relative overflow-hidden">
-            <div className="absolute top-0 right-0 w-72 h-72 bg-rose-50/60 rounded-full blur-3xl -z-10" />
-            <div className="absolute bottom-0 left-0 w-72 h-72 bg-amber-50/60 rounded-full blur-3xl -z-10" />
+          {/* Hero Header with Animated Ambient Floating Elements */}
+          <div className="bg-gradient-to-b from-white via-rose-50/20 to-white p-8 md:p-12 rounded-3xl border border-rose-100/70 shadow-ayur text-center space-y-4 relative overflow-hidden">
+            {/* Ambient Animated Blobs */}
+            <div className="absolute -top-12 -right-12 w-64 h-64 bg-rose-200/30 rounded-full blur-3xl pointer-events-none animate-float-slow" />
+            <div className="absolute -bottom-12 -left-12 w-64 h-64 bg-amber-200/30 rounded-full blur-3xl pointer-events-none animate-float-gentle" />
 
-            <div className="inline-flex items-center space-x-2 bg-rose-50 text-rose-800 px-3.5 py-1 rounded-full text-xs font-semibold border border-rose-200 shadow-sm">
-              <Heart className="w-3.5 h-3.5 text-rose-600" />
-              <span>Stri Swasthya • Personalized Women's Health</span>
+            {/* Floating Cute Badges on Desktop */}
+            <div className="hidden lg:flex items-center space-x-1.5 px-3.5 py-1.5 bg-white/85 backdrop-blur-md rounded-full text-[11px] font-bold text-rose-700 border border-rose-200/60 shadow-sm absolute top-6 left-8 animate-float-slow">
+              <span>🌸 Stri Swasthya Care</span>
+            </div>
+            <div className="hidden lg:flex items-center space-x-1.5 px-3.5 py-1.5 bg-white/85 backdrop-blur-md rounded-full text-[11px] font-bold text-emerald-700 border border-emerald-200/60 shadow-sm absolute top-6 right-8 animate-float-gentle">
+              <span>✨ Evidence-Based Ayurveda</span>
             </div>
 
-            <h1 className="text-3xl md:text-4xl font-serif font-bold text-forest tracking-tight">
+            <div className="inline-flex items-center space-x-2 bg-rose-50/90 text-rose-800 px-4 py-1.5 rounded-full text-xs font-semibold border border-rose-200 shadow-sm animate-pulse-subtle">
+              <Heart className="w-3.5 h-3.5 text-rose-600 fill-rose-500/20" />
+              <span>Personalized Women's Health & Nutrition</span>
+              <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+            </div>
+
+            <h1 className="text-3xl md:text-5xl font-serif font-bold text-forest tracking-tight">
               Your Women's Wellness Journey
             </h1>
 
             <p className="text-sm md:text-base text-charcoal-muted max-w-2xl mx-auto leading-relaxed">
-              Select the option that best describes your current health journey so we can personalize your experience.
+              Every stage of womanhood is sacred. Select your current life chapter below to receive custom ICMR-NIN nutrition calculations, trimester & cycle tracking, and personalized Ayurvedic wellness protocols.
             </p>
 
             {profileData?.stage && profileData.stage !== 'NONE' && (
@@ -702,56 +795,90 @@ export const WomensHealthPage: React.FC = () => {
           </div>
 
           {/* 5 Journey Cards Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
             {JOURNEY_OPTIONS.map((journey) => {
               const isSelected = profileData?.stage === journey.id && !isChangingJourney;
               return (
                 <div
                   key={journey.id}
-                  className={`bg-white rounded-3xl border ${journey.colorScheme.border} shadow-ayur p-7 flex flex-col justify-between transition-all duration-300 transform hover:-translate-y-1.5 hover:shadow-xl ${journey.colorScheme.hoverBorder} group relative overflow-hidden`}
+                  className={`bg-white rounded-3xl border ${journey.colorScheme.border} shadow-ayur flex flex-col justify-between transition-all duration-500 transform hover:-translate-y-2 hover:shadow-2xl ${journey.colorScheme.hoverBorder} ${journey.colorScheme.glow} group relative overflow-hidden`}
                 >
-                  <div className="space-y-4">
-                    {/* Top Badge & Icon */}
-                    <div className="flex items-center justify-between">
-                      <div className="w-14 h-14 rounded-2xl bg-white border border-ivory-dark flex items-center justify-center text-3xl shadow-sm group-hover:scale-110 transition-transform duration-300">
-                        {journey.icon}
+                  <div>
+                    {/* Cute Condition Photo/Artwork Banner */}
+                    <div className="relative h-48 w-full overflow-hidden rounded-t-3xl bg-ivory-dark">
+                      <img
+                        src={journey.image}
+                        alt={journey.title}
+                        className="w-full h-full object-cover object-center transform transition-transform duration-700 ease-out group-hover:scale-110"
+                        loading="lazy"
+                      />
+                      {/* Gentle protective gradient */}
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent pointer-events-none" />
+
+                      {/* Top Floating Badge Pills */}
+                      <div className="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between z-10">
+                        <span className="px-3 py-1 rounded-full text-[11px] font-bold bg-white/95 backdrop-blur-md text-charcoal shadow-sm border border-white/50 flex items-center space-x-1">
+                          <span>{journey.cuteTag}</span>
+                        </span>
+                        <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider ${journey.colorScheme.badgeBg} shadow-sm backdrop-blur-md`}>
+                          {journey.badge}
+                        </span>
                       </div>
-                      <span className={`text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full border ${journey.colorScheme.bg} ${journey.colorScheme.accent} ${journey.colorScheme.border}`}>
-                        {journey.badge}
-                      </span>
+
+                      {/* Bottom Banner Tagline */}
+                      <div className="absolute bottom-3 left-4 right-4 z-10 flex items-center justify-between text-white drop-shadow">
+                        <span className="text-xs font-medium tracking-wide flex items-center space-x-1 text-white/95">
+                          <span>{journey.cuteBadgeText}</span>
+                        </span>
+                        <span className="text-xs opacity-0 group-hover:opacity-100 transition-opacity duration-300 font-bold text-gold">
+                          Explore ➔
+                        </span>
+                      </div>
                     </div>
 
-                    {/* Title & Description */}
-                    <div>
-                      <h3 className="text-xl font-serif font-bold text-forest group-hover:text-forest-light transition-colors">
-                        {journey.title}
-                      </h3>
-                      <span className="text-[11px] font-semibold text-charcoal-muted block mt-0.5">
-                        {journey.subtitle}
-                      </span>
-                      <p className="text-xs text-charcoal-muted mt-2.5 leading-relaxed">
+                    {/* Content Container */}
+                    <div className="p-6 pt-4 space-y-4">
+                      {/* Title & Cute Animated Icon Avatar */}
+                      <div className="flex items-start justify-between">
+                        <div className="space-y-1">
+                          <h3 className="text-xl font-serif font-bold text-forest group-hover:text-forest-light transition-colors">
+                            {journey.title}
+                          </h3>
+                          <span className="text-[11px] font-semibold text-charcoal-muted block">
+                            {journey.subtitle}
+                          </span>
+                        </div>
+
+                        {/* Cute Condition Avatar with Animation */}
+                        <div className={`w-12 h-12 rounded-2xl bg-white border-2 ${journey.colorScheme.avatarBorder} shadow-sm flex items-center justify-center flex-shrink-0 group-hover:rotate-6 group-hover:scale-110 transition-all duration-300`}>
+                          <CuteConditionAvatar stage={journey.id} />
+                        </div>
+                      </div>
+
+                      {/* Description */}
+                      <p className="text-xs text-charcoal-muted leading-relaxed">
                         {journey.description}
                       </p>
-                    </div>
 
-                    {/* Highlighted Features */}
-                    <div className="pt-2 space-y-1.5 border-t border-ivory-dark">
-                      {journey.features.map((feat, idx) => (
-                        <div key={idx} className="flex items-start space-x-2 text-[11px] text-charcoal">
-                          <span className={`${journey.colorScheme.accent} font-bold mt-0.5`}>✓</span>
-                          <span>{feat}</span>
-                        </div>
-                      ))}
+                      {/* Highlighted Features Checklist */}
+                      <div className="pt-2.5 space-y-2 border-t border-ivory-dark">
+                        {journey.features.map((feat, idx) => (
+                          <div key={idx} className="flex items-start space-x-2 text-[11px] text-charcoal">
+                            <span className={`${journey.colorScheme.accent} font-bold mt-0.5 flex-shrink-0`}>✓</span>
+                            <span className="leading-tight">{feat}</span>
+                          </div>
+                        ))}
+                      </div>
                     </div>
                   </div>
 
-                  {/* Select Button */}
-                  <div className="pt-6">
+                  {/* Select Journey Action Button */}
+                  <div className="p-6 pt-0">
                     <button
                       type="button"
                       disabled={savingProfile}
                       onClick={() => handleSelectJourney(journey.id)}
-                      className={`w-full py-3 px-4 rounded-2xl text-xs font-bold transition-all duration-200 shadow-md flex items-center justify-center space-x-2 ${journey.colorScheme.btn}`}
+                      className={`w-full py-3.5 px-4 rounded-2xl text-xs font-bold transition-all duration-300 shadow-md flex items-center justify-center space-x-2 group/btn ${journey.colorScheme.btn}`}
                     >
                       {savingProfile ? (
                         <>
@@ -766,7 +893,7 @@ export const WomensHealthPage: React.FC = () => {
                       ) : (
                         <>
                           <span>Select {journey.title}</span>
-                          <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                          <ArrowRight className="w-4 h-4 group-hover/btn:translate-x-1.5 transition-transform duration-300" />
                         </>
                       )}
                     </button>
