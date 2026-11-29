@@ -140,6 +140,11 @@ export interface WomensHealthPlan {
   suggestedMeals: MealItem[];
   doshaTailoredInsights?: string[];
   trimesterNotice?: string | null;
+  nutrientProfiles?: any[];
+  safetyAlerts?: any[];
+  scientificReferences?: any[];
+  evidenceClassification?: string;
+  dietaryDisclaimer?: string;
 }
 
 export interface WomensHealthProfileData {
@@ -164,6 +169,15 @@ export interface WomensHealthProfileData {
   sleepQualityRating?: number | null;
   dailyIronTargetMg?: number;
   dailyIronIntakeMg?: number;
+  isBreastfeeding?: boolean | null;
+  deliveryType?: string | null;
+  daysPostpartum?: number | null;
+  menopauseStage?: string | null;
+  boneHealthConcerns?: boolean | null;
+  pcosDiagnosed?: boolean | null;
+  dietaryPreference?: string | null;
+  allergies?: string[] | null;
+  medicalConditions?: string[] | null;
   plan?: WomensHealthPlan | null;
 }
 

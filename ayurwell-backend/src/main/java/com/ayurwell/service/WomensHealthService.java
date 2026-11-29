@@ -116,6 +116,41 @@ public class WomensHealthService {
             profile.setDailyIronIntakeMg(request.getDailyIronIntakeMg());
         }
 
+        // Postpartum Fields
+        if (request.getIsBreastfeeding() != null) {
+            profile.setIsBreastfeeding(request.getIsBreastfeeding());
+        }
+        if (request.getDeliveryType() != null) {
+            profile.setDeliveryType(request.getDeliveryType());
+        }
+        if (request.getDaysPostpartum() != null) {
+            profile.setDaysPostpartum(request.getDaysPostpartum());
+        }
+
+        // Menopause Fields
+        if (request.getMenopauseStage() != null) {
+            profile.setMenopauseStage(request.getMenopauseStage());
+        }
+        if (request.getBoneHealthConcerns() != null) {
+            profile.setBoneHealthConcerns(request.getBoneHealthConcerns());
+        }
+
+        // PCOS Fields
+        if (request.getPcosDiagnosed() != null) {
+            profile.setPcosDiagnosed(request.getPcosDiagnosed());
+        }
+
+        // Personalization & Safety Fields
+        if (request.getDietaryPreference() != null) {
+            profile.setDietaryPreference(request.getDietaryPreference());
+        }
+        if (request.getAllergies() != null) {
+            profile.setAllergies(String.join(", ", request.getAllergies()));
+        }
+        if (request.getMedicalConditions() != null) {
+            profile.setMedicalConditions(String.join(", ", request.getMedicalConditions()));
+        }
+
         WomensHealthProfile saved = womensHealthRepository.save(profile);
         return mapToProfileResponse(saved, userId);
     }
@@ -253,6 +288,16 @@ public class WomensHealthService {
                     .map(String::trim).filter(s -> !s.isEmpty()).collect(Collectors.toList())
                 : new ArrayList<>();
 
+        List<String> allergiesList = profile.getAllergies() != null && !profile.getAllergies().isBlank()
+                ? Arrays.stream(profile.getAllergies().split(","))
+                    .map(String::trim).filter(s -> !s.isEmpty()).collect(Collectors.toList())
+                : new ArrayList<>();
+
+        List<String> conditionsList = profile.getMedicalConditions() != null && !profile.getMedicalConditions().isBlank()
+                ? Arrays.stream(profile.getMedicalConditions().split(","))
+                    .map(String::trim).filter(s -> !s.isEmpty()).collect(Collectors.toList())
+                : new ArrayList<>();
+
         WomensHealthStage stage = profile.getHealthStage() != null ? profile.getHealthStage() : WomensHealthStage.MENSTRUATION;
         Integer trimester = profile.getPregnancyTrimester() != null ? profile.getPregnancyTrimester() : 1;
 
@@ -280,6 +325,15 @@ public class WomensHealthService {
                 .sleepQualityRating(profile.getSleepQualityRating())
                 .dailyIronTargetMg(profile.getDailyIronTargetMg() != null ? profile.getDailyIronTargetMg() : 18.0)
                 .dailyIronIntakeMg(profile.getDailyIronIntakeMg() != null ? profile.getDailyIronIntakeMg() : 0.0)
+                .isBreastfeeding(profile.getIsBreastfeeding())
+                .deliveryType(profile.getDeliveryType())
+                .daysPostpartum(profile.getDaysPostpartum())
+                .menopauseStage(profile.getMenopauseStage())
+                .boneHealthConcerns(profile.getBoneHealthConcerns())
+                .pcosDiagnosed(profile.getPcosDiagnosed())
+                .dietaryPreference(profile.getDietaryPreference())
+                .allergies(allergiesList)
+                .medicalConditions(conditionsList)
                 .plan(plan)
                 .build();
     }
@@ -420,6 +474,8 @@ public class WomensHealthService {
                     .build());
         }
 
+        List<ScientificReferenceDTO> references = buildScientificReferences(stage);
+
         return WomensHealthPlanResponse.builder()
                 .stage(stage)
                 .title(title)
@@ -431,7 +487,80 @@ public class WomensHealthService {
                 .suggestedMeals(meals)
                 .doshaTailoredInsights(doshaInsights)
                 .trimesterNotice(trimesterNotice)
+                .scientificReferences(references)
+                .evidenceClassification("Official nutrition guidance & Traditional Ayurvedic guidance")
+                .dietaryDisclaimer("AyurWell provides evidence-based nutritional education based on ICMR-NIN 2024 and traditional Ayurvedic food wisdom. It does not replace professional clinical diagnosis or medical therapy.")
                 .build();
+    }
+
+    private List<ScientificReferenceDTO> buildScientificReferences(WomensHealthStage stage) {
+        List<ScientificReferenceDTO> refs = new ArrayList<>();
+        refs.add(ScientificReferenceDTO.builder()
+                .key("ICMR_NIN_2024")
+                .title("Dietary Guidelines for Indians (2024)")
+                .publisher("ICMR - National Institute of Nutrition, Hyderabad")
+                .year(2024)
+                .url("https://www.nin.res.in/dietaryguidelines/pdfjs/locale/DGI07052024P.pdf")
+                .scope("Indian Recommended Dietary Allowances (RDA), nutrient requirements & balanced Indian meal planning")
+                .lastReviewedDate("2024-05-07")
+                .build());
+        refs.add(ScientificReferenceDTO.builder()
+                .key("IFCT_2017")
+                .title("Indian Food Composition Tables (IFCT 2017)")
+                .publisher("ICMR - National Institute of Nutrition")
+                .year(2017)
+                .url("https://www.nin.res.in/ebooks/IFCT2017.pdf")
+                .scope("Verified nutrient composition of 528 Indian regional foods per 100g edible portion")
+                .lastReviewedDate("2017-01-01")
+                .build());
+
+        if (stage == WomensHealthStage.PCOS) {
+            refs.add(ScientificReferenceDTO.builder()
+                    .key("MONASH_PCOS_2023")
+                    .title("International Evidence-Based Guideline for the Assessment and Management of PCOS")
+                    .publisher("Monash University / NHMRC / ESHRE / ASRM")
+                    .year(2023)
+                    .url("https://www.monash.edu/__data/assets/pdf_file/0003/3379521/Evidence-Based-Guidelines-2023.pdf")
+                    .scope("Lifestyle management, individualized diet, balanced carbohydrates & metabolic health")
+                    .lastReviewedDate("2023-08-01")
+                    .build());
+        }
+
+        if (stage == WomensHealthStage.PREGNANCY || stage == WomensHealthStage.POSTPARTUM) {
+            refs.add(ScientificReferenceDTO.builder()
+                    .key("WHO_MATERNAL_CARE")
+                    .title("WHO Recommendations on Maternal and Postnatal Care for a Positive Postnatal Experience")
+                    .publisher("World Health Organization (WHO)")
+                    .year(2022)
+                    .url("https://www.who.int/publications/i/item/9789240045989")
+                    .scope("Maternal nutrition, iron-folic acid supplementation guidelines & lactation support")
+                    .lastReviewedDate("2022-03-30")
+                    .build());
+        }
+
+        if (stage == WomensHealthStage.MENOPAUSE) {
+            refs.add(ScientificReferenceDTO.builder()
+                    .key("NIH_NIA_MENOPAUSE")
+                    .title("Staying Healthy During and After Menopause")
+                    .publisher("National Institute on Aging (NIH NIA)")
+                    .year(2023)
+                    .url("https://www.nia.nih.gov/health/infographics/staying-healthy-during-and-after-menopause")
+                    .scope("Bone density protection, calcium, Vitamin D, physical activity & healthy aging")
+                    .lastReviewedDate("2023-11-15")
+                    .build());
+        }
+
+        refs.add(ScientificReferenceDTO.builder()
+                .key("NCCIH_AYURVEDA")
+                .title("Ayurvedic Medicine: In Depth & Safety Review")
+                .publisher("National Center for Complementary and Integrative Health (NIH NCCIH)")
+                .year(2023)
+                .url("https://www.nccih.nih.gov/health/ayurvedic-medicine-in-depth")
+                .scope("Traditional evidence evaluation, safety precautions, distinction between food and medicine")
+                .lastReviewedDate("2023-05-01")
+                .build());
+
+        return refs;
     }
 
     private int calculateWellnessScore(WomensHealthLogRequest req) {

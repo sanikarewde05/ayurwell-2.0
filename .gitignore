@@ -31,4 +31,5 @@ target/
 Thumbs.db
 
 # Ayurwell runtime data
-ayurwell-backend/data/
+ayurwell-backend//data/
+!ayurwell-frontend/src/data/

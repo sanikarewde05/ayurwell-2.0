@@ -50,4 +50,21 @@ public class WomensHealthProfile {
     @Builder.Default
     private Double dailyIronTargetMg = 18.0;
     private Double dailyIronIntakeMg;
+
+    // Postpartum Specific Fields
+    private Boolean isBreastfeeding;
+    private String deliveryType; // Vaginal, C-Section
+    private Integer daysPostpartum;
+
+    // Menopause Specific Fields
+    private String menopauseStage; // Perimenopause, Menopause, Postmenopause
+    private Boolean boneHealthConcerns;
+
+    // PCOS Specific Fields
+    private Boolean pcosDiagnosed;
+
+    // Personalization & Safety Fields
+    private String dietaryPreference; // Vegetarian, Vegan, Eggetarian, Non-Vegetarian, Lactose-Free
+    private String allergies; // Comma-separated list of allergens (e.g., Peanuts, Dairy)
+    private String medicalConditions; // Comma-separated list of medical conditions
 }

@@ -28,6 +28,7 @@ import { RemindersPage } from './pages/RemindersPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { AiAssistantPage } from './pages/AiAssistantPage';
 import { DatasetExplorerPage } from './pages/DatasetExplorerPage';
+import { ErrorBoundary } from './components/common/ErrorBoundary';
 
 export function App() {
   const dispatch = useDispatch();
@@ -44,6 +45,14 @@ export function App() {
 
   const [activeTab, setActiveTab] = useState<string>('dashboard');
   const [mobileOpen, setMobileOpen] = useState<boolean>(false);
+
+  useEffect(() => {
+    const handleNavigateTab = (e: any) => {
+      if (e?.detail) setActiveTab(e.detail);
+    };
+    window.addEventListener('navigate-tab', handleNavigateTab);
+    return () => window.removeEventListener('navigate-tab', handleNavigateTab);
+  }, []);
 
   // Synchronize authenticated user profile, assessment, and diet plan
   useEffect(() => {
@@ -115,7 +124,11 @@ export function App() {
       case 'disease-diet':
         return <DiseaseDietPlannerPage />;
       case 'womens-health':
-        return <WomensHealthPage />;
+        return (
+          <ErrorBoundary fallbackTitle="Women's Health Module">
+            <WomensHealthPage />
+          </ErrorBoundary>
+        );
       case 'viruddha':
         return <ViruddhaCheckerPage />;
       case 'ai-assistant':

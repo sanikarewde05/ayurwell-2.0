@@ -35,6 +35,23 @@ public class WomensHealthDTOs {
         // Anemia / Iron fields
         private Double dailyIronTargetMg;
         private Double dailyIronIntakeMg;
+
+        // Postpartum fields
+        private Boolean isBreastfeeding;
+        private String deliveryType;
+        private Integer daysPostpartum;
+
+        // Menopause fields
+        private String menopauseStage;
+        private Boolean boneHealthConcerns;
+
+        // PCOS fields
+        private Boolean pcosDiagnosed;
+
+        // Personalization & Safety fields
+        private String dietaryPreference;
+        private List<String> allergies;
+        private List<String> medicalConditions;
     }
 
     @Getter
@@ -71,6 +88,23 @@ public class WomensHealthDTOs {
         private Double dailyIronTargetMg;
         private Double dailyIronIntakeMg;
 
+        // Postpartum settings
+        private Boolean isBreastfeeding;
+        private String deliveryType;
+        private Integer daysPostpartum;
+
+        // Menopause settings
+        private String menopauseStage;
+        private Boolean boneHealthConcerns;
+
+        // PCOS settings
+        private Boolean pcosDiagnosed;
+
+        // Personalization & Safety settings
+        private String dietaryPreference;
+        private List<String> allergies;
+        private List<String> medicalConditions;
+
         // Associated Plan
         private WomensHealthPlanResponse plan;
     }
@@ -91,6 +125,59 @@ public class WomensHealthDTOs {
         private List<DietPlanDTOs.MealItemDTO> suggestedMeals;
         private List<String> doshaTailoredInsights;
         private String trimesterNotice;
+        private List<NutrientDetailDTO> nutrientProfiles;
+        private List<SafetyAlertDTO> safetyAlerts;
+        private List<ScientificReferenceDTO> scientificReferences;
+        private String evidenceClassification;
+        private String dietaryDisclaimer;
+    }
+
+    @Getter
+    @Setter
+    @NoArgsConstructor
+    @AllArgsConstructor
+    @Builder
+    public static class NutrientDetailDTO {
+        private String nutrientName;
+        private String functionInBody;
+        private String journeyRelevance;
+        private List<String> vegetarianSources;
+        private List<String> nonVegetarianSources;
+        private String approxQuantityPerServing;
+        private String recommendedIntakeReference; // ICMR-NIN 2024
+        private String absorptionPairing; // e.g., Pair with Vitamin C
+        private String potentialDietaryGaps;
+        private String safetyAndUpperLimit;
+        private String scientificReference;
+        private String evidenceClassification;
+    }
+
+    @Getter
+    @Setter
+    @NoArgsConstructor
+    @AllArgsConstructor
+    @Builder
+    public static class SafetyAlertDTO {
+        private String level; // WARNING, RESTRICTION, ALLERGY, ESCALATION
+        private String title;
+        private String description;
+        private String actionRequired;
+        private boolean isMedicalEscalation;
+    }
+
+    @Getter
+    @Setter
+    @NoArgsConstructor
+    @AllArgsConstructor
+    @Builder
+    public static class ScientificReferenceDTO {
+        private String key;
+        private String title;
+        private String publisher;
+        private Integer year;
+        private String url;
+        private String scope;
+        private String lastReviewedDate;
     }
 
     @Getter

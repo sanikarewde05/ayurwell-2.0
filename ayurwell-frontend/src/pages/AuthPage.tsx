@@ -357,6 +357,41 @@ export const AuthPage: React.FC = () => {
     { id: 'PREFER_NOT_TO_SAY', label: 'Prefer not to say', icon: ShieldCheck },
   ];
 
+  const handleGuestLogin = () => {
+    dispatch(clearDoshaState());
+    dispatch(clearDietState());
+    dispatch(clearAnalyticsState());
+    dispatch(
+      setCredentials({
+        token: 'demo-guest-token',
+        userId: 1,
+        email: 'demo@ayurwell.com',
+        fullName: 'Demo User',
+      })
+    );
+    dispatch(
+      setProfile({
+        id: 1,
+        userId: 1,
+        email: 'demo@ayurwell.com',
+        fullName: 'Demo User',
+        age: 25,
+        gender: 'FEMALE',
+        weightKg: 58,
+        heightCm: 165,
+        bmi: 21.3,
+        activityLevel: 'Moderately Active',
+        budgetPerDayInr: 250,
+        primaryHealthGoal: 'Immunity & Balance',
+        primaryDosha: 'PITTA',
+        digestiveFireAgni: 'TIKSHNAGNI',
+        targetDiseaseCondition: 'None',
+        dietaryPreference: 'VEGETARIAN',
+        profileCompleted: true,
+      })
+    );
+  };
+
   return (
     <div className="relative min-h-screen bg-gradient-to-br from-[#0F2F25] via-[#1B4D3E] to-[#0A221A] text-charcoal flex items-center justify-center p-4 sm:p-6 overflow-hidden">
       
@@ -434,9 +469,20 @@ export const AuthPage: React.FC = () => {
 
         {/* Inline Error Alert */}
         {errorMessage && (
-          <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-medium flex items-center space-x-2">
-            <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
-            <span>{errorMessage}</span>
+          <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-medium space-y-2">
+            <div className="flex items-center space-x-2">
+              <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
+              <span>{errorMessage}</span>
+            </div>
+            {errorMessage.includes('connect to the server') && (
+              <button
+                type="button"
+                onClick={handleGuestLogin}
+                className="w-full py-1.5 px-3 bg-forest text-white rounded-lg font-bold text-[11px] hover:bg-forest-light transition-all text-center block cursor-pointer"
+              >
+                ⚡ Click here to continue in Demo Mode →
+              </button>
+            )}
           </div>
         )}
 
@@ -786,6 +832,18 @@ export const AuthPage: React.FC = () => {
               </>
             )}
           </button>
+
+          {/* Instant Demo Access */}
+          <div className="pt-2 text-center">
+            <button
+              type="button"
+              onClick={handleGuestLogin}
+              className="w-full py-2.5 px-4 rounded-xl border border-forest/30 bg-sage-light text-forest font-semibold text-xs hover:bg-forest hover:text-white transition-all flex items-center justify-center space-x-2 cursor-pointer shadow-xs"
+            >
+              <span>⚡ Instant Demo Access (Explore AyurWell)</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
         </form>
 
         {/* Toggle between Login and Signup */}

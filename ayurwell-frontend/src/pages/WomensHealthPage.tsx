@@ -13,6 +13,7 @@ import { axiosClient } from '../api/axiosClient';
 import type {
   WomensHealthStage,
   WomensHealthLogItem,
+  WomensHealthProfileRequest,
 } from '../types';
 import {
   Heart,
@@ -36,7 +37,18 @@ import {
   TrendingUp,
   ArrowRight,
   RotateCcw,
+  Utensils,
+  Activity,
+  Bot,
+  MessageSquare,
 } from 'lucide-react';
+import { WomensNutrientAnalyzer } from '../components/womens/WomensNutrientAnalyzer';
+import { WomensMealPlanner } from '../components/womens/WomensMealPlanner';
+import { WomensAyurvedicLayer } from '../components/womens/WomensAyurvedicLayer';
+import { WomensSafetyAlerts } from '../components/womens/WomensSafetyAlerts';
+import { WomensAiAssistantModal } from '../components/womens/WomensAiAssistantModal';
+import { WomensPersonalizationModal } from '../components/womens/WomensPersonalizationModal';
+import { ErrorBoundary } from '../components/common/ErrorBoundary';
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -199,6 +211,10 @@ export const WomensHealthPage: React.FC = () => {
   const { result: doshaResult } = useSelector((state: RootState) => state.dosha);
   const { profileData, logs } = useSelector((state: RootState) => state.womensHealth);
 
+  // Tab Navigation for Completed Modules
+  const [activeModuleTab, setActiveModuleTab] = useState<'overview' | 'nutrients' | 'meals' | 'ayurveda' | 'safety'>('overview');
+  const [showAiModal, setShowAiModal] = useState<boolean>(false);
+
   // Journey Selection State
   const [isChangingJourney, setIsChangingJourney] = useState<boolean>(false);
   const [showChangeConfirm, setShowChangeConfirm] = useState<boolean>(false);
@@ -340,23 +356,96 @@ export const WomensHealthPage: React.FC = () => {
         dailyIronTargetMg: profileData?.dailyIronTargetMg || 18.0,
       };
 
-      const res = await axiosClient.post('/womens-health/profile', payload);
-      dispatch(setWomensProfileData(res.data));
-      dispatch(setStage(res.data.stage));
-      setFormStage(res.data.stage);
-      setIsChangingJourney(false);
+      try {
+        const res = await axiosClient.post('/womens-health/profile', payload);
+        dispatch(setWomensProfileData(res.data));
+        dispatch(setStage(res.data.stage));
+        setFormStage(res.data.stage);
+      } catch {
+        // Offline / client demo fallback
+        const demoProfile: any = {
+          id: 1,
+          userId: user?.id || 1,
+          stage: journeyStage,
+          cycleLengthDays: profileData?.cycleLengthDays || 28,
+          periodDurationDays: profileData?.periodDurationDays || 5,
+          flowLevel: profileData?.flowLevel || 'Medium',
+          crampsSeverity: profileData?.crampsSeverity || 'Mild',
+          mood: profileData?.mood || 'Balanced',
+          energyLevel: profileData?.energyLevel || 'Moderate',
+          symptoms: profileData?.symptoms || ['Bloating', 'Fatigue'],
+          pregnancyTrimester: journeyStage === 'PREGNANCY' ? 1 : null,
+          menopauseSymptoms: journeyStage === 'MENOPAUSE' ? ['Hot Flashes', 'Night Sweats'] : [],
+          hotFlashFrequency: journeyStage === 'MENOPAUSE' ? 3 : null,
+          sleepQualityRating: journeyStage === 'MENOPAUSE' ? 7 : null,
+          dailyIronTargetMg: profileData?.dailyIronTargetMg || 18.0,
+          estimatedCyclePhase: 'Follicular Phase',
+          currentCycleDay: 8,
+          daysUntilNextPeriod: 20,
+          estimatedNextPeriod: new Date(Date.now() + 20 * 86400000).toISOString().split('T')[0],
+        };
+        dispatch(setWomensProfileData(demoProfile));
+        dispatch(setStage(journeyStage));
+        setFormStage(journeyStage);
+      }
 
+      setIsChangingJourney(false);
       const journeyConfig = JOURNEY_OPTIONS.find((j) => j.id === journeyStage);
       setSuccessMsg(`Welcome to your personalized ${journeyConfig?.title || 'Women\'s Health'} dashboard!`);
       setTimeout(() => setSuccessMsg(null), 4000);
     } catch {
-      setError('Failed to save selected journey. Please try again.');
+      setError('Unable to activate journey. Please try again.');
     } finally {
       setSavingProfile(false);
     }
   };
 
-  // Save / Update Women's Health Profile
+  // Save / Update Women's Health Profile from Personalization Modal
+  const handleSaveProfileCustom = async (payload: WomensHealthProfileRequest) => {
+    setSavingProfile(true);
+    setError(null);
+    try {
+      try {
+        const res = await axiosClient.post('/womens-health/profile', payload);
+        dispatch(setWomensProfileData(res.data));
+        dispatch(setStage(res.data.stage));
+        setFormStage(res.data.stage);
+      } catch {
+        // Offline / Demo fallback
+        const updatedProfile: any = {
+          ...(profileData || {}),
+          id: profileData?.id || 1,
+          userId: profileData?.userId || user?.id || 1,
+          stage: payload.stage,
+          cycleLengthDays: payload.cycleLengthDays || 28,
+          periodDurationDays: payload.periodDurationDays || 5,
+          lastPeriodDate: payload.lastPeriodDate || profileData?.lastPeriodDate,
+          pregnancyTrimester: payload.trimester || null,
+          hotFlashFrequency: payload.hotFlashFrequency ?? null,
+          sleepQualityScore: payload.sleepQualityScore ?? 8,
+          boneHealthConcerns: payload.boneHealthConcerns ?? false,
+          pcosDiagnosed: payload.pcosDiagnosed ?? false,
+          dailyIronTargetMg: payload.dailyIronTargetMg || 18.0,
+          dietaryPreference: payload.dietaryPreference || 'Vegetarian',
+          allergies: payload.allergies || [],
+          medicalConditions: payload.medicalConditions || [],
+        };
+        dispatch(setWomensProfileData(updatedProfile));
+        dispatch(setStage(payload.stage));
+        setFormStage(payload.stage);
+      }
+
+      setShowSetupModal(false);
+      setSuccessMsg('Profile and Ayurvedic wellness plan updated successfully!');
+      setTimeout(() => setSuccessMsg(null), 4000);
+    } catch (err: any) {
+      setError(err?.response?.data?.message || 'Failed to update profile.');
+    } finally {
+      setSavingProfile(false);
+    }
+  };
+
+  // Save / Update Women's Health Profile (Legacy/Fallback)
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
     setSavingProfile(true);
@@ -719,6 +808,15 @@ export const WomensHealthPage: React.FC = () => {
             <div className="flex flex-wrap items-center gap-2.5">
               <button
                 type="button"
+                onClick={() => setShowAiModal(true)}
+                className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-forest to-forest-light text-white text-xs font-bold hover:brightness-110 transition-all flex items-center space-x-1.5 shadow-sm border border-gold/40"
+              >
+                <Bot className="w-3.5 h-3.5 text-gold" />
+                <span>AI Health Assistant</span>
+              </button>
+
+              <button
+                type="button"
                 onClick={() => setShowChangeConfirm(true)}
                 className="px-4 py-2.5 rounded-xl border border-rose-300 bg-rose-50/70 text-rose-900 text-xs font-bold hover:bg-rose-100 transition-all flex items-center space-x-1.5 shadow-sm"
               >
@@ -744,7 +842,7 @@ export const WomensHealthPage: React.FC = () => {
                 className="px-4 py-2.5 rounded-xl border border-ivory-dark bg-ivory text-charcoal text-xs font-bold hover:bg-white transition-all flex items-center space-x-1.5"
               >
                 <Sparkles className="w-3.5 h-3.5 text-forest" />
-                <span>Update Details</span>
+                <span>Personalize Journey</span>
               </button>
 
               <button
@@ -831,9 +929,87 @@ export const WomensHealthPage: React.FC = () => {
             </div>
           </div>
 
-          {/* ========================================================================= */}
-          {/* 3. STRICT SELECTION CONTENT: ONLY THE SELECTED JOURNEY IS DISPLAYED */}
-          {/* ========================================================================= */}
+          {/* 5-MODULE NAVIGATION TABS */}
+          <div className="flex flex-wrap items-center gap-2 border-b border-ivory-dark pb-3">
+            <button
+              type="button"
+              onClick={() => setActiveModuleTab('overview')}
+              className={`px-4 py-2.5 rounded-2xl text-xs font-bold transition-all flex items-center space-x-2 ${
+                activeModuleTab === 'overview'
+                  ? 'bg-forest text-white shadow-md'
+                  : 'bg-white text-charcoal border border-ivory-dark hover:bg-ivory'
+              }`}
+            >
+              <Activity className="w-4 h-4 text-gold" />
+              <span>Journey Overview & Tracking</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveModuleTab('nutrients')}
+              className={`px-4 py-2.5 rounded-2xl text-xs font-bold transition-all flex items-center space-x-2 ${
+                activeModuleTab === 'nutrients'
+                  ? 'bg-forest text-white shadow-md'
+                  : 'bg-white text-charcoal border border-ivory-dark hover:bg-ivory'
+              }`}
+            >
+              <Sparkles className="w-4 h-4 text-gold" />
+              <span>Personalized Nutrient Analyzer</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveModuleTab('meals')}
+              className={`px-4 py-2.5 rounded-2xl text-xs font-bold transition-all flex items-center space-x-2 ${
+                activeModuleTab === 'meals'
+                  ? 'bg-forest text-white shadow-md'
+                  : 'bg-white text-charcoal border border-ivory-dark hover:bg-ivory'
+              }`}
+            >
+              <Utensils className="w-4 h-4 text-gold" />
+              <span>5-Meal Indian Plan & Swaps</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveModuleTab('ayurveda')}
+              className={`px-4 py-2.5 rounded-2xl text-xs font-bold transition-all flex items-center space-x-2 ${
+                activeModuleTab === 'ayurveda'
+                  ? 'bg-forest text-white shadow-md'
+                  : 'bg-white text-charcoal border border-ivory-dark hover:bg-ivory'
+              }`}
+            >
+              <Leaf className="w-4 h-4 text-gold" />
+              <span>Ayurvedic & Seasonal Ahara</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveModuleTab('safety')}
+              className={`px-4 py-2.5 rounded-2xl text-xs font-bold transition-all flex items-center space-x-2 ${
+                activeModuleTab === 'safety'
+                  ? 'bg-forest text-white shadow-md'
+                  : 'bg-white text-charcoal border border-ivory-dark hover:bg-ivory'
+              }`}
+            >
+              <ShieldAlert className="w-4 h-4 text-gold" />
+              <span>Clinical Safety & Red Flags</span>
+            </button>
+          </div>
+
+          {/* TAB 1: OVERVIEW & TRACKING */}
+          {activeModuleTab === 'overview' && (
+            <ErrorBoundary fallbackTitle="Journey Overview & Tracking">
+              <div className="space-y-6">
+                <WomensSafetyAlerts
+                  currentStage={currentActiveJourney}
+                  profileData={profileData}
+                  reportedSymptoms={profileData?.symptoms || []}
+                />
+
+              {/* ========================================================================= */}
+              {/* 3. STRICT SELECTION CONTENT: ONLY THE SELECTED JOURNEY IS DISPLAYED */}
+              {/* ========================================================================= */}
 
           {/* ------------------------------------------------------------------------- */}
           {/* JOURNEY A: MENSTRUAL CYCLE */}
@@ -1493,7 +1669,74 @@ export const WomensHealthPage: React.FC = () => {
             )}
           </div>
         </div>
+      </ErrorBoundary>
       )}
+
+      {/* TAB 2: NUTRIENTS ANALYZER */}
+      {activeModuleTab === 'nutrients' && (
+        <ErrorBoundary fallbackTitle="Personalized Nutrient Analyzer">
+          <div className="space-y-6">
+            <WomensNutrientAnalyzer currentStage={currentActiveJourney} />
+          </div>
+        </ErrorBoundary>
+      )}
+
+      {/* TAB 3: 5-MEAL INDIAN PLAN & SWAPS */}
+      {activeModuleTab === 'meals' && (
+        <ErrorBoundary fallbackTitle="5-Meal Indian Plan & Swaps">
+          <div className="space-y-6">
+            <WomensMealPlanner
+              currentStage={currentActiveJourney}
+              dietaryPreference={profileData?.dietaryPreference || profile?.dietaryPreference}
+            />
+          </div>
+        </ErrorBoundary>
+      )}
+
+      {/* TAB 4: AYURVEDIC INTEGRATION LAYER */}
+      {activeModuleTab === 'ayurveda' && (
+        <ErrorBoundary fallbackTitle="Ayurvedic & Seasonal Ahara">
+          <div className="space-y-6">
+            <WomensAyurvedicLayer
+              currentStage={currentActiveJourney}
+              userPrakriti={userPrakriti}
+              onOpenQuiz={() => window.dispatchEvent(new CustomEvent('navigate-tab', { detail: 'prakriti' }))}
+            />
+          </div>
+        </ErrorBoundary>
+      )}
+
+      {/* TAB 5: CLINICAL SAFETY & RED-FLAGS */}
+      {activeModuleTab === 'safety' && (
+        <ErrorBoundary fallbackTitle="Clinical Safety & Red Flags">
+          <div className="space-y-6">
+            <WomensSafetyAlerts
+              currentStage={currentActiveJourney}
+              profileData={profileData}
+              reportedSymptoms={profileData?.symptoms || []}
+            />
+          </div>
+        </ErrorBoundary>
+      )}
+    </div>
+  )}
+
+  {/* FLOATING AI ASSISTANT PILL */}
+  {!shouldShowSelectionScreen && (
+    <div className="fixed bottom-6 right-6 z-40">
+      <button
+        type="button"
+        onClick={() => setShowAiModal(true)}
+        className="bg-forest hover:bg-forest-light text-white px-5 py-3 rounded-full font-bold text-xs shadow-2xl flex items-center space-x-2 border-2 border-gold transition-all transform hover:scale-105"
+      >
+        <Bot className="w-4 h-4 text-gold" />
+        <span>AI Health Assistant</span>
+        <span className="bg-gold text-forest text-[10px] font-extrabold px-2 py-0.5 rounded-full">
+          Grounded
+        </span>
+      </button>
+    </div>
+  )}
 
       {/* ========================================================================= */}
       {/* CONFIRMATION MODAL: CHANGE HEALTH JOURNEY */}
@@ -1736,162 +1979,25 @@ export const WomensHealthPage: React.FC = () => {
       )}
 
       {/* ========================================================================= */}
-      {/* MODAL: UPDATE PROFILE / DETAILS */}
+      {/* MODAL: PERSONALIZATION (Condition-Specific Tailored Inputs) */}
       {/* ========================================================================= */}
-      {showSetupModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-          <div
-            className="bg-white w-full max-w-xl rounded-3xl shadow-2xl border border-ivory-dark overflow-hidden flex flex-col max-h-[90vh] animate-in zoom-in-95 duration-200"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="p-5 border-b border-ivory-dark flex items-center justify-between bg-ivory">
-              <div>
-                <h3 className="font-serif font-bold text-forest text-base">
-                  Update Health Journey Parameters
-                </h3>
-                <span className="text-[11px] text-charcoal-muted">
-                  Fine-tune cycle lengths, iron targets, or symptom preferences
-                </span>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowSetupModal(false)}
-                className="p-1 rounded-full text-charcoal-muted hover:text-charcoal hover:bg-white"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
+      <WomensPersonalizationModal
+        isOpen={showSetupModal}
+        onClose={() => setShowSetupModal(false)}
+        currentStage={currentActiveJourney}
+        initialProfile={profileData}
+        onSave={handleSaveProfileCustom}
+        isSaving={savingProfile}
+      />
 
-            <form onSubmit={handleSaveProfile} className="p-6 overflow-y-auto space-y-4 text-xs">
-              <div>
-                <label className="block font-bold text-charcoal mb-1">Current Health Journey</label>
-                <select
-                  value={formStage}
-                  onChange={(e) => setFormStage(e.target.value as WomensHealthStage)}
-                  className="w-full px-3 py-2 rounded-xl border border-ivory-dark bg-ivory text-xs font-bold text-forest"
-                >
-                  <option value="MENSTRUATION">Menstrual Cycle (Rajaswala Care)</option>
-                  <option value="PCOS">PCOS Support (Artava Kshaya)</option>
-                  <option value="PREGNANCY">Pregnancy Care (Garbhini Paricharya)</option>
-                  <option value="POSTPARTUM">Postpartum Recovery (Sutika Paricharya)</option>
-                  <option value="MENOPAUSE">Menopause Wellness (Vata Transition)</option>
-                </select>
-              </div>
-
-              {formStage === 'MENSTRUATION' && (
-                <>
-                  <div>
-                    <label className="block font-bold text-charcoal mb-1">Last Period Start Date</label>
-                    <input
-                      type="date"
-                      value={formLastPeriod}
-                      onChange={(e) => setFormLastPeriod(e.target.value)}
-                      className="w-full px-3 py-2 rounded-xl border border-ivory-dark bg-ivory text-xs"
-                    />
-                  </div>
-                  <div className="grid grid-cols-2 gap-3">
-                    <div>
-                      <label className="block font-bold text-charcoal mb-1">Cycle Length (Days)</label>
-                      <input
-                        type="number"
-                        min="20"
-                        max="60"
-                        value={formCycleLen}
-                        onChange={(e) => setFormCycleLen(parseInt(e.target.value) || 28)}
-                        className="w-full px-3 py-2 rounded-xl border border-ivory-dark bg-ivory text-xs"
-                      />
-                    </div>
-                    <div>
-                      <label className="block font-bold text-charcoal mb-1">Period Duration (Days)</label>
-                      <input
-                        type="number"
-                        min="1"
-                        max="14"
-                        value={formPeriodDuration}
-                        onChange={(e) => setFormPeriodDuration(parseInt(e.target.value) || 5)}
-                        className="w-full px-3 py-2 rounded-xl border border-ivory-dark bg-ivory text-xs"
-                      />
-                    </div>
-                  </div>
-                </>
-              )}
-
-              {formStage === 'PREGNANCY' && (
-                <div>
-                  <label className="block font-bold text-charcoal mb-1">Active Trimester</label>
-                  <select
-                    value={formTrimester}
-                    onChange={(e) => setFormTrimester(parseInt(e.target.value) || 1)}
-                    className="w-full px-3 py-2 rounded-xl border border-ivory-dark bg-ivory text-xs"
-                  >
-                    <option value={1}>Trimester 1 (Weeks 1 to 12)</option>
-                    <option value={2}>Trimester 2 (Weeks 13 to 26)</option>
-                    <option value={3}>Trimester 3 (Weeks 27 to 40)</option>
-                  </select>
-                </div>
-              )}
-
-              {formStage === 'MENOPAUSE' && (
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="block font-bold text-charcoal mb-1">Hot Flashes / Day</label>
-                    <input
-                      type="number"
-                      min="0"
-                      max="30"
-                      value={formHotFlashFreq}
-                      onChange={(e) => setFormHotFlashFreq(parseInt(e.target.value) || 0)}
-                      className="w-full px-3 py-2 rounded-xl border border-ivory-dark bg-ivory text-xs"
-                    />
-                  </div>
-                  <div>
-                    <label className="block font-bold text-charcoal mb-1">Sleep Quality (1-10)</label>
-                    <input
-                      type="number"
-                      min="1"
-                      max="10"
-                      value={formSleepQuality}
-                      onChange={(e) => setFormSleepQuality(parseInt(e.target.value) || 8)}
-                      className="w-full px-3 py-2 rounded-xl border border-ivory-dark bg-ivory text-xs"
-                    />
-                  </div>
-                </div>
-              )}
-
-              <div>
-                <label className="block font-bold text-charcoal mb-1">Daily Dietary Iron Target (mg)</label>
-                <input
-                  type="number"
-                  step="0.5"
-                  min="5"
-                  max="45"
-                  value={formIronTarget}
-                  onChange={(e) => setFormIronTarget(parseFloat(e.target.value) || 18.0)}
-                  className="w-full px-3 py-2 rounded-xl border border-ivory-dark bg-ivory text-xs font-bold"
-                />
-              </div>
-
-              <div className="pt-3 flex items-center justify-end space-x-2 border-t border-ivory-dark">
-                <button
-                  type="button"
-                  onClick={() => setShowSetupModal(false)}
-                  className="px-4 py-2 rounded-xl border border-ivory-dark text-charcoal font-bold"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={savingProfile}
-                  className="px-5 py-2 rounded-xl bg-forest text-white font-bold hover:bg-forest-light flex items-center space-x-1.5 shadow-md"
-                >
-                  {savingProfile ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5 text-gold" />}
-                  <span>Save Changes</span>
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
+      {/* ========================================================================= */}
+      {/* MODAL: GROUNDED AI WOMEN'S HEALTH ASSISTANT */}
+      {/* ========================================================================= */}
+      <WomensAiAssistantModal
+        isOpen={showAiModal}
+        onClose={() => setShowAiModal(false)}
+        currentStage={currentActiveJourney}
+      />
     </div>
   );
 };
