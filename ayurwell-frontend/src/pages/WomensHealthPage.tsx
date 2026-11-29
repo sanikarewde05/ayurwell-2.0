@@ -1133,47 +1133,8 @@ export const WomensHealthPage: React.FC = () => {
               </div>
             </div>
 
-            {/* Action Buttons */}
-            <div className="flex flex-wrap items-center gap-2.5">
-              <button
-                type="button"
-                onClick={() => setIsChangingJourney(true)}
-                className="px-4 py-2.5 rounded-xl border border-rose-300 bg-rose-50/70 text-rose-900 text-xs font-bold hover:bg-rose-100 transition-all flex items-center space-x-1.5 shadow-sm"
-              >
-                <ArrowLeft className="w-3.5 h-3.5 text-rose-700" />
-                <span>Health Journeys</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setShowAiModal(true)}
-                className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-forest to-forest-light text-white text-xs font-bold hover:brightness-110 transition-all flex items-center space-x-1.5 shadow-sm border border-gold/40"
-              >
-                <Bot className="w-3.5 h-3.5 text-gold" />
-                <span>AI Health Assistant</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setLogType(currentActiveJourney === 'MENSTRUATION' ? 'MENSTRUAL' : 'WELLNESS');
-                  setShowLogModal(true);
-                }}
-                className="px-4 py-2.5 rounded-xl bg-forest text-white text-xs font-bold hover:bg-forest-light transition-all flex items-center space-x-1.5 shadow-sm"
-              >
-                <Plus className="w-4 h-4 text-gold" />
-                <span>+ Daily Check-in</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setShowSetupModal(true)}
-                className="px-4 py-2.5 rounded-xl border border-ivory-dark bg-white hover:bg-ivory text-charcoal text-xs font-bold transition-all flex items-center space-x-1.5 shadow-sm"
-              >
-                <Sparkles className="w-3.5 h-3.5 text-gold" />
-                <span>Personalize Journey</span>
-              </button>
-
+            {/* Header Action: Refresh */}
+            <div className="flex items-center">
               <button
                 type="button"
                 onClick={fetchInitialData}
@@ -1204,7 +1165,7 @@ export const WomensHealthPage: React.FC = () => {
               </button>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-8 gap-2.5 text-center">
+            <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-2.5 text-center">
               <div className="p-2.5 rounded-2xl bg-ivory border border-ivory-dark">
                 <span className="block text-[10px] text-charcoal-muted uppercase font-bold">Age</span>
                 <span className="text-xs font-bold text-forest mt-0.5 block">
@@ -1251,13 +1212,6 @@ export const WomensHealthPage: React.FC = () => {
                 <span className="block text-[10px] text-charcoal-muted uppercase font-bold">Activity</span>
                 <span className="text-xs font-bold text-forest mt-0.5 block truncate" title={effectiveActivity}>
                   {effectiveActivity}
-                </span>
-              </div>
-
-              <div className="p-2.5 rounded-2xl bg-amber-50 border border-amber-200 shadow-sm">
-                <span className="block text-[10px] text-amber-800 uppercase font-bold">Wellness Score</span>
-                <span className="text-xs font-bold text-amber-950 mt-0.5 block">
-                  {latestWellnessScore ? `${latestWellnessScore} / 100` : '75 / 100'}
                 </span>
               </div>
             </div>
@@ -1937,16 +1891,9 @@ export const WomensHealthPage: React.FC = () => {
                         {activeJourneyConfig.title} Progress & Analytics
                       </h3>
                       <p className="text-xs text-charcoal-muted">
-                        Daily tracking trends for your Wellness Score, sleep, hydration, and nutrition.
+                        Daily tracking trends for sleep, hydration, and iron nutrition.
                       </p>
                     </div>
-
-                    {latestWellnessScore && (
-                      <div className="px-4 py-2 rounded-2xl bg-amber-50 border border-amber-200 text-right">
-                        <span className="text-[10px] font-bold text-amber-800 uppercase block">7-Day Rolling Score</span>
-                        <span className="text-base font-bold text-amber-950">{latestWellnessScore} / 100</span>
-                      </div>
-                    )}
                   </div>
 
                   {chartData ? (
