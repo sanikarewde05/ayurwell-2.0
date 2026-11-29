@@ -5,8 +5,12 @@ import {
   ArrowRight,
   Bot,
   Stethoscope,
-  Bell,
-  Download
+  Sun,
+  Flame,
+  Moon,
+  Sparkles,
+  Clock,
+  Compass
 } from 'lucide-react';
 
 interface DashboardPageProps {
@@ -80,31 +84,61 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
         nutritionPercent: 0,
         nutritionLabel: 'Plan pending',
         carbs: '--%',
+        carbsGrams: '--',
         proteins: '--%',
+        proteinsGrams: '--',
         fats: '--%',
+        fatsGrams: '--',
         dailyGoal: '--',
         goalLabel: 'No Data',
         macroStatus: 'Pending',
+        agniStatus: 'Awaiting Assessment',
+        agniTip: 'Complete assessment for personalized Agni insights',
         consistencyStatus: 'Awaiting Quiz',
       };
     }
 
     const norm = String(effectivePrakriti).toUpperCase();
     let carbs = 55;
+    let carbsG = 220;
     let proteins = 25;
+    let proteinsG = 75;
     let fats = 20;
+    let fatsG = 45;
     let waterLiters = 2.5;
+    let agniStatus = 'Sama Agni (Balanced Rhythm)';
+    let agniTip = 'Peak digestive power (Jatharagni) active between 12:00 PM – 1:30 PM';
 
     if (norm.includes('VATA')) {
       carbs = 50;
+      carbsG = 200;
       proteins = 20;
+      proteinsG = 65;
       fats = 30; // Vata needs warm healthy fats/ghee
+      fatsG = 60;
       waterLiters = 2.2;
+      agniStatus = 'Vishama Agni (Variable Metabolism)';
+      agniTip = 'Favor warm, moist, unctuous meals at regular predictable intervals';
     } else if (norm.includes('KAPHA')) {
       carbs = 45;
+      carbsG = 180;
       proteins = 35; // Kapha benefits from lighter, higher protein
+      proteinsG = 95;
       fats = 20;
+      fatsG = 40;
       waterLiters = 2.0;
+      agniStatus = 'Manda Agni (Sluggish Metabolism)';
+      agniTip = 'Enhance digestive fire with warm ginger, black pepper, and light warm soups';
+    } else if (norm.includes('PITTA')) {
+      carbs = 55;
+      carbsG = 230;
+      proteins = 25;
+      proteinsG = 80;
+      fats = 20;
+      fatsG = 45;
+      waterLiters = 2.8;
+      agniStatus = 'Tikshna Agni (Sharp Metabolism)';
+      agniTip = 'Cooling, nourishing foods; avoid excessively spicy or sour triggers';
     }
 
     return {
@@ -117,20 +151,25 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
       nutritionPercent: 70,
       nutritionLabel: 'Balanced Diet',
       carbs: `${carbs}%`,
+      carbsGrams: `${carbsG}g`,
       proteins: `${proteins}%`,
+      proteinsGrams: `${proteinsG}g`,
       fats: `${fats}%`,
+      fatsGrams: `${fatsG}g`,
       dailyGoal: '70%',
       goalLabel: 'Daily Goal',
       macroStatus: 'Ayurvedic Pathya',
+      agniStatus,
+      agniTip,
       consistencyStatus: 'Optimal (85%)',
     };
   }, [hasAssessment, effectivePrakriti]);
 
   return (
-    <div className="space-y-6 animate-fade-in pb-12 font-sans text-charcoal">
+    <div className="space-y-6 animate-fade-in pb-16 font-sans text-charcoal">
       
-      {/* 1. HERO BANNER - EXACT LUXURY MATCH WITH ARTWORK & VECTOR TYPOGRAPHY */}
-      <div className="relative rounded-3xl overflow-hidden shadow-xl border border-[#D4AF37]/40 min-h-[175px] sm:min-h-[195px] md:min-h-[210px] flex items-center bg-[#183E2D]">
+      {/* 1. HERO BANNER - EXECUTIVE AYURVEDIC APOTHECARY BANNER */}
+      <div className="relative rounded-3xl overflow-hidden shadow-xl border border-[#D4AF37]/40 min-h-[185px] sm:min-h-[205px] md:min-h-[220px] flex items-center bg-[#183E2D]">
         
         {/* Exact Original Asset (2048x356 Ultra-HD) - Crystal Clear & Bright Natural Light */}
         <img
@@ -140,13 +179,13 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
         />
 
         {/* Soft Contrast Gradient Protection for Mobile & Left Vector Content */}
-        <div className="absolute inset-0 bg-gradient-to-r from-[#183E2D] via-[#183E2D]/60 sm:via-[#183E2D]/20 md:via-transparent to-transparent pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#183E2D] via-[#183E2D]/60 sm:via-[#183E2D]/25 md:via-transparent to-transparent pointer-events-none" />
 
         {/* Interactive Content Frame */}
-        <div className="relative z-10 p-5 sm:p-7 md:p-9 max-w-xl md:max-w-2xl space-y-2.5">
+        <div className="relative z-10 p-5 sm:p-7 md:p-9 max-w-xl md:max-w-2xl space-y-3">
           
           {/* Top Pill Tag */}
-          <div className="inline-flex items-center space-x-1.5 bg-black/35 backdrop-blur-sm px-3 py-1 rounded-full border border-[#D4AF37]/60 text-xs text-[#F3C74D] shadow-sm">
+          <div className="inline-flex items-center space-x-2 bg-black/35 backdrop-blur-sm px-3.5 py-1 rounded-full border border-[#D4AF37]/60 text-xs text-[#F3C74D] shadow-sm">
             <span className="text-[12px]">🌿</span>
             <span className="tracking-wider uppercase text-[10px] sm:text-[11px] font-bold text-[#F3C74D]">
               YOUR PERSONAL WELLNESS SPACE
@@ -160,11 +199,11 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
 
           {/* Subtitle */}
           <p className="text-xs sm:text-sm text-[#F7F4EE]/95 leading-relaxed font-normal drop-shadow-sm max-w-lg">
-            Your journey towards balanced nutrition and holistic wellness starts here.
+            Your journey towards balanced nutrition, circadian harmony, and holistic wellness starts here.
           </p>
 
-          {/* Action Button */}
-          <div className="pt-1.5">
+          {/* Action Button & Status Chip */}
+          <div className="pt-1 flex flex-wrap items-center gap-3">
             <button
               type="button"
               onClick={() => setActiveTab('dosha')}
@@ -176,17 +215,25 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
               </span>
               <ArrowRight className="w-4 h-4 text-[#143D32]" />
             </button>
+
+            {formattedPrakriti && (
+              <div className="hidden sm:inline-flex items-center space-x-2 bg-black/40 backdrop-blur-md px-3.5 py-2 rounded-full border border-[#D4AF37]/40 text-xs text-[#F8F9F5]">
+                <Sparkles className="w-3.5 h-3.5 text-[#F3C74D]" />
+                <span className="font-medium text-[#F3C74D]">Prakriti:</span>
+                <span className="font-semibold">{formattedPrakriti}</span>
+              </div>
+            )}
           </div>
 
         </div>
 
       </div>
 
-      {/* 2. TOP METRIC CARDS ROW (4 CARDS) - EXACT 1:1 REFERENCE MATCH */}
+      {/* 2. TOP METRIC CARDS ROW (4 CARDS) - LUXURY AYURVEDIC METRIC TILES */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         
         {/* Card 1: Wellness Score */}
-        <div className="bg-[#EEF4EE] border border-[#DEE8DE] rounded-2xl p-4 sm:p-4.5 shadow-2xs hover:shadow-md transition-all flex items-center justify-between min-h-[96px]">
+        <div className="bg-[#EEF4EE] border border-[#DEE8DE] hover:border-[#2D734E]/30 rounded-2xl p-4 sm:p-4.5 shadow-2xs hover:shadow-md transition-all flex items-center justify-between min-h-[102px]">
           <div className="flex items-center space-x-3.5">
             {/* Solid Dark Green Heart with ECG in circle */}
             <div className="w-11 h-11 rounded-full bg-[#DCE7DC] flex items-center justify-center shrink-0">
@@ -200,7 +247,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
               <span className="text-[22px] sm:text-2xl font-bold font-serif text-[#183B2B] leading-tight tracking-tight">
                 {metrics.wellnessScore}
               </span>
-              <span className="block text-[11px] font-semibold text-[#2D734E] mt-0.5">
+              <span className="inline-block text-[11px] font-semibold text-[#2D734E] mt-0.5">
                 {hasAssessment ? `↑ ${metrics.wellnessTrend}` : metrics.wellnessTrend}
               </span>
             </div>
@@ -228,7 +275,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
         </div>
 
         {/* Card 2: Water Intake */}
-        <div className="bg-[#FCF1DF] border border-[#F5E6CC] rounded-2xl p-4 sm:p-4.5 shadow-2xs hover:shadow-md transition-all flex items-center justify-between min-h-[96px]">
+        <div className="bg-[#FCF1DF] border border-[#F5E6CC] hover:border-[#C89438]/30 rounded-2xl p-4 sm:p-4.5 shadow-2xs hover:shadow-md transition-all flex items-center justify-between min-h-[102px]">
           <div className="flex items-center space-x-3.5">
             {/* Solid Golden Droplet in warm circle */}
             <div className="w-11 h-11 rounded-full bg-[#FAEAD2] flex items-center justify-center shrink-0">
@@ -252,7 +299,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
           <div className="self-end pb-1 shrink-0">
             <div className="w-16 sm:w-20 h-2.5 bg-white/95 rounded-full overflow-hidden p-0.5 border border-[#E8D8BC]/60 shadow-2xs">
               <div
-                className="h-full bg-[#DF9F35] rounded-full transition-all duration-500"
+                className="h-full bg-gradient-to-r from-[#DF9F35] to-[#E5A93C] rounded-full transition-all duration-500"
                 style={{ width: `${metrics.waterPercent}%` }}
               />
             </div>
@@ -260,7 +307,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
         </div>
 
         {/* Card 3: Nutrition */}
-        <div className="bg-[#F2F4E8] border border-[#E3E7D5] rounded-2xl p-4 sm:p-4.5 shadow-2xs hover:shadow-md transition-all flex items-center justify-between min-h-[96px]">
+        <div className="bg-[#F2F4E8] border border-[#E3E7D5] hover:border-[#206644]/30 rounded-2xl p-4 sm:p-4.5 shadow-2xs hover:shadow-md transition-all flex items-center justify-between min-h-[102px]">
           <div className="flex items-center space-x-3.5">
             {/* Solid Dark Green Fork & Knife in circle */}
             <div className="w-11 h-11 rounded-full bg-[#E0E8D5] flex items-center justify-center shrink-0 text-[#1B4B36]">
@@ -283,7 +330,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
           <div className="self-end pb-1 shrink-0">
             <div className="w-16 sm:w-20 h-2.5 bg-white/95 rounded-full overflow-hidden p-0.5 border border-[#D5E0CC]/60 shadow-2xs">
               <div
-                className="h-full bg-[#206644] rounded-full transition-all duration-500"
+                className="h-full bg-gradient-to-r from-[#206644] to-[#15803D] rounded-full transition-all duration-500"
                 style={{ width: `${metrics.nutritionPercent}%` }}
               />
             </div>
@@ -293,7 +340,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
         {/* Card 4: Prakriti */}
         <div
           onClick={() => setActiveTab('dosha')}
-          className="bg-[#EEF4EE] border border-[#DEE8DE] rounded-2xl p-4 sm:p-4.5 shadow-2xs hover:shadow-md transition-all flex items-center justify-between relative overflow-hidden min-h-[96px] cursor-pointer group"
+          className="bg-[#EEF4EE] border border-[#DEE8DE] hover:border-[#1B4B36]/30 rounded-2xl p-4 sm:p-4.5 shadow-2xs hover:shadow-md transition-all flex items-center justify-between relative overflow-hidden min-h-[102px] cursor-pointer group"
         >
           <div className="flex items-center space-x-3.5 z-10">
             {/* Solid Dark Green Leaf in circle */}
@@ -314,7 +361,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
           </div>
 
           {/* Blooming Lotus Flower in bottom-right corner */}
-          <div className="w-14 sm:w-16 h-14 sm:h-16 shrink-0 opacity-45 group-hover:opacity-70 transition-opacity text-[#1B4B36]">
+          <div className="w-14 sm:w-16 h-14 sm:h-16 shrink-0 opacity-45 group-hover:opacity-75 transition-opacity text-[#1B4B36]">
             <svg viewBox="0 0 100 80" className="w-full h-full fill-none stroke-[#1B4B36]" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M50 10 C46 32 40 48 50 62 C60 48 54 32 50 10 Z" />
               <path d="M50 62 C40 48 28 32 32 20 C40 32 46 48 50 62 Z" />
@@ -329,31 +376,39 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
 
       </div>
 
-      {/* 3. MIDDLE ROW - NUTRITION OVERVIEW, WEEKLY PROGRESS & AYURVEDIC WISDOM */}
+      {/* 3. MIDDLE ROW - NUTRITION & DOSHA HARMONY & AYURVEDIC WISDOM */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         
-        {/* Card A: Your Nutrition Overview (4 Cols) */}
-        <div className="lg:col-span-4 bg-[#FAF8F5] border border-[#EAE5D9] rounded-3xl p-5 shadow-sm flex flex-col justify-between relative overflow-hidden">
+        {/* Card A: Your Nutrition & Dosha Harmony (7 Cols) */}
+        <div className="lg:col-span-7 bg-[#FAF8F5] border border-[#EAE5D9] hover:border-[#DFB052]/40 rounded-3xl p-5 sm:p-6 shadow-sm flex flex-col justify-between relative overflow-hidden transition-all">
           
-          <div className="flex items-center justify-between pb-3 border-b border-[#EAE5D9]">
-            <div className="flex items-center space-x-2">
-              <span className="text-sm">🌿</span>
-              <h2 className="font-serif font-bold text-base text-forest">Your Nutrition Overview</h2>
+          {/* Header */}
+          <div className="flex items-center justify-between pb-3.5 border-b border-[#EAE5D9]">
+            <div className="flex items-center space-x-2.5">
+              <span className="text-base">🌿</span>
+              <div>
+                <h2 className="font-serif font-bold text-base sm:text-lg text-forest leading-tight">
+                  Your Nutrition & Dosha Harmony
+                </h2>
+                <span className="text-[11px] text-charcoal-muted font-normal">
+                  Ayurvedic Shad Rasa & Macro Target Distribution
+                </span>
+              </div>
             </div>
             <button
               onClick={() => setActiveTab('disease-diet')}
-              className="text-xs font-bold text-forest hover:text-forest-light flex items-center space-x-1 cursor-pointer"
+              className="text-xs font-bold text-forest hover:text-forest-light flex items-center space-x-1.5 px-3 py-1.5 rounded-full bg-[#EEF4EE] hover:bg-[#E2ECE2] transition-colors cursor-pointer"
             >
-              <span>View Details</span>
+              <span>View Diet Plan</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
 
-          {/* Donut Chart & Breakdown */}
-          <div className="py-4 flex items-center justify-around gap-4">
+          {/* Donut Chart & Elevated Macro Pills */}
+          <div className="py-5 flex flex-col sm:flex-row items-center justify-between gap-6">
             
             {/* SVG Donut */}
-            <div className="relative w-32 h-32 flex items-center justify-center shrink-0">
+            <div className="relative w-36 h-36 flex items-center justify-center shrink-0">
               <svg className="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
                 {/* Background Ring */}
                 <circle
@@ -361,7 +416,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
                   cy="50"
                   r="40"
                   stroke="#EAE5D9"
-                  strokeWidth="12"
+                  strokeWidth="11"
                   fill="none"
                 />
 
@@ -373,21 +428,23 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
                       cy="50"
                       r="40"
                       stroke="#15803D"
-                      strokeWidth="12"
+                      strokeWidth="11"
                       fill="none"
                       strokeDasharray="138.2 251.3"
                       strokeDashoffset="0"
+                      strokeLinecap="round"
                     />
                     {/* Proteins 25% */}
                     <circle
                       cx="50"
                       cy="50"
                       r="40"
-                      stroke="#E5A93C"
-                      strokeWidth="12"
+                      stroke="#DFB052"
+                      strokeWidth="11"
                       fill="none"
                       strokeDasharray="62.8 251.3"
                       strokeDashoffset="-138.2"
+                      strokeLinecap="round"
                     />
                     {/* Fats 20% */}
                     <circle
@@ -395,10 +452,11 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
                       cy="50"
                       r="40"
                       stroke="#86B49C"
-                      strokeWidth="12"
+                      strokeWidth="11"
                       fill="none"
                       strokeDasharray="50.3 251.3"
                       strokeDashoffset="-201"
+                      strokeLinecap="round"
                     />
                   </>
                 ) : (
@@ -407,7 +465,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
                     cy="50"
                     r="40"
                     stroke="#D6D1C4"
-                    strokeWidth="12"
+                    strokeWidth="11"
                     fill="none"
                     strokeDasharray="4 4"
                   />
@@ -416,185 +474,82 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
 
               {/* Donut Center Label */}
               <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-                <span className="text-xl font-bold font-serif text-charcoal">
+                <span className="text-2xl font-bold font-serif text-charcoal leading-none">
                   {metrics.dailyGoal}
                 </span>
-                <span className="text-[10px] uppercase font-bold text-charcoal-muted tracking-wide">
+                <span className="text-[10px] uppercase font-bold text-charcoal-muted tracking-wider mt-1">
                   {metrics.goalLabel}
                 </span>
               </div>
             </div>
 
-            {/* Legend Breakdown */}
-            <div className="space-y-2 text-xs w-32">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center space-x-2">
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#15803D]" />
-                  <span className="text-charcoal font-medium">Carbs</span>
+            {/* Macro Cards Stack */}
+            <div className="space-y-2.5 w-full flex-1 max-w-xs">
+              
+              {/* Carbs */}
+              <div className="bg-white/80 border border-[#EAE5D9] rounded-xl px-3.5 py-2 flex items-center justify-between shadow-2xs hover:border-[#15803D]/40 transition-colors">
+                <div className="flex items-center space-x-2.5">
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#15803D] shrink-0" />
+                  <div>
+                    <span className="text-xs font-semibold text-charcoal block leading-tight">Complex Carbs</span>
+                    <span className="text-[10px] text-charcoal-muted">Energy & Digestive Agni</span>
+                  </div>
                 </div>
-                <span className="font-bold text-charcoal">{metrics.carbs}</span>
+                <div className="text-right">
+                  <span className="text-xs font-bold text-[#15803D] block">{metrics.carbs}</span>
+                  <span className="text-[10px] text-charcoal-muted font-medium">{metrics.carbsGrams}</span>
+                </div>
               </div>
 
-              <div className="flex items-center justify-between">
-                <div className="flex items-center space-x-2">
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#E5A93C]" />
-                  <span className="text-charcoal font-medium">Proteins</span>
+              {/* Proteins */}
+              <div className="bg-white/80 border border-[#EAE5D9] rounded-xl px-3.5 py-2 flex items-center justify-between shadow-2xs hover:border-[#DFB052]/40 transition-colors">
+                <div className="flex items-center space-x-2.5">
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#DFB052] shrink-0" />
+                  <div>
+                    <span className="text-xs font-semibold text-charcoal block leading-tight">Ahara Proteins</span>
+                    <span className="text-[10px] text-charcoal-muted">Dhatu Tissue Nourishment</span>
+                  </div>
                 </div>
-                <span className="font-bold text-charcoal">{metrics.proteins}</span>
+                <div className="text-right">
+                  <span className="text-xs font-bold text-[#C89438] block">{metrics.proteins}</span>
+                  <span className="text-[10px] text-charcoal-muted font-medium">{metrics.proteinsGrams}</span>
+                </div>
               </div>
 
-              <div className="flex items-center justify-between">
-                <div className="flex items-center space-x-2">
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#86B49C]" />
-                  <span className="text-charcoal font-medium">Fats</span>
+              {/* Healthy Fats */}
+              <div className="bg-white/80 border border-[#EAE5D9] rounded-xl px-3.5 py-2 flex items-center justify-between shadow-2xs hover:border-[#86B49C]/40 transition-colors">
+                <div className="flex items-center space-x-2.5">
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#86B49C] shrink-0" />
+                  <div>
+                    <span className="text-xs font-semibold text-charcoal block leading-tight">Beneficial Fats (Sneha)</span>
+                    <span className="text-[10px] text-charcoal-muted">Ojas & Nerve Protection</span>
+                  </div>
                 </div>
-                <span className="font-bold text-charcoal">{metrics.fats}</span>
+                <div className="text-right">
+                  <span className="text-xs font-bold text-[#2D734E] block">{metrics.fats}</span>
+                  <span className="text-[10px] text-charcoal-muted font-medium">{metrics.fatsGrams}</span>
+                </div>
               </div>
+
             </div>
 
           </div>
 
-          {/* Bottom faint leaf decoration */}
-          <div className="text-[11px] text-charcoal-muted pt-2 border-t border-[#EAE5D9]/70 flex items-center justify-between">
-            <span>Macro Target Balance</span>
-            <span className="text-forest font-semibold">{metrics.macroStatus}</span>
+          {/* Agni (Digestive Fire) Rhythm Harmony Bar */}
+          <div className="pt-3 border-t border-[#EAE5D9]/80 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs">
+            <div className="flex items-center space-x-2 text-forest">
+              <Flame className="w-3.5 h-3.5 text-[#DFB052] shrink-0" />
+              <span className="font-semibold">{metrics.agniStatus}</span>
+            </div>
+            <span className="text-[11px] text-charcoal-muted italic">
+              {metrics.agniTip}
+            </span>
           </div>
+
         </div>
 
-        {/* Card B: Weekly Progress (5 Cols) */}
-        <div className="lg:col-span-5 bg-[#FAF8F5] border border-[#EAE5D9] rounded-3xl p-5 shadow-sm flex flex-col justify-between">
-          
-          <div className="flex items-center justify-between pb-3 border-b border-[#EAE5D9]">
-            <div className="flex items-center space-x-2">
-              <span className="text-sm">📊</span>
-              <h2 className="font-serif font-bold text-base text-forest">Weekly Progress</h2>
-            </div>
-            <div className="inline-flex items-center space-x-1 bg-white border border-[#EAE5D9] px-2.5 py-1 rounded-full text-xs text-charcoal font-medium shadow-2xs">
-              <span>This Week</span>
-              <span className="text-charcoal-muted text-[10px]">▼</span>
-            </div>
-          </div>
-
-          {/* Responsive Line Chart SVG */}
-          <div className="py-2">
-            <svg viewBox="0 0 380 180" className="w-full h-44 overflow-visible">
-              <defs>
-                <linearGradient id="progressGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#15803D" stopOpacity="0.25" />
-                  <stop offset="100%" stopColor="#15803D" stopOpacity="0.0" />
-                </linearGradient>
-              </defs>
-
-              {/* Y-Axis Grid Lines & Numbers */}
-              {[
-                { label: '100', y: 30 },
-                { label: '75', y: 60 },
-                { label: '50', y: 90 },
-                { label: '25', y: 120 },
-                { label: '0', y: 150 },
-              ].map((grid, idx) => (
-                <g key={idx}>
-                  <text x="5" y={grid.y + 4} className="text-[10px] fill-gray-400 font-sans">
-                    {grid.label}
-                  </text>
-                  <line
-                    x1="32"
-                    y1={grid.y}
-                    x2="370"
-                    y2={grid.y}
-                    stroke="#EAE5D9"
-                    strokeWidth="1"
-                  />
-                </g>
-              ))}
-
-              {/* Chart Line & Fill */}
-              {hasAssessment ? (
-                <>
-                  {/* Gradient Area */}
-                  <path
-                    d="M 45 84 Q 85 78, 100 78 T 155 68 T 210 64 T 265 58 T 320 54 T 365 48 L 365 150 L 45 150 Z"
-                    fill="url(#progressGrad)"
-                  />
-                  {/* Active Line */}
-                  <path
-                    d="M 45 84 Q 85 78, 100 78 T 155 68 T 210 64 T 265 58 T 320 54 T 365 48"
-                    fill="none"
-                    stroke="#15803D"
-                    strokeWidth="3"
-                    strokeLinecap="round"
-                  />
-
-                  {/* Nodes on days */}
-                  {[
-                    { cx: 45, cy: 84 },
-                    { cx: 100, cy: 78 },
-                    { cx: 155, cy: 68 },
-                    { cx: 210, cy: 64 },
-                    { cx: 265, cy: 58 },
-                    { cx: 320, cy: 54 },
-                    { cx: 365, cy: 48 },
-                  ].map((pt, pIdx) => (
-                    <circle
-                      key={pIdx}
-                      cx={pt.cx}
-                      cy={pt.cy}
-                      r={pIdx === 6 ? '4.5' : '3.5'}
-                      className={pIdx === 6 ? 'fill-white stroke-[#15803D]' : 'fill-[#15803D]'}
-                      strokeWidth={pIdx === 6 ? '2.5' : '0'}
-                    />
-                  ))}
-
-                  {/* Sunday High Score Badge (85) */}
-                  <g transform="translate(345, 20)">
-                    <rect width="28" height="18" rx="6" fill="#143D32" />
-                    <text x="14" y="12" textAnchor="middle" fill="#FFFFFF" className="text-[10px] font-bold">
-                      85
-                    </text>
-                  </g>
-                </>
-              ) : (
-                /* Empty / Pending Assessment Placeholder */
-                <g>
-                  <line x1="45" y1="150" x2="365" y2="150" stroke="#D6D1C4" strokeWidth="2" strokeDasharray="4 4" />
-                  <rect x="75" y="65" width="260" height="40" rx="8" fill="#FFFFFF" stroke="#EAE5D9" />
-                  <text x="205" y="89" textAnchor="middle" fill="#718096" className="text-[11px] font-medium font-sans">
-                    Complete assessment to track daily progress
-                  </text>
-                </g>
-              )}
-
-              {/* X-Axis Days */}
-              {[
-                { label: 'Mon', x: 45 },
-                { label: 'Tue', x: 100 },
-                { label: 'Wed', x: 155 },
-                { label: 'Thu', x: 210 },
-                { label: 'Fri', x: 265 },
-                { label: 'Sat', x: 320 },
-                { label: 'Sun', x: 365 },
-              ].map((day, dIdx) => (
-                <text
-                  key={dIdx}
-                  x={day.x}
-                  y="168"
-                  textAnchor="middle"
-                  className="text-[10px] fill-gray-500 font-sans font-medium"
-                >
-                  {day.label}
-                </text>
-              ))}
-            </svg>
-          </div>
-
-          <div className="text-[11px] text-charcoal-muted pt-2 border-t border-[#EAE5D9]/70 flex items-center justify-between">
-            <span>Overall Balance Consistency</span>
-            <span className="text-forest font-semibold">{metrics.consistencyStatus}</span>
-          </div>
-        </div>
-
-        {/* Card C: Ayurvedic Wisdom (3 Cols) - EXACT MATCH WITH REFERENCE IMAGE */}
-        <div className="lg:col-span-3 bg-gradient-to-br from-[#163B2A] to-[#102C1F] border border-[#D4AF37]/50 rounded-3xl p-5 shadow-lg text-white flex flex-col justify-between relative overflow-hidden group min-h-[220px]">
+        {/* Card C: Ayurvedic Wisdom (5 Cols) - EXACT MATCH WITH REFERENCE IMAGE */}
+        <div className="lg:col-span-5 bg-gradient-to-br from-[#163B2A] to-[#102C1F] border border-[#D4AF37]/50 rounded-3xl p-5 sm:p-6 shadow-lg text-white flex flex-col justify-between relative overflow-hidden group min-h-[220px]">
           
           {/* Top Header Badge */}
           <div className="flex items-center space-x-2.5 z-10">
@@ -642,171 +597,158 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
 
       </div>
 
-      {/* 4. BOTTOM ROW - EXPLORE YOUR WELLNESS (LEFT) & QUICK ACTIONS (RIGHT) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      {/* 4. TODAY'S AYURVEDIC DINACHARYA & MINDFUL ROUTINE (EXECUTIVE 3-COLUMN GUIDANCE) */}
+      <div className="space-y-4 pt-1">
         
-        {/* Left Section: Explore Your Wellness (8 Cols) */}
-        <div className="lg:col-span-8 space-y-3">
-          
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-2">
-              <span className="text-sm">🌿</span>
-              <h2 className="font-serif font-bold text-base text-forest">Explore Your Wellness</h2>
+        {/* Section Header */}
+        <div className="flex items-center justify-between">
+          <div className="flex items-center space-x-2.5">
+            <Compass className="w-5 h-5 text-forest" />
+            <div>
+              <h2 className="font-serif font-bold text-lg text-forest leading-tight">
+                Today's Ayurvedic Dinacharya & Mindful Routine
+              </h2>
+              <p className="text-xs text-charcoal-muted">
+                Harmonizing your daily lifestyle with biological circadian rhythms
+              </p>
             </div>
-            <button
-              onClick={() => setActiveTab('recipes')}
-              className="text-xs font-bold text-forest hover:text-forest-light flex items-center space-x-1 cursor-pointer"
-            >
-              <span>View All</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
           </div>
-
-          {/* 4 Clean Action Cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3.5">
-            
-            {/* Card 1: Personalized Diet Plan */}
-            <div
-              onClick={() => setActiveTab('disease-diet')}
-              className="bg-[#FAF8F5] border border-[#EAE5D9] rounded-2xl p-3 shadow-sm hover:shadow-md transition-all cursor-pointer group flex items-center justify-between"
-            >
-              <div className="flex items-center space-x-2.5">
-                <img
-                  src="/images/moong_dal_cheela.jpg"
-                  alt="Personalized Diet Plan"
-                  className="w-11 h-11 rounded-xl object-cover border border-[#EAE5D9] shrink-0"
-                />
-                <span className="text-xs font-bold text-charcoal group-hover:text-forest leading-snug">
-                  Personalized Diet Plan
-                </span>
-              </div>
-              <div className="w-7 h-7 rounded-full bg-emerald-100/70 group-hover:bg-emerald-200 text-forest flex items-center justify-center shrink-0 transition-colors">
-                <ArrowRight className="w-3.5 h-3.5" />
-              </div>
-            </div>
-
-            {/* Card 2: Ayurvedic Wellness */}
-            <div
-              onClick={() => setActiveTab('dosha')}
-              className="bg-[#FAF8F5] border border-[#EAE5D9] rounded-2xl p-3 shadow-sm hover:shadow-md transition-all cursor-pointer group flex items-center justify-between"
-            >
-              <div className="flex items-center space-x-2.5">
-                <img
-                  src="/images/ccf_digestive_tea.jpg"
-                  alt="Ayurvedic Wellness"
-                  className="w-11 h-11 rounded-xl object-cover border border-[#EAE5D9] shrink-0"
-                />
-                <span className="text-xs font-bold text-charcoal group-hover:text-forest leading-snug">
-                  Ayurvedic Wellness
-                </span>
-              </div>
-              <div className="w-7 h-7 rounded-full bg-emerald-100/70 group-hover:bg-emerald-200 text-forest flex items-center justify-center shrink-0 transition-colors">
-                <ArrowRight className="w-3.5 h-3.5" />
-              </div>
-            </div>
-
-            {/* Card 3: Recipe Hub */}
-            <div
-              onClick={() => setActiveTab('recipes')}
-              className="bg-[#FAF8F5] border border-[#EAE5D9] rounded-2xl p-3 shadow-sm hover:shadow-md transition-all cursor-pointer group flex items-center justify-between"
-            >
-              <div className="flex items-center space-x-2.5">
-                <img
-                  src="/images/lauki_moong_soup.jpg"
-                  alt="Recipe Hub"
-                  className="w-11 h-11 rounded-xl object-cover border border-[#EAE5D9] shrink-0"
-                />
-                <span className="text-xs font-bold text-charcoal group-hover:text-forest leading-snug">
-                  Recipe Hub
-                </span>
-              </div>
-              <div className="w-7 h-7 rounded-full bg-emerald-100/70 group-hover:bg-emerald-200 text-forest flex items-center justify-center shrink-0 transition-colors">
-                <ArrowRight className="w-3.5 h-3.5" />
-              </div>
-            </div>
-
-            {/* Card 4: Seasonal Ritucharya */}
-            <div
-              onClick={() => setActiveTab('seasonal')}
-              className="bg-[#FAF8F5] border border-[#EAE5D9] rounded-2xl p-3 shadow-sm hover:shadow-md transition-all cursor-pointer group flex items-center justify-between"
-            >
-              <div className="flex items-center space-x-2.5">
-                <img
-                  src="/images/amla_mint_detox.jpg"
-                  alt="Seasonal Ritucharya"
-                  className="w-11 h-11 rounded-xl object-cover border border-[#EAE5D9] shrink-0"
-                />
-                <span className="text-xs font-bold text-charcoal group-hover:text-forest leading-snug">
-                  Seasonal Ritucharya
-                </span>
-              </div>
-              <div className="w-7 h-7 rounded-full bg-emerald-100/70 group-hover:bg-emerald-200 text-forest flex items-center justify-center shrink-0 transition-colors">
-                <ArrowRight className="w-3.5 h-3.5" />
-              </div>
-            </div>
-
-          </div>
-
+          <button
+            onClick={() => setActiveTab('seasonal')}
+            className="text-xs font-bold text-forest hover:text-forest-light flex items-center space-x-1 cursor-pointer"
+          >
+            <span>Seasonal Ritucharya</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </button>
         </div>
 
-        {/* Right Section: Quick Actions (4 Cols, 2x2 Grid) */}
-        <div className="lg:col-span-4 space-y-3">
+        {/* 3 Cards Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4.5">
           
-          <div className="flex items-center space-x-1.5">
-            <span className="text-[#E5A93C] text-sm">⚡</span>
-            <h2 className="font-serif font-bold text-base text-forest">Quick Actions</h2>
+          {/* Card 1: Pratah Kala (Morning Awakening) */}
+          <div className="bg-[#FAF8F5] border border-[#EAE5D9] hover:border-[#DFB052]/40 rounded-2xl p-4.5 shadow-2xs hover:shadow-md transition-all flex flex-col justify-between space-y-3 group">
+            <div className="space-y-2.5">
+              <div className="flex items-center justify-between">
+                <div className="w-9 h-9 rounded-full bg-[#FCF1DF] flex items-center justify-center text-[#C89438]">
+                  <Sun className="w-5 h-5" />
+                </div>
+                <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#FCF1DF] text-[#73634E] border border-[#F5E6CC]">
+                  Kapha Time • 6AM - 10AM
+                </span>
+              </div>
+              <div>
+                <h3 className="font-serif font-bold text-sm text-forest">Pratah Kala (Morning Awakening)</h3>
+                <p className="text-xs text-charcoal-muted mt-0.5">Cleansing & grounding for peak vitality</p>
+              </div>
+              <ul className="text-xs text-charcoal space-y-1.5 pt-1">
+                <li className="flex items-start space-x-2">
+                  <span className="text-forest text-[11px] font-bold">✓</span>
+                  <span><strong>Ushapan:</strong> 500ml warm water to kickstart digestion</span>
+                </li>
+                <li className="flex items-start space-x-2">
+                  <span className="text-forest text-[11px] font-bold">✓</span>
+                  <span><strong>Oral Detox:</strong> Jihwa Nirlekhana (copper tongue scraper)</span>
+                </li>
+                <li className="flex items-start space-x-2">
+                  <span className="text-forest text-[11px] font-bold">✓</span>
+                  <span><strong>Pranayama:</strong> 10 mins gentle Nadi Shodhana breathing</span>
+                </li>
+              </ul>
+            </div>
+            <div className="pt-2 border-t border-[#EAE5D9] flex items-center justify-between">
+              <span className="text-[11px] text-[#2D734E] font-semibold">Awakening Energy</span>
+              <button
+                onClick={() => setActiveTab('reminders')}
+                className="text-[11px] font-bold text-forest hover:text-forest-light flex items-center space-x-1 cursor-pointer"
+              >
+                <span>Set Alarm</span>
+                <Clock className="w-3 h-3 ml-0.5" />
+              </button>
+            </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            
-            {/* Action 1: Take Assessment */}
-            <button
-              type="button"
-              onClick={() => setActiveTab('dosha')}
-              className="bg-[#FAF8F5] hover:bg-[#F2EFE8] active:bg-[#EAE5D9] border border-[#EAE5D9] rounded-2xl p-3.5 flex items-center space-x-2 text-left transition-all shadow-2xs group cursor-pointer"
-            >
-              <Stethoscope className="w-4 h-4 text-forest shrink-0 group-hover:scale-110 transition-transform" />
-              <span className="text-xs font-bold text-charcoal group-hover:text-forest leading-tight">
-                {rawPrakriti ? 'Take Assessment' : 'Start Assessment'}
-              </span>
-            </button>
+          {/* Card 2: Madhyanha Kala (Midday Agni Peak) */}
+          <div className="bg-[#FAF8F5] border border-[#EAE5D9] hover:border-[#DFB052]/40 rounded-2xl p-4.5 shadow-2xs hover:shadow-md transition-all flex flex-col justify-between space-y-3 group">
+            <div className="space-y-2.5">
+              <div className="flex items-center justify-between">
+                <div className="w-9 h-9 rounded-full bg-[#F2F4E8] flex items-center justify-center text-[#1B4B36]">
+                  <Flame className="w-5 h-5 text-[#DFB052]" />
+                </div>
+                <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#F2F4E8] text-[#526358] border border-[#E3E7D5]">
+                  Pitta Time • 10AM - 2PM
+                </span>
+              </div>
+              <div>
+                <h3 className="font-serif font-bold text-sm text-forest">Madhyanha Kala (Peak Agni)</h3>
+                <p className="text-xs text-charcoal-muted mt-0.5">Optimal metabolic transformation</p>
+              </div>
+              <ul className="text-xs text-charcoal space-y-1.5 pt-1">
+                <li className="flex items-start space-x-2">
+                  <span className="text-forest text-[11px] font-bold">✓</span>
+                  <span><strong>Pradhana Ahara:</strong> Largest nourishing warm lunch</span>
+                </li>
+                <li className="flex items-start space-x-2">
+                  <span className="text-forest text-[11px] font-bold">✓</span>
+                  <span><strong>Mindful Eating:</strong> Savor meal without screen distractions</span>
+                </li>
+                <li className="flex items-start space-x-2">
+                  <span className="text-forest text-[11px] font-bold">✓</span>
+                  <span><strong>Digestive Tea:</strong> Cumin-coriander-fennel (CCF) post-meal</span>
+                </li>
+              </ul>
+            </div>
+            <div className="pt-2 border-t border-[#EAE5D9] flex items-center justify-between">
+              <span className="text-[11px] text-[#C89438] font-semibold">Peak Digestive Power</span>
+              <button
+                onClick={() => setActiveTab('recipes')}
+                className="text-[11px] font-bold text-forest hover:text-forest-light flex items-center space-x-1 cursor-pointer"
+              >
+                <span>View Recipes</span>
+                <ArrowRight className="w-3 h-3 ml-0.5" />
+              </button>
+            </div>
+          </div>
 
-            {/* Action 2: Ask AI Assistant */}
-            <button
-              type="button"
-              onClick={() => setActiveTab('ai-assistant')}
-              className="bg-[#FAF8F5] hover:bg-[#F2EFE8] active:bg-[#EAE5D9] border border-[#EAE5D9] rounded-2xl p-3.5 flex items-center space-x-2 text-left transition-all shadow-2xs group cursor-pointer"
-            >
-              <Bot className="w-4 h-4 text-emerald-700 shrink-0 group-hover:scale-110 transition-transform" />
-              <span className="text-xs font-bold text-charcoal group-hover:text-forest leading-tight">
-                Ask AI Assistant
-              </span>
-            </button>
-
-            {/* Action 3: Set Reminders */}
-            <button
-              type="button"
-              onClick={() => setActiveTab('reminders')}
-              className="bg-[#FAF8F5] hover:bg-[#F2EFE8] active:bg-[#EAE5D9] border border-[#EAE5D9] rounded-2xl p-3.5 flex items-center space-x-2 text-left transition-all shadow-2xs group cursor-pointer"
-            >
-              <Bell className="w-4 h-4 text-amber-600 shrink-0 group-hover:scale-110 transition-transform" />
-              <span className="text-xs font-bold text-charcoal group-hover:text-forest leading-tight">
-                Set Reminders
-              </span>
-            </button>
-
-            {/* Action 4: View Reports */}
-            <button
-              type="button"
-              onClick={() => setActiveTab('analytics')}
-              className="bg-[#FAF8F5] hover:bg-[#F2EFE8] active:bg-[#EAE5D9] border border-[#EAE5D9] rounded-2xl p-3.5 flex items-center space-x-2 text-left transition-all shadow-2xs group cursor-pointer"
-            >
-              <Download className="w-4 h-4 text-forest shrink-0 group-hover:scale-110 transition-transform" />
-              <span className="text-xs font-bold text-charcoal group-hover:text-forest leading-tight">
-                View Reports
-              </span>
-            </button>
-
+          {/* Card 3: Sandhya Kala (Evening Wind-Down) */}
+          <div className="bg-[#FAF8F5] border border-[#EAE5D9] hover:border-[#DFB052]/40 rounded-2xl p-4.5 shadow-2xs hover:shadow-md transition-all flex flex-col justify-between space-y-3 group">
+            <div className="space-y-2.5">
+              <div className="flex items-center justify-between">
+                <div className="w-9 h-9 rounded-full bg-[#EEF4EE] flex items-center justify-center text-[#1B4B36]">
+                  <Moon className="w-5 h-5 text-[#1B4B36]" />
+                </div>
+                <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#EEF4EE] text-[#526358] border border-[#DEE8DE]">
+                  Kapha Time • 6PM - 10PM
+                </span>
+              </div>
+              <div>
+                <h3 className="font-serif font-bold text-sm text-forest">Sandhya Kala (Evening Harmony)</h3>
+                <p className="text-xs text-charcoal-muted mt-0.5">Restorative wind-down for deep sleep</p>
+              </div>
+              <ul className="text-xs text-charcoal space-y-1.5 pt-1">
+                <li className="flex items-start space-x-2">
+                  <span className="text-forest text-[11px] font-bold">✓</span>
+                  <span><strong>Laghva Ahara:</strong> Light dinner ≥ 2.5 hours before sleep</span>
+                </li>
+                <li className="flex items-start space-x-2">
+                  <span className="text-forest text-[11px] font-bold">✓</span>
+                  <span><strong>Padabhyanga:</strong> Warm sesame oil foot massage to calm Vata</span>
+                </li>
+                <li className="flex items-start space-x-2">
+                  <span className="text-forest text-[11px] font-bold">✓</span>
+                  <span><strong>Restorative Nidra:</strong> Lights dim by 9:30 PM, sleep by 10 PM</span>
+                </li>
+              </ul>
+            </div>
+            <div className="pt-2 border-t border-[#EAE5D9] flex items-center justify-between">
+              <span className="text-[11px] text-[#2D734E] font-semibold">Deep Cellular Rejuvenation</span>
+              <button
+                onClick={() => setActiveTab('ai-assistant')}
+                className="text-[11px] font-bold text-forest hover:text-forest-light flex items-center space-x-1 cursor-pointer"
+              >
+                <span>Ask Advice</span>
+                <Bot className="w-3 h-3 ml-0.5 text-forest" />
+              </button>
+            </div>
           </div>
 
         </div>
