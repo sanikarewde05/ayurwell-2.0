@@ -152,8 +152,8 @@ const JOURNEY_OPTIONS: JourneyCardConfig[] = [
     icon: '🩸',
     badge: 'Monthly Rhythm',
     cuteTag: '🌙 Monthly Cycle',
-    cuteBadgeText: '🌸 Warm Self-Care',
-    image: 'https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=800&q=80',
+    cuteBadgeText: '🌸 Cycle Rhythm',
+    image: '/images/womens/menstrual_cycle.png',
     colorScheme: {
       bg: 'bg-rose-50/70',
       border: 'border-rose-200',
@@ -180,8 +180,8 @@ const JOURNEY_OPTIONS: JourneyCardConfig[] = [
     icon: '🌸',
     badge: 'Hormonal Balance',
     cuteTag: '🦋 Hormone Harmony',
-    cuteBadgeText: '✨ Metabolic Glow',
-    image: 'https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&w=800&q=80',
+    cuteBadgeText: '✨ Ovarian Health',
+    image: '/images/womens/pcos_harmony.jpg',
     colorScheme: {
       bg: 'bg-purple-50/70',
       border: 'border-purple-200',
@@ -208,8 +208,8 @@ const JOURNEY_OPTIONS: JourneyCardConfig[] = [
     icon: '🤰',
     badge: 'Prenatal Vitality',
     cuteTag: '🤰 Trimester Glow',
-    cuteBadgeText: '💛 Maternal Ojas',
-    image: 'https://images.unsplash.com/photo-1516585427167-9f4af9627e6c?auto=format&fit=crop&w=800&q=80',
+    cuteBadgeText: '💛 Prenatal Vitality',
+    image: '/images/womens/pregnancy_care.jpg',
     colorScheme: {
       bg: 'bg-amber-50/70',
       border: 'border-amber-200',
@@ -237,7 +237,7 @@ const JOURNEY_OPTIONS: JourneyCardConfig[] = [
     badge: 'Sacred 40-Day Healing',
     cuteTag: '🤱 Sacred 40 Days',
     cuteBadgeText: '🌿 Tender Recovery',
-    image: 'https://images.unsplash.com/photo-1555252333-9f8e92e65df9?auto=format&fit=crop&w=800&q=80',
+    image: '/images/womens/postpartum_recovery.jpg',
     colorScheme: {
       bg: 'bg-emerald-50/70',
       border: 'border-emerald-200',
@@ -264,8 +264,8 @@ const JOURNEY_OPTIONS: JourneyCardConfig[] = [
     icon: '🌿',
     badge: 'Graceful Transition',
     cuteTag: '🕊️ Graceful Vitality',
-    cuteBadgeText: '🪷 Cooling Balance',
-    image: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=800&q=80',
+    cuteBadgeText: '🪷 Pause & Flourish',
+    image: '/images/womens/menopause_wellness.jpg',
     colorScheme: {
       bg: 'bg-teal-50/70',
       border: 'border-teal-200',
@@ -801,15 +801,15 @@ export const WomensHealthPage: React.FC = () => {
                 >
                   <div>
                     {/* Cute Condition Photo/Artwork Banner */}
-                    <div className="relative h-52 w-full overflow-hidden rounded-t-3xl bg-ivory-dark">
+                    <div className="relative h-56 w-full overflow-hidden rounded-t-3xl bg-rose-50/20 flex items-center justify-center">
                       <img
                         src={journey.image}
                         alt={journey.title}
-                        className="w-full h-full object-cover object-center transform transition-transform duration-700 ease-out group-hover:scale-110"
+                        className="w-full h-full object-cover object-center transform transition-transform duration-700 ease-out group-hover:scale-108"
                         loading="lazy"
                       />
                       {/* Gentle protective gradient */}
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent pointer-events-none" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-black/10 to-transparent pointer-events-none" />
 
                       {/* Top Floating Badge Pills */}
                       <div className="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between z-10">
@@ -893,24 +893,35 @@ export const WomensHealthPage: React.FC = () => {
         <div className="space-y-6 animate-in fade-in duration-300">
           {/* 1. PERSONALIZED DASHBOARD HEADER */}
           <div className="bg-white p-6 md:p-8 rounded-3xl border border-ivory-dark shadow-ayur flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-            <div className="space-y-2 max-w-2xl">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className={`inline-flex items-center space-x-1.5 px-3 py-1 rounded-full text-xs font-bold border ${activeJourneyConfig.colorScheme.bg} ${activeJourneyConfig.colorScheme.accent} ${activeJourneyConfig.colorScheme.border}`}>
-                  <span>{activeJourneyConfig.icon}</span>
-                  <span>Active Journey: {activeJourneyConfig.title}</span>
-                </span>
-                <span className="text-[11px] bg-ivory text-charcoal-muted px-2.5 py-0.5 rounded-full border border-ivory-dark">
-                  {activeJourneyConfig.subtitle}
-                </span>
+            <div className="flex items-center space-x-5">
+              {/* Active Condition Image Banner */}
+              <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden border-2 border-ivory-dark shadow-sm flex-shrink-0 relative group bg-rose-50/30">
+                <img
+                  src={activeJourneyConfig.image}
+                  alt={activeJourneyConfig.title}
+                  className="w-full h-full object-cover object-center group-hover:scale-110 transition-transform duration-500"
+                />
               </div>
 
-              <h1 className="text-2xl md:text-3xl font-serif font-bold text-forest tracking-tight">
-                {activeJourneyConfig.title} Dashboard
-              </h1>
+              <div className="space-y-2 max-w-2xl">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className={`inline-flex items-center space-x-1.5 px-3 py-1 rounded-full text-xs font-bold border ${activeJourneyConfig.colorScheme.bg} ${activeJourneyConfig.colorScheme.accent} ${activeJourneyConfig.colorScheme.border}`}>
+                    <span>{activeJourneyConfig.icon}</span>
+                    <span>Active Journey: {activeJourneyConfig.title}</span>
+                  </span>
+                  <span className="text-[11px] bg-ivory text-charcoal-muted px-2.5 py-0.5 rounded-full border border-ivory-dark">
+                    {activeJourneyConfig.subtitle}
+                  </span>
+                </div>
 
-              <p className="text-xs md:text-sm text-charcoal-muted leading-relaxed">
-                {activeJourneyConfig.description}
-              </p>
+                <h1 className="text-2xl md:text-3xl font-serif font-bold text-forest tracking-tight">
+                  {activeJourneyConfig.title} Dashboard
+                </h1>
+
+                <p className="text-xs md:text-sm text-charcoal-muted leading-relaxed">
+                  {activeJourneyConfig.description}
+                </p>
+              </div>
             </div>
 
             {/* Action Buttons */}
@@ -1044,8 +1055,8 @@ export const WomensHealthPage: React.FC = () => {
               type="button"
               onClick={() => setActiveModuleTab('overview')}
               className={`px-4 py-2.5 rounded-2xl text-xs font-bold transition-all flex items-center space-x-2 ${activeModuleTab === 'overview'
-                  ? 'bg-forest text-white shadow-md'
-                  : 'bg-white text-charcoal border border-ivory-dark hover:bg-ivory'
+                ? 'bg-forest text-white shadow-md'
+                : 'bg-white text-charcoal border border-ivory-dark hover:bg-ivory'
                 }`}
             >
               <Activity className="w-4 h-4 text-gold" />
@@ -1056,8 +1067,8 @@ export const WomensHealthPage: React.FC = () => {
               type="button"
               onClick={() => setActiveModuleTab('nutrients')}
               className={`px-4 py-2.5 rounded-2xl text-xs font-bold transition-all flex items-center space-x-2 ${activeModuleTab === 'nutrients'
-                  ? 'bg-forest text-white shadow-md'
-                  : 'bg-white text-charcoal border border-ivory-dark hover:bg-ivory'
+                ? 'bg-forest text-white shadow-md'
+                : 'bg-white text-charcoal border border-ivory-dark hover:bg-ivory'
                 }`}
             >
               <Sparkles className="w-4 h-4 text-gold" />
@@ -1068,8 +1079,8 @@ export const WomensHealthPage: React.FC = () => {
               type="button"
               onClick={() => setActiveModuleTab('meals')}
               className={`px-4 py-2.5 rounded-2xl text-xs font-bold transition-all flex items-center space-x-2 ${activeModuleTab === 'meals'
-                  ? 'bg-forest text-white shadow-md'
-                  : 'bg-white text-charcoal border border-ivory-dark hover:bg-ivory'
+                ? 'bg-forest text-white shadow-md'
+                : 'bg-white text-charcoal border border-ivory-dark hover:bg-ivory'
                 }`}
             >
               <Utensils className="w-4 h-4 text-gold" />
@@ -1080,8 +1091,8 @@ export const WomensHealthPage: React.FC = () => {
               type="button"
               onClick={() => setActiveModuleTab('ayurveda')}
               className={`px-4 py-2.5 rounded-2xl text-xs font-bold transition-all flex items-center space-x-2 ${activeModuleTab === 'ayurveda'
-                  ? 'bg-forest text-white shadow-md'
-                  : 'bg-white text-charcoal border border-ivory-dark hover:bg-ivory'
+                ? 'bg-forest text-white shadow-md'
+                : 'bg-white text-charcoal border border-ivory-dark hover:bg-ivory'
                 }`}
             >
               <Leaf className="w-4 h-4 text-gold" />
@@ -1092,8 +1103,8 @@ export const WomensHealthPage: React.FC = () => {
               type="button"
               onClick={() => setActiveModuleTab('safety')}
               className={`px-4 py-2.5 rounded-2xl text-xs font-bold transition-all flex items-center space-x-2 ${activeModuleTab === 'safety'
-                  ? 'bg-forest text-white shadow-md'
-                  : 'bg-white text-charcoal border border-ivory-dark hover:bg-ivory'
+                ? 'bg-forest text-white shadow-md'
+                : 'bg-white text-charcoal border border-ivory-dark hover:bg-ivory'
                 }`}
             >
               <ShieldAlert className="w-4 h-4 text-gold" />
@@ -1285,10 +1296,10 @@ export const WomensHealthPage: React.FC = () => {
                               key={idx}
                               onClick={() => setSelectedCalendarDay(cd.dateStr)}
                               className={`h-10 rounded-xl text-xs font-bold flex flex-col items-center justify-center transition-all ${isSelected
-                                  ? 'bg-rose-700 text-white shadow-sm'
-                                  : hasLog
-                                    ? 'bg-rose-50 text-rose-900 border border-rose-200'
-                                    : 'hover:bg-ivory text-charcoal'
+                                ? 'bg-rose-700 text-white shadow-sm'
+                                : hasLog
+                                  ? 'bg-rose-50 text-rose-900 border border-rose-200'
+                                  : 'hover:bg-ivory text-charcoal'
                                 }`}
                             >
                               <span>{cd.dayNum}</span>
@@ -1462,8 +1473,8 @@ export const WomensHealthPage: React.FC = () => {
                               type="button"
                               onClick={() => setFormTrimester(t)}
                               className={`p-3.5 rounded-2xl border text-center transition-all ${formTrimester === t
-                                  ? 'border-pink-500 bg-pink-50 text-pink-900 font-bold ring-2 ring-pink-500/20 shadow-sm'
-                                  : 'border-ivory-dark bg-ivory text-charcoal hover:bg-white'
+                                ? 'border-pink-500 bg-pink-50 text-pink-900 font-bold ring-2 ring-pink-500/20 shadow-sm'
+                                : 'border-ivory-dark bg-ivory text-charcoal hover:bg-white'
                                 }`}
                             >
                               <span className="block text-sm">Trimester {t}</span>
@@ -1536,14 +1547,23 @@ export const WomensHealthPage: React.FC = () => {
                 {currentActiveJourney === 'POSTPARTUM' && (
                   <div className="space-y-6">
                     <div className="bg-white p-6 md:p-8 rounded-3xl border border-ivory-dark shadow-ayur space-y-6">
-                      <div className="border-b border-ivory-dark pb-4 space-y-1">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-800">
-                          Sutika Paricharya • Sacred 40-Day Restoration
-                        </span>
-                        <h2 className="text-xl font-serif font-bold text-forest">Postpartum Recovery & Lactation Support</h2>
-                        <p className="text-xs text-charcoal-muted leading-relaxed">
-                          Following childbirth, maternal Vata is severely elevated and bodily tissues (Dhatus) are depleted. Sutika Paricharya focuses on gentle digestive rekindling (Agni Deepana), tissue replenishment, and healthy lactation (Stanyajanana).
-                        </p>
+                      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-ivory-dark pb-4">
+                        <div className="space-y-1 max-w-2xl">
+                          <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-800">
+                            Sutika Paricharya • Sacred 40-Day Restoration
+                          </span>
+                          <h2 className="text-xl font-serif font-bold text-forest">Postpartum Recovery & Lactation Support</h2>
+                          <p className="text-xs text-charcoal-muted leading-relaxed">
+                            Following childbirth, maternal Vata is severely elevated and bodily tissues (Dhatus) are depleted. Sutika Paricharya focuses on gentle digestive rekindling (Agni Deepana), tissue replenishment, and healthy lactation (Stanyajanana).
+                          </p>
+                        </div>
+                        <div className="w-24 h-24 rounded-2xl overflow-hidden border-2 border-emerald-200 shadow-sm flex-shrink-0 bg-white">
+                          <img
+                            src="/images/womens/postpartum_calendar.jpg"
+                            alt="Postpartum Recovery Timeline"
+                            className="w-full h-full object-cover"
+                          />
+                        </div>
                       </div>
 
                       {/* 40-Day Protocol Guidance */}
@@ -2035,8 +2055,8 @@ export const WomensHealthPage: React.FC = () => {
                           }
                         }}
                         className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all ${isSelected
-                            ? 'bg-forest text-white'
-                            : 'bg-white text-charcoal hover:bg-sage-light'
+                          ? 'bg-forest text-white'
+                          : 'bg-white text-charcoal hover:bg-sage-light'
                           }`}
                       >
                         {sym}
