@@ -770,12 +770,12 @@ export const WomensHealthPage: React.FC = () => {
 
             <div className="inline-flex items-center space-x-2 bg-rose-50/90 text-rose-800 px-4 py-1.5 rounded-full text-xs font-semibold border border-rose-200 shadow-sm animate-pulse-subtle">
               <Heart className="w-3.5 h-3.5 text-rose-600 fill-rose-500/20" />
-              <span>Personalized Women's Health & Nutrition</span>
+              <span>Personalized Health & Nutrition</span>
               <Sparkles className="w-3.5 h-3.5 text-amber-500" />
             </div>
 
             <h1 className="text-3xl md:text-5xl font-serif font-bold text-forest tracking-tight">
-              Your Women's Wellness Journey
+              Your Wellness Journey
             </h1>
 
             {profileData?.stage && profileData.stage !== 'NONE' && (
