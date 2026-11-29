@@ -6,7 +6,6 @@ import {
   HeartHandshake,
   ShieldAlert,
   BookOpen,
-  DollarSign,
   SunMoon,
   BarChart3,
   Bell,
@@ -45,7 +44,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
       items: [
         { id: 'viruddha', label: 'Food Compatibility Checker', icon: ShieldAlert },
         { id: 'dataset', label: 'Nutrition Dataset Explorer', icon: Database },
-        { id: 'budget', label: 'Budget Diet Planner', icon: DollarSign },
         { id: 'recipes', label: 'Ayurvedic Recipe Hub', icon: BookOpen },
       ]
     },
@@ -125,14 +123,31 @@ export const Sidebar: React.FC<SidebarProps> = ({
         ))}
       </div>
 
-      {/* Ritucharya Sidebar Footer Card */}
-      <div className="mt-4 p-3.5 rounded-2xl bg-sage-light/80 border border-sage/20 text-xs text-forest shadow-sm shrink-0">
-        <div className="flex items-center space-x-1.5 font-bold mb-1">
-          <span>🍂 Sharad Ritucharya</span>
+      {/* Bottom Wellness Motif & Weather Widget */}
+      <div className="mt-4 pt-3 border-t border-ivory-dark space-y-3 shrink-0">
+        
+        {/* Lotus Emblem & Tagline */}
+        <div className="flex flex-col items-center justify-center text-center space-y-1">
+          <div className="w-7 h-7 text-forest/70 opacity-80">
+            <svg viewBox="0 0 100 80" className="w-full h-full" fill="none" stroke="currentColor" strokeWidth="2.5">
+              <path d="M50 15 C45 35 30 50 20 55 C35 55 45 45 50 65 C55 45 65 55 80 55 C70 50 55 35 50 15 Z" />
+              <path d="M50 30 C40 45 25 55 10 58 C25 62 40 58 50 70 C60 58 75 62 90 58 C75 55 60 45 50 30 Z" />
+            </svg>
+          </div>
+          <span className="text-[11px] font-medium text-charcoal-muted tracking-wide">
+            Live Healthy <span className="text-forest">•</span> Live Happy
+          </span>
         </div>
-        <p className="text-[11px] text-charcoal-muted leading-snug">
-          Autumn season. Favor sweet, bitter, and astringent foods for Pitta pacification.
-        </p>
+
+        {/* Weather Widget Box */}
+        <div className="p-2.5 rounded-2xl bg-amber-50/70 border border-amber-200/60 flex items-center space-x-2 text-xs text-charcoal shadow-2xs">
+          <span className="text-amber-500 text-base">☀️</span>
+          <div className="flex flex-col leading-tight">
+            <span className="font-bold text-xs text-charcoal">30°C</span>
+            <span className="text-[10px] text-charcoal-muted font-medium">Sunny</span>
+          </div>
+        </div>
+
       </div>
     </div>
   );

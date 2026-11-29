@@ -557,13 +557,6 @@ export const PrakritiQuizPage: React.FC<PrakritiQuizPageProps> = ({ onComplete, 
                           />
                           <div className="flex-1">
                             <span>{opt.label}</span>
-                            {opt.dosha && opt.dosha !== 'NONE' && (
-                              <span className={`block text-[10px] uppercase font-bold mt-1 ${
-                                opt.dosha === 'VATA' ? 'text-sky-700' : opt.dosha === 'PITTA' ? 'text-amber-700' : 'text-emerald-700'
-                              }`}>
-                                ({opt.dosha})
-                              </span>
-                            )}
                           </div>
                         </label>
                       );
@@ -596,13 +589,6 @@ export const PrakritiQuizPage: React.FC<PrakritiQuizPageProps> = ({ onComplete, 
                           />
                           <div className="flex-1">
                             <span>{opt.label}</span>
-                            {opt.dosha && opt.dosha !== 'NONE' && (
-                              <span className={`block text-[10px] uppercase font-bold mt-1 ${
-                                opt.dosha === 'VATA' ? 'text-sky-700' : opt.dosha === 'PITTA' ? 'text-amber-700' : 'text-emerald-700'
-                              }`}>
-                                ({opt.dosha})
-                              </span>
-                            )}
                           </div>
                         </label>
                       );

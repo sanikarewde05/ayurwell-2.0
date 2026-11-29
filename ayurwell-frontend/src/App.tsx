@@ -21,7 +21,6 @@ import { PrakritiQuizPage } from './pages/PrakritiQuizPage';
 import { DiseaseDietPlannerPage } from './pages/DiseaseDietPlannerPage';
 import { WomensHealthPage } from './pages/WomensHealthPage';
 import { ViruddhaCheckerPage } from './pages/ViruddhaCheckerPage';
-import { BudgetPlannerPage } from './pages/BudgetPlannerPage';
 import { SeasonalRitucharyaPage } from './pages/SeasonalRitucharyaPage';
 import { RecipeExplorerPage } from './pages/RecipeExplorerPage';
 import { AnalyticsPage } from './pages/AnalyticsPage';
@@ -34,21 +33,9 @@ export function App() {
   const dispatch = useDispatch();
   const { isAuthenticated } = useSelector((state: RootState) => state.auth);
   
-  // Splash & Onboarding State
-  const [showSplash, setShowSplash] = useState<boolean>(true);
-
-  // Startup Flow: Splash -> Onboarding -> Login/Signup
-  // Ensure onboarding is always reachable and testable on app startup,
-  // never blocked by old localStorage/sessionStorage flags during development/testing.
-  const [showOnboarding, setShowOnboarding] = useState<boolean>(() => {
-    if (localStorage.getItem('ayurwell_jwt')) {
-      return false;
-    }
-    if (import.meta.env.DEV) {
-      return true;
-    }
-    return !localStorage.getItem('ayurwell_onboarded');
-  });
+  // Startup Flow: Bypass forced splash/onboarding on reload so Dashboard is immediately visible
+  const [showSplash, setShowSplash] = useState<boolean>(false);
+  const [showOnboarding, setShowOnboarding] = useState<boolean>(false);
 
   const handleOnboardingComplete = () => {
     localStorage.setItem('ayurwell_onboarded', 'true');
@@ -92,11 +79,10 @@ export function App() {
             })
             .catch(() => {});
         } else {
-          // New User Flow: clear any stale state and redirect directly to first-time questionnaire
+          // If not completed, keep state clear but remain on Dashboard to show null/pending state
           dispatch(clearDoshaState());
           dispatch(clearDietState());
           dispatch(clearAnalyticsState());
-          setActiveTab('dosha');
         }
       })
       .catch((err) => {
@@ -136,8 +122,6 @@ export function App() {
         return <AiAssistantPage />;
       case 'dataset':
         return <DatasetExplorerPage />;
-      case 'budget':
-        return <BudgetPlannerPage />;
       case 'seasonal':
         return <SeasonalRitucharyaPage />;
       case 'recipes':

@@ -7,7 +7,7 @@ spring:
   application:
     name: ayurwell-backend
   datasource:
-    url: ${SPRING_DATASOURCE_URL:jdbc:h2:file:./data/ayurwelldb;DB_CLOSE_DELAY=-1;AUTO_SERVER=TRUE}
+    url: ${SPRING_DATASOURCE_URL:jdbc:h2:file:./data/ayurwelldb;DB_CLOSE_DELAY=-1}
     username: ${SPRING_DATASOURCE_USERNAME:sa}
     password: ${SPRING_DATASOURCE_PASSWORD:}
     driver-class-name: ${SPRING_DATASOURCE_DRIVER:org.h2.Driver}

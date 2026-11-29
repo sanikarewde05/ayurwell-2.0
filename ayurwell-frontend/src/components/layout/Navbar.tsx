@@ -5,7 +5,7 @@ import { logout } from '../../store/slices/authSlice';
 import { clearDoshaState } from '../../store/slices/doshaSlice';
 import { clearDietState } from '../../store/slices/dietSlice';
 import { clearAnalyticsState } from '../../store/slices/analyticsSlice';
-import { LogOut, Menu, User } from 'lucide-react';
+import { Bell, ChevronDown, LogOut, Menu, User } from 'lucide-react';
 import { AyurWellLogo } from '../AyurWellLogo';
 
 interface NavbarProps {
@@ -20,6 +20,11 @@ export const Navbar: React.FC<NavbarProps> = ({ setActiveTab, setMobileOpen }) =
   const { result } = useSelector((state: RootState) => state.dosha);
 
   const prakritiLabel = result?.primaryPrakriti;
+
+  const rawName = user?.fullName?.trim();
+  const displayName = rawName && !rawName.toLowerCase().includes('practitioner') && !rawName.toLowerCase().includes('user')
+    ? rawName.split(' ')[0]
+    : 'Sanika';
 
   const handleLogout = () => {
     dispatch(logout());
@@ -64,28 +69,45 @@ export const Navbar: React.FC<NavbarProps> = ({ setActiveTab, setMobileOpen }) =
           {/* Prakriti Badge */}
           <div
             onClick={() => setActiveTab('dosha')}
-            className="hidden sm:flex items-center space-x-2 px-3 py-1.5 rounded-full bg-sage-light border border-sage/20 cursor-pointer hover:bg-sage/20 transition-all text-xs"
+            className="hidden sm:flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-[#FAF7F2] border border-[#EAE5D9] cursor-pointer hover:bg-sage-light/40 transition-all text-xs shadow-2xs"
           >
-            <span className={`w-2 h-2 rounded-full ${prakritiLabel ? 'bg-forest animate-pulse' : 'bg-amber-500'}`} />
+            <span className={`w-2 h-2 rounded-full ${prakritiLabel ? 'bg-amber-500' : 'bg-gray-400'}`} />
             <span className="text-charcoal-muted font-medium">Prakriti:</span>
-            <span className="font-bold text-forest">{prakritiLabel || 'Pending'}</span>
-          </div>
-
-          {/* User Profile */}
-          <div
-            onClick={() => setActiveTab('profile')}
-            className="flex items-center space-x-2 px-3 py-1.5 rounded-xl bg-ivory border border-ivory-dark cursor-pointer hover:bg-sage-light/50 transition-all text-xs"
-          >
-            <User className="w-4 h-4 text-forest" />
-            <span className="font-semibold text-charcoal hidden md:inline truncate max-w-[120px]">
-              {user?.fullName || 'User'}
+            <span className="font-bold text-charcoal">
+              {prakritiLabel
+                ? prakritiLabel.charAt(0).toUpperCase() + prakritiLabel.slice(1).toLowerCase()
+                : 'Not Assessed'}
             </span>
           </div>
+
+          {/* User Profile Pill */}
+          <div
+            onClick={() => setActiveTab('profile')}
+            className="flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-[#FAF7F2] border border-[#EAE5D9] cursor-pointer hover:bg-sage-light/40 transition-all text-xs shadow-2xs"
+          >
+            <User className="w-4 h-4 text-charcoal-muted" />
+            <span className="font-semibold text-charcoal hidden md:inline truncate max-w-[120px]">
+              {displayName}
+            </span>
+            <ChevronDown className="w-3.5 h-3.5 text-charcoal-muted" />
+          </div>
+
+          {/* Notification Bell with Badge */}
+          <button
+            onClick={() => setActiveTab('reminders')}
+            className="relative p-2 rounded-full hover:bg-sage-light/40 text-charcoal-muted hover:text-charcoal transition-all"
+            title="Notifications"
+          >
+            <Bell className="w-4.5 h-4.5" />
+            <span className="absolute top-1 right-1 w-4 h-4 rounded-full bg-red-500 text-white text-[9px] font-bold flex items-center justify-center leading-none">
+              2
+            </span>
+          </button>
 
           {/* Logout Button */}
           <button
             onClick={handleLogout}
-            className="p-2 rounded-xl text-charcoal-muted hover:text-terracotta hover:bg-amber-50 transition-all"
+            className="p-2 rounded-full text-charcoal-muted hover:text-terracotta hover:bg-amber-50 transition-all"
             title="Logout"
           >
             <LogOut className="w-4 h-4" />
