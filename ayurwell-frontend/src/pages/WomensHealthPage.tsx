@@ -36,6 +36,7 @@ import {
   Apple,
   TrendingUp,
   ArrowRight,
+  ArrowLeft,
   RotateCcw,
   Utensils,
   Activity,
@@ -891,6 +892,18 @@ export const WomensHealthPage: React.FC = () => {
       {/* ========================================================================= */}
       {!shouldShowSelectionScreen && (
         <div className="space-y-6 animate-in fade-in duration-300">
+          {/* Prominent Back Button to Health Journeys / Condition Options */}
+          <div className="flex items-center justify-between">
+            <button
+              type="button"
+              onClick={() => setIsChangingJourney(true)}
+              className="inline-flex items-center space-x-2 px-4 py-2 rounded-2xl bg-white border border-ivory-dark hover:border-forest text-forest hover:bg-forest hover:text-white font-bold text-xs shadow-sm transition-all duration-200 group cursor-pointer"
+            >
+              <ArrowLeft className="w-4 h-4 text-forest group-hover:text-white group-hover:-translate-x-1 transition-all" />
+              <span>← Back to Health Journeys</span>
+            </button>
+          </div>
+
           {/* 1. PERSONALIZED DASHBOARD HEADER */}
           <div className="bg-white p-6 md:p-8 rounded-3xl border border-ivory-dark shadow-ayur flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
             <div className="flex items-center space-x-5">
@@ -903,24 +916,10 @@ export const WomensHealthPage: React.FC = () => {
                 />
               </div>
 
-              <div className="space-y-2 max-w-2xl">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className={`inline-flex items-center space-x-1.5 px-3 py-1 rounded-full text-xs font-bold border ${activeJourneyConfig.colorScheme.bg} ${activeJourneyConfig.colorScheme.accent} ${activeJourneyConfig.colorScheme.border}`}>
-                    <span>{activeJourneyConfig.icon}</span>
-                    <span>Active Journey: {activeJourneyConfig.title}</span>
-                  </span>
-                  <span className="text-[11px] bg-ivory text-charcoal-muted px-2.5 py-0.5 rounded-full border border-ivory-dark">
-                    {activeJourneyConfig.subtitle}
-                  </span>
-                </div>
-
+              <div>
                 <h1 className="text-2xl md:text-3xl font-serif font-bold text-forest tracking-tight">
                   {activeJourneyConfig.title} Dashboard
                 </h1>
-
-                <p className="text-xs md:text-sm text-charcoal-muted leading-relaxed">
-                  {activeJourneyConfig.description}
-                </p>
               </div>
             </div>
 
@@ -928,20 +927,20 @@ export const WomensHealthPage: React.FC = () => {
             <div className="flex flex-wrap items-center gap-2.5">
               <button
                 type="button"
+                onClick={() => setIsChangingJourney(true)}
+                className="px-4 py-2.5 rounded-xl border border-rose-300 bg-rose-50/70 text-rose-900 text-xs font-bold hover:bg-rose-100 transition-all flex items-center space-x-1.5 shadow-sm"
+              >
+                <ArrowLeft className="w-3.5 h-3.5 text-rose-700" />
+                <span>Health Journeys</span>
+              </button>
+
+              <button
+                type="button"
                 onClick={() => setShowAiModal(true)}
                 className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-forest to-forest-light text-white text-xs font-bold hover:brightness-110 transition-all flex items-center space-x-1.5 shadow-sm border border-gold/40"
               >
                 <Bot className="w-3.5 h-3.5 text-gold" />
                 <span>AI Health Assistant</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setShowChangeConfirm(true)}
-                className="px-4 py-2.5 rounded-xl border border-rose-300 bg-rose-50/70 text-rose-900 text-xs font-bold hover:bg-rose-100 transition-all flex items-center space-x-1.5 shadow-sm"
-              >
-                <RotateCcw className="w-3.5 h-3.5 text-rose-700" />
-                <span>Change Health Journey</span>
               </button>
 
               <button
@@ -959,9 +958,9 @@ export const WomensHealthPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setShowSetupModal(true)}
-                className="px-4 py-2.5 rounded-xl border border-ivory-dark bg-ivory text-charcoal text-xs font-bold hover:bg-white transition-all flex items-center space-x-1.5"
+                className="px-4 py-2.5 rounded-xl border border-ivory-dark bg-white hover:bg-ivory text-charcoal text-xs font-bold transition-all flex items-center space-x-1.5 shadow-sm"
               >
-                <Sparkles className="w-3.5 h-3.5 text-forest" />
+                <Sparkles className="w-3.5 h-3.5 text-gold" />
                 <span>Personalize Journey</span>
               </button>
 
@@ -1135,11 +1134,7 @@ export const WomensHealthPage: React.FC = () => {
                     <div className="bg-white p-6 md:p-8 rounded-3xl border border-ivory-dark shadow-ayur space-y-6">
                       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-ivory-dark pb-4">
                         <div>
-                          <span className="text-[10px] font-bold uppercase tracking-wider text-rose-700">Rajaswala Care</span>
                           <h2 className="text-xl font-serif font-bold text-forest">Menstrual Cycle Tracking</h2>
-                          <p className="text-xs text-charcoal-muted mt-0.5">
-                            Understand your cycle phase, hormone transitions, and Apana Vayu downward balance.
-                          </p>
                         </div>
 
                         <button
@@ -1190,19 +1185,6 @@ export const WomensHealthPage: React.FC = () => {
                             Duration: {profileData?.periodDurationDays || 5} days
                           </span>
                         </div>
-                      </div>
-
-                      {/* Ayurvedic Phase Insights */}
-                      <div className="p-4 rounded-2xl bg-sage-light/60 border border-sage/30 space-y-2">
-                        <div className="flex items-center space-x-2">
-                          <Leaf className="w-4 h-4 text-forest" />
-                          <h3 className="font-bold text-xs uppercase tracking-wider text-forest">
-                            Rajaswala Paricharya • Cycle Phase Recommendations
-                          </h3>
-                        </div>
-                        <p className="text-xs text-charcoal leading-relaxed">
-                          During the menstrual phase, Apana Vayu directs energy downwards. Favor warm, moist, unctuous foods like Yellow Moong Khichdi with A2 cow ghee, ginger-jaggery water, and soaked black raisins to restore blood tissue (Rakta Dhatu). Avoid strenuous workouts, cold beverages, and dry raw salads.
-                        </p>
                       </div>
 
                       {/* Symptom Tracking Cards */}
