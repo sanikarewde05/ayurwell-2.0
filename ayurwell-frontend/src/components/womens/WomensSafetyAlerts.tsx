@@ -201,57 +201,42 @@ export const WomensSafetyAlerts: React.FC<WomensSafetyAlertsProps> = ({
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs relative z-10">
           {/* Rule 1: Iron & Calcium */}
-          <div className="bg-white/95 p-4 rounded-2xl border-2 border-amber-200/90 shadow-2xs space-y-2.5 flex flex-col justify-between">
-            <div>
-              <div className="flex items-center justify-between mb-1.5">
-                <span className="font-bold text-forest text-sm font-serif">Iron & Calcium</span>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-50 text-rose-800 border border-rose-200">
-                  2-Hour Gap
-                </span>
-              </div>
-              <p className="text-charcoal leading-relaxed font-sans">
-                <strong>Never take iron and calcium together.</strong> Calcium, milk, tea, and coffee block iron absorption in the gut. Keep at least a <strong>2-hour gap</strong> between them.
-              </p>
+          <div className="bg-white/95 p-4 rounded-2xl border-2 border-amber-200/90 shadow-2xs space-y-2">
+            <div className="flex items-center justify-between mb-1">
+              <span className="font-bold text-forest text-sm font-serif">Iron & Calcium</span>
+              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-50 text-rose-800 border border-rose-200">
+                2-Hour Gap
+              </span>
             </div>
-            <div className="pt-2 border-t border-ivory-dark text-[11px] text-forest font-semibold bg-ivory/60 p-2 rounded-xl">
-              💡 Take iron with lemon water or amla (Vitamin C boosts absorption).
-            </div>
+            <p className="text-charcoal leading-relaxed font-sans">
+              <strong>Never take iron and calcium together.</strong> Calcium, milk, tea, and coffee block iron absorption in the gut. Keep at least a <strong>2-hour gap</strong> between them.
+            </p>
           </div>
 
           {/* Rule 2: Thyroid / Levothyroxine */}
-          <div className="bg-white/95 p-4 rounded-2xl border-2 border-amber-200/90 shadow-2xs space-y-2.5 flex flex-col justify-between">
-            <div>
-              <div className="flex items-center justify-between mb-1.5">
-                <span className="font-bold text-forest text-sm font-serif">Thyroid (Levothyroxine)</span>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300">
-                  4-Hour Window
-                </span>
-              </div>
-              <p className="text-charcoal leading-relaxed font-sans">
-                <strong>Take first thing in the morning</strong> on an empty stomach with plain water. Maintain a strict <strong>4-hour window</strong> before taking iron, calcium, or soy foods.
-              </p>
+          <div className="bg-white/95 p-4 rounded-2xl border-2 border-amber-200/90 shadow-2xs space-y-2">
+            <div className="flex items-center justify-between mb-1">
+              <span className="font-bold text-forest text-sm font-serif">Thyroid (Levothyroxine)</span>
+              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300">
+                4-Hour Window
+              </span>
             </div>
-            <div className="pt-2 border-t border-ivory-dark text-[11px] text-forest font-semibold bg-ivory/60 p-2 rounded-xl">
-              💡 Minerals bind to thyroid hormone and stop the medicine from working.
-            </div>
+            <p className="text-charcoal leading-relaxed font-sans">
+              <strong>Take first thing in the morning</strong> on an empty stomach with plain water. Maintain a strict <strong>4-hour window</strong> before taking iron, calcium, or soy foods.
+            </p>
           </div>
 
           {/* Rule 3: Vitamin A in Pregnancy */}
-          <div className="bg-white/95 p-4 rounded-2xl border-2 border-amber-200/90 shadow-2xs space-y-2.5 flex flex-col justify-between">
-            <div>
-              <div className="flex items-center justify-between mb-1.5">
-                <span className="font-bold text-forest text-sm font-serif">Vitamin A in Pregnancy</span>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
-                  Food Source Safe
-                </span>
-              </div>
-              <p className="text-charcoal leading-relaxed font-sans">
-                <strong>Avoid high-dose Retinol supplements</strong> during pregnancy. Natural beta-carotene from food (carrots, sweet potatoes, greens) is <strong>100% safe</strong>.
-              </p>
+          <div className="bg-white/95 p-4 rounded-2xl border-2 border-amber-200/90 shadow-2xs space-y-2">
+            <div className="flex items-center justify-between mb-1">
+              <span className="font-bold text-forest text-sm font-serif">Vitamin A in Pregnancy</span>
+              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
+                Food Source Safe
+              </span>
             </div>
-            <div className="pt-2 border-t border-ivory-dark text-[11px] text-forest font-semibold bg-ivory/60 p-2 rounded-xl">
-              💡 The body limits conversion naturally so baby remains protected.
-            </div>
+            <p className="text-charcoal leading-relaxed font-sans">
+              <strong>Avoid high-dose Retinol supplements</strong> during pregnancy. Natural beta-carotene from food (carrots, sweet potatoes, greens) is <strong>100% safe</strong>.
+            </p>
           </div>
         </div>
       </div>

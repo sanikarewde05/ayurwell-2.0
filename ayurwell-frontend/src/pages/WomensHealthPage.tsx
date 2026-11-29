@@ -295,7 +295,7 @@ export const WomensHealthPage: React.FC = () => {
   const { profileData, logs } = useSelector((state: RootState) => state.womensHealth);
 
   // Tab Navigation for Completed Modules
-  const [activeModuleTab, setActiveModuleTab] = useState<'overview' | 'nutrients' | 'meals' | 'ayurveda' | 'safety'>('overview');
+  const [activeModuleTab, setActiveModuleTab] = useState<'overview' | 'nutrients' | 'meals' | 'ayurveda'>('overview');
   const [showAiModal, setShowAiModal] = useState<boolean>(false);
 
   // Journey Selection State
@@ -1266,18 +1266,6 @@ export const WomensHealthPage: React.FC = () => {
               <Leaf className="w-4 h-4 text-gold" />
               <span>Ayurvedic & Seasonal Ahara</span>
             </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveModuleTab('safety')}
-              className={`px-4 py-2.5 rounded-2xl text-xs font-bold transition-all flex items-center space-x-2 ${activeModuleTab === 'safety'
-                ? 'bg-forest text-white shadow-md'
-                : 'bg-white text-charcoal border border-ivory-dark hover:bg-ivory'
-                }`}
-            >
-              <ShieldAlert className="w-4 h-4 text-gold" />
-              <span>Clinical Safety & Red Flags</span>
-            </button>
           </div>
 
           {/* TAB 1: OVERVIEW & TRACKING */}
@@ -1834,19 +1822,6 @@ export const WomensHealthPage: React.FC = () => {
                   currentStage={currentActiveJourney}
                   userPrakriti={userPrakriti}
                   onOpenQuiz={() => window.dispatchEvent(new CustomEvent('navigate-tab', { detail: 'prakriti' }))}
-                />
-              </div>
-            </ErrorBoundary>
-          )}
-
-          {/* TAB 5: CLINICAL SAFETY & RED-FLAGS */}
-          {activeModuleTab === 'safety' && (
-            <ErrorBoundary fallbackTitle="Clinical Safety & Red Flags">
-              <div className="space-y-6">
-                <WomensSafetyAlerts
-                  currentStage={currentActiveJourney}
-                  profileData={profileData}
-                  reportedSymptoms={profileData?.symptoms || []}
                 />
               </div>
             </ErrorBoundary>

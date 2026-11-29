@@ -1,7 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import {
   VERIFIED_NUTRIENTS,
-  SCIENTIFIC_REFERENCES,
 } from '../../data/womensHealthData';
 import type {
   EvidenceClassification,
@@ -11,10 +10,7 @@ import {
   Sparkles,
   ShieldCheck,
   Info,
-  ExternalLink,
   Calculator,
-  AlertTriangle,
-  BookOpen,
 } from 'lucide-react';
 
 interface WomensNutrientAnalyzerProps {
@@ -40,7 +36,6 @@ export const WomensNutrientAnalyzer: React.FC<WomensNutrientAnalyzerProps> = ({
   const activeNutrient = VERIFIED_NUTRIENTS[selectedNutrientId] || VERIFIED_NUTRIENTS.iron;
 
   const activeRda = activeNutrient?.recommendedIntakes?.[journeyKey] || activeNutrient?.recommendedIntakes?.MENSTRUATION || { targetAmount: '18-29 mg', basis: 'ICMR-NIN 2024', clinicalJustification: 'Maintenance' };
-  const activeReference = (activeNutrient?.scientificReferenceKey && SCIENTIFIC_REFERENCES[activeNutrient.scientificReferenceKey]) || SCIENTIFIC_REFERENCES.ICMR_NIN_2024;
 
   // Evidence badge color helper
   const getEvidenceBadgeClass = (evidence: EvidenceClassification) => {
@@ -91,9 +86,6 @@ export const WomensNutrientAnalyzer: React.FC<WomensNutrientAnalyzerProps> = ({
           <h2 className="text-xl md:text-2xl font-serif font-bold text-forest">
             Personalized Nutrient Analyzer
           </h2>
-          <p className="text-xs text-charcoal-muted mt-1 max-w-2xl leading-relaxed">
-            Evidence-based nutritional science tailored for your current health journey. Every nutrient is linked to verified Indian Food Composition Tables (IFCT 2017) and ICMR-NIN Recommended Dietary Allowances (RDA).
-          </p>
         </div>
 
         {/* Reference Citation Pill */}
@@ -144,9 +136,6 @@ export const WomensNutrientAnalyzer: React.FC<WomensNutrientAnalyzerProps> = ({
                 {activeNutrient.evidenceClassification}
               </span>
             </div>
-            <p className="text-xs text-charcoal leading-relaxed max-w-2xl">
-              {activeNutrient.functionInBody}
-            </p>
           </div>
 
           {/* RDA Target Badge */}
@@ -231,34 +220,6 @@ export const WomensNutrientAnalyzer: React.FC<WomensNutrientAnalyzerProps> = ({
           </div>
         </div>
 
-        {/* Absorption Catalyst & Dietary Gaps (Two Columns) */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {/* Absorption Catalyst */}
-          <div className="p-4 rounded-xl bg-amber-50/60 border border-amber-200/80 space-y-1.5">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-amber-900 flex items-center space-x-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-amber-600" />
-              <span>Bioavailability & Absorption Pairings</span>
-            </span>
-            <p className="text-xs text-amber-950 leading-relaxed">
-              {activeNutrient.absorptionPairing}
-            </p>
-          </div>
-
-          {/* Potential Dietary Gaps & Safety */}
-          <div className="p-4 rounded-xl bg-sky-50/60 border border-sky-200/80 space-y-1.5">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-sky-900 flex items-center space-x-1.5">
-              <AlertTriangle className="w-3.5 h-3.5 text-sky-600" />
-              <span>Common Dietary Gaps & Upper Limits</span>
-            </span>
-            <p className="text-xs text-sky-950 leading-relaxed">
-              {activeNutrient.potentialDietaryGaps}
-            </p>
-            <p className="text-[11px] text-sky-900/80 pt-1 font-medium border-t border-sky-100">
-              {activeNutrient.safetyAndUpperLimit}
-            </p>
-          </div>
-        </div>
-
         {/* Interactive Serving Calculator */}
         <div className="bg-white p-5 rounded-2xl border border-ivory-dark shadow-xs space-y-4">
           <div className="flex items-center space-x-2">
@@ -307,26 +268,6 @@ export const WomensNutrientAnalyzer: React.FC<WomensNutrientAnalyzerProps> = ({
           <span className="text-[10px] text-charcoal-muted italic block">
             *Calculation uses chemical values per 100g edible portion from Indian Food Composition Tables (IFCT 2017).
           </span>
-        </div>
-
-        {/* Scientific Citation Footer */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pt-2 text-[11px] text-charcoal-muted border-t border-ivory-dark">
-          <div className="flex items-center space-x-2">
-            <BookOpen className="w-3.5 h-3.5 text-sage" />
-            <span>
-              Reference: <strong className="text-forest">{activeReference.title}</strong> ({activeReference.publisher}, {activeReference.year})
-            </span>
-          </div>
-
-          <a
-            href={activeReference.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center space-x-1 text-forest hover:text-sage font-bold underline transition-colors"
-          >
-            <span>View Official Publication</span>
-            <ExternalLink className="w-3 h-3" />
-          </a>
         </div>
       </div>
     </div>
