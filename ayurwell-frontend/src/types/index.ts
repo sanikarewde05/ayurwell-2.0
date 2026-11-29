@@ -150,6 +150,12 @@ export interface WomensHealthPlan {
 export interface WomensHealthProfileData {
   id?: number;
   userId?: number;
+  age?: number | null;
+  heightCm?: number | null;
+  weightKg?: number | null;
+  activityLevel?: string | null;
+  prakriti?: string | null;
+  bmi?: number | null;
   stage: WomensHealthStage | null;
   pregnancyTrimester?: number | null;
   trimester?: number | null;

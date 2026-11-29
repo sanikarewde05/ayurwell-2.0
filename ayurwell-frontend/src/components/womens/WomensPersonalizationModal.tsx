@@ -56,6 +56,11 @@ export const WomensPersonalizationModal: React.FC<WomensPersonalizationModalProp
 
   // Form State initialized from initialProfile
   const [stage] = useState<WomensHealthStage>(currentStage);
+  const [age, setAge] = useState<number>((initialProfile as any)?.age || 26);
+  const [heightCm, setHeightCm] = useState<number>((initialProfile as any)?.heightCm || 162);
+  const [weightKg, setWeightKg] = useState<number>((initialProfile as any)?.weightKg || 56);
+  const [activityLevel, setActivityLevel] = useState<string>((initialProfile as any)?.activityLevel || 'Moderately Active');
+  const [prakriti, setPrakriti] = useState<string>((initialProfile as any)?.prakriti || 'PITTA-KAPHA');
   const [dietaryPreference, setDietaryPreference] = useState(
     initialProfile?.dietaryPreference || 'Vegetarian'
   );
@@ -66,7 +71,13 @@ export const WomensPersonalizationModal: React.FC<WomensPersonalizationModalProp
     initialProfile?.periodDurationDays || 5
   );
   const [lastPeriodDate, setLastPeriodDate] = useState(
-    initialProfile?.lastPeriodDate || ''
+    initialProfile?.lastPeriodDate || new Date(Date.now() - 7 * 86400000).toISOString().split('T')[0]
+  );
+  const [flowLevel, setFlowLevel] = useState<string>(
+    (initialProfile as any)?.flowLevel || 'Medium'
+  );
+  const [crampsSeverity, setCrampsSeverity] = useState<string>(
+    (initialProfile as any)?.crampsSeverity || 'Mild'
   );
   const [trimester, setTrimester] = useState(initialProfile?.trimester || 1);
   const [isBreastfeeding, setIsBreastfeeding] = useState(
@@ -97,6 +108,17 @@ export const WomensPersonalizationModal: React.FC<WomensPersonalizationModalProp
     initialProfile?.dailyIronTargetMg || 29.0
   );
 
+  // Live BMI calculation
+  const liveBmi = (weightKg / Math.pow(heightCm / 100, 2)).toFixed(1);
+  const liveBmiCat =
+    parseFloat(liveBmi) < 18.5
+      ? 'Underweight'
+      : parseFloat(liveBmi) <= 22.9
+      ? 'Normal (ICMR-NIN Asian Range)'
+      : parseFloat(liveBmi) <= 24.9
+      ? 'Overweight'
+      : 'Obese';
+
   // Allergies & Conditions multi-select
   const [selectedAllergies, setSelectedAllergies] = useState<string[]>(
     initialProfile?.allergies || []
@@ -120,8 +142,18 @@ export const WomensPersonalizationModal: React.FC<WomensPersonalizationModalProp
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
+    const parsedBmi = parseFloat(liveBmi) || 21.3;
+
     const payload: WomensHealthProfileRequest = {
       stage,
+      age,
+      heightCm,
+      weightKg,
+      activityLevel,
+      prakriti,
+      bmi: parsedBmi,
+      flowLevel: stage === 'MENSTRUATION' ? flowLevel : undefined,
+      crampsSeverity: stage === 'MENSTRUATION' ? crampsSeverity : undefined,
       cycleLengthDays: stage === 'MENSTRUATION' || stage === 'PCOS' ? cycleLengthDays : undefined,
       periodDurationDays: stage === 'MENSTRUATION' ? periodDurationDays : undefined,
       lastPeriodDate: stage === 'MENSTRUATION' ? lastPeriodDate : undefined,
@@ -172,6 +204,129 @@ export const WomensPersonalizationModal: React.FC<WomensPersonalizationModalProp
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-6">
+          
+          {/* USER BIOMETRIC & PHYSIOLOGY CONTEXT (ICMR-NIN 2024 REFERENCE) */}
+          <div className="bg-ivory/60 p-5 rounded-2xl border border-ivory-dark space-y-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center space-x-2 text-xs font-bold text-forest uppercase tracking-wider">
+                <Sparkles className="w-4 h-4 text-gold" />
+                <span>Biometric & Body Composition (ICMR-NIN 2024 Reference)</span>
+              </div>
+              <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${
+                liveBmiCat.includes('Normal') 
+                  ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                  : liveBmiCat.includes('Underweight')
+                  ? 'bg-amber-50 text-amber-800 border-amber-200'
+                  : 'bg-rose-50 text-rose-800 border-rose-200'
+              }`}>
+                BMI {liveBmi} • {liveBmiCat}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label className="block text-xs font-bold text-charcoal mb-1">
+                  Age (Years)
+                </label>
+                <input
+                  type="number"
+                  min="13"
+                  max="90"
+                  value={age}
+                  onChange={(e) => setAge(parseInt(e.target.value) || 26)}
+                  className="w-full px-3 py-2 rounded-xl border border-ivory-dark bg-white text-xs font-semibold focus:ring-1 focus:ring-forest"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-charcoal mb-1">
+                  Height (cm)
+                </label>
+                <input
+                  type="number"
+                  min="120"
+                  max="220"
+                  value={heightCm}
+                  onChange={(e) => setHeightCm(parseInt(e.target.value) || 162)}
+                  className="w-full px-3 py-2 rounded-xl border border-ivory-dark bg-white text-xs font-semibold focus:ring-1 focus:ring-forest"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-charcoal mb-1">
+                  Weight (kg)
+                </label>
+                <input
+                  type="number"
+                  min="30"
+                  max="180"
+                  step="0.5"
+                  value={weightKg}
+                  onChange={(e) => setWeightKg(parseFloat(e.target.value) || 56)}
+                  className="w-full px-3 py-2 rounded-xl border border-ivory-dark bg-white text-xs font-semibold focus:ring-1 focus:ring-forest"
+                />
+              </div>
+            </div>
+
+            {/* Activity Level Selector */}
+            <div>
+              <label className="block text-xs font-bold text-charcoal mb-1.5">
+                Physical Activity Level (PAL Factor)
+              </label>
+              <div className="grid grid-cols-3 gap-2">
+                {[
+                  { label: 'Sedentary', desc: 'Desk job, minimal exercise (1.2x)' },
+                  { label: 'Moderately Active', desc: 'Active commute, regular yoga (1.55x)' },
+                  { label: 'Heavy Work', desc: 'Athletic, high-energy labor (1.75x)' }
+                ].map((act) => (
+                  <button
+                    type="button"
+                    key={act.label}
+                    onClick={() => setActivityLevel(act.label)}
+                    className={`p-2 rounded-xl text-left border transition-all ${
+                      activityLevel === act.label
+                        ? 'bg-forest text-white border-forest shadow-sm'
+                        : 'bg-white text-charcoal border-ivory-dark hover:border-forest/40'
+                    }`}
+                  >
+                    <div className="text-xs font-bold">{act.label}</div>
+                    <div className={`text-[10px] ${activityLevel === act.label ? 'text-white/80' : 'text-charcoal/60'}`}>{act.desc}</div>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Prakriti Constitution */}
+            <div>
+              <label className="block text-xs font-bold text-charcoal mb-1.5">
+                Ayurvedic Prakriti Constitution
+              </label>
+              <div className="flex flex-wrap gap-1.5">
+                {[
+                  'VATA',
+                  'PITTA',
+                  'KAPHA',
+                  'VATA-PITTA',
+                  'PITTA-KAPHA',
+                  'VATA-KAPHA',
+                  'TRIDOSHA'
+                ].map((dosha) => (
+                  <button
+                    type="button"
+                    key={dosha}
+                    onClick={() => setPrakriti(dosha)}
+                    className={`text-xs px-3 py-1.5 rounded-xl font-bold border transition-all ${
+                      prakriti.toUpperCase() === dosha
+                        ? 'bg-forest text-white border-forest shadow-2xs'
+                        : 'bg-white text-charcoal/80 border-ivory-dark hover:border-forest/40'
+                    }`}
+                  >
+                    {dosha}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
           
           {/* DIETARY PREFERENCE SELECTOR */}
           <div>
@@ -245,6 +400,52 @@ export const WomensPersonalizationModal: React.FC<WomensPersonalizationModalProp
                     onChange={(e) => setLastPeriodDate(e.target.value)}
                     className="w-full px-3 py-2 rounded-xl border border-ivory-dark bg-white text-xs font-semibold"
                   />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                  <div>
+                    <label className="block text-xs font-bold text-charcoal mb-1.5">
+                      Menstrual Flow Level
+                    </label>
+                    <div className="grid grid-cols-3 gap-1.5">
+                      {['Light', 'Medium', 'Heavy'].map((fl) => (
+                        <button
+                          type="button"
+                          key={fl}
+                          onClick={() => setFlowLevel(fl)}
+                          className={`py-1.5 px-2 rounded-xl text-xs font-bold border transition-all text-center ${
+                            flowLevel === fl
+                              ? 'bg-rose-700 text-white border-rose-700 shadow-2xs'
+                              : 'bg-white text-charcoal border-ivory-dark hover:border-rose-300'
+                          }`}
+                        >
+                          {fl}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-charcoal mb-1.5">
+                      Cramps / Dysmenorrhea
+                    </label>
+                    <div className="grid grid-cols-4 gap-1">
+                      {['None', 'Mild', 'Moderate', 'Severe'].map((cr) => (
+                        <button
+                          type="button"
+                          key={cr}
+                          onClick={() => setCrampsSeverity(cr)}
+                          className={`py-1.5 px-1.5 rounded-xl text-[11px] font-bold border transition-all text-center ${
+                            crampsSeverity === cr
+                              ? 'bg-amber-700 text-white border-amber-700 shadow-2xs'
+                              : 'bg-white text-charcoal border-ivory-dark hover:border-amber-300'
+                          }`}
+                        >
+                          {cr}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
                 </div>
               </div>
             )}
