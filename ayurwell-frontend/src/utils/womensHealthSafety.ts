@@ -134,25 +134,38 @@ export const PREGNANCY_STRICT_RESTRICTIONS: PregnancyRestrictionItem[] = [
 ];
 
 // 3. Centralized Validation Function
-export function validateWomensHealthSafety(params: {
-  journey: string;
-  declaredAllergies?: string[];
-  diagnosedConditions?: string[];
-  userSymptoms?: string[];
-  pregnancyTrimester?: number;
-  isBreastfeeding?: boolean;
-}): SafetyValidationResult {
+export function validateWomensHealthSafety(
+  paramsOrProfile?: any,
+  stage?: string,
+  _ignoredFoods?: any[],
+  symptoms?: string[]
+): SafetyValidationResult {
   const alerts: SafetyAlertItem[] = [];
   const filteredFoodsToAvoid: string[] = [];
   const safeAlternatives: string[] = [];
-  const {
-    journey,
-    declaredAllergies = [],
-    diagnosedConditions = [],
-    userSymptoms = [],
-    pregnancyTrimester: _pregnancyTrimester,
-    isBreastfeeding,
-  } = params;
+
+  let journey = 'MENSTRUATION';
+  let declaredAllergies: string[] = [];
+  let diagnosedConditions: string[] = [];
+  let userSymptoms: string[] = [];
+  let pregnancyTrimester: number | undefined;
+  let isBreastfeeding: boolean | undefined;
+
+  if (paramsOrProfile && typeof paramsOrProfile === 'object' && 'journey' in paramsOrProfile) {
+    journey = paramsOrProfile.journey || 'MENSTRUATION';
+    declaredAllergies = paramsOrProfile.declaredAllergies || [];
+    diagnosedConditions = paramsOrProfile.diagnosedConditions || [];
+    userSymptoms = paramsOrProfile.userSymptoms || [];
+    pregnancyTrimester = paramsOrProfile.pregnancyTrimester;
+    isBreastfeeding = paramsOrProfile.isBreastfeeding;
+  } else {
+    journey = stage || paramsOrProfile?.stage || 'MENSTRUATION';
+    declaredAllergies = paramsOrProfile?.allergies || [];
+    diagnosedConditions = paramsOrProfile?.medicalConditions || [];
+    userSymptoms = symptoms || paramsOrProfile?.symptoms || [];
+    pregnancyTrimester = paramsOrProfile?.trimester || paramsOrProfile?.pregnancyTrimester;
+    isBreastfeeding = paramsOrProfile?.isBreastfeeding;
+  }
 
   // A. Check Medical Escalation Symptoms
   MEDICAL_ESCALATION_RULES.forEach((rule) => {
@@ -207,6 +220,24 @@ export function validateWomensHealthSafety(params: {
       evidenceClassification: 'Official nutrition guidance',
       lastReviewedDate: '2024-03-01',
     });
+
+    if (pregnancyTrimester) {
+      alerts.push({
+        id: `preg_trimester_${pregnancyTrimester}_notice`,
+        severity: 'CLINICAL_NOTICE',
+        category: 'PREGNANCY_SAFETY',
+        title: `Trimester ${pregnancyTrimester} Nutritional Focus`,
+        message: pregnancyTrimester === 1
+          ? 'First trimester focus: Folate, gentle hydration, small frequent light meals to manage morning sickness and organogenesis.'
+          : pregnancyTrimester === 2
+          ? 'Second trimester focus: Calcium (1000 mg/day), iron bioavailability, steady protein accretion, and fetal skeletal growth.'
+          : 'Third trimester focus: Dense micronutrients, optimal hydration, digestive comfort, and maternal energy reserves.',
+        actionRequired: 'Ensure regular antenatal checkups and maternal ultrasound scans as advised by your doctor.',
+        supportingSource: 'ICMR-NIN 2024 / WHO Antenatal Guidelines',
+        evidenceClassification: 'Official nutrition guidance',
+        lastReviewedDate: '2024-05-07',
+      });
+    }
   }
 
   // C. Postpartum Safety Engine
