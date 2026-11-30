@@ -14,17 +14,45 @@ interface NavbarProps {
   setMobileOpen?: (open: boolean) => void;
 }
 
-export const Navbar: React.FC<NavbarProps> = ({ setActiveTab, setMobileOpen }) => {
+export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab, setMobileOpen }) => {
   const dispatch = useDispatch();
-  const { user } = useSelector((state: RootState) => state.auth);
+  const { user, profile } = useSelector((state: RootState) => state.auth);
   const { result } = useSelector((state: RootState) => state.dosha);
 
   const prakritiLabel = result?.primaryPrakriti;
 
-  const rawName = user?.fullName?.trim();
-  const displayName = rawName && !rawName.toLowerCase().includes('practitioner') && !rawName.toLowerCase().includes('user')
-    ? rawName.split(' ')[0]
-    : 'Sanika';
+  // Dynamic user name strictly derived from user information
+  const displayName = React.useMemo(() => {
+    const rawFullName = user?.fullName?.trim() || profile?.fullName?.trim();
+    if (rawFullName && rawFullName.toLowerCase() !== 'user' && rawFullName.toLowerCase() !== 'null') {
+      const first = rawFullName.split(' ')[0].trim();
+      if (first) return first.charAt(0).toUpperCase() + first.slice(1);
+    }
+
+    try {
+      const savedUser = localStorage.getItem('ayurwell_user');
+      if (savedUser) {
+        const parsed = JSON.parse(savedUser);
+        const savedName = parsed?.fullName?.trim() || parsed?.name?.trim();
+        if (savedName && savedName.toLowerCase() !== 'user' && savedName.toLowerCase() !== 'null') {
+          const first = savedName.split(' ')[0].trim();
+          if (first) return first.charAt(0).toUpperCase() + first.slice(1);
+        }
+      }
+    } catch {
+      // ignore
+    }
+
+    const email = user?.email || profile?.email;
+    if (email && email.includes('@')) {
+      const prefix = email.split('@')[0].replace(/[._0-9]/g, ' ').trim().split(' ')[0];
+      if (prefix && prefix.toLowerCase() !== 'user') {
+        return prefix.charAt(0).toUpperCase() + prefix.slice(1);
+      }
+    }
+
+    return 'Profile';
+  }, [user, profile]);
 
   const handleLogout = () => {
     dispatch(logout());
@@ -66,6 +94,18 @@ export const Navbar: React.FC<NavbarProps> = ({ setActiveTab, setMobileOpen }) =
         {/* Right Badges & Profile Dropdown */}
         <div className="flex items-center space-x-3">
           
+          {/* About Us Nav Button in Top Navbar */}
+          <button
+            onClick={() => setActiveTab('about')}
+            className={`hidden sm:inline-flex items-center space-x-1.5 px-3.5 py-1.5 rounded-full border text-xs font-semibold transition-all cursor-pointer shadow-2xs ${
+              activeTab === 'about'
+                ? 'bg-forest text-white border-forest'
+                : 'bg-[#FAF7F2] text-charcoal border-[#EAE5D9] hover:bg-sage-light/40'
+            }`}
+          >
+            <span>About Us</span>
+          </button>
+
           {/* Prakriti Badge */}
           <div
             onClick={() => setActiveTab('dosha')}
