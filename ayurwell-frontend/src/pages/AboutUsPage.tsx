@@ -4,12 +4,7 @@ import {
   ArrowRight,
   Target,
   Heart,
-  Sprout,
-  ShieldCheck,
-  Utensils,
-  Sun,
-  Sparkles,
-  Quote
+  Sprout
 } from 'lucide-react';
 
 interface AboutUsPageProps {
@@ -44,7 +39,7 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = ({ setActiveTab }) => {
         <div className="absolute inset-0 bg-[linear-gradient(65deg,transparent_20%,rgba(255,255,255,0.25)_48%,rgba(255,252,235,0.4)_50%,rgba(255,255,255,0.25)_52%,transparent_75%)] pointer-events-none" />
       </div>
 
-      <div className="max-w-7xl mx-auto space-y-10 sm:space-y-12 animate-fade-in pb-16">
+      <div className="max-w-7xl mx-auto space-y-10 sm:space-y-12 animate-fade-in pb-20">
         
         {/* 1. BREADCRUMB */}
         <div className="flex items-center space-x-2 text-xs sm:text-sm text-[#3E4F46]">
@@ -82,7 +77,7 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = ({ setActiveTab }) => {
 
           </div>
 
-          {/* Right Artwork with Golden Lotus Arch & Feathered Lighting (Prominent & Larger) */}
+          {/* Right Artwork with Golden Lotus Arch & Feathered Lighting */}
           <div className="w-full lg:flex-1 flex justify-center lg:justify-end z-10">
             <div className="relative w-full max-w-lg sm:max-w-xl lg:max-w-2xl flex items-center justify-center">
               {/* Soft Ambient Radial Sunbeam Glow */}
@@ -154,97 +149,6 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = ({ setActiveTab }) => {
             Why AyurWell?
           </h3>
           <div className="h-[1px] bg-gradient-to-l from-transparent via-[#DFB45E]/70 to-[#DFB45E]/70 flex-1" />
-        </div>
-
-        {/* 5. FOUR AYURVEDIC PILLARS - ELEGANT EXECUTIVE CARDS */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6 pt-1">
-          
-          {/* Pillar 1 */}
-          <div className="bg-white/90 backdrop-blur-md border border-[#E8D9B6] hover:border-[#DFB45E] rounded-2xl p-5 sm:p-6 space-y-3 hover:shadow-[0_8px_24px_rgba(180,130,50,0.1)] hover:-translate-y-1 transition-all duration-300 group">
-            <div className="w-11 h-11 rounded-xl bg-[#E2EDE2] flex items-center justify-center text-[#143D32] group-hover:scale-105 transition-transform shadow-2xs border border-[#CDE1CB]">
-              <Sparkles className="w-5 h-5 text-[#143D32]" />
-            </div>
-            <div className="space-y-1">
-              <h4 className="font-serif font-bold text-base text-[#143D32]">Dosha Personalization</h4>
-              <div className="text-[11px] font-semibold text-[#B38328] tracking-wider uppercase">Vata • Pitta • Kapha</div>
-            </div>
-            <p className="text-xs text-[#526358] leading-relaxed">
-              Nutritional and lifestyle recommendations uniquely tailored to your inborn Prakriti constitution and dynamic daily Vikriti balance.
-            </p>
-          </div>
-
-          {/* Pillar 2 */}
-          <div className="bg-white/90 backdrop-blur-md border border-[#E8D9B6] hover:border-[#DFB45E] rounded-2xl p-5 sm:p-6 space-y-3 hover:shadow-[0_8px_24px_rgba(180,130,50,0.1)] hover:-translate-y-1 transition-all duration-300 group">
-            <div className="w-11 h-11 rounded-xl bg-[#E2EDE2] flex items-center justify-center text-[#143D32] group-hover:scale-105 transition-transform shadow-2xs border border-[#CDE1CB]">
-              <Utensils className="w-5 h-5 text-[#143D32]" />
-            </div>
-            <div className="space-y-1">
-              <h4 className="font-serif font-bold text-base text-[#143D32]">Pathya-Apathya Guidance</h4>
-              <div className="text-[11px] font-semibold text-[#B38328] tracking-wider uppercase">Nourishment as Medicine</div>
-            </div>
-            <p className="text-xs text-[#526358] leading-relaxed">
-              Harmonizing classical Ayurvedic dietary wisdom from the Charaka Samhita with modern clinical macro and micronutrient benchmarks.
-            </p>
-          </div>
-
-          {/* Pillar 3 */}
-          <div className="bg-white/90 backdrop-blur-md border border-[#E8D9B6] hover:border-[#DFB45E] rounded-2xl p-5 sm:p-6 space-y-3 hover:shadow-[0_8px_24px_rgba(180,130,50,0.1)] hover:-translate-y-1 transition-all duration-300 group">
-            <div className="w-11 h-11 rounded-xl bg-[#E2EDE2] flex items-center justify-center text-[#143D32] group-hover:scale-105 transition-transform shadow-2xs border border-[#CDE1CB]">
-              <ShieldCheck className="w-5 h-5 text-[#143D32]" />
-            </div>
-            <div className="space-y-1">
-              <h4 className="font-serif font-bold text-base text-[#143D32]">Smart Food Incompatibility</h4>
-              <div className="text-[11px] font-semibold text-[#B38328] tracking-wider uppercase">Viruddha Ahara Engine</div>
-            </div>
-            <p className="text-xs text-[#526358] leading-relaxed">
-              Instant algorithmic safety checks that prevent toxic food pairings, such as milk with sour citrus, heated honey, or fish with dairy.
-            </p>
-          </div>
-
-          {/* Pillar 4 */}
-          <div className="bg-white/90 backdrop-blur-md border border-[#E8D9B6] hover:border-[#DFB45E] rounded-2xl p-5 sm:p-6 space-y-3 hover:shadow-[0_8px_24px_rgba(180,130,50,0.1)] hover:-translate-y-1 transition-all duration-300 group">
-            <div className="w-11 h-11 rounded-xl bg-[#E2EDE2] flex items-center justify-center text-[#143D32] group-hover:scale-105 transition-transform shadow-2xs border border-[#CDE1CB]">
-              <Sun className="w-5 h-5 text-[#143D32]" />
-            </div>
-            <div className="space-y-1">
-              <h4 className="font-serif font-bold text-base text-[#143D32]">Circadian Rhythms</h4>
-              <div className="text-[11px] font-semibold text-[#B38328] tracking-wider uppercase">Dinacharya & Ritucharya</div>
-            </div>
-            <p className="text-xs text-[#526358] leading-relaxed">
-              Aligning your waking, peak digestive fire (Agni), and restorative sleep cycles with the sun and biological circadian rhythms.
-            </p>
-          </div>
-
-        </div>
-
-        {/* 6. AUTHENTIC VEDIC WISDOM BANNER */}
-        <div className="relative rounded-2xl sm:rounded-3xl bg-gradient-to-r from-[#143D32] via-[#18483B] to-[#143D32] p-6 sm:p-8 text-white shadow-lg shadow-amber-950/20 border border-[#DFB45E]/30 overflow-hidden">
-          {/* Subtle decorative background watermarks */}
-          <div className="absolute top-0 right-0 transform translate-x-10 -translate-y-10 w-48 h-48 bg-[#DFB45E]/15 rounded-full blur-2xl pointer-events-none" />
-          <div className="absolute bottom-0 left-0 transform -translate-x-10 translate-y-10 w-48 h-48 bg-[#DFB45E]/15 rounded-full blur-2xl pointer-events-none" />
-
-          <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-6">
-            <div className="flex items-start space-x-4 max-w-2xl">
-              <Quote className="w-8 h-8 text-[#DFB45E] shrink-0 mt-1 opacity-85" />
-              <div className="space-y-1.5">
-                <p className="font-serif italic text-sm sm:text-base md:text-lg text-[#F2F6F0] leading-relaxed">
-                  "Hitāhitam sukham duhkham āyus tasya hitāhitam / Mānam ca tacca yatroktam āyurvedah sa ucyate."
-                </p>
-                <p className="text-xs text-[#C5DCBF] font-sans">
-                  — <span className="font-medium text-[#DFB45E]">Charaka Samhita</span>, Sutrasthana 1.41 (The Science of Wholesome Living)
-                </p>
-              </div>
-            </div>
-
-            <div className="shrink-0 w-full md:w-auto text-center md:text-right">
-              <button
-                onClick={() => setActiveTab?.('recipes')}
-                className="px-5 py-2.5 rounded-full border border-[#DFB45E] text-[#DFB45E] hover:bg-[#DFB45E] hover:text-[#143D32] font-semibold text-xs tracking-wider uppercase transition-all duration-300 shadow-2xs hover:shadow-md cursor-pointer"
-              >
-                Explore Recipes Hub →
-              </button>
-            </div>
-          </div>
         </div>
 
       </div>
