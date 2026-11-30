@@ -422,15 +422,6 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = ({ setActiveTab }) => {
 
             </div>
 
-            {/* Statutory Notice Banner (Exact Replica of MahaRERA Notice) */}
-            <div className="p-4 rounded-xl bg-[#071912] border border-[#193F30] flex items-start space-x-3 text-xs text-[#8FAFA0] leading-relaxed">
-              <ShieldCheck className="w-4 h-4 text-[#DFB45E] shrink-0 mt-0.5" />
-              <p>
-                <span className="text-[#DFB45E] font-bold">MahaAYUSH Statutory Notice:</span>{' '}
-                All holistic health frameworks, Prakriti assessments, and dietary guidelines displayed on this platform are curated in compliance with classical Ayurvedic Samhitas and standardized CCRAS-AyuSoft clinical guidelines. AyurWell operates as an authorized wellness advisory platform under AYUSH Registration No. AYUR2026CCRAS781.
-              </p>
-            </div>
-
             {/* Back to Top Button */}
             <div className="flex justify-center pt-2">
               <button
@@ -443,13 +434,13 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = ({ setActiveTab }) => {
               </button>
             </div>
 
-            {/* Bottom Centered Copyright & Registration */}
+            {/* Bottom Centered Copyright */}
             <div className="text-center space-y-1 text-[11px] text-[#7C9E8E] border-t border-[#13382B] pt-6">
               <p>
-                &copy; AyurWell 2026 All Rights Reserved. • MahaAYUSH Reg. No. <span className="font-mono text-[#DFB45E]">AYUR2026CCRAS781</span>
+                &copy; AyurWell {new Date().getFullYear()} All Rights Reserved.
               </p>
               <p className="italic text-[#A2BEB0]">
-                "Rooted in Ayurveda. Designed for You." • Mumbai, India
+                "Rooted in Ayurveda. Designed for You."
               </p>
             </div>
 
