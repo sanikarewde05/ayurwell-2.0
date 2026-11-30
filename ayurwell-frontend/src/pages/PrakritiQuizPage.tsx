@@ -271,9 +271,6 @@ export const PrakritiQuizPage: React.FC<PrakritiQuizPageProps> = ({ onComplete, 
             <h1 className="text-xl md:text-2xl font-serif font-bold text-forest">
               30-Question Prakriti Assessment Questionnaire
             </h1>
-            <p className="text-xs text-charcoal-muted mt-1 leading-relaxed">
-              Standardized Diagnostic Scale &mdash; 30 Essential Clinical &amp; Constitutional Indicators
-            </p>
           </div>
 
           <div className="flex items-center space-x-3 shrink-0">
