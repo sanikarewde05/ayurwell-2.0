@@ -53,9 +53,9 @@ export const WomensNutrientAnalyzer: React.FC<WomensNutrientAnalyzerProps> = ({
   }, [parsedBaseline, calcQuantityGrams]);
 
   return (
-    <div className="bg-white rounded-3xl border border-ivory-dark shadow-ayur p-6 md:p-8 space-y-7">
+    <div className="bg-[#F4EFE6]/95 backdrop-blur-sm rounded-3xl border border-[#DFD5C3] shadow-md p-6 md:p-8 space-y-7">
       {/* Header */}
-      <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-b border-ivory-dark pb-5">
+      <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-b border-[#DFD5C3] pb-5">
         <div>
           <h2 className="text-xl md:text-2xl font-serif font-bold text-forest">
             Personalized Nutrient Analyzer
@@ -63,7 +63,7 @@ export const WomensNutrientAnalyzer: React.FC<WomensNutrientAnalyzerProps> = ({
         </div>
 
         {/* Reference Citation Pill */}
-        <div className="p-3 rounded-2xl bg-ivory border border-ivory-dark text-right shrink-0">
+        <div className="p-3 rounded-2xl bg-[#EAE2D2]/80 border border-[#D5C9B4] text-right shrink-0">
           <span className="block text-[10px] uppercase font-bold text-charcoal-muted">Benchmark Authority</span>
           <span className="text-xs font-bold text-forest flex items-center space-x-1 justify-end mt-0.5">
             <span>ICMR - NIN (2024)</span>

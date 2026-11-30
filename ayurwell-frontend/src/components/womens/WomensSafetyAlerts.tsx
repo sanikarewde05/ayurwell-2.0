@@ -143,8 +143,8 @@ export const WomensSafetyAlerts: React.FC<WomensSafetyAlertsProps> = ({
 
       {/* 3. ALLERGY & MEDICAL RESTRICTION NOTICES */}
       {warningAlerts.length > 0 && (
-        <div className="bg-white border border-ivory-dark rounded-3xl p-6 sm:p-7 shadow-sm space-y-4">
-          <div className="flex items-center space-x-2.5 text-forest border-b border-ivory-dark pb-3">
+        <div className="bg-[#F4EFE6]/95 backdrop-blur-sm border border-[#DFD5C3] rounded-3xl p-6 sm:p-7 shadow-sm space-y-4">
+          <div className="flex items-center space-x-2.5 text-forest border-b border-[#DFD5C3] pb-3">
             <AlertTriangle className="w-5 h-5 text-amber-600" />
             <h3 className="text-lg font-serif font-bold text-forest-dark">
               Personalized Dietary Precautions & Allergy Checks
@@ -176,14 +176,14 @@ export const WomensSafetyAlerts: React.FC<WomensSafetyAlertsProps> = ({
       )}
 
       {/* 4. DRUG-NUTRIENT TIMING & INTERACTION RULES (HIGHLIGHTED & ESSENTIAL) */}
-      <div className="bg-gradient-to-br from-amber-50/90 via-white to-amber-50/40 border-2 border-amber-300 rounded-3xl p-6 sm:p-7 shadow-md space-y-4 relative overflow-hidden">
+      <div className="bg-gradient-to-br from-[#FAF3E3] via-[#F6EED8] to-[#F1E4C9] border-2 border-[#D2BE90] rounded-3xl p-6 sm:p-7 shadow-md space-y-4 relative overflow-hidden">
         {/* Luminous Glow Effect */}
         <div className="absolute top-0 right-0 w-40 h-40 bg-amber-200/25 rounded-full blur-3xl pointer-events-none" />
 
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-amber-200/80 pb-3 relative z-10">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#D2BE90]/60 pb-3 relative z-10">
           <div className="flex items-center space-x-2.5">
-            <div className="w-9 h-9 rounded-xl bg-amber-100 flex items-center justify-center text-amber-800 shadow-2xs">
-              <Clock className="w-5 h-5 text-amber-700" />
+            <div className="w-9 h-9 rounded-xl bg-amber-200/60 flex items-center justify-center text-amber-800 shadow-2xs">
+              <Clock className="w-5 h-5 text-amber-800" />
             </div>
             <div>
               <h3 className="text-base sm:text-lg font-serif font-bold text-forest-dark tracking-tight">
@@ -195,7 +195,7 @@ export const WomensSafetyAlerts: React.FC<WomensSafetyAlertsProps> = ({
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs relative z-10">
           {/* Rule 1: Iron & Calcium */}
-          <div className="bg-white/95 p-4 rounded-2xl border-2 border-amber-200/90 shadow-2xs hover:border-amber-400 hover:shadow-md transition-all duration-300 transform hover:-translate-y-1 cursor-pointer space-y-2">
+          <div className="bg-[#FAF4E6] p-4 rounded-2xl border-2 border-[#DBC89E] shadow-2xs hover:border-amber-500 hover:shadow-md transition-all duration-300 transform hover:-translate-y-1 cursor-pointer space-y-2">
             <div className="flex items-center justify-between mb-1">
               <span className="font-bold text-forest text-sm font-serif">1. Iron & Calcium</span>
               <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-50 text-rose-800 border border-rose-200">
@@ -208,7 +208,7 @@ export const WomensSafetyAlerts: React.FC<WomensSafetyAlertsProps> = ({
           </div>
 
           {/* Rule 2: Thyroid / Levothyroxine */}
-          <div className="bg-white/95 p-4 rounded-2xl border-2 border-amber-200/90 shadow-2xs hover:border-amber-400 hover:shadow-md transition-all duration-300 transform hover:-translate-y-1 cursor-pointer space-y-2">
+          <div className="bg-[#FAF4E6] p-4 rounded-2xl border-2 border-[#DBC89E] shadow-2xs hover:border-amber-500 hover:shadow-md transition-all duration-300 transform hover:-translate-y-1 cursor-pointer space-y-2">
             <div className="flex items-center justify-between mb-1">
               <span className="font-bold text-forest text-sm font-serif">2. Thyroid Medicine (Levothyroxine)</span>
               <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300">
@@ -221,7 +221,7 @@ export const WomensSafetyAlerts: React.FC<WomensSafetyAlertsProps> = ({
           </div>
 
           {/* Rule 3: Vitamin A in Pregnancy */}
-          <div className="bg-white/95 p-4 rounded-2xl border-2 border-amber-200/90 shadow-2xs hover:border-amber-400 hover:shadow-md transition-all duration-300 transform hover:-translate-y-1 cursor-pointer space-y-2">
+          <div className="bg-[#FAF4E6] p-4 rounded-2xl border-2 border-[#DBC89E] shadow-2xs hover:border-amber-500 hover:shadow-md transition-all duration-300 transform hover:-translate-y-1 cursor-pointer space-y-2">
             <div className="flex items-center justify-between mb-1">
               <span className="font-bold text-forest text-sm font-serif">3. Vitamin A During Pregnancy</span>
               <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">

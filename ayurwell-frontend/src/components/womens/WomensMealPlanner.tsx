@@ -291,8 +291,8 @@ export const WomensMealPlanner: React.FC<WomensMealPlannerProps> = ({
   return (
     <div className="space-y-6">
       {/* SECTION HEADER & PRIMARY ACTION */}
-      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-ivory-dark shadow-sm space-y-6">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-ivory-dark pb-6">
+      <div className="bg-[#F4EFE6]/95 backdrop-blur-sm rounded-3xl p-6 sm:p-8 border border-[#DFD5C3] shadow-md space-y-6">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[#DFD5C3] pb-6">
           <div>
             <h2 className="text-2xl sm:text-3xl font-serif font-bold text-forest-dark">
               {timeHorizon === 'day' && '5-Meal Daily Nutrition Schedule'}
@@ -316,9 +316,9 @@ export const WomensMealPlanner: React.FC<WomensMealPlannerProps> = ({
         </div>
 
         {/* UNIFIED CONTROL TOOLBAR: TIME HORIZON & DIETARY FILTER */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-ivory/60 p-2.5 rounded-2xl border border-ivory-dark">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-[#EAE2D2]/60 p-2.5 rounded-2xl border border-[#DFD5C3]">
           {/* Left: Day / Week / Month Segmented Switcher */}
-          <div className="inline-flex p-1 rounded-xl bg-white border border-ivory-dark gap-1">
+          <div className="inline-flex p-1 rounded-xl bg-[#FAF6EE] border border-[#DFD5C3] gap-1">
             <button
               type="button"
               onClick={() => setTimeHorizon('day')}
@@ -465,9 +465,9 @@ export const WomensMealPlanner: React.FC<WomensMealPlannerProps> = ({
             return (
               <div
                 key={meal.type}
-                className={`bg-white rounded-3xl p-5 sm:p-6 border transition-all duration-300 ${isCompleted
-                    ? 'border-emerald-300 bg-emerald-50/20 shadow-sm'
-                    : 'border-ivory-dark hover:border-forest/40 hover:shadow-md'
+                className={`bg-[#F4EFE6]/95 backdrop-blur-sm rounded-3xl p-5 sm:p-6 border transition-all duration-300 ${isCompleted
+                    ? 'border-emerald-300 bg-emerald-50/40 shadow-sm'
+                    : 'border-[#DFD5C3] hover:border-forest/40 hover:shadow-md'
                   } ${!isCompatible ? 'opacity-50' : ''}`}
               >
                 <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
@@ -493,25 +493,25 @@ export const WomensMealPlanner: React.FC<WomensMealPlannerProps> = ({
                   </div>
 
                   {/* Right: Macro Pill + Action Buttons */}
-                  <div className="lg:w-64 flex flex-col items-stretch justify-between bg-ivory/60 p-4 rounded-2xl border border-ivory-dark space-y-4">
+                  <div className="lg:w-64 flex flex-col items-stretch justify-between bg-[#EAE2D2]/60 p-4 rounded-2xl border border-[#DFD5C3] space-y-4">
                     <div>
                       <div className="text-xs font-bold text-charcoal/60 uppercase tracking-wider mb-2">
                         Meal Macronutrients
                       </div>
                       <div className="grid grid-cols-2 gap-2 text-xs">
-                        <div className="bg-white p-2 rounded-xl border border-ivory-dark">
+                        <div className="bg-[#FAF6EE] p-2 rounded-xl border border-[#DFD5C3]">
                           <span className="text-[10px] text-charcoal/60 block">Calories</span>
                           <span className="font-bold text-charcoal text-sm">{meal.calories} kcal</span>
                         </div>
-                        <div className="bg-white p-2 rounded-xl border border-ivory-dark">
+                        <div className="bg-[#FAF6EE] p-2 rounded-xl border border-[#DFD5C3]">
                           <span className="text-[10px] text-charcoal/60 block">Protein</span>
                           <span className="font-bold text-emerald-800 text-sm">{meal.proteinG}g</span>
                         </div>
-                        <div className="bg-white p-2 rounded-xl border border-ivory-dark">
+                        <div className="bg-[#FAF6EE] p-2 rounded-xl border border-[#DFD5C3]">
                           <span className="text-[10px] text-charcoal/60 block">Carbs</span>
                           <span className="font-bold text-sky-800 text-sm">{meal.carbsG}g</span>
                         </div>
-                        <div className="bg-white p-2 rounded-xl border border-ivory-dark">
+                        <div className="bg-[#FAF6EE] p-2 rounded-xl border border-[#DFD5C3]">
                           <span className="text-[10px] text-charcoal/60 block">Fibre</span>
                           <span className="font-bold text-purple-800 text-sm">{meal.fiberG}g</span>
                         </div>

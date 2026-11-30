@@ -944,7 +944,7 @@ export const WomensHealthPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setIsChangingJourney(true)}
-              className="inline-flex items-center space-x-2 px-4 py-2 rounded-2xl bg-white border border-ivory-dark hover:border-forest text-forest hover:bg-forest hover:text-white font-bold text-xs shadow-sm transition-all duration-200 group cursor-pointer"
+              className="inline-flex items-center space-x-2 px-4 py-2 rounded-2xl bg-[#F4EFE6] border border-[#DFD5C3] hover:border-forest text-forest hover:bg-forest hover:text-white font-bold text-xs shadow-xs transition-all duration-200 group cursor-pointer"
             >
               <ArrowLeft className="w-4 h-4 text-forest group-hover:text-white group-hover:-translate-x-1 transition-all" />
               <span>← Back to Health Journeys</span>
@@ -952,10 +952,10 @@ export const WomensHealthPage: React.FC = () => {
           </div>
 
           {/* 1. PERSONALIZED DASHBOARD HEADER */}
-          <div className="bg-white p-6 md:p-8 rounded-3xl border border-ivory-dark shadow-ayur flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div className="bg-[#F4EFE6]/95 backdrop-blur-sm p-6 md:p-8 rounded-3xl border border-[#DFD5C3] shadow-md flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
             <div className="flex items-center space-x-5">
               {/* Active Condition Image Banner */}
-              <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden border-2 border-ivory-dark shadow-sm flex-shrink-0 relative group bg-rose-50/30">
+              <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden border-2 border-[#DFD5C3] shadow-xs flex-shrink-0 relative group bg-rose-50/40">
                 <img
                   src={activeJourneyConfig.image}
                   alt={activeJourneyConfig.title}
@@ -976,7 +976,7 @@ export const WomensHealthPage: React.FC = () => {
                 type="button"
                 onClick={fetchInitialData}
                 title="Refresh Data"
-                className="p-2.5 rounded-xl border border-ivory-dark bg-white hover:bg-ivory text-charcoal-muted transition-all"
+                className="p-2.5 rounded-xl border border-[#DFD5C3] bg-[#EAE2D2] hover:bg-[#DFD5C3] text-forest transition-all"
               >
                 <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
               </button>
@@ -984,8 +984,8 @@ export const WomensHealthPage: React.FC = () => {
           </div>
 
           {/* 2. USER PROFILE & BIOMETRIC CONTEXT BAR */}
-          <div className="bg-white p-5 rounded-3xl border border-ivory-dark shadow-ayur space-y-3.5">
-            <div className="flex items-center justify-between border-b border-ivory-dark pb-3">
+          <div className="bg-[#F4EFE6]/95 backdrop-blur-sm p-5 rounded-3xl border border-[#DFD5C3] shadow-md space-y-3.5">
+            <div className="flex items-center justify-between border-b border-[#DFD5C3] pb-3">
               <div className="flex items-center space-x-2">
                 <Heart className="w-4 h-4 text-rose-600 fill-rose-500/20" />
                 <h2 className="text-xs font-bold uppercase tracking-wider text-forest">
@@ -995,7 +995,7 @@ export const WomensHealthPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setShowSetupModal(true)}
-                className="text-[11px] font-bold text-forest hover:text-forest-dark bg-ivory hover:bg-forest/10 px-3 py-1.5 rounded-xl border border-ivory-dark flex items-center space-x-1.5 transition-all shadow-2xs"
+                className="text-[11px] font-bold text-forest hover:text-forest-dark bg-[#EAE2D2] hover:bg-[#DFD5C3] px-3 py-1.5 rounded-xl border border-[#DFD5C3] flex items-center space-x-1.5 transition-all shadow-2xs"
               >
                 <Sparkles className="w-3 h-3 text-gold" />
                 <span>✎ Edit Biometrics</span>
@@ -1003,49 +1003,49 @@ export const WomensHealthPage: React.FC = () => {
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-2.5 text-center">
-              <div className="p-2.5 rounded-2xl bg-ivory border border-ivory-dark">
+              <div className="p-2.5 rounded-2xl bg-[#EAE2D2]/80 border border-[#D5C9B4]">
                 <span className="block text-[10px] text-charcoal-muted uppercase font-bold">Age</span>
                 <span className="text-xs font-bold text-forest mt-0.5 block">
                   {effectiveAge} yrs
                 </span>
               </div>
 
-              <div className="p-2.5 rounded-2xl bg-ivory border border-ivory-dark">
+              <div className="p-2.5 rounded-2xl bg-[#EAE2D2]/80 border border-[#D5C9B4]">
                 <span className="block text-[10px] text-charcoal-muted uppercase font-bold">Gender</span>
                 <span className="text-xs font-bold text-forest mt-0.5 block">
                   {effectiveGender}
                 </span>
               </div>
 
-              <div className="p-2.5 rounded-2xl bg-ivory border border-ivory-dark">
+              <div className="p-2.5 rounded-2xl bg-[#EAE2D2]/80 border border-[#D5C9B4]">
                 <span className="block text-[10px] text-charcoal-muted uppercase font-bold">Height</span>
                 <span className="text-xs font-bold text-forest mt-0.5 block">
                   {effectiveHeight} cm
                 </span>
               </div>
 
-              <div className="p-2.5 rounded-2xl bg-ivory border border-ivory-dark">
+              <div className="p-2.5 rounded-2xl bg-[#EAE2D2]/80 border border-[#D5C9B4]">
                 <span className="block text-[10px] text-charcoal-muted uppercase font-bold">Weight</span>
                 <span className="text-xs font-bold text-forest mt-0.5 block">
                   {effectiveWeight} kg
                 </span>
               </div>
 
-              <div className="p-2.5 rounded-2xl bg-sage-light border border-sage/20">
-                <span className="block text-[10px] text-sage uppercase font-bold">Prakriti</span>
-                <span className="text-xs font-bold text-forest mt-0.5 block truncate" title={effectivePrakriti}>
+              <div className="p-2.5 rounded-2xl bg-[#DDE8D6] border border-[#B9CFB0]">
+                <span className="block text-[10px] text-forest font-bold uppercase">Prakriti</span>
+                <span className="text-xs font-bold text-forest-dark mt-0.5 block truncate" title={effectivePrakriti}>
                   {effectivePrakriti}
                 </span>
               </div>
 
-              <div className="p-2.5 rounded-2xl bg-ivory border border-ivory-dark">
+              <div className="p-2.5 rounded-2xl bg-[#EAE2D2]/80 border border-[#D5C9B4]">
                 <span className="block text-[10px] text-charcoal-muted uppercase font-bold">Diet</span>
                 <span className="text-xs font-bold text-forest mt-0.5 block truncate" title={effectiveDiet}>
                   {effectiveDiet}
                 </span>
               </div>
 
-              <div className="p-2.5 rounded-2xl bg-ivory border border-ivory-dark">
+              <div className="p-2.5 rounded-2xl bg-[#EAE2D2]/80 border border-[#D5C9B4]">
                 <span className="block text-[10px] text-charcoal-muted uppercase font-bold">Activity</span>
                 <span className="text-xs font-bold text-forest mt-0.5 block truncate" title={effectiveActivity}>
                   {effectiveActivity}
@@ -1055,13 +1055,13 @@ export const WomensHealthPage: React.FC = () => {
           </div>
 
           {/* 5-MODULE NAVIGATION TABS */}
-          <div className="flex flex-wrap items-center gap-2 border-b border-ivory-dark pb-3">
+          <div className="flex flex-wrap items-center gap-2 border-b border-[#DFD5C3] pb-3">
             <button
               type="button"
               onClick={() => setActiveModuleTab('overview')}
               className={`px-4 py-2.5 rounded-2xl text-xs font-bold transition-all flex items-center space-x-2 ${activeModuleTab === 'overview'
                 ? 'bg-forest text-white shadow-md'
-                : 'bg-white text-charcoal border border-ivory-dark hover:bg-ivory'
+                : 'bg-[#F4EFE6] text-forest-dark border border-[#DFD5C3] hover:bg-[#EAE2D2]'
                 }`}
             >
               <Activity className="w-4 h-4 text-gold" />
@@ -1073,7 +1073,7 @@ export const WomensHealthPage: React.FC = () => {
               onClick={() => setActiveModuleTab('nutrients')}
               className={`px-4 py-2.5 rounded-2xl text-xs font-bold transition-all flex items-center space-x-2 ${activeModuleTab === 'nutrients'
                 ? 'bg-forest text-white shadow-md'
-                : 'bg-white text-charcoal border border-ivory-dark hover:bg-ivory'
+                : 'bg-[#F4EFE6] text-forest-dark border border-[#DFD5C3] hover:bg-[#EAE2D2]'
                 }`}
             >
               <Sparkles className="w-4 h-4 text-gold" />
@@ -1085,7 +1085,7 @@ export const WomensHealthPage: React.FC = () => {
               onClick={() => setActiveModuleTab('meals')}
               className={`px-4 py-2.5 rounded-2xl text-xs font-bold transition-all flex items-center space-x-2 ${activeModuleTab === 'meals'
                 ? 'bg-forest text-white shadow-md'
-                : 'bg-white text-charcoal border border-ivory-dark hover:bg-ivory'
+                : 'bg-[#F4EFE6] text-forest-dark border border-[#DFD5C3] hover:bg-[#EAE2D2]'
                 }`}
             >
               <Utensils className="w-4 h-4 text-gold" />
@@ -1097,7 +1097,7 @@ export const WomensHealthPage: React.FC = () => {
               onClick={() => setActiveModuleTab('ayurveda')}
               className={`px-4 py-2.5 rounded-2xl text-xs font-bold transition-all flex items-center space-x-2 ${activeModuleTab === 'ayurveda'
                 ? 'bg-forest text-white shadow-md'
-                : 'bg-white text-charcoal border border-ivory-dark hover:bg-ivory'
+                : 'bg-[#F4EFE6] text-forest-dark border border-[#DFD5C3] hover:bg-[#EAE2D2]'
                 }`}
             >
               <Leaf className="w-4 h-4 text-gold" />
@@ -1125,8 +1125,8 @@ export const WomensHealthPage: React.FC = () => {
                 {currentActiveJourney === 'MENSTRUATION' && (
                   <div className="space-y-6">
                     {/* Cycle Dial & Indicators */}
-                    <div className="bg-white p-6 md:p-8 rounded-3xl border border-ivory-dark shadow-ayur space-y-6">
-                      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-ivory-dark pb-4">
+                    <div className="bg-[#F4EFE6]/95 backdrop-blur-sm p-6 md:p-8 rounded-3xl border border-[#DFD5C3] shadow-md space-y-6">
+                      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-[#DFD5C3] pb-4">
                         <div>
                           <h2 className="text-xl font-serif font-bold text-forest">Menstrual Cycle Tracking</h2>
                         </div>
@@ -1154,7 +1154,7 @@ export const WomensHealthPage: React.FC = () => {
                           </span>
                         </div>
 
-                        <div className="p-4 rounded-2xl bg-ivory border border-ivory-dark text-center space-y-1">
+                        <div className="p-4 rounded-2xl bg-[#EAE2D2]/80 border border-[#D5C9B4] text-center space-y-1">
                           <span className="block text-[10px] uppercase font-bold text-charcoal-muted">Estimated Next Period</span>
                           <span className="text-lg font-bold text-forest block mt-1">
                             {cycleMetrics.estimatedNextPeriod}
@@ -1164,9 +1164,9 @@ export const WomensHealthPage: React.FC = () => {
                           </span>
                         </div>
 
-                        <div className="p-4 rounded-2xl bg-sage-light border border-sage/20 text-center space-y-1">
-                          <span className="block text-[10px] uppercase font-bold text-sage">Active Phase</span>
-                          <span className="text-xs font-bold text-forest block mt-1 truncate" title={cycleMetrics.phaseName}>
+                        <div className="p-4 rounded-2xl bg-[#DDE8D6] border border-[#B9CFB0] text-center space-y-1">
+                          <span className="block text-[10px] uppercase font-bold text-forest">Active Phase</span>
+                          <span className="text-xs font-bold text-forest-dark block mt-1 truncate" title={cycleMetrics.phaseName}>
                             {cycleMetrics.phaseName}
                           </span>
                           <span className="text-[10px] text-forest/80 font-semibold block">
@@ -1174,7 +1174,7 @@ export const WomensHealthPage: React.FC = () => {
                           </span>
                         </div>
 
-                        <div className="p-4 rounded-2xl bg-ivory border border-ivory-dark text-center space-y-1">
+                        <div className="p-4 rounded-2xl bg-[#EAE2D2]/80 border border-[#D5C9B4] text-center space-y-1">
                           <span className="block text-[10px] uppercase font-bold text-charcoal-muted">Last Recorded Period</span>
                           <span className="text-sm font-bold text-charcoal block mt-1">
                             {cycleMetrics.lastPeriodDate}
@@ -1187,17 +1187,17 @@ export const WomensHealthPage: React.FC = () => {
 
                       {/* Symptom Tracking Cards */}
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                        <div className="p-3.5 rounded-2xl bg-ivory border border-ivory-dark">
+                        <div className="p-3.5 rounded-2xl bg-[#EAE2D2]/80 border border-[#D5C9B4]">
                           <span className="block text-[10px] uppercase font-bold text-charcoal-muted">Flow Level</span>
                           <span className="text-sm font-bold text-forest mt-0.5 block">{profileData?.flowLevel || 'Medium'}</span>
                           <span className="text-[10px] text-charcoal-muted">Regulates uterine clearance</span>
                         </div>
-                        <div className="p-3.5 rounded-2xl bg-ivory border border-ivory-dark">
+                        <div className="p-3.5 rounded-2xl bg-[#EAE2D2]/80 border border-[#D5C9B4]">
                           <span className="block text-[10px] uppercase font-bold text-charcoal-muted">Cramps Severity</span>
                           <span className="text-sm font-bold text-forest mt-0.5 block">{profileData?.crampsSeverity || 'Mild'}</span>
                           <span className="text-[10px] text-charcoal-muted">Apana Vayu indicator</span>
                         </div>
-                        <div className="p-3.5 rounded-2xl bg-ivory border border-ivory-dark">
+                        <div className="p-3.5 rounded-2xl bg-[#EAE2D2]/80 border border-[#D5C9B4]">
                           <span className="block text-[10px] uppercase font-bold text-charcoal-muted">Mood & Energy</span>
                           <span className="text-sm font-bold text-forest mt-0.5 block">{profileData?.mood || 'Balanced'} • {profileData?.energyLevel || 'Moderate'}</span>
                           <span className="text-[10px] text-charcoal-muted">Manovaha Srotas calm</span>
