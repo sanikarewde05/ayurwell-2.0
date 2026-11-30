@@ -18,24 +18,30 @@ interface AboutUsPageProps {
 
 export const AboutUsPage: React.FC<AboutUsPageProps> = ({ setActiveTab }) => {
   return (
-    <div className="relative isolate min-h-screen -m-4 sm:-m-6 md:-m-8 p-4 sm:p-6 md:p-8 overflow-hidden font-sans text-charcoal bg-gradient-to-b from-[#FCF5DE] via-[#F9EFCE] to-[#F6E8BE]">
+    <div className="relative isolate min-h-screen -m-4 sm:-m-6 md:-m-8 p-4 sm:p-6 md:p-8 overflow-hidden font-sans text-charcoal bg-[linear-gradient(120deg,#FBF4DC_0%,#FFF9E8_22%,#F8E9C2_45%,#FFFDF4_60%,#F5E4B5_80%,#FAF2D6_100%)]">
       
-      {/* ATMOSPHERIC BLURRY AYURVEDA BACKGROUND WITH SOFT LUMINOUS LIGHT GOLDEN GLOW */}
+      {/* SHINY LUMINOUS AYURVEDIC GOLDEN BACKGROUND */}
       <div className="absolute inset-0 -z-10 pointer-events-none select-none overflow-hidden">
         {/* Soft, blurred organic Ayurvedic backdrop */}
         <img
           src="/images/about_ayurveda_bg.jpg"
           alt=""
-          className="w-full h-full object-cover object-center filter blur-md sm:blur-lg scale-105 opacity-20 mix-blend-multiply brightness-110"
+          className="w-full h-full object-cover object-center filter blur-md sm:blur-lg scale-105 opacity-15 mix-blend-multiply brightness-115"
         />
-        {/* Delicate Light Golden Overlays */}
-        <div className="absolute inset-0 bg-gradient-to-b from-[#FCF5DE]/90 via-[#F9EFCE]/80 to-[#F6E8BE]/90" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-[#DFB45E]/20 via-transparent to-transparent" />
         
-        {/* Soft Golden Ambient Orbs for Warm Atmosphere */}
-        <div className="absolute -top-32 right-10 w-96 h-96 bg-[#DFB45E]/15 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute top-1/2 -left-20 w-80 h-80 bg-[#E5BA55]/15 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-10 right-1/4 w-72 h-72 bg-[#D4A548]/10 rounded-full blur-2xl pointer-events-none" />
+        {/* Specular Golden Sheen Layer (Shiny Metallic Light Reflection) */}
+        <div className="absolute inset-0 bg-[linear-gradient(125deg,rgba(255,255,255,0.45)_0%,rgba(253,248,232,0.2)_20%,rgba(255,253,245,0.7)_40%,rgba(245,226,179,0.3)_60%,rgba(255,255,255,0.55)_75%,rgba(250,240,212,0.2)_100%)]" />
+        
+        {/* Top-Down Sunburst Golden Glow */}
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_90%_70%_at_50%_-15%,rgba(255,245,200,0.85)_0%,rgba(250,237,195,0.5)_45%,transparent_80%)]" />
+
+        {/* Shiny Golden Prismatic Highlights & Light Beam Accents */}
+        <div className="absolute -top-24 right-1/4 w-[500px] h-[500px] bg-gradient-to-br from-[#FFF5C7]/70 via-[#F3D78A]/30 to-transparent rounded-full blur-3xl pointer-events-none transform rotate-12" />
+        <div className="absolute top-1/3 -left-20 w-[450px] h-[450px] bg-gradient-to-tr from-[#FFEAA7]/60 via-[#F9E2A0]/25 to-transparent rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute bottom-10 right-10 w-[400px] h-[400px] bg-gradient-to-tl from-[#FFF4C2]/60 via-[#EFD287]/25 to-transparent rounded-full blur-2xl pointer-events-none" />
+        
+        {/* Subtle Diagonal Shimmer Streak */}
+        <div className="absolute inset-0 bg-[linear-gradient(65deg,transparent_20%,rgba(255,255,255,0.25)_48%,rgba(255,252,235,0.4)_50%,rgba(255,255,255,0.25)_52%,transparent_75%)] pointer-events-none" />
       </div>
 
       <div className="max-w-7xl mx-auto space-y-10 sm:space-y-12 animate-fade-in pb-16">
