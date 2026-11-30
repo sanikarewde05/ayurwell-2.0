@@ -24,6 +24,7 @@ import {
   Moon,
   Sun,
   Leaf,
+  LayoutGrid,
 } from 'lucide-react';
 
 interface WomensMealPlannerProps {
@@ -199,6 +200,68 @@ const MEAL_SWAP_ALTERNATIVES: Record<string, JourneyMealItem[]> = {
   ],
 };
 
+// Adapts meal descriptions according to user-selected dietary filter
+export const adaptMealForDiet = (mealText: string, diet: string): string => {
+  if (!mealText) return '';
+  if (diet === 'All' || diet === 'Vegetarian') return mealText;
+  let adapted = mealText;
+  if (diet === 'Vegan' || diet === 'Lactose-Free') {
+    adapted = adapted
+      .replace(/A2 cow ghee|A2 ghee|cow ghee|pure ghee|1 tsp ghee|ghee/gi, 'cold-pressed sesame oil')
+      .replace(/A2 Cow Milk|Cow Milk|whole milk|milk/gi, 'almond milk')
+      .replace(/Paneer/gi, 'Organic Tofu')
+      .replace(/organic honey|raw honey|honey/gi, 'pure date syrup')
+      .replace(/Buttermilk|Mor Kuzhambu|Chaas/gi, 'Spiced Kokum Infusion')
+      .replace(/curd|yogurt/gi, 'coconut yogurt');
+  }
+  if (diet === 'Eggetarian') {
+    if (adapted.toLowerCase().includes('porridge') || adapted.toLowerCase().includes('chilla') || adapted.toLowerCase().includes('idli') || adapted.toLowerCase().includes('poha')) {
+      adapted += ' + 1 Farm-Boiled Egg';
+    }
+  }
+  if (diet === 'Non-Vegetarian') {
+    if (adapted.toLowerCase().includes('soup') || adapted.toLowerCase().includes('stew')) {
+      adapted = adapted.replace(/Moong Dal Soup|Vegetable Stew/gi, 'Clear Country Chicken Broth');
+    } else if (adapted.toLowerCase().includes('curry') || adapted.toLowerCase().includes('khichdi')) {
+      adapted = adapted.replace(/Curry/gi, 'Steamed Fish Curry (Omega-3)');
+    }
+  }
+  return adapted;
+};
+
+// Meal emoji selector for visual diet chart (matching Image 2)
+export const getMealEmoji = (mealType: 'breakfast' | 'lunch' | 'dinner' | 'elixir', title: string) => {
+  const t = (title || '').toLowerCase();
+  if (mealType === 'breakfast') {
+    if (t.includes('porridge') || t.includes('oats') || t.includes('dalia') || t.includes('ragi')) return '🥣';
+    if (t.includes('chilla') || t.includes('dosa') || t.includes('pancake')) return '🥞';
+    if (t.includes('egg')) return '🍳';
+    if (t.includes('toast') || t.includes('bread')) return '🍞';
+    if (t.includes('idli')) return '⚪';
+    if (t.includes('poha')) return '🥗';
+    return '🥣';
+  }
+  if (mealType === 'lunch') {
+    if (t.includes('khichdi') || t.includes('rice') || t.includes('pulao')) return '🍲';
+    if (t.includes('curry') || t.includes('dal') || t.includes('chana') || t.includes('sambhar')) return '🍛';
+    if (t.includes('salad') || t.includes('sprout')) return '🥗';
+    if (t.includes('fish') || t.includes('chicken')) return '🍗';
+    return '🍲';
+  }
+  if (mealType === 'dinner') {
+    if (t.includes('soup') || t.includes('broth')) return '🍜';
+    if (t.includes('stew') || t.includes('khichdi')) return '🍲';
+    if (t.includes('roti') || t.includes('phulka') || t.includes('bajra') || t.includes('jowar')) return '🫓';
+    return '🥘';
+  }
+  // elixir
+  if (t.includes('coconut')) return '🥥';
+  if (t.includes('lemon') || t.includes('amla')) return '🍋';
+  if (t.includes('milk') || t.includes('turmeric')) return '🥛';
+  if (t.includes('raisin') || t.includes('munakka')) return '🍇';
+  return '🍵';
+};
+
 export const WomensMealPlanner: React.FC<WomensMealPlannerProps> = ({
   currentStage,
   dietaryPreference = 'All',
@@ -213,12 +276,66 @@ export const WomensMealPlanner: React.FC<WomensMealPlannerProps> = ({
   const [timeHorizon, setTimeHorizon] = useState<'day' | 'week' | 'month'>('day');
   const [selectedWeekDayIdx, setSelectedWeekDayIdx] = useState<number>(0);
   const [selectedMonthPhaseIdx, setSelectedMonthPhaseIdx] = useState<number>(0);
+  const [weeklyViewMode, setWeeklyViewMode] = useState<'chart' | 'detail'>('chart');
+  const [monthlyViewMode, setMonthlyViewMode] = useState<'chart' | 'phases'>('chart');
+  const [selectedMonthWeekFilter, setSelectedMonthWeekFilter] = useState<number>(0);
 
   // State for meals (allow swapping)
   const [currentMeals, setCurrentMeals] = useState<JourneyMealItem[]>(journey.sampleMeals);
   const [completedMeals, setCompletedMeals] = useState<Record<string, boolean>>({});
   const [activeDietFilter, setActiveDietFilter] = useState<string>(dietaryPreference || 'All');
   const [swappingMealType, setSwappingMealType] = useState<string | null>(null);
+
+  // 28-Day Cyclical Calendar Data for Monthly Chart
+  const monthly28Days = useMemo(() => {
+    const days = [];
+    const phases = stagePlan.monthlyPlan;
+    for (let dayNum = 1; dayNum <= 28; dayNum++) {
+      const weekIdx = Math.floor((dayNum - 1) / 7);
+      const dayInWeek = ((dayNum - 1) % 7);
+      const phase = phases[weekIdx] || phases[0];
+      const baseDay = stagePlan.weeklyPlan[dayInWeek] || stagePlan.weeklyPlan[0];
+
+      let breakfast = baseDay.breakfast;
+      let lunch = baseDay.lunch;
+      let dinner = baseDay.dinner;
+      let elixir = baseDay.dailyMorningElixir;
+
+      if (weekIdx === 1) { // Follicular
+        breakfast = dayInWeek % 2 === 0 ? phase.sampleMenu.breakfast : baseDay.breakfast;
+        lunch = dayInWeek % 2 === 1 ? phase.sampleMenu.lunch : baseDay.lunch;
+      } else if (weekIdx === 2) { // Ovulatory
+        breakfast = dayInWeek % 2 === 0 ? phase.sampleMenu.breakfast : baseDay.breakfast;
+        dinner = dayInWeek % 2 === 1 ? phase.sampleMenu.dinner : baseDay.dinner;
+        elixir = 'Tender Coconut Water with 1 tsp soaked Sabja seeds';
+      } else if (weekIdx === 3) { // Luteal
+        breakfast = dayInWeek % 2 === 0 ? phase.sampleMenu.breakfast : baseDay.breakfast;
+        lunch = dayInWeek % 2 === 1 ? phase.sampleMenu.lunch : baseDay.lunch;
+        elixir = 'Warm Fenugreek & Cinnamon Infusion + soaked walnuts';
+      }
+
+      days.push({
+        dayNumber: dayNum,
+        weekNumber: weekIdx + 1,
+        dayName: `Day ${dayNum} (${baseDay.dayName.split(' ')[1] || 'Day'})`,
+        themeTitle: phase.phaseTitle.split(':')[1]?.trim() || phase.phaseTitle,
+        phaseTitle: phase.phaseTitle,
+        breakfast,
+        lunch,
+        dinner,
+        dailyMorningElixir: elixir,
+        targetCalories: baseDay.targetCalories,
+        proteinG: baseDay.proteinG,
+        keyNutrient: baseDay.keyNutrient,
+      });
+    }
+    return days;
+  }, [stagePlan]);
+
+  const filteredMonthlyDays = useMemo(() => {
+    if (selectedMonthWeekFilter === 0) return monthly28Days;
+    return monthly28Days.filter((d) => d.weekNumber === selectedMonthWeekFilter);
+  }, [monthly28Days, selectedMonthWeekFilter]);
 
   // Sync meals when journey changes
   React.useEffect(() => {
@@ -294,11 +411,22 @@ export const WomensMealPlanner: React.FC<WomensMealPlannerProps> = ({
       <div className="bg-[#F4EFE6]/95 backdrop-blur-sm rounded-3xl p-6 sm:p-8 border border-[#DFD5C3] shadow-md space-y-6">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[#DFD5C3] pb-6">
           <div>
+            <div className="flex items-center space-x-2 mb-1.5">
+              <span className="px-3 py-0.5 rounded-full bg-forest/10 text-forest text-[11px] font-bold uppercase tracking-wider">
+                Personalized Ahara Plan
+              </span>
+              <span className="text-xs text-charcoal/60 font-medium">
+                • {stagePlan.title} ({stagePlan.sanskritSubtitle})
+              </span>
+            </div>
             <h2 className="text-2xl sm:text-3xl font-serif font-bold text-forest-dark">
-              {timeHorizon === 'day' && '5-Meal Daily Nutrition Schedule'}
-              {timeHorizon === 'week' && '7-Day Cyclical Nutrition Plan'}
-              {timeHorizon === 'month' && '4-Week Cyclical Roadmap'}
+              Personal Diet Plan
             </h2>
+            <p className="text-xs text-charcoal/70 mt-1">
+              {timeHorizon === 'day' && '5-Meal Daily Nutrition Schedule with interactive swapping & macronutrients'}
+              {timeHorizon === 'week' && '7-Day Visual Diet Plan Chart calibrated for your stage and dietary preference'}
+              {timeHorizon === 'month' && '4-Week Cyclical Roadmap & 28-Day Visual Challenge Chart'}
+            </p>
           </div>
 
           {/* Primary PDF Download Action */}
@@ -340,7 +468,7 @@ export const WomensMealPlanner: React.FC<WomensMealPlannerProps> = ({
                 }`}
             >
               <CalendarDays className="w-3.5 h-3.5" />
-              <span>Weekly Plan (7 Days)</span>
+              <span>Weekly Chart (7 Days)</span>
             </button>
 
             <button
@@ -352,7 +480,7 @@ export const WomensMealPlanner: React.FC<WomensMealPlannerProps> = ({
                 }`}
             >
               <Calendar className="w-3.5 h-3.5" />
-              <span>Monthly Roadmap (4 Weeks)</span>
+              <span>Monthly Chart (4 Weeks)</span>
             </button>
           </div>
 
@@ -547,318 +675,639 @@ export const WomensMealPlanner: React.FC<WomensMealPlannerProps> = ({
       )}
 
       {/* ========================================================================= */}
-      {/* VIEW B: WEEKLY PLAN (7-DAY STRUCTURED CYCLICAL ROTATION) */}
+      {/* VIEW B: WEEKLY PLAN (7-DAY VISUAL DIET CHART & INSPECTOR) */}
       {/* ========================================================================= */}
       {timeHorizon === 'week' && (
         <div className="space-y-6 animate-in fade-in duration-300">
-          {/* Day Selector Pill Tabs */}
-          <div className="flex items-center space-x-2 overflow-x-auto pb-2 scrollbar-none">
-            {stagePlan.weeklyPlan.map((dayItem, idx) => {
-              const isSelected = selectedWeekDayIdx === idx;
-              return (
-                <button
+          {/* Header Controls for Week View: Grid Chart vs Day Detail */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#EAE2D2]/60 p-3 rounded-2xl border border-[#DFD5C3]">
+            <div className="flex items-center space-x-2">
+              <span className="text-xs font-bold text-forest uppercase tracking-wider">
+                7-Day Visual Diet Plan Chart
+              </span>
+              <span className="text-[11px] text-charcoal/70">
+                • Showing plan adapted for <strong className="text-forest underline">{activeDietFilter}</strong> diet
+              </span>
+            </div>
+
+            <div className="inline-flex p-1 rounded-xl bg-[#FAF6EE] border border-[#DFD5C3] gap-1 text-xs">
+              <button
+                type="button"
+                onClick={() => setWeeklyViewMode('chart')}
+                className={`px-3 py-1.5 rounded-lg font-bold transition-all flex items-center space-x-1.5 ${
+                  weeklyViewMode === 'chart'
+                    ? 'bg-forest text-white shadow-xs'
+                    : 'text-charcoal/70 hover:text-forest'
+                }`}
+              >
+                <LayoutGrid className="w-3.5 h-3.5" />
+                <span>Visual Chart (Grid)</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setWeeklyViewMode('detail')}
+                className={`px-3 py-1.5 rounded-lg font-bold transition-all flex items-center space-x-1.5 ${
+                  weeklyViewMode === 'detail'
+                    ? 'bg-forest text-white shadow-xs'
+                    : 'text-charcoal/70 hover:text-forest'
+                }`}
+              >
+                <Clock className="w-3.5 h-3.5" />
+                <span>Day Inspector</span>
+              </button>
+            </div>
+          </div>
+
+          {/* MODE 1: VISUAL MULTI-DAY CHART (MATCHING IMAGE 2) */}
+          {weeklyViewMode === 'chart' && (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
+              {stagePlan.weeklyPlan.map((dayItem, idx) => (
+                <div
                   key={dayItem.dayNumber}
-                  type="button"
-                  onClick={() => setSelectedWeekDayIdx(idx)}
-                  className={`px-4 py-3 rounded-2xl text-xs font-bold transition-all shrink-0 text-left border ${isSelected
-                      ? 'bg-forest text-white border-forest shadow-md'
-                      : 'bg-white text-charcoal border-ivory-dark hover:border-forest/40 hover:bg-ivory'
-                    }`}
+                  onClick={() => {
+                    setSelectedWeekDayIdx(idx);
+                  }}
+                  className="bg-[#FAF5EB] rounded-2xl border-2 border-[#D8C7AF] shadow-xs hover:shadow-md transition-all duration-300 flex flex-col justify-between overflow-hidden group cursor-pointer hover:border-forest/50"
                 >
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="font-serif">{dayItem.dayName}</span>
-                    <span
-                      className={`text-[10px] px-2 py-0.5 rounded-full ${isSelected ? 'bg-white/20 text-white' : 'bg-sage-light text-forest'
-                        }`}
-                    >
+                  {/* Day Header Banner (like Image 2) */}
+                  <div className="bg-[#EFE3D0] border-b border-[#D8C7AF] px-4 py-2.5 flex items-center justify-between">
+                    <div>
+                      <span className="font-serif font-black tracking-wider text-forest-dark text-base uppercase block">
+                        DAY {dayItem.dayNumber}
+                      </span>
+                      <span className="text-[10px] font-bold text-amber-900 block truncate max-w-[150px]">
+                        {dayItem.dayName}
+                      </span>
+                    </div>
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-forest text-white shrink-0">
                       {dayItem.targetCalories} kcal
                     </span>
                   </div>
-                  <div className={`text-[11px] font-normal truncate mt-1 max-w-[140px] ${isSelected ? 'text-white/80' : 'text-charcoal-muted'}`}>
-                    {dayItem.themeTitle}
+
+                  {/* Meal Rows (like Image 2) */}
+                  <div className="p-3.5 space-y-2.5 flex-1 text-xs">
+                    {/* BREAKFAST */}
+                    <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#E8DEC9]">
+                      <div className="min-w-0 flex-1">
+                        <span className="block text-[10px] font-black uppercase tracking-wider text-forest/80 font-sans">
+                          BREAKFAST
+                        </span>
+                        <p className="text-xs font-semibold text-charcoal leading-snug line-clamp-2 mt-0.5">
+                          {adaptMealForDiet(dayItem.breakfast, activeDietFilter)}
+                        </p>
+                      </div>
+                      <div className="w-9 h-9 rounded-full bg-[#EEDBC5] border border-[#DCBFA2] flex items-center justify-center shrink-0 shadow-2xs text-base">
+                        {getMealEmoji('breakfast', dayItem.breakfast)}
+                      </div>
+                    </div>
+
+                    {/* LUNCH */}
+                    <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#E8DEC9]">
+                      <div className="min-w-0 flex-1">
+                        <span className="block text-[10px] font-black uppercase tracking-wider text-forest/80 font-sans">
+                          LUNCH
+                        </span>
+                        <p className="text-xs font-semibold text-charcoal leading-snug line-clamp-2 mt-0.5">
+                          {adaptMealForDiet(dayItem.lunch, activeDietFilter)}
+                        </p>
+                      </div>
+                      <div className="w-9 h-9 rounded-full bg-[#DFE7D5] border border-[#C3D2B4] flex items-center justify-center shrink-0 shadow-2xs text-base">
+                        {getMealEmoji('lunch', dayItem.lunch)}
+                      </div>
+                    </div>
+
+                    {/* DINNER */}
+                    <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#E8DEC9]">
+                      <div className="min-w-0 flex-1">
+                        <span className="block text-[10px] font-black uppercase tracking-wider text-forest/80 font-sans">
+                          DINNER
+                        </span>
+                        <p className="text-xs font-semibold text-charcoal leading-snug line-clamp-2 mt-0.5">
+                          {adaptMealForDiet(dayItem.dinner, activeDietFilter)}
+                        </p>
+                      </div>
+                      <div className="w-9 h-9 rounded-full bg-[#EBDDD5] border border-[#DAC5B8] flex items-center justify-center shrink-0 shadow-2xs text-base">
+                        {getMealEmoji('dinner', dayItem.dinner)}
+                      </div>
+                    </div>
+
+                    {/* FASTING / ELIXIR */}
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="min-w-0 flex-1">
+                        <span className="block text-[10px] font-black uppercase tracking-wider text-amber-900 font-sans">
+                          FASTING / ELIXIR
+                        </span>
+                        <p className="text-xs font-semibold text-charcoal leading-snug line-clamp-2 mt-0.5">
+                          {adaptMealForDiet(dayItem.dailyMorningElixir, activeDietFilter)}
+                        </p>
+                      </div>
+                      <div className="w-9 h-9 rounded-full bg-[#F1E8CD] border border-[#DCCE9F] flex items-center justify-center shrink-0 shadow-2xs text-base">
+                        {getMealEmoji('elixir', dayItem.dailyMorningElixir)}
+                      </div>
+                    </div>
                   </div>
-                </button>
-              );
-            })}
-          </div>
 
-          {/* Active Day Detail Card */}
-          <div className="bg-white rounded-3xl p-6 md:p-8 border border-ivory-dark shadow-sm space-y-6">
-            {/* Header */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-ivory-dark pb-5">
-              <div className="space-y-1">
-                <div className="flex items-center space-x-2">
-                  <span className="px-3 py-1 rounded-full bg-forest text-white text-xs font-bold">
-                    {activeWeekDay.dayName}
-                  </span>
-                  <span className="text-xs font-bold text-gold uppercase tracking-wider">
-                    • {activeWeekDay.keyNutrient}
-                  </span>
+                  {/* Card Bottom / Highlights */}
+                  <div className="bg-[#EAE1D1]/60 px-3.5 py-2 border-t border-[#D8C7AF] flex items-center justify-between text-[10px]">
+                    <span className="font-bold text-forest truncate mr-1">
+                      {dayItem.keyNutrient.split(',')[0]}
+                    </span>
+                    <span className="font-bold text-emerald-800 bg-emerald-100/80 px-2 py-0.5 rounded-full shrink-0">
+                      {dayItem.proteinG}g Protein
+                    </span>
+                  </div>
                 </div>
-                <h3 className="text-xl sm:text-2xl font-serif font-bold text-forest-dark">
-                  {activeWeekDay.themeTitle}
-                </h3>
-                <p className="text-xs text-charcoal-muted leading-relaxed max-w-2xl">
-                  <strong>Ayurvedic Focus:</strong> {activeWeekDay.ayurvedicFocus}
-                </p>
+              ))}
+            </div>
+          )}
+
+          {/* MODE 2: ACTIVE DAY DEEP DIVE INSPECTOR */}
+          {weeklyViewMode === 'detail' && (
+            <div className="space-y-6">
+              {/* Day Selector Pill Tabs */}
+              <div className="flex items-center space-x-2 overflow-x-auto pb-2 scrollbar-none">
+                {stagePlan.weeklyPlan.map((dayItem, idx) => {
+                  const isSelected = selectedWeekDayIdx === idx;
+                  return (
+                    <button
+                      key={dayItem.dayNumber}
+                      type="button"
+                      onClick={() => setSelectedWeekDayIdx(idx)}
+                      className={`px-4 py-3 rounded-2xl text-xs font-bold transition-all shrink-0 text-left border ${isSelected
+                          ? 'bg-forest text-white border-forest shadow-md'
+                          : 'bg-[#FAF5EB] text-charcoal border-[#D8C7AF] hover:border-forest/40 hover:bg-[#EFE3D0]'
+                        }`}
+                    >
+                      <div className="flex items-center justify-between gap-3">
+                        <span className="font-serif">Day {dayItem.dayNumber} ({dayItem.dayName.split(' ')[1] || 'Day'})</span>
+                        <span
+                          className={`text-[10px] px-2 py-0.5 rounded-full ${isSelected ? 'bg-white/20 text-white' : 'bg-sage-light text-forest'
+                            }`}
+                        >
+                          {dayItem.targetCalories} kcal
+                        </span>
+                      </div>
+                      <div className={`text-[11px] font-normal truncate mt-1 max-w-[140px] ${isSelected ? 'text-white/80' : 'text-charcoal-muted'}`}>
+                        {dayItem.themeTitle}
+                      </div>
+                    </button>
+                  );
+                })}
               </div>
 
-              <div className="flex items-center space-x-2 shrink-0">
-                <div className="p-3 rounded-2xl bg-sage-light/70 border border-sage/30 text-center min-w-[120px]">
-                  <span className="block text-[10px] uppercase font-bold text-sage">Target Energy</span>
-                  <span className="text-lg font-bold font-mono text-forest">
-                    {activeWeekDay.targetCalories} kcal
-                  </span>
-                  <span className="text-[10px] text-charcoal-muted block">{activeWeekDay.proteinG}g Protein</span>
+              {/* Active Day Detail Card */}
+              <div className="bg-[#F4EFE6]/95 backdrop-blur-sm rounded-3xl p-6 md:p-8 border border-[#DFD5C3] shadow-md space-y-6">
+                {/* Header */}
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#DFD5C3] pb-5">
+                  <div className="space-y-1">
+                    <div className="flex items-center space-x-2">
+                      <span className="px-3 py-1 rounded-full bg-forest text-white text-xs font-bold">
+                        {activeWeekDay.dayName}
+                      </span>
+                      <span className="text-xs font-bold text-gold uppercase tracking-wider">
+                        • {activeWeekDay.keyNutrient}
+                      </span>
+                    </div>
+                    <h3 className="text-xl sm:text-2xl font-serif font-bold text-forest-dark">
+                      {activeWeekDay.themeTitle}
+                    </h3>
+                    <p className="text-xs text-charcoal-muted leading-relaxed max-w-2xl">
+                      <strong>Ayurvedic Focus:</strong> {activeWeekDay.ayurvedicFocus}
+                    </p>
+                  </div>
+
+                  <div className="flex items-center space-x-2 shrink-0">
+                    <div className="p-3 rounded-2xl bg-sage-light/70 border border-sage/30 text-center min-w-[120px]">
+                      <span className="block text-[10px] uppercase font-bold text-sage">Target Energy</span>
+                      <span className="text-lg font-bold font-mono text-forest">
+                        {activeWeekDay.targetCalories} kcal
+                      </span>
+                      <span className="text-[10px] text-charcoal-muted block">{activeWeekDay.proteinG}g Protein</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Morning Elixir Callout Banner */}
+                <div className="p-4 rounded-2xl bg-[#F6EDD9] border border-[#DECFAC] flex items-start space-x-3">
+                  <Sun className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
+                  <div>
+                    <span className="text-xs font-bold uppercase tracking-wider text-amber-900 block">
+                      🌅 Dawn Morning Elixir & Bio-Primer
+                    </span>
+                    <p className="text-xs text-amber-950 font-medium leading-relaxed mt-0.5">
+                      {adaptMealForDiet(activeWeekDay.dailyMorningElixir, activeDietFilter)}
+                    </p>
+                  </div>
+                </div>
+
+                {/* 4 Main Meals Grid */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {/* Breakfast */}
+                  <div className="p-4 rounded-2xl bg-[#FAF5EB] border border-[#D8C7AF] space-y-1.5 hover:border-forest/40 transition-all">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold uppercase tracking-wider text-forest flex items-center space-x-1.5">
+                        <Coffee className="w-3.5 h-3.5 text-gold" />
+                        <span>Breakfast</span>
+                      </span>
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EDE4D2] text-charcoal border border-[#D5C9B4]">
+                        Warm Agni Kindler
+                      </span>
+                    </div>
+                    <p className="text-xs font-bold text-charcoal">{adaptMealForDiet(activeWeekDay.breakfast, activeDietFilter)}</p>
+                  </div>
+
+                  {/* Lunch */}
+                  <div className="p-4 rounded-2xl bg-[#FAF5EB] border border-[#D8C7AF] space-y-1.5 hover:border-forest/40 transition-all">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold uppercase tracking-wider text-forest flex items-center space-x-1.5">
+                        <Utensils className="w-3.5 h-3.5 text-gold" />
+                        <span>Lunch (Main Meal)</span>
+                      </span>
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EDE4D2] text-charcoal border border-[#D5C9B4]">
+                        Peak Digestion
+                      </span>
+                    </div>
+                    <p className="text-xs font-bold text-charcoal">{adaptMealForDiet(activeWeekDay.lunch, activeDietFilter)}</p>
+                  </div>
+
+                  {/* Snack */}
+                  <div className="p-4 rounded-2xl bg-[#FAF5EB] border border-[#D8C7AF] space-y-1.5 hover:border-forest/40 transition-all">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold uppercase tracking-wider text-forest flex items-center space-x-1.5">
+                        <Sparkles className="w-3.5 h-3.5 text-gold" />
+                        <span>Evening Snack</span>
+                      </span>
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EDE4D2] text-charcoal border border-[#D5C9B4]">
+                        Pranic Boost
+                      </span>
+                    </div>
+                    <p className="text-xs font-bold text-charcoal">{adaptMealForDiet(activeWeekDay.snack, activeDietFilter)}</p>
+                  </div>
+
+                  {/* Dinner */}
+                  <div className="p-4 rounded-2xl bg-[#FAF5EB] border border-[#D8C7AF] space-y-1.5 hover:border-forest/40 transition-all">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold uppercase tracking-wider text-forest flex items-center space-x-1.5">
+                        <Moon className="w-3.5 h-3.5 text-gold" />
+                        <span>Dinner</span>
+                      </span>
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EDE4D2] text-charcoal border border-[#D5C9B4]">
+                        Light & Restorative
+                      </span>
+                    </div>
+                    <p className="text-xs font-bold text-charcoal">{adaptMealForDiet(activeWeekDay.dinner, activeDietFilter)}</p>
+                  </div>
+                </div>
+
+                {/* Bedtime Nourishment & Herbal Allies Footer */}
+                <div className="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                  <div className="flex items-center space-x-2">
+                    <Moon className="w-4 h-4 text-emerald-700 shrink-0" />
+                    <span className="text-emerald-950">
+                      <strong>Bedtime Elixir:</strong> {adaptMealForDiet(activeWeekDay.bedtimeDrink, activeDietFilter)}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="text-[10px] font-bold text-emerald-800 uppercase tracking-wider">Herbal Allies:</span>
+                    {activeWeekDay.herbalAllies.map((herb) => (
+                      <span
+                        key={herb}
+                        className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-emerald-900 border border-emerald-200"
+                      >
+                        🌿 {herb}
+                      </span>
+                    ))}
+                  </div>
                 </div>
               </div>
             </div>
-
-            {/* Morning Elixir Callout Banner */}
-            <div className="p-4 rounded-2xl bg-amber-50/70 border border-amber-200/80 flex items-start space-x-3">
-              <Sun className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
-              <div>
-                <span className="text-xs font-bold uppercase tracking-wider text-amber-900 block">
-                  🌅 Dawn Morning Elixir & Bio-Primer
-                </span>
-                <p className="text-xs text-amber-950 font-medium leading-relaxed mt-0.5">
-                  {activeWeekDay.dailyMorningElixir}
-                </p>
-              </div>
-            </div>
-
-            {/* 4 Main Meals Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {/* Breakfast */}
-              <div className="p-4 rounded-2xl bg-ivory/50 border border-ivory-dark space-y-1.5 hover:border-forest/40 transition-all">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase tracking-wider text-forest flex items-center space-x-1.5">
-                    <Coffee className="w-3.5 h-3.5 text-gold" />
-                    <span>Breakfast</span>
-                  </span>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-charcoal border border-ivory-dark">
-                    Warm Agni Kindler
-                  </span>
-                </div>
-                <p className="text-xs font-bold text-charcoal">{activeWeekDay.breakfast}</p>
-              </div>
-
-              {/* Lunch */}
-              <div className="p-4 rounded-2xl bg-ivory/50 border border-ivory-dark space-y-1.5 hover:border-forest/40 transition-all">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase tracking-wider text-forest flex items-center space-x-1.5">
-                    <Utensils className="w-3.5 h-3.5 text-gold" />
-                    <span>Lunch (Main Meal)</span>
-                  </span>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-charcoal border border-ivory-dark">
-                    Peak Digestion
-                  </span>
-                </div>
-                <p className="text-xs font-bold text-charcoal">{activeWeekDay.lunch}</p>
-              </div>
-
-              {/* Snack */}
-              <div className="p-4 rounded-2xl bg-ivory/50 border border-ivory-dark space-y-1.5 hover:border-forest/40 transition-all">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase tracking-wider text-forest flex items-center space-x-1.5">
-                    <Sparkles className="w-3.5 h-3.5 text-gold" />
-                    <span>Evening Snack</span>
-                  </span>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-charcoal border border-ivory-dark">
-                    Pranic Boost
-                  </span>
-                </div>
-                <p className="text-xs font-bold text-charcoal">{activeWeekDay.snack}</p>
-              </div>
-
-              {/* Dinner */}
-              <div className="p-4 rounded-2xl bg-ivory/50 border border-ivory-dark space-y-1.5 hover:border-forest/40 transition-all">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase tracking-wider text-forest flex items-center space-x-1.5">
-                    <Moon className="w-3.5 h-3.5 text-gold" />
-                    <span>Dinner</span>
-                  </span>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-charcoal border border-ivory-dark">
-                    Light & Restorative
-                  </span>
-                </div>
-                <p className="text-xs font-bold text-charcoal">{activeWeekDay.dinner}</p>
-              </div>
-            </div>
-
-            {/* Bedtime Nourishment & Herbal Allies Footer */}
-            <div className="p-4 rounded-2xl bg-emerald-50/60 border border-emerald-200/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-              <div className="flex items-center space-x-2">
-                <Moon className="w-4 h-4 text-emerald-700 shrink-0" />
-                <span className="text-emerald-950">
-                  <strong>Bedtime Elixir:</strong> {activeWeekDay.bedtimeDrink}
-                </span>
-              </div>
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className="text-[10px] font-bold text-emerald-800 uppercase tracking-wider">Herbal Allies:</span>
-                {activeWeekDay.herbalAllies.map((herb) => (
-                  <span
-                    key={herb}
-                    className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-emerald-900 border border-emerald-200"
-                  >
-                    🌿 {herb}
-                  </span>
-                ))}
-              </div>
-            </div>
-          </div>
+          )}
         </div>
       )}
 
       {/* ========================================================================= */}
-      {/* VIEW C: MONTHLY ROADMAP (4-WEEK CYCLICAL PROGRESSION) */}
+      {/* VIEW C: MONTHLY PLAN (4-WEEK ROADMAP & 28-DAY CHALLENGE GRID) */}
       {/* ========================================================================= */}
       {timeHorizon === 'month' && (
         <div className="space-y-6 animate-in fade-in duration-300">
-          {/* Phase Selector Tabs */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-            {stagePlan.monthlyPlan.map((phase, idx) => {
-              const isSelected = selectedMonthPhaseIdx === idx;
-              return (
-                <button
-                  key={phase.weekNumber}
-                  type="button"
-                  onClick={() => setSelectedMonthPhaseIdx(idx)}
-                  className={`p-4 rounded-2xl text-left border transition-all ${isSelected
-                      ? 'bg-forest text-white border-forest shadow-md'
-                      : 'bg-white text-charcoal border-ivory-dark hover:border-forest/40 hover:bg-ivory'
+          {/* Header Controls for Month View: 28-Day Challenge Grid vs 4-Phase Roadmap */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#EAE2D2]/60 p-3 rounded-2xl border border-[#DFD5C3]">
+            <div className="flex items-center space-x-2">
+              <span className="text-xs font-bold text-forest uppercase tracking-wider">
+                Monthly Cyclical Diet Chart (4 Weeks / 28 Days)
+              </span>
+              <span className="text-[11px] text-charcoal/70">
+                • Adapted for <strong className="text-forest underline">{activeDietFilter}</strong> diet
+              </span>
+            </div>
+
+            <div className="inline-flex p-1 rounded-xl bg-[#FAF6EE] border border-[#DFD5C3] gap-1 text-xs">
+              <button
+                type="button"
+                onClick={() => setMonthlyViewMode('chart')}
+                className={`px-3 py-1.5 rounded-lg font-bold transition-all flex items-center space-x-1.5 ${
+                  monthlyViewMode === 'chart'
+                    ? 'bg-forest text-white shadow-xs'
+                    : 'text-charcoal/70 hover:text-forest'
+                }`}
+              >
+                <LayoutGrid className="w-3.5 h-3.5" />
+                <span>28-Day Visual Grid</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setMonthlyViewMode('phases')}
+                className={`px-3 py-1.5 rounded-lg font-bold transition-all flex items-center space-x-1.5 ${
+                  monthlyViewMode === 'phases'
+                    ? 'bg-forest text-white shadow-xs'
+                    : 'text-charcoal/70 hover:text-forest'
+                }`}
+              >
+                <Calendar className="w-3.5 h-3.5" />
+                <span>4-Phase Cyclical Roadmap</span>
+              </button>
+            </div>
+          </div>
+
+          {/* MODE 1: 28-DAY CHALLENGE VISUAL GRID (MATCHING IMAGE 2) */}
+          {monthlyViewMode === 'chart' && (
+            <div className="space-y-4">
+              {/* Week Filter Pills */}
+              <div className="flex flex-wrap items-center gap-1.5 bg-[#FAF6EE] p-2 rounded-2xl border border-[#DFD5C3]">
+                <span className="text-[11px] font-bold text-charcoal/60 px-2 flex items-center gap-1">
+                  <Filter className="w-3 h-3 text-forest" /> Filter Weeks:
+                </span>
+                {[
+                  { id: 0, label: 'All 28 Days' },
+                  { id: 1, label: 'Week 1 (Days 1–7): Menstrual Reset' },
+                  { id: 2, label: 'Week 2 (Days 8–14): Follicular Rebuild' },
+                  { id: 3, label: 'Week 3 (Days 15–21): Ovulatory Vitality' },
+                  { id: 4, label: 'Week 4 (Days 22–28): Luteal Balance' },
+                ].map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setSelectedMonthWeekFilter(item.id)}
+                    className={`text-xs px-3 py-1 rounded-xl font-bold transition-all ${
+                      selectedMonthWeekFilter === item.id
+                        ? 'bg-forest text-white shadow-xs'
+                        : 'bg-[#EDE4D2] text-charcoal/80 hover:bg-[#DFD5C3] border border-[#D5C9B4]'
                     }`}
-                >
-                  <span
-                    className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold mb-1.5 ${isSelected ? 'bg-white/20 text-white' : 'bg-sage-light text-forest'
-                      }`}
                   >
-                    Week {phase.weekNumber}
-                  </span>
-                  <h4 className="font-serif font-bold text-xs sm:text-sm line-clamp-1">
-                    {phase.phaseTitle.split(':')[1] || phase.phaseTitle}
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+
+              {/* 28-Day Multi-Column Grid (Image 2 style) */}
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
+                {filteredMonthlyDays.map((dayItem) => (
+                  <div
+                    key={dayItem.dayNumber}
+                    className="bg-[#FAF5EB] rounded-2xl border-2 border-[#D8C7AF] shadow-xs hover:shadow-md transition-all duration-300 flex flex-col justify-between overflow-hidden group hover:border-forest/50"
+                  >
+                    {/* Day Header Banner (like Image 2) */}
+                    <div className="bg-[#EFE3D0] border-b border-[#D8C7AF] px-4 py-2.5 flex items-center justify-between">
+                      <div>
+                        <span className="font-serif font-black tracking-wider text-forest-dark text-base uppercase block">
+                          DAY {dayItem.dayNumber}
+                        </span>
+                        <span className="text-[10px] font-bold text-amber-900 block truncate max-w-[150px]">
+                          Week {dayItem.weekNumber} • {dayItem.themeTitle}
+                        </span>
+                      </div>
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-forest text-white shrink-0">
+                        {dayItem.targetCalories} kcal
+                      </span>
+                    </div>
+
+                    {/* Meal Rows (like Image 2) */}
+                    <div className="p-3.5 space-y-2.5 flex-1 text-xs">
+                      {/* BREAKFAST */}
+                      <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#E8DEC9]">
+                        <div className="min-w-0 flex-1">
+                          <span className="block text-[10px] font-black uppercase tracking-wider text-forest/80 font-sans">
+                            BREAKFAST
+                          </span>
+                          <p className="text-xs font-semibold text-charcoal leading-snug line-clamp-2 mt-0.5">
+                            {adaptMealForDiet(dayItem.breakfast, activeDietFilter)}
+                          </p>
+                        </div>
+                        <div className="w-9 h-9 rounded-full bg-[#EEDBC5] border border-[#DCBFA2] flex items-center justify-center shrink-0 shadow-2xs text-base">
+                          {getMealEmoji('breakfast', dayItem.breakfast)}
+                        </div>
+                      </div>
+
+                      {/* LUNCH */}
+                      <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#E8DEC9]">
+                        <div className="min-w-0 flex-1">
+                          <span className="block text-[10px] font-black uppercase tracking-wider text-forest/80 font-sans">
+                            LUNCH
+                          </span>
+                          <p className="text-xs font-semibold text-charcoal leading-snug line-clamp-2 mt-0.5">
+                            {adaptMealForDiet(dayItem.lunch, activeDietFilter)}
+                          </p>
+                        </div>
+                        <div className="w-9 h-9 rounded-full bg-[#DFE7D5] border border-[#C3D2B4] flex items-center justify-center shrink-0 shadow-2xs text-base">
+                          {getMealEmoji('lunch', dayItem.lunch)}
+                        </div>
+                      </div>
+
+                      {/* DINNER */}
+                      <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#E8DEC9]">
+                        <div className="min-w-0 flex-1">
+                          <span className="block text-[10px] font-black uppercase tracking-wider text-forest/80 font-sans">
+                            DINNER
+                          </span>
+                          <p className="text-xs font-semibold text-charcoal leading-snug line-clamp-2 mt-0.5">
+                            {adaptMealForDiet(dayItem.dinner, activeDietFilter)}
+                          </p>
+                        </div>
+                        <div className="w-9 h-9 rounded-full bg-[#EBDDD5] border border-[#DAC5B8] flex items-center justify-center shrink-0 shadow-2xs text-base">
+                          {getMealEmoji('dinner', dayItem.dinner)}
+                        </div>
+                      </div>
+
+                      {/* FASTING / ELIXIR */}
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="min-w-0 flex-1">
+                          <span className="block text-[10px] font-black uppercase tracking-wider text-amber-900 font-sans">
+                            FASTING / ELIXIR
+                          </span>
+                          <p className="text-xs font-semibold text-charcoal leading-snug line-clamp-2 mt-0.5">
+                            {adaptMealForDiet(dayItem.dailyMorningElixir, activeDietFilter)}
+                          </p>
+                        </div>
+                        <div className="w-9 h-9 rounded-full bg-[#F1E8CD] border border-[#DCCE9F] flex items-center justify-center shrink-0 shadow-2xs text-base">
+                          {getMealEmoji('elixir', dayItem.dailyMorningElixir)}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Card Bottom / Highlights */}
+                    <div className="bg-[#EAE1D1]/60 px-3.5 py-2 border-t border-[#D8C7AF] flex items-center justify-between text-[10px]">
+                      <span className="font-bold text-forest truncate mr-1">
+                        {dayItem.keyNutrient.split(',')[0]}
+                      </span>
+                      <span className="font-bold text-emerald-800 bg-emerald-100/80 px-2 py-0.5 rounded-full shrink-0">
+                        {dayItem.proteinG}g Protein
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* MODE 2: 4-PHASE CYCLICAL ROADMAP */}
+          {monthlyViewMode === 'phases' && (
+            <div className="space-y-6">
+              {/* Phase Selector Tabs */}
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                {stagePlan.monthlyPlan.map((phase, idx) => {
+                  const isSelected = selectedMonthPhaseIdx === idx;
+                  return (
+                    <button
+                      key={phase.weekNumber}
+                      type="button"
+                      onClick={() => setSelectedMonthPhaseIdx(idx)}
+                      className={`p-4 rounded-2xl text-left border transition-all ${isSelected
+                          ? 'bg-forest text-white border-forest shadow-md'
+                          : 'bg-[#FAF5EB] text-charcoal border-[#D8C7AF] hover:border-forest/40 hover:bg-[#EFE3D0]'
+                        }`}
+                    >
+                      <span
+                        className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold mb-1.5 ${isSelected ? 'bg-white/20 text-white' : 'bg-sage-light text-forest'
+                          }`}
+                      >
+                        Week {phase.weekNumber}
+                      </span>
+                      <h4 className="font-serif font-bold text-xs sm:text-sm line-clamp-1">
+                        {phase.phaseTitle.split(':')[1] || phase.phaseTitle}
+                      </h4>
+                      <span
+                        className={`block text-[10px] mt-1 truncate ${isSelected ? 'text-white/80' : 'text-charcoal-muted'
+                          }`}
+                      >
+                        {phase.ayurvedicDhatuFocus}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Active Phase Deep Dive */}
+              <div className="bg-[#F4EFE6]/95 backdrop-blur-sm rounded-3xl p-6 md:p-8 border border-[#DFD5C3] shadow-md space-y-6">
+                <div className="border-b border-[#DFD5C3] pb-5 space-y-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-xs font-bold uppercase tracking-wider text-forest bg-sage-light/60 px-3 py-1 rounded-full">
+                      Monthly Phase {activeMonthPhase.weekNumber} Progression
+                    </span>
+                    <span className="text-xs font-mono font-bold text-charcoal-muted">
+                      Caloric Target: {activeMonthPhase.targetDailyCalories}
+                    </span>
+                  </div>
+                  <h3 className="text-2xl font-serif font-bold text-forest-dark">
+                    {activeMonthPhase.phaseTitle}
+                  </h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 text-xs">
+                    <div className="p-3 rounded-xl bg-[#FAF5EB] border border-[#D8C7AF] text-charcoal">
+                      <strong className="text-forest block mb-0.5">Ayurvedic Dhatu Focus:</strong>
+                      <span>{activeMonthPhase.ayurvedicDhatuFocus}</span>
+                    </div>
+                    <div className="p-3 rounded-xl bg-[#FAF5EB] border border-[#D8C7AF] text-charcoal">
+                      <strong className="text-forest block mb-0.5">Hormonal & Clinical Objective:</strong>
+                      <span>{activeMonthPhase.hormonalGoal}</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Pathya (Do's) vs Apathya (Don'ts) Two Columns */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {/* Pathya Ahara */}
+                  <div className="p-5 rounded-2xl bg-emerald-50/70 border border-emerald-200/80 space-y-3">
+                    <h4 className="font-bold text-xs uppercase tracking-wider text-emerald-900 flex items-center space-x-1.5">
+                      <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                      <span>Pathya Ahara (Recommended Superfoods)</span>
+                    </h4>
+                    <ul className="text-xs text-emerald-950 space-y-2 leading-relaxed">
+                      {activeMonthPhase.pathyaAhara.map((item, i) => (
+                        <li key={i} className="flex items-start space-x-2">
+                          <span className="text-emerald-600 font-bold shrink-0 mt-0.5">✓</span>
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  {/* Apathya Ahara */}
+                  <div className="p-5 rounded-2xl bg-rose-50/70 border border-rose-200/80 space-y-3">
+                    <h4 className="font-bold text-xs uppercase tracking-wider text-rose-900 flex items-center space-x-1.5">
+                      <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+                      <span>Apathya Ahara (Foods to Avoid / Limit)</span>
+                    </h4>
+                    <ul className="text-xs text-rose-950 space-y-2 leading-relaxed">
+                      {activeMonthPhase.apathyaAhara.map((item, i) => (
+                        <li key={i} className="flex items-start space-x-2">
+                          <span className="text-rose-600 font-bold shrink-0 mt-0.5">✕</span>
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+
+                {/* Lifestyle & Seed Cycling Protocol */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
+                  <div className="p-4 rounded-2xl bg-purple-50/60 border border-purple-200/70 space-y-1.5">
+                    <span className="text-xs font-bold uppercase tracking-wider text-purple-900 flex items-center space-x-1.5">
+                      <Sparkles className="w-3.5 h-3.5 text-purple-600" />
+                      <span>Weekly Lifestyle Ritual</span>
+                    </span>
+                    <p className="text-xs text-purple-950 leading-relaxed font-sans">
+                      {activeMonthPhase.lifestyleRitual}
+                    </p>
+                  </div>
+
+                  <div className="p-4 rounded-2xl bg-amber-50/60 border border-amber-200/70 space-y-1.5">
+                    <span className="text-xs font-bold uppercase tracking-wider text-amber-900 flex items-center space-x-1.5">
+                      <Leaf className="w-3.5 h-3.5 text-amber-600" />
+                      <span>Herbal Regimen & Seed Cycling</span>
+                    </span>
+                    <p className="text-xs text-amber-950 leading-relaxed font-sans">
+                      {activeMonthPhase.seedCyclingOrHerbs}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Sample Daily Menu for Phase */}
+                <div className="p-5 rounded-2xl bg-[#FAF5EB] border border-[#D8C7AF] space-y-3">
+                  <h4 className="font-serif font-bold text-forest text-sm flex items-center space-x-2">
+                    <Utensils className="w-4 h-4 text-gold" />
+                    <span>Sample Full-Day Menu for this Phase</span>
                   </h4>
-                  <span
-                    className={`block text-[10px] mt-1 truncate ${isSelected ? 'text-white/80' : 'text-charcoal-muted'
-                      }`}
-                  >
-                    {phase.ayurvedicDhatuFocus}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Active Phase Deep Dive */}
-          <div className="bg-white rounded-3xl p-6 md:p-8 border border-ivory-dark shadow-sm space-y-6">
-            <div className="border-b border-ivory-dark pb-5 space-y-2">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-xs font-bold uppercase tracking-wider text-forest bg-sage-light/60 px-3 py-1 rounded-full">
-                  Monthly Phase {activeMonthPhase.weekNumber} Progression
-                </span>
-                <span className="text-xs font-mono font-bold text-charcoal-muted">
-                  Caloric Target: {activeMonthPhase.targetDailyCalories}
-                </span>
-              </div>
-              <h3 className="text-2xl font-serif font-bold text-forest-dark">
-                {activeMonthPhase.phaseTitle}
-              </h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 text-xs">
-                <div className="p-3 rounded-xl bg-ivory border border-ivory-dark text-charcoal">
-                  <strong className="text-forest block mb-0.5">Ayurvedic Dhatu Focus:</strong>
-                  <span>{activeMonthPhase.ayurvedicDhatuFocus}</span>
-                </div>
-                <div className="p-3 rounded-xl bg-ivory border border-ivory-dark text-charcoal">
-                  <strong className="text-forest block mb-0.5">Hormonal & Clinical Objective:</strong>
-                  <span>{activeMonthPhase.hormonalGoal}</span>
+                  <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
+                    <div className="bg-[#FAF6EE] p-3 rounded-xl border border-[#DFD5C3] space-y-1">
+                      <strong className="text-forest block">Breakfast:</strong>
+                      <span className="text-charcoal leading-relaxed">{adaptMealForDiet(activeMonthPhase.sampleMenu.breakfast, activeDietFilter)}</span>
+                    </div>
+                    <div className="bg-[#FAF6EE] p-3 rounded-xl border border-[#DFD5C3] space-y-1">
+                      <strong className="text-forest block">Lunch:</strong>
+                      <span className="text-charcoal leading-relaxed">{adaptMealForDiet(activeMonthPhase.sampleMenu.lunch, activeDietFilter)}</span>
+                    </div>
+                    <div className="bg-[#FAF6EE] p-3 rounded-xl border border-[#DFD5C3] space-y-1">
+                      <strong className="text-forest block">Evening Snack:</strong>
+                      <span className="text-charcoal leading-relaxed">{adaptMealForDiet(activeMonthPhase.sampleMenu.snack, activeDietFilter)}</span>
+                    </div>
+                    <div className="bg-[#FAF6EE] p-3 rounded-xl border border-[#DFD5C3] space-y-1">
+                      <strong className="text-forest block">Dinner:</strong>
+                      <span className="text-charcoal leading-relaxed">{adaptMealForDiet(activeMonthPhase.sampleMenu.dinner, activeDietFilter)}</span>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
-
-            {/* Pathya (Do's) vs Apathya (Don'ts) Two Columns */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {/* Pathya Ahara */}
-              <div className="p-5 rounded-2xl bg-emerald-50/70 border border-emerald-200/80 space-y-3">
-                <h4 className="font-bold text-xs uppercase tracking-wider text-emerald-900 flex items-center space-x-1.5">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                  <span>Pathya Ahara (Recommended Superfoods)</span>
-                </h4>
-                <ul className="text-xs text-emerald-950 space-y-2 leading-relaxed">
-                  {activeMonthPhase.pathyaAhara.map((item, i) => (
-                    <li key={i} className="flex items-start space-x-2">
-                      <span className="text-emerald-600 font-bold shrink-0 mt-0.5">✓</span>
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              {/* Apathya Ahara */}
-              <div className="p-5 rounded-2xl bg-rose-50/70 border border-rose-200/80 space-y-3">
-                <h4 className="font-bold text-xs uppercase tracking-wider text-rose-900 flex items-center space-x-1.5">
-                  <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
-                  <span>Apathya Ahara (Foods to Avoid / Limit)</span>
-                </h4>
-                <ul className="text-xs text-rose-950 space-y-2 leading-relaxed">
-                  {activeMonthPhase.apathyaAhara.map((item, i) => (
-                    <li key={i} className="flex items-start space-x-2">
-                      <span className="text-rose-600 font-bold shrink-0 mt-0.5">✕</span>
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-
-            {/* Lifestyle & Seed Cycling Protocol */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
-              <div className="p-4 rounded-2xl bg-purple-50/60 border border-purple-200/70 space-y-1.5">
-                <span className="text-xs font-bold uppercase tracking-wider text-purple-900 flex items-center space-x-1.5">
-                  <Sparkles className="w-3.5 h-3.5 text-purple-600" />
-                  <span>Weekly Lifestyle Ritual</span>
-                </span>
-                <p className="text-xs text-purple-950 leading-relaxed font-sans">
-                  {activeMonthPhase.lifestyleRitual}
-                </p>
-              </div>
-
-              <div className="p-4 rounded-2xl bg-amber-50/60 border border-amber-200/70 space-y-1.5">
-                <span className="text-xs font-bold uppercase tracking-wider text-amber-900 flex items-center space-x-1.5">
-                  <Leaf className="w-3.5 h-3.5 text-amber-600" />
-                  <span>Herbal Regimen & Seed Cycling</span>
-                </span>
-                <p className="text-xs text-amber-950 leading-relaxed font-sans">
-                  {activeMonthPhase.seedCyclingOrHerbs}
-                </p>
-              </div>
-            </div>
-
-            {/* Sample Daily Menu for Phase */}
-            <div className="p-5 rounded-2xl bg-ivory border border-ivory-dark space-y-3">
-              <h4 className="font-serif font-bold text-forest text-sm flex items-center space-x-2">
-                <Utensils className="w-4 h-4 text-gold" />
-                <span>Sample Full-Day Menu for this Phase</span>
-              </h4>
-              <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
-                <div className="bg-white p-3 rounded-xl border border-ivory-dark space-y-1">
-                  <strong className="text-forest block">Breakfast:</strong>
-                  <span className="text-charcoal leading-relaxed">{activeMonthPhase.sampleMenu.breakfast}</span>
-                </div>
-                <div className="bg-white p-3 rounded-xl border border-ivory-dark space-y-1">
-                  <strong className="text-forest block">Lunch:</strong>
-                  <span className="text-charcoal leading-relaxed">{activeMonthPhase.sampleMenu.lunch}</span>
-                </div>
-                <div className="bg-white p-3 rounded-xl border border-ivory-dark space-y-1">
-                  <strong className="text-forest block">Evening Snack:</strong>
-                  <span className="text-charcoal leading-relaxed">{activeMonthPhase.sampleMenu.snack}</span>
-                </div>
-                <div className="bg-white p-3 rounded-xl border border-ivory-dark space-y-1">
-                  <strong className="text-forest block">Dinner:</strong>
-                  <span className="text-charcoal leading-relaxed">{activeMonthPhase.sampleMenu.dinner}</span>
-                </div>
-              </div>
-            </div>
-          </div>
+          )}
         </div>
       )}
 

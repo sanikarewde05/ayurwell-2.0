@@ -1089,7 +1089,7 @@ export const WomensHealthPage: React.FC = () => {
                 }`}
             >
               <Utensils className="w-4 h-4 text-gold" />
-              <span>5-Meal Indian Plan & Swaps</span>
+              <span>Personal Diet Plan</span>
             </button>
 
             <button
@@ -1740,9 +1740,9 @@ export const WomensHealthPage: React.FC = () => {
             </ErrorBoundary>
           )}
 
-          {/* TAB 3: 5-MEAL INDIAN PLAN & SWAPS */}
+          {/* TAB 3: PERSONAL DIET PLAN */}
           {activeModuleTab === 'meals' && (
-            <ErrorBoundary fallbackTitle="5-Meal Indian Plan & Swaps">
+            <ErrorBoundary fallbackTitle="Personal Diet Plan">
               <div className="space-y-6">
                 <WomensMealPlanner
                   currentStage={currentActiveJourney}
