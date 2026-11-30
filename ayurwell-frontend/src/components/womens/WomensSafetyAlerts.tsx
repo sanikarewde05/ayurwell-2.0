@@ -189,14 +189,8 @@ export const WomensSafetyAlerts: React.FC<WomensSafetyAlertsProps> = ({
               <h3 className="text-base sm:text-lg font-serif font-bold text-forest-dark tracking-tight">
                 Drug-Nutrient Timing & Bioavailability Guidelines
               </h3>
-              <span className="text-[11px] text-charcoal-muted block">
-                Crucial timing separation rules to avoid medicine blocking and maximize nutrient uptake
-              </span>
             </div>
           </div>
-          <span className="self-start sm:self-auto text-[10px] font-extrabold uppercase px-3 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300 shadow-2xs">
-            ★ Crucial Timing Rules
-          </span>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs relative z-10">

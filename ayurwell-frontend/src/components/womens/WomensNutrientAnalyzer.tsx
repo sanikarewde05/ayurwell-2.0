@@ -2,12 +2,8 @@ import React, { useState, useMemo } from 'react';
 import {
   VERIFIED_NUTRIENTS,
 } from '../../data/womensHealthData';
-import type {
-  EvidenceClassification,
-} from '../../data/womensHealthData';
 import type { WomensHealthStage } from '../../types';
 import {
-  Sparkles,
   ShieldCheck,
   Info,
   Calculator,
@@ -37,24 +33,6 @@ export const WomensNutrientAnalyzer: React.FC<WomensNutrientAnalyzerProps> = ({
 
   const activeRda = activeNutrient?.recommendedIntakes?.[journeyKey] || activeNutrient?.recommendedIntakes?.MENSTRUATION || { targetAmount: '18-29 mg', basis: 'ICMR-NIN 2024', clinicalJustification: 'Maintenance' };
 
-  // Evidence badge color helper
-  const getEvidenceBadgeClass = (evidence: EvidenceClassification) => {
-    switch (evidence) {
-      case 'Strong guideline support':
-        return 'bg-purple-100 text-purple-900 border-purple-300';
-      case 'Official nutrition guidance':
-        return 'bg-emerald-100 text-emerald-900 border-emerald-300';
-      case 'Research-supported information':
-        return 'bg-sky-100 text-sky-900 border-sky-300';
-      case 'Traditional Ayurvedic guidance':
-        return 'bg-amber-100 text-amber-900 border-amber-300';
-      case 'Requires professional review':
-        return 'bg-red-100 text-red-900 border-red-300';
-      default:
-        return 'bg-gray-100 text-gray-800 border-gray-300';
-    }
-  };
-
   // Interactive Serving Calculator
   const calcSources = [
     ...activeNutrient.foodSources.vegetarian.map((v) => ({ ...v, type: 'Vegetarian' })),
@@ -79,10 +57,6 @@ export const WomensNutrientAnalyzer: React.FC<WomensNutrientAnalyzerProps> = ({
       {/* Header */}
       <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-b border-ivory-dark pb-5">
         <div>
-          <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-sage-light text-forest text-xs font-bold mb-2">
-            <Sparkles className="w-3.5 h-3.5 text-gold" />
-            <span>ICMR-NIN 2024 & IFCT 2017 Verified</span>
-          </div>
           <h2 className="text-xl md:text-2xl font-serif font-bold text-forest">
             Personalized Nutrient Analyzer
           </h2>
@@ -132,9 +106,6 @@ export const WomensNutrientAnalyzer: React.FC<WomensNutrientAnalyzerProps> = ({
               <h3 className="text-xl font-serif font-bold text-forest">
                 {activeNutrient.name}
               </h3>
-              <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full border ${getEvidenceBadgeClass(activeNutrient.evidenceClassification)}`}>
-                {activeNutrient.evidenceClassification}
-              </span>
             </div>
           </div>
 
@@ -167,9 +138,8 @@ export const WomensNutrientAnalyzer: React.FC<WomensNutrientAnalyzerProps> = ({
         <div className="space-y-3">
           <div className="flex items-center justify-between">
             <h4 className="text-xs font-bold uppercase tracking-wider text-forest flex items-center space-x-1.5">
-              <span>Verified Indian Food Sources (IFCT 2017)</span>
+              <span>Verified Indian Food Sources</span>
             </h4>
-            <span className="text-[10px] text-charcoal-muted">Standardized Indian regional portions</span>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -188,9 +158,6 @@ export const WomensNutrientAnalyzer: React.FC<WomensNutrientAnalyzerProps> = ({
                     </div>
                     <div className="text-right">
                       <span className="font-bold text-emerald-900 font-mono">{src.amount}</span>
-                      {src.ifctCode && (
-                        <span className="text-[9px] text-charcoal-muted block">IFCT #{src.ifctCode}</span>
-                      )}
                     </div>
                   </li>
                 ))}
@@ -225,7 +192,7 @@ export const WomensNutrientAnalyzer: React.FC<WomensNutrientAnalyzerProps> = ({
           <div className="flex items-center space-x-2">
             <Calculator className="w-4 h-4 text-forest" />
             <h4 className="text-xs font-bold uppercase tracking-wider text-forest">
-              Interactive IFCT Food Nutrient Calculator
+              Interactive Food Nutrient Calculator
             </h4>
           </div>
 
@@ -265,9 +232,6 @@ export const WomensNutrientAnalyzer: React.FC<WomensNutrientAnalyzerProps> = ({
               </span>
             </div>
           </div>
-          <span className="text-[10px] text-charcoal-muted italic block">
-            *Calculation uses chemical values per 100g edible portion from Indian Food Composition Tables (IFCT 2017).
-          </span>
         </div>
       </div>
     </div>
