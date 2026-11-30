@@ -937,52 +937,35 @@ export const WomensHealthPage: React.FC = () => {
             </button>
           </div>
 
-          {/* 1. EXECUTIVE AYURVEDIC WOMEN'S HEALTH HERO BANNER */}
-          <div className="relative rounded-3xl overflow-hidden shadow-xl border border-[#D4AF37]/50 min-h-[190px] sm:min-h-[210px] md:min-h-[225px] flex items-center bg-[#072114] group">
-            {/* Authentic Photorealistic Ayurvedic Women's Health Banner */}
-            <img
-              src="/images/womens_health_hero.jpg?v=luxury_ayurveda"
-              alt="Ayurvedic Women's Health & Botanical Sanctuary"
-              className="absolute inset-0 w-full h-full object-cover object-center sm:object-right pointer-events-none select-none transition-transform duration-700 group-hover:scale-[1.01]"
-            />
+          {/* 1. PERSONALIZED DASHBOARD HEADER */}
+          <div className="bg-white p-6 md:p-8 rounded-3xl border border-ivory-dark shadow-ayur flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+            <div className="flex items-center space-x-5">
+              {/* Active Condition Image Banner */}
+              <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden border-2 border-ivory-dark shadow-sm flex-shrink-0 relative group bg-rose-50/30">
+                <img
+                  src={activeJourneyConfig.image}
+                  alt={activeJourneyConfig.title}
+                  className="w-full h-full object-cover object-center group-hover:scale-110 transition-transform duration-500"
+                />
+              </div>
 
-            {/* Soft Contrast Gradient Protection for Text Content */}
-            <div className="absolute inset-0 bg-gradient-to-r from-[#072114] via-[#072114]/85 sm:via-[#072114]/50 md:via-[#072114]/20 to-transparent pointer-events-none" />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent pointer-events-none" />
-
-            {/* Interactive Content Frame */}
-            <div className="relative z-10 p-6 sm:p-8 md:p-10 w-full flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-              <div className="space-y-2 max-w-xl md:max-w-2xl">
-                {/* Top Pill Tag */}
-                <div className="inline-flex items-center space-x-2 bg-black/45 backdrop-blur-md px-3.5 py-1 rounded-full border border-[#D4AF37]/60 text-xs text-[#F3C74D] shadow-sm">
-                  <span className="text-[12px]">🌸</span>
-                  <span className="tracking-wider uppercase text-[10px] sm:text-[11px] font-bold text-[#F3C74D]">
-                    STRI SWASTHYA • WOMEN'S WELLNESS
-                  </span>
-                </div>
-
-                {/* Main Heading */}
-                <h1 className="text-2xl sm:text-3xl md:text-4xl font-serif font-bold text-white leading-tight drop-shadow-md tracking-tight">
+              <div>
+                <h1 className="text-2xl md:text-3xl font-serif font-bold text-forest tracking-tight">
                   {activeJourneyConfig.title}
                 </h1>
-
-                {/* Subtitle / Description */}
-                <p className="text-xs sm:text-sm text-[#F7F4EE]/90 leading-relaxed font-normal drop-shadow-sm max-w-lg">
-                  {activeJourneyConfig.subtitle} — {activeJourneyConfig.description}
-                </p>
               </div>
+            </div>
 
-              {/* Refresh Action Button */}
-              <div className="shrink-0 self-end sm:self-center">
-                <button
-                  type="button"
-                  onClick={fetchInitialData}
-                  title="Refresh Data"
-                  className="p-3 rounded-2xl border border-white/20 bg-black/35 backdrop-blur-md hover:bg-black/55 text-white/90 hover:text-white transition-all shadow-md group-hover:border-[#D4AF37]/60 cursor-pointer"
-                >
-                  <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin text-gold' : 'text-[#F3C74D]'}`} />
-                </button>
-              </div>
+            {/* Header Action: Refresh */}
+            <div className="flex items-center">
+              <button
+                type="button"
+                onClick={fetchInitialData}
+                title="Refresh Data"
+                className="p-2.5 rounded-xl border border-ivory-dark bg-white hover:bg-ivory text-charcoal-muted transition-all"
+              >
+                <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+              </button>
             </div>
           </div>
 
