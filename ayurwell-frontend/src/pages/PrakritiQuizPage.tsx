@@ -292,10 +292,6 @@ export const PrakritiQuizPage: React.FC<PrakritiQuizPageProps> = ({ onComplete, 
             <h1 className="text-2xl sm:text-3xl md:text-4xl font-serif font-bold text-white tracking-tight leading-tight">
               Discover Your Inborn Prakriti Blueprint
             </h1>
-
-            <p className="text-xs sm:text-sm text-[#E2ECE5] leading-relaxed font-normal">
-              Answer the 30 classical mind-body indicators to uncover your dominant constitution across <span className="text-[#DFB45E] font-semibold">Vata</span> (Air &amp; Ether), <span className="text-[#FFB86C] font-semibold">Pitta</span> (Fire &amp; Water), and <span className="text-[#98E2B2] font-semibold">Kapha</span> (Earth &amp; Water). Receive personalized dietary, lifestyle, and herbal recommendations.
-            </p>
           </div>
 
           {/* Right Side: Ayurvedic Tridosha Artwork */}
