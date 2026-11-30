@@ -358,15 +358,6 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = ({ setActiveTab }) => {
                   <li className="hover:text-[#DFB45E] transition-colors cursor-pointer">
                     Ahara Rasa &amp; Agni Equilibrium
                   </li>
-                  <li className="pt-2">
-                    <button
-                      onClick={() => setActiveTab?.('dosha')}
-                      className="text-xs font-bold text-[#DFB45E] hover:text-[#F3D78A] transition-colors flex items-center space-x-1 cursor-pointer group"
-                    >
-                      <span>Explore All 30+ Clinical Assessments</span>
-                      <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-                    </button>
-                  </li>
                 </ul>
               </div>
 
