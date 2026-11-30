@@ -18,24 +18,24 @@ interface AboutUsPageProps {
 
 export const AboutUsPage: React.FC<AboutUsPageProps> = ({ setActiveTab }) => {
   return (
-    <div className="relative isolate min-h-screen -m-4 sm:-m-6 md:-m-8 p-4 sm:p-6 md:p-8 overflow-hidden font-sans text-charcoal bg-gradient-to-b from-[#F8E8C0] via-[#F5E1B2] to-[#F2D99E]">
+    <div className="relative isolate min-h-screen -m-4 sm:-m-6 md:-m-8 p-4 sm:p-6 md:p-8 overflow-hidden font-sans text-charcoal bg-gradient-to-b from-[#FCF5DE] via-[#F9EFCE] to-[#F6E8BE]">
       
-      {/* ATMOSPHERIC BLURRY AYURVEDA BACKGROUND WITH RADIANT LIGHT GOLDEN GLOW */}
+      {/* ATMOSPHERIC BLURRY AYURVEDA BACKGROUND WITH SOFT LUMINOUS LIGHT GOLDEN GLOW */}
       <div className="absolute inset-0 -z-10 pointer-events-none select-none overflow-hidden">
         {/* Soft, blurred organic Ayurvedic backdrop */}
         <img
           src="/images/about_ayurveda_bg.jpg"
           alt=""
-          className="w-full h-full object-cover object-center filter blur-md sm:blur-lg scale-105 opacity-25 mix-blend-multiply brightness-105"
+          className="w-full h-full object-cover object-center filter blur-md sm:blur-lg scale-105 opacity-20 mix-blend-multiply brightness-110"
         />
-        {/* Harmonious Light Golden Overlays */}
-        <div className="absolute inset-0 bg-gradient-to-b from-[#F8E8C0]/85 via-[#F5E1B2]/70 to-[#F2D99E]/90" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-[#DFB45E]/30 via-transparent to-transparent" />
+        {/* Delicate Light Golden Overlays */}
+        <div className="absolute inset-0 bg-gradient-to-b from-[#FCF5DE]/90 via-[#F9EFCE]/80 to-[#F6E8BE]/90" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-[#DFB45E]/20 via-transparent to-transparent" />
         
-        {/* Warm Golden Ambient Orbs */}
-        <div className="absolute -top-32 right-10 w-96 h-96 bg-[#DFB45E]/20 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute top-1/2 -left-20 w-80 h-80 bg-[#E5BA55]/20 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-10 right-1/4 w-72 h-72 bg-[#D4A548]/15 rounded-full blur-2xl pointer-events-none" />
+        {/* Soft Golden Ambient Orbs for Warm Atmosphere */}
+        <div className="absolute -top-32 right-10 w-96 h-96 bg-[#DFB45E]/15 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute top-1/2 -left-20 w-80 h-80 bg-[#E5BA55]/15 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute bottom-10 right-1/4 w-72 h-72 bg-[#D4A548]/10 rounded-full blur-2xl pointer-events-none" />
       </div>
 
       <div className="max-w-7xl mx-auto space-y-10 sm:space-y-12 animate-fade-in pb-16">
