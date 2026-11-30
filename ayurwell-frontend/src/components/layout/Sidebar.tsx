@@ -68,7 +68,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   const sidebarContent = (
     <div className="flex flex-col h-full justify-between p-4 bg-white text-charcoal">
-      
+
       {/* Mobile Drawer Header */}
       <div className="md:hidden flex items-center justify-between pb-3 border-b border-ivory-dark mb-2">
         <div className="flex items-center space-x-2.5 max-w-[80%]">
@@ -107,11 +107,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     setActiveTab(item.id);
                     setMobileOpen?.(false);
                   }}
-                  className={`w-full flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-xs font-medium transition-all group ${
-                    isActive
-                      ? 'bg-forest text-white shadow-md font-semibold'
-                      : 'text-charcoal hover:bg-sage-light/80 hover:text-forest'
-                  }`}
+                  className={`w-full flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-xs font-medium transition-all group ${isActive
+                    ? 'bg-forest text-white shadow-md font-semibold'
+                    : 'text-charcoal hover:bg-sage-light/80 hover:text-forest'
+                    }`}
                 >
                   <Icon className={`w-4 h-4 transition-transform group-hover:scale-110 ${isActive ? 'text-gold' : 'text-sage'}`} />
                   <span className="truncate">{item.label}</span>
@@ -127,7 +126,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
       {/* Bottom Wellness Motif & Weather Widget */}
       <div className="mt-4 pt-3 border-t border-ivory-dark space-y-3 shrink-0">
-        
+
         {/* Lotus Emblem & Tagline */}
         <div className="flex flex-col items-center justify-center text-center space-y-1">
           <div className="w-7 h-7 text-forest/70 opacity-80">

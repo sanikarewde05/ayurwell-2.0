@@ -34,7 +34,7 @@ import { ErrorBoundary } from './components/common/ErrorBoundary';
 export function App() {
   const dispatch = useDispatch();
   const { isAuthenticated } = useSelector((state: RootState) => state.auth);
-  
+
   // Splash & Onboarding State: Splash -> 4-Slide Onboarding -> Main App
   const [showSplash, setShowSplash] = useState<boolean>(true);
   const [showOnboarding, setShowOnboarding] = useState<boolean>(false);
@@ -83,7 +83,7 @@ export function App() {
                 dispatch(setResult(doshaRes.data));
               }
             })
-            .catch(() => {});
+            .catch(() => { });
 
           axiosClient.get('/diet/latest')
             .then((dietRes) => {
@@ -91,7 +91,7 @@ export function App() {
                 dispatch(setCurrentPlan(dietRes.data));
               }
             })
-            .catch(() => {});
+            .catch(() => { });
 
           axiosClient.get('/analytics/summary')
             .then((anaRes) => {
@@ -99,7 +99,7 @@ export function App() {
                 dispatch(setSummary(anaRes.data));
               }
             })
-            .catch(() => {});
+            .catch(() => { });
         } else {
           // If not completed, keep state clear but remain on Dashboard to show null/pending state
           dispatch(clearDoshaState());
@@ -182,7 +182,7 @@ export function App() {
             mobileOpen={mobileOpen}
             setMobileOpen={setMobileOpen}
           />
-          
+
           <main className="flex-1 p-4 sm:p-6 md:p-8 max-w-7xl overflow-x-hidden">
             {renderContent()}
           </main>

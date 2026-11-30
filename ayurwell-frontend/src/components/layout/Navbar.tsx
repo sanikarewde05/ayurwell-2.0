@@ -64,7 +64,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab, setMobi
   return (
     <header className="bg-white border-b border-ivory-dark sticky top-0 z-30 shadow-sm">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-        
+
         {/* Left Branding & Mobile Hamburger */}
         <div className="flex items-center space-x-3">
           <button
@@ -93,7 +93,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab, setMobi
 
         {/* Right Badges & Profile Dropdown */}
         <div className="flex items-center space-x-3">
-          
+
           {/* About Us Nav Button in Top Navbar */}
           <button
             onClick={() => setActiveTab('about')}

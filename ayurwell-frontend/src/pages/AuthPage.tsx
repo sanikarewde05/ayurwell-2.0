@@ -400,7 +400,7 @@ export const AuthPage: React.FC = () => {
 
   return (
     <div className="relative min-h-screen bg-gradient-to-br from-[#0F2F25] via-[#1B4D3E] to-[#0A221A] text-charcoal flex items-center justify-center p-4 sm:p-6 overflow-hidden">
-      
+
       {/* ONBOARDING-INSPIRED DARK GREEN AMBIENT BACKGROUND ELEMENTS */}
       <div className="absolute inset-0 pointer-events-none select-none z-0 overflow-hidden" aria-hidden="true">
         {/* Soft Ambient Radial Glow Behind Center Card */}
@@ -422,7 +422,7 @@ export const AuthPage: React.FC = () => {
 
       {/* MAIN AUTHENTICATION CONTAINER */}
       <div className="relative z-10 w-full max-w-md bg-white rounded-2xl border border-white/20 shadow-2xl shadow-black/35 p-6 sm:p-8 space-y-6">
-        
+
         {/* Top Header */}
         <div className="space-y-4">
           <div className="flex items-center justify-between">
@@ -457,8 +457,8 @@ export const AuthPage: React.FC = () => {
               {!isRegister
                 ? 'Welcome to AyurWell'
                 : signUpStep === 1
-                ? 'Create Your AyurWell Account'
-                : 'Tell Us About You'}
+                  ? 'Create Your AyurWell Account'
+                  : 'Tell Us About You'}
             </h1>
             <p className="text-[11px] sm:text-xs font-semibold text-gold-dark uppercase tracking-wider">
               Ayurvedic Diet Planning and Nutrient Analysis System
@@ -467,8 +467,8 @@ export const AuthPage: React.FC = () => {
               {!isRegister
                 ? 'Your Personalized Ayurvedic Wellness Companion'
                 : signUpStep === 1
-                ? 'Enter your details to get started with tailored nutrition.'
-                : 'Help us personalize your Ayurvedic wellness experience.'}
+                  ? 'Enter your details to get started with tailored nutrition.'
+                  : 'Help us personalize your Ayurvedic wellness experience.'}
             </p>
           </div>
         </div>
@@ -497,7 +497,7 @@ export const AuthPage: React.FC = () => {
           {/* Hidden dummy inputs to absorb aggressive browser autofill */}
           <input type="text" name="prevent_autofill_user" className="hidden" tabIndex={-1} aria-hidden="true" autoComplete="off" />
           <input type="password" name="prevent_autofill_pwd" className="hidden" tabIndex={-1} aria-hidden="true" autoComplete="new-password" />
-          
+
           {/* LOGIN OR SIGN UP STEP 1 */}
           {(!isRegister || signUpStep === 1) && (
             <>
@@ -613,7 +613,7 @@ export const AuthPage: React.FC = () => {
           {/* SIGN UP STEP 2: PROFILE DETAILS */}
           {isRegister && signUpStep === 2 && (
             <div className="space-y-4">
-              
+
               {/* Gender Selection */}
               <div className="space-y-1.5">
                 <label className="block text-xs font-semibold text-charcoal">
@@ -628,11 +628,10 @@ export const AuthPage: React.FC = () => {
                       <div
                         key={opt.id}
                         onClick={() => setGender(opt.id)}
-                        className={`p-3 rounded-xl border cursor-pointer transition-all flex items-center space-x-2.5 ${
-                          isSelected
-                            ? 'border-forest bg-sage-light text-forest shadow-xs'
-                            : 'border-ivory-dark bg-white hover:border-sage text-charcoal'
-                        }`}
+                        className={`p-3 rounded-xl border cursor-pointer transition-all flex items-center space-x-2.5 ${isSelected
+                          ? 'border-forest bg-sage-light text-forest shadow-xs'
+                          : 'border-ivory-dark bg-white hover:border-sage text-charcoal'
+                          }`}
                       >
                         <div className={`p-1.5 rounded-lg ${isSelected ? 'bg-forest text-white' : 'bg-ivory text-charcoal-muted'}`}>
                           <OptIcon className="w-3.5 h-3.5" />
@@ -679,18 +678,16 @@ export const AuthPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => handleHeightUnitToggle('CM')}
-                      className={`px-2 py-0.5 rounded-md transition-all cursor-pointer ${
-                        heightUnit === 'CM' ? 'bg-forest text-white shadow-xs' : 'text-charcoal-muted hover:text-charcoal'
-                      }`}
+                      className={`px-2 py-0.5 rounded-md transition-all cursor-pointer ${heightUnit === 'CM' ? 'bg-forest text-white shadow-xs' : 'text-charcoal-muted hover:text-charcoal'
+                        }`}
                     >
                       CM
                     </button>
                     <button
                       type="button"
                       onClick={() => handleHeightUnitToggle('FT')}
-                      className={`px-2 py-0.5 rounded-md transition-all cursor-pointer ${
-                        heightUnit === 'FT' ? 'bg-forest text-white shadow-xs' : 'text-charcoal-muted hover:text-charcoal'
-                      }`}
+                      className={`px-2 py-0.5 rounded-md transition-all cursor-pointer ${heightUnit === 'FT' ? 'bg-forest text-white shadow-xs' : 'text-charcoal-muted hover:text-charcoal'
+                        }`}
                     >
                       FT
                     </button>
@@ -753,18 +750,16 @@ export const AuthPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => handleWeightUnitToggle('KG')}
-                      className={`px-2 py-0.5 rounded-md transition-all cursor-pointer ${
-                        weightUnit === 'KG' ? 'bg-forest text-white shadow-xs' : 'text-charcoal-muted hover:text-charcoal'
-                      }`}
+                      className={`px-2 py-0.5 rounded-md transition-all cursor-pointer ${weightUnit === 'KG' ? 'bg-forest text-white shadow-xs' : 'text-charcoal-muted hover:text-charcoal'
+                        }`}
                     >
                       KG
                     </button>
                     <button
                       type="button"
                       onClick={() => handleWeightUnitToggle('LBS')}
-                      className={`px-2 py-0.5 rounded-md transition-all cursor-pointer ${
-                        weightUnit === 'LBS' ? 'bg-forest text-white shadow-xs' : 'text-charcoal-muted hover:text-charcoal'
-                      }`}
+                      className={`px-2 py-0.5 rounded-md transition-all cursor-pointer ${weightUnit === 'LBS' ? 'bg-forest text-white shadow-xs' : 'text-charcoal-muted hover:text-charcoal'
+                        }`}
                     >
                       LBS
                     </button>
@@ -831,8 +826,8 @@ export const AuthPage: React.FC = () => {
                   {!isRegister
                     ? 'Login'
                     : signUpStep === 1
-                    ? 'Continue'
-                    : 'Complete Profile & Start'}
+                      ? 'Continue'
+                      : 'Complete Profile & Start'}
                 </span>
                 <ArrowRight className="w-4 h-4" />
               </>
