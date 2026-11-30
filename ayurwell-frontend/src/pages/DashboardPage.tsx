@@ -270,35 +270,40 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
       {/* 2. TOP METRIC CARDS ROW (3 CARDS) - EXECUTIVE WELLNESS GLASS TILES */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4.5">
         
-        {/* Card 1: Water Intake */}
-        <div className="bg-gradient-to-br from-[#FCF1DF] via-[#FDF6EB] to-[#F5E5CD] border border-[#F5E6CC] hover:border-[#C89438]/40 rounded-2xl p-4.5 sm:p-5 shadow-2xs hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 flex items-center justify-between min-h-[108px] group">
-          <div className="flex items-center space-x-3.5">
-            {/* Solid Golden Droplet in warm circle */}
-            <div className="w-12 h-12 rounded-2xl bg-[#FAEAD2] flex items-center justify-center shrink-0 shadow-inner group-hover:scale-105 transition-transform">
-              <svg viewBox="0 0 24 24" className="w-6 h-6 fill-[#C89438]">
-                <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
-                <path d="M12 6a5.5 5.5 0 0 1 5 5.5" fill="none" stroke="#FAEAD2" strokeWidth="1.2" strokeLinecap="round" opacity="0.6" />
+        {/* Card 1: Prakriti */}
+        <div
+          onClick={() => setActiveTab('dosha')}
+          className="bg-gradient-to-br from-[#EEF4EE] via-[#F4F8F4] to-[#E5EFE5] border border-[#DEE8DE] hover:border-[#1B4B36]/40 rounded-2xl p-4.5 sm:p-5 shadow-2xs hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 flex items-center justify-between relative overflow-hidden min-h-[108px] cursor-pointer group"
+        >
+          <div className="flex items-center space-x-3.5 z-10">
+            {/* Solid Dark Green Leaf in circle */}
+            <div className="w-12 h-12 rounded-2xl bg-[#DCE7DC] flex items-center justify-center shrink-0 shadow-inner group-hover:scale-105 transition-transform">
+              <svg viewBox="0 0 24 24" className="w-6 h-6 fill-[#1B4B36]">
+                <path d="M17 8C8 10 5.9 16.17 3.82 21.34l1.89.66.95-2.3c.48.17.98.3 1.34.3C19 20 22 3 22 3c-1 2-8 2.25-13 3.25S2 11.5 2 13.5s1.75 3.75 1.75 3.75C7 8 17 8 17 8z" />
               </svg>
             </div>
             <div>
-              <span className="block text-[11px] font-semibold text-[#73634E] tracking-tight uppercase">Water Intake</span>
-              <span className="text-[24px] sm:text-[26px] font-bold font-serif text-[#183B2B] leading-tight tracking-tight">
-                {metrics.waterIntake}
+              <span className="block text-[11px] font-semibold text-[#526358] tracking-tight uppercase">Prakriti</span>
+              <span className="text-[22px] sm:text-[24px] font-bold font-serif text-[#183B2B] leading-tight tracking-tight">
+                {formattedPrakriti || 'Not Assessed'}
               </span>
-              <span className="block text-[11px] font-semibold text-[#73634E] mt-0.5">
-                {metrics.waterGoalLabel}
+              <span className="block text-[11px] font-semibold text-[#526358] mt-0.5">
+                {formattedPrakriti ? elementalAssociation : 'Take assessment'}
               </span>
             </div>
           </div>
 
-          {/* Golden Progress Bar Pill on the Right */}
-          <div className="self-end pb-1 shrink-0">
-            <div className="w-18 sm:w-22 h-3 bg-white/95 rounded-full overflow-hidden p-0.5 border border-[#E8D8BC]/80 shadow-inner">
-              <div
-                className="h-full bg-gradient-to-r from-[#DF9F35] to-[#E5A93C] rounded-full transition-all duration-500"
-                style={{ width: `${metrics.waterPercent}%` }}
-              />
-            </div>
+          {/* Blooming Lotus Flower in bottom-right corner */}
+          <div className="w-16 h-16 shrink-0 opacity-45 group-hover:opacity-80 transition-opacity text-[#1B4B36]">
+            <svg viewBox="0 0 100 80" className="w-full h-full fill-none stroke-[#1B4B36]" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M50 10 C46 32 40 48 50 62 C60 48 54 32 50 10 Z" />
+              <path d="M50 62 C40 48 28 32 32 20 C40 32 46 48 50 62 Z" />
+              <path d="M50 62 C60 48 72 32 68 20 C60 32 54 48 50 62 Z" />
+              <path d="M50 62 C32 52 14 38 18 28 C30 40 42 54 50 62 Z" />
+              <path d="M50 62 C68 52 86 38 82 28 C70 40 58 54 50 62 Z" />
+              <path d="M22 62 C34 66 66 66 78 62" strokeWidth="1.8" />
+              <path d="M12 65 C32 72 68 72 88 65" strokeWidth="1.6" />
+            </svg>
           </div>
         </div>
 
@@ -333,40 +338,35 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
           </div>
         </div>
 
-        {/* Card 3: Prakriti */}
-        <div
-          onClick={() => setActiveTab('dosha')}
-          className="bg-gradient-to-br from-[#EEF4EE] via-[#F4F8F4] to-[#E5EFE5] border border-[#DEE8DE] hover:border-[#1B4B36]/40 rounded-2xl p-4.5 sm:p-5 shadow-2xs hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 flex items-center justify-between relative overflow-hidden min-h-[108px] cursor-pointer group"
-        >
-          <div className="flex items-center space-x-3.5 z-10">
-            {/* Solid Dark Green Leaf in circle */}
-            <div className="w-12 h-12 rounded-2xl bg-[#DCE7DC] flex items-center justify-center shrink-0 shadow-inner group-hover:scale-105 transition-transform">
-              <svg viewBox="0 0 24 24" className="w-6 h-6 fill-[#1B4B36]">
-                <path d="M17 8C8 10 5.9 16.17 3.82 21.34l1.89.66.95-2.3c.48.17.98.3 1.34.3C19 20 22 3 22 3c-1 2-8 2.25-13 3.25S2 11.5 2 13.5s1.75 3.75 1.75 3.75C7 8 17 8 17 8z" />
+        {/* Card 3: Water Intake */}
+        <div className="bg-gradient-to-br from-[#FCF1DF] via-[#FDF6EB] to-[#F5E5CD] border border-[#F5E6CC] hover:border-[#C89438]/40 rounded-2xl p-4.5 sm:p-5 shadow-2xs hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 flex items-center justify-between min-h-[108px] group">
+          <div className="flex items-center space-x-3.5">
+            {/* Solid Golden Droplet in warm circle */}
+            <div className="w-12 h-12 rounded-2xl bg-[#FAEAD2] flex items-center justify-center shrink-0 shadow-inner group-hover:scale-105 transition-transform">
+              <svg viewBox="0 0 24 24" className="w-6 h-6 fill-[#C89438]">
+                <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
+                <path d="M12 6a5.5 5.5 0 0 1 5 5.5" fill="none" stroke="#FAEAD2" strokeWidth="1.2" strokeLinecap="round" opacity="0.6" />
               </svg>
             </div>
             <div>
-              <span className="block text-[11px] font-semibold text-[#526358] tracking-tight uppercase">Prakriti</span>
-              <span className="text-[22px] sm:text-[24px] font-bold font-serif text-[#183B2B] leading-tight tracking-tight">
-                {formattedPrakriti || 'Not Assessed'}
+              <span className="block text-[11px] font-semibold text-[#73634E] tracking-tight uppercase">Water Intake</span>
+              <span className="text-[24px] sm:text-[26px] font-bold font-serif text-[#183B2B] leading-tight tracking-tight">
+                {metrics.waterIntake}
               </span>
-              <span className="block text-[11px] font-semibold text-[#526358] mt-0.5">
-                {formattedPrakriti ? elementalAssociation : 'Take assessment'}
+              <span className="block text-[11px] font-semibold text-[#73634E] mt-0.5">
+                {metrics.waterGoalLabel}
               </span>
             </div>
           </div>
 
-          {/* Blooming Lotus Flower in bottom-right corner */}
-          <div className="w-16 h-16 shrink-0 opacity-45 group-hover:opacity-80 transition-opacity text-[#1B4B36]">
-            <svg viewBox="0 0 100 80" className="w-full h-full fill-none stroke-[#1B4B36]" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M50 10 C46 32 40 48 50 62 C60 48 54 32 50 10 Z" />
-              <path d="M50 62 C40 48 28 32 32 20 C40 32 46 48 50 62 Z" />
-              <path d="M50 62 C60 48 72 32 68 20 C60 32 54 48 50 62 Z" />
-              <path d="M50 62 C32 52 14 38 18 28 C30 40 42 54 50 62 Z" />
-              <path d="M50 62 C68 52 86 38 82 28 C70 40 58 54 50 62 Z" />
-              <path d="M22 62 C34 66 66 66 78 62" strokeWidth="1.8" />
-              <path d="M12 65 C32 72 68 72 88 65" strokeWidth="1.6" />
-            </svg>
+          {/* Golden Progress Bar Pill on the Right */}
+          <div className="self-end pb-1 shrink-0">
+            <div className="w-18 sm:w-22 h-3 bg-white/95 rounded-full overflow-hidden p-0.5 border border-[#E8D8BC]/80 shadow-inner">
+              <div
+                className="h-full bg-gradient-to-r from-[#DF9F35] to-[#E5A93C] rounded-full transition-all duration-500"
+                style={{ width: `${metrics.waterPercent}%` }}
+              />
+            </div>
           </div>
         </div>
 
