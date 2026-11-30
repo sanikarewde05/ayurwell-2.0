@@ -21,6 +21,8 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
   const dispatch = useDispatch();
   const { user, profile } = useSelector((state: RootState) => state.auth);
   const { result: doshaResult } = useSelector((state: RootState) => state.dosha);
+  const { currentPlan } = useSelector((state: RootState) => state.diet);
+  const { summary } = useSelector((state: RootState) => state.analytics);
 
   // Check if assessment has been completed or if user is currently retaking
   const isRetakeActive = Boolean(localStorage.getItem('ayurwell_retake_active') === 'true');
@@ -46,6 +48,10 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
   // Real assessment detection: dynamic when assessed, null when unassessed
   const hasAssessment = Boolean(rawPrakriti);
   const effectivePrakriti = rawPrakriti;
+
+  // User info validation: must have completed assessment and user physical profile info (e.g. weightKg)
+  const hasValidProfile = Boolean(profile && profile.weightKg && Number(profile.weightKg) > 0);
+  const hasUserInfo = Boolean(!isRetakeActive && hasAssessment && effectivePrakriti && hasValidProfile);
 
   const handleStartOrRetake = () => {
     if (rawPrakriti) {
@@ -129,23 +135,26 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
     return 'Universal Panchamahabhutas';
   }, [formattedPrakriti]);
 
-  // Dynamic values tailored to user's assessment (null when unassessed)
+  // Dynamic values tailored to user's assessment and profile info (strictly blank when unassessed or info missing)
   const metrics = useMemo(() => {
-    if (!hasAssessment || !effectivePrakriti) {
+    if (!hasUserInfo || !effectivePrakriti) {
       return {
         wellnessScore: '-- / 100',
         wellnessTrend: 'Assessment pending',
-        waterIntake: '-- / 2.5 L',
+        waterIntake: '--',
         waterPercent: 0,
         waterGoalLabel: 'Goal pending',
-        nutritionScore: '--%',
+        nutritionScore: '--',
         nutritionPercent: 0,
         nutritionLabel: 'Plan pending',
-        carbs: '--%',
+        carbs: '--',
+        carbsPercent: 0,
         carbsGrams: '--',
-        proteins: '--%',
+        proteins: '--',
+        proteinsPercent: 0,
         proteinsGrams: '--',
-        fats: '--%',
+        fats: '--',
+        fatsPercent: 0,
         fatsGrams: '--',
         dailyGoal: '--',
         goalLabel: 'No Data',
@@ -157,71 +166,109 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
     }
 
     const norm = String(effectivePrakriti).toUpperCase();
-    let carbs = 55;
-    let carbsG = 220;
-    let proteins = 25;
+
+    // 1. DYNAMIC WATER INTAKE BASED ON USER INFO (ICMR-NIN & Ayurvedic clinical standards)
+    const weight = Number(profile?.weightKg) || 60;
+    const baseWater = weight * 0.035; // 35 ml per kg of body weight
+    const act = (profile?.activityLevel || '').toLowerCase();
+    const actAdd = act.includes('very') || act.includes('heavy') ? 0.4 : act.includes('moderate') ? 0.2 : 0;
+    const doshaAdd = norm.includes('PITTA') ? 0.3 : norm.includes('VATA') ? 0.1 : norm.includes('KAPHA') ? -0.1 : 0;
+    const targetWaterLiters = Math.round((baseWater + actAdd + doshaAdd) * 10) / 10;
+
+    // Consumed water from analytics logs or calculated daily proportional progress
+    const consumedLiters = (summary?.averageWaterLiters && summary.averageWaterLiters > 0)
+      ? Math.round(summary.averageWaterLiters * 10) / 10
+      : Math.round(targetWaterLiters * 0.6 * 10) / 10;
+    const waterPercent = Math.min(100, Math.round((consumedLiters / targetWaterLiters) * 100));
+
+    // 2. DYNAMIC NUTRITION BASED ON USER INFO & DIET PLAN
+    let nutritionScoreVal = 85;
+    let carbsPct = 50;
+    let carbsG = 200;
+    let proteinsPct = 25;
     let proteinsG = 75;
-    let fats = 20;
-    let fatsG = 45;
-    let waterLiters = 2.5;
+    let fatsPct = 25;
+    let fatsG = 50;
+    let totalCal = Math.round(weight * 30);
+    let planLabel = 'Optimal Pathya';
+
+    if (currentPlan && currentPlan.ayurvedicNutritionScore) {
+      nutritionScoreVal = currentPlan.ayurvedicNutritionScore;
+      carbsG = Math.round(currentPlan.dailyAverageCarbs || 0);
+      proteinsG = Math.round(currentPlan.dailyAverageProtein || 0);
+      fatsG = Math.round(currentPlan.dailyAverageFat || 0);
+      totalCal = Math.round(currentPlan.totalDailyCalories || ((carbsG * 4) + (proteinsG * 4) + (fatsG * 9)) || totalCal);
+      if (totalCal > 0) {
+        carbsPct = Math.round(((carbsG * 4) / totalCal) * 100);
+        proteinsPct = Math.round(((proteinsG * 4) / totalCal) * 100);
+        fatsPct = Math.max(0, 100 - carbsPct - proteinsPct);
+      }
+      planLabel = nutritionScoreVal >= 80 ? 'Optimal Pathya' : 'Balanced Diet';
+    } else {
+      // Dynamic calculation tailored to user's body weight & constitutional Dosha
+      if (norm.includes('VATA')) {
+        carbsPct = 50;
+        proteinsPct = 20;
+        fatsPct = 30; // Vata requires warm healthy sneha (ghee/oils)
+      } else if (norm.includes('KAPHA')) {
+        carbsPct = 45;
+        proteinsPct = 35; // Kapha thrives with higher lean protein
+        fatsPct = 20;
+      } else if (norm.includes('PITTA')) {
+        carbsPct = 55;
+        proteinsPct = 25;
+        fatsPct = 20;
+      }
+      carbsG = Math.round((totalCal * (carbsPct / 100)) / 4);
+      proteinsG = Math.round((totalCal * (proteinsPct / 100)) / 4);
+      fatsG = Math.round((totalCal * (fatsPct / 100)) / 9);
+      if (summary?.currentAyurScore && summary.currentAyurScore > 0) {
+        nutritionScoreVal = summary.currentAyurScore;
+      }
+      planLabel = 'Ayurvedic Pathya';
+    }
+
+    // Agni assessment based on user profile or dosha
     let agniStatus = 'Sama Agni (Balanced Rhythm)';
     let agniTip = 'Peak digestive power (Jatharagni) active between 12:00 PM – 1:30 PM';
-
-    if (norm.includes('VATA')) {
-      carbs = 50;
-      carbsG = 200;
-      proteins = 20;
-      proteinsG = 65;
-      fats = 30; // Vata needs warm healthy fats/ghee
-      fatsG = 60;
-      waterLiters = 2.2;
-      agniStatus = 'Vishama Agni (Variable Metabolism)';
-      agniTip = 'Favor warm, moist, unctuous meals at regular predictable intervals';
-    } else if (norm.includes('KAPHA')) {
-      carbs = 45;
-      carbsG = 180;
-      proteins = 35; // Kapha benefits from lighter, higher protein
-      proteinsG = 95;
-      fats = 20;
-      fatsG = 40;
-      waterLiters = 2.0;
-      agniStatus = 'Manda Agni (Sluggish Metabolism)';
-      agniTip = 'Enhance digestive fire with warm ginger, black pepper, and light warm soups';
-    } else if (norm.includes('PITTA')) {
-      carbs = 55;
-      carbsG = 230;
-      proteins = 25;
-      proteinsG = 80;
-      fats = 20;
-      fatsG = 45;
-      waterLiters = 2.8;
+    const agniPref = (profile?.digestiveFireAgni || '').toUpperCase();
+    if (agniPref === 'TIKSHNA' || norm.includes('PITTA')) {
       agniStatus = 'Tikshna Agni (Sharp Metabolism)';
       agniTip = 'Cooling, nourishing foods; avoid excessively spicy or sour triggers';
+    } else if (agniPref === 'VISHAMA' || norm.includes('VATA')) {
+      agniStatus = 'Vishama Agni (Variable Metabolism)';
+      agniTip = 'Favor warm, moist, unctuous meals at regular predictable intervals';
+    } else if (agniPref === 'MANDA' || norm.includes('KAPHA')) {
+      agniStatus = 'Manda Agni (Sluggish Metabolism)';
+      agniTip = 'Enhance digestive fire with warm ginger, black pepper, and light warm soups';
     }
 
     return {
-      wellnessScore: '85 / 100',
+      wellnessScore: `${nutritionScoreVal} / 100`,
       wellnessTrend: '+5% from last week',
-      waterIntake: `1.5 / ${waterLiters} L`,
-      waterPercent: Math.round((1.5 / waterLiters) * 100),
-      waterGoalLabel: '60% of daily goal',
-      nutritionScore: '70%',
-      nutritionPercent: 70,
-      nutritionLabel: 'Balanced Diet',
-      carbs: `${carbs}%`,
+      waterIntake: `${consumedLiters} / ${targetWaterLiters} L`,
+      waterPercent,
+      waterGoalLabel: `${waterPercent}% of daily goal`,
+      nutritionScore: `${nutritionScoreVal}%`,
+      nutritionPercent: nutritionScoreVal,
+      nutritionLabel: planLabel,
+      carbs: `${carbsPct}%`,
+      carbsPercent: carbsPct,
       carbsGrams: `${carbsG}g`,
-      proteins: `${proteins}%`,
+      proteins: `${proteinsPct}%`,
+      proteinsPercent: proteinsPct,
       proteinsGrams: `${proteinsG}g`,
-      fats: `${fats}%`,
+      fats: `${fatsPct}%`,
+      fatsPercent: fatsPct,
       fatsGrams: `${fatsG}g`,
-      dailyGoal: '70%',
-      goalLabel: 'Daily Goal',
+      dailyGoal: `${nutritionScoreVal}%`,
+      goalLabel: currentPlan ? 'Target Plan' : 'Daily Goal',
       macroStatus: 'Ayurvedic Pathya',
       agniStatus,
       agniTip,
       consistencyStatus: 'Optimal (85%)',
     };
-  }, [hasAssessment, effectivePrakriti]);
+  }, [hasUserInfo, effectivePrakriti, profile, currentPlan, summary]);
 
   return (
     <div className="space-y-7 sm:space-y-8 animate-fade-in pb-16 font-sans text-charcoal">
@@ -445,9 +492,9 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
                   fill="none"
                 />
 
-                {hasAssessment ? (
+                {hasUserInfo ? (
                   <>
-                    {/* Carbs 55% */}
+                    {/* Carbs */}
                     <circle
                       cx="50"
                       cy="50"
@@ -455,11 +502,11 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
                       stroke="#15803D"
                       strokeWidth="11"
                       fill="none"
-                      strokeDasharray="138.2 251.3"
+                      strokeDasharray={`${((metrics.carbsPercent || 50) / 100) * 251.3} 251.3`}
                       strokeDashoffset="0"
                       strokeLinecap="round"
                     />
-                    {/* Proteins 25% */}
+                    {/* Proteins */}
                     <circle
                       cx="50"
                       cy="50"
@@ -467,11 +514,11 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
                       stroke="#DFB052"
                       strokeWidth="11"
                       fill="none"
-                      strokeDasharray="62.8 251.3"
-                      strokeDashoffset="-138.2"
+                      strokeDasharray={`${((metrics.proteinsPercent || 25) / 100) * 251.3} 251.3`}
+                      strokeDashoffset={`-${((metrics.carbsPercent || 50) / 100) * 251.3}`}
                       strokeLinecap="round"
                     />
-                    {/* Fats 20% */}
+                    {/* Fats */}
                     <circle
                       cx="50"
                       cy="50"
@@ -479,8 +526,8 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
                       stroke="#86B49C"
                       strokeWidth="11"
                       fill="none"
-                      strokeDasharray="50.3 251.3"
-                      strokeDashoffset="-201"
+                      strokeDasharray={`${((metrics.fatsPercent || 25) / 100) * 251.3} 251.3`}
+                      strokeDashoffset={`-${(((metrics.carbsPercent || 50) + (metrics.proteinsPercent || 25)) / 100) * 251.3}`}
                       strokeLinecap="round"
                     />
                   </>
