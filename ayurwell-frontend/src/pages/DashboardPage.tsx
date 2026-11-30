@@ -6,7 +6,8 @@ import {
   Bot,
   Stethoscope,
   Sparkles,
-  Flame
+  Flame,
+  Leaf
 } from 'lucide-react';
 
 interface DashboardPageProps {
@@ -142,7 +143,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
       wellnessTrend: '+5% from last week',
       waterIntake: `1.5 / ${waterLiters} L`,
       waterPercent: Math.round((1.5 / waterLiters) * 100),
-      waterGoalLabel: '60% of goal',
+      waterGoalLabel: '60% of daily goal',
       nutritionScore: '70%',
       nutritionPercent: 70,
       nutritionLabel: 'Balanced Diet',
@@ -162,26 +163,26 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
   }, [hasAssessment, effectivePrakriti]);
 
   return (
-    <div className="space-y-6 animate-fade-in pb-16 font-sans text-charcoal">
+    <div className="space-y-7 sm:space-y-8 animate-fade-in pb-16 font-sans text-charcoal">
       
-      {/* 1. HERO BANNER - EXECUTIVE AYURVEDIC APOTHECARY BANNER */}
-      <div className="relative rounded-3xl overflow-hidden shadow-xl border border-[#D4AF37]/40 min-h-[185px] sm:min-h-[205px] md:min-h-[220px] flex items-center bg-[#183E2D]">
+      {/* 1. HERO BANNER - EXECUTIVE AYURVEDIC WELLNESS BANNER */}
+      <div className="relative rounded-3xl overflow-hidden shadow-xl border border-[#D4AF37]/50 min-h-[195px] sm:min-h-[215px] md:min-h-[230px] flex items-center bg-[#183E2D] group">
         
         {/* Exact Original Asset (2048x356 Ultra-HD) - Crystal Clear & Bright Natural Light */}
         <img
           src="/images/wellness_hero_perfect.jpg?v=final_clear"
           alt="Authentic Ayurvedic Apothecary & Herbal Bowls"
-          className="absolute inset-0 w-full h-full object-cover object-right pointer-events-none select-none"
+          className="absolute inset-0 w-full h-full object-cover object-right pointer-events-none select-none transition-transform duration-700 group-hover:scale-[1.01]"
         />
 
         {/* Soft Contrast Gradient Protection for Mobile & Left Vector Content */}
-        <div className="absolute inset-0 bg-gradient-to-r from-[#183E2D] via-[#183E2D]/60 sm:via-[#183E2D]/25 md:via-transparent to-transparent pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#183E2D] via-[#183E2D]/65 sm:via-[#183E2D]/25 md:via-transparent to-transparent pointer-events-none" />
 
         {/* Interactive Content Frame */}
-        <div className="relative z-10 p-5 sm:p-7 md:p-9 max-w-xl md:max-w-2xl space-y-3">
+        <div className="relative z-10 p-6 sm:p-8 md:p-10 max-w-xl md:max-w-2xl space-y-3.5">
           
           {/* Top Pill Tag */}
-          <div className="inline-flex items-center space-x-2 bg-black/35 backdrop-blur-sm px-3.5 py-1 rounded-full border border-[#D4AF37]/60 text-xs text-[#F3C74D] shadow-sm">
+          <div className="inline-flex items-center space-x-2 bg-black/40 backdrop-blur-md px-3.5 py-1 rounded-full border border-[#D4AF37]/60 text-xs text-[#F3C74D] shadow-sm">
             <span className="text-[12px]">🌿</span>
             <span className="tracking-wider uppercase text-[10px] sm:text-[11px] font-bold text-[#F3C74D]">
               YOUR PERSONAL WELLNESS SPACE
@@ -195,15 +196,15 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
 
           {/* Subtitle */}
           <p className="text-xs sm:text-sm text-[#F7F4EE]/95 leading-relaxed font-normal drop-shadow-sm max-w-lg">
-            Your journey towards balanced nutrition, circadian harmony, and holistic wellness starts here.
+            Your personalized sanctuary for holistic vitality, balanced dosha nutrition, and authentic Ayurvedic living.
           </p>
 
           {/* Action Button & Status Chip */}
-          <div className="pt-1 flex flex-wrap items-center gap-3">
+          <div className="pt-1.5 flex flex-wrap items-center gap-3">
             <button
               type="button"
               onClick={() => setActiveTab('dosha')}
-              className="px-6 py-2.5 sm:py-3 rounded-full bg-[#F3C74D] hover:bg-[#FCD366] active:bg-[#D4A738] text-[#143D32] font-bold text-xs sm:text-sm transition-all shadow-md hover:shadow-lg flex items-center space-x-2 transform hover:-translate-y-0.5 active:translate-y-0 cursor-pointer"
+              className="px-6 py-2.5 sm:py-3 rounded-full bg-gradient-to-r from-[#F3C74D] to-[#E5A93C] hover:from-[#FCD366] hover:to-[#F3C74D] active:from-[#D4A738] active:to-[#C89438] text-[#143D32] font-bold text-xs sm:text-sm transition-all shadow-md hover:shadow-lg flex items-center space-x-2 transform hover:-translate-y-0.5 active:translate-y-0 cursor-pointer"
             >
               <Stethoscope className="w-4 h-4 text-[#143D32]" />
               <span className="tracking-wide">
@@ -213,10 +214,10 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
             </button>
 
             {formattedPrakriti && (
-              <div className="hidden sm:inline-flex items-center space-x-2 bg-black/40 backdrop-blur-md px-3.5 py-2 rounded-full border border-[#D4AF37]/40 text-xs text-[#F8F9F5]">
+              <div className="hidden sm:inline-flex items-center space-x-2 bg-black/45 backdrop-blur-md px-4 py-2 rounded-full border border-[#D4AF37]/50 text-xs text-[#F8F9F5] shadow-sm">
                 <Sparkles className="w-3.5 h-3.5 text-[#F3C74D]" />
                 <span className="font-medium text-[#F3C74D]">Prakriti:</span>
-                <span className="font-semibold">{formattedPrakriti}</span>
+                <span className="font-semibold text-white">{formattedPrakriti}</span>
               </div>
             )}
           </div>
@@ -225,25 +226,25 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
 
       </div>
 
-      {/* 2. TOP METRIC CARDS ROW (4 CARDS) - LUXURY AYURVEDIC METRIC TILES */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      {/* 2. TOP METRIC CARDS ROW (4 CARDS) - EXECUTIVE WELLNESS GLASS TILES */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4.5">
         
         {/* Card 1: Wellness Score */}
-        <div className="bg-[#EEF4EE] border border-[#DEE8DE] hover:border-[#2D734E]/30 rounded-2xl p-4 sm:p-4.5 shadow-2xs hover:shadow-md transition-all flex items-center justify-between min-h-[102px]">
+        <div className="bg-gradient-to-br from-[#EEF4EE] via-[#F4F8F4] to-[#E5EFE5] border border-[#DEE8DE] hover:border-[#1B4B36]/40 rounded-2xl p-4.5 sm:p-5 shadow-2xs hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 flex items-center justify-between min-h-[108px] group">
           <div className="flex items-center space-x-3.5">
             {/* Solid Dark Green Heart with ECG in circle */}
-            <div className="w-11 h-11 rounded-full bg-[#DCE7DC] flex items-center justify-center shrink-0">
+            <div className="w-12 h-12 rounded-2xl bg-[#DCE7DC] flex items-center justify-center shrink-0 shadow-inner group-hover:scale-105 transition-transform">
               <svg viewBox="0 0 24 24" className="w-6 h-6 fill-[#1B4B36]">
                 <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
                 <path d="M7 11h2l1-3 2 6 1.5-4 1 2h2.5" fill="none" stroke="#DCE7DC" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </div>
             <div>
-              <span className="block text-[11px] font-semibold text-[#526358] tracking-tight">Wellness Score</span>
-              <span className="text-[22px] sm:text-2xl font-bold font-serif text-[#183B2B] leading-tight tracking-tight">
+              <span className="block text-[11px] font-semibold text-[#526358] tracking-tight uppercase">Wellness Score</span>
+              <span className="text-[24px] sm:text-[26px] font-bold font-serif text-[#183B2B] leading-tight tracking-tight">
                 {metrics.wellnessScore}
               </span>
-              <span className="inline-block text-[11px] font-semibold text-[#2D734E] mt-0.5">
+              <span className="inline-block text-[11px] font-semibold text-[#2D734E] bg-[#2D734E]/10 px-2 py-0.5 rounded-full mt-0.5">
                 {hasAssessment ? `↑ ${metrics.wellnessTrend}` : metrics.wellnessTrend}
               </span>
             </div>
@@ -255,7 +256,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
               <svg viewBox="0 0 100 45" className="w-full h-full" preserveAspectRatio="none">
                 <defs>
                   <linearGradient id="wave-grad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#2E7D52" stopOpacity="0.25" />
+                    <stop offset="0%" stopColor="#2E7D52" stopOpacity="0.3" />
                     <stop offset="100%" stopColor="#2E7D52" stopOpacity="0.0" />
                   </linearGradient>
                 </defs>
@@ -271,18 +272,18 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
         </div>
 
         {/* Card 2: Water Intake */}
-        <div className="bg-[#FCF1DF] border border-[#F5E6CC] hover:border-[#C89438]/30 rounded-2xl p-4 sm:p-4.5 shadow-2xs hover:shadow-md transition-all flex items-center justify-between min-h-[102px]">
+        <div className="bg-gradient-to-br from-[#FCF1DF] via-[#FDF6EB] to-[#F5E5CD] border border-[#F5E6CC] hover:border-[#C89438]/40 rounded-2xl p-4.5 sm:p-5 shadow-2xs hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 flex items-center justify-between min-h-[108px] group">
           <div className="flex items-center space-x-3.5">
             {/* Solid Golden Droplet in warm circle */}
-            <div className="w-11 h-11 rounded-full bg-[#FAEAD2] flex items-center justify-center shrink-0">
+            <div className="w-12 h-12 rounded-2xl bg-[#FAEAD2] flex items-center justify-center shrink-0 shadow-inner group-hover:scale-105 transition-transform">
               <svg viewBox="0 0 24 24" className="w-6 h-6 fill-[#C89438]">
                 <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
                 <path d="M12 6a5.5 5.5 0 0 1 5 5.5" fill="none" stroke="#FAEAD2" strokeWidth="1.2" strokeLinecap="round" opacity="0.6" />
               </svg>
             </div>
             <div>
-              <span className="block text-[11px] font-semibold text-[#73634E] tracking-tight">Water Intake</span>
-              <span className="text-[22px] sm:text-2xl font-bold font-serif text-[#183B2B] leading-tight tracking-tight">
+              <span className="block text-[11px] font-semibold text-[#73634E] tracking-tight uppercase">Water Intake</span>
+              <span className="text-[24px] sm:text-[26px] font-bold font-serif text-[#183B2B] leading-tight tracking-tight">
                 {metrics.waterIntake}
               </span>
               <span className="block text-[11px] font-semibold text-[#73634E] mt-0.5">
@@ -293,7 +294,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
 
           {/* Golden Progress Bar Pill on the Right */}
           <div className="self-end pb-1 shrink-0">
-            <div className="w-16 sm:w-20 h-2.5 bg-white/95 rounded-full overflow-hidden p-0.5 border border-[#E8D8BC]/60 shadow-2xs">
+            <div className="w-18 sm:w-22 h-3 bg-white/95 rounded-full overflow-hidden p-0.5 border border-[#E8D8BC]/80 shadow-inner">
               <div
                 className="h-full bg-gradient-to-r from-[#DF9F35] to-[#E5A93C] rounded-full transition-all duration-500"
                 style={{ width: `${metrics.waterPercent}%` }}
@@ -303,17 +304,17 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
         </div>
 
         {/* Card 3: Nutrition */}
-        <div className="bg-[#F2F4E8] border border-[#E3E7D5] hover:border-[#206644]/30 rounded-2xl p-4 sm:p-4.5 shadow-2xs hover:shadow-md transition-all flex items-center justify-between min-h-[102px]">
+        <div className="bg-gradient-to-br from-[#F2F4E8] via-[#F7F9F0] to-[#E5EBD8] border border-[#E3E7D5] hover:border-[#1B4B36]/40 rounded-2xl p-4.5 sm:p-5 shadow-2xs hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 flex items-center justify-between min-h-[108px] group">
           <div className="flex items-center space-x-3.5">
             {/* Solid Dark Green Fork & Knife in circle */}
-            <div className="w-11 h-11 rounded-full bg-[#E0E8D5] flex items-center justify-center shrink-0 text-[#1B4B36]">
+            <div className="w-12 h-12 rounded-2xl bg-[#E0E8D5] flex items-center justify-center shrink-0 shadow-inner group-hover:scale-105 transition-transform text-[#1B4B36]">
               <svg viewBox="0 0 24 24" className="w-6 h-6 fill-[#1B4B36]">
                 <path d="M11 9H9V2H7v7H5V2H3v7c0 2.12 1.66 3.84 3.75 3.97V22h2.5v-9.03C11.34 12.84 13 11.12 13 9V2h-2v7zm5-3v8h2.5v8H21V2c-2.76 0-5 2.24-5 4z" />
               </svg>
             </div>
             <div>
-              <span className="block text-[11px] font-semibold text-[#526358] tracking-tight">Nutrition</span>
-              <span className="text-[22px] sm:text-2xl font-bold font-serif text-[#183B2B] leading-tight tracking-tight">
+              <span className="block text-[11px] font-semibold text-[#526358] tracking-tight uppercase">Nutrition</span>
+              <span className="text-[24px] sm:text-[26px] font-bold font-serif text-[#183B2B] leading-tight tracking-tight">
                 {metrics.nutritionScore}
               </span>
               <span className="block text-[11px] font-semibold text-[#526358] mt-0.5">
@@ -324,7 +325,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
 
           {/* Forest Green Progress Bar Pill on the Right */}
           <div className="self-end pb-1 shrink-0">
-            <div className="w-16 sm:w-20 h-2.5 bg-white/95 rounded-full overflow-hidden p-0.5 border border-[#D5E0CC]/60 shadow-2xs">
+            <div className="w-18 sm:w-22 h-3 bg-white/95 rounded-full overflow-hidden p-0.5 border border-[#D5E0CC]/80 shadow-inner">
               <div
                 className="h-full bg-gradient-to-r from-[#206644] to-[#15803D] rounded-full transition-all duration-500"
                 style={{ width: `${metrics.nutritionPercent}%` }}
@@ -336,18 +337,18 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
         {/* Card 4: Prakriti */}
         <div
           onClick={() => setActiveTab('dosha')}
-          className="bg-[#EEF4EE] border border-[#DEE8DE] hover:border-[#1B4B36]/30 rounded-2xl p-4 sm:p-4.5 shadow-2xs hover:shadow-md transition-all flex items-center justify-between relative overflow-hidden min-h-[102px] cursor-pointer group"
+          className="bg-gradient-to-br from-[#EEF4EE] via-[#F4F8F4] to-[#E5EFE5] border border-[#DEE8DE] hover:border-[#1B4B36]/40 rounded-2xl p-4.5 sm:p-5 shadow-2xs hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 flex items-center justify-between relative overflow-hidden min-h-[108px] cursor-pointer group"
         >
           <div className="flex items-center space-x-3.5 z-10">
             {/* Solid Dark Green Leaf in circle */}
-            <div className="w-11 h-11 rounded-full bg-[#DCE7DC] flex items-center justify-center shrink-0">
+            <div className="w-12 h-12 rounded-2xl bg-[#DCE7DC] flex items-center justify-center shrink-0 shadow-inner group-hover:scale-105 transition-transform">
               <svg viewBox="0 0 24 24" className="w-6 h-6 fill-[#1B4B36]">
                 <path d="M17 8C8 10 5.9 16.17 3.82 21.34l1.89.66.95-2.3c.48.17.98.3 1.34.3C19 20 22 3 22 3c-1 2-8 2.25-13 3.25S2 11.5 2 13.5s1.75 3.75 1.75 3.75C7 8 17 8 17 8z" />
               </svg>
             </div>
             <div>
-              <span className="block text-[11px] font-semibold text-[#526358] tracking-tight">Prakriti</span>
-              <span className="text-[22px] sm:text-2xl font-bold font-serif text-[#183B2B] leading-tight tracking-tight">
+              <span className="block text-[11px] font-semibold text-[#526358] tracking-tight uppercase">Prakriti</span>
+              <span className="text-[22px] sm:text-[24px] font-bold font-serif text-[#183B2B] leading-tight tracking-tight">
                 {formattedPrakriti || 'Not Assessed'}
               </span>
               <span className="block text-[11px] font-semibold text-[#526358] mt-0.5">
@@ -357,7 +358,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
           </div>
 
           {/* Blooming Lotus Flower in bottom-right corner */}
-          <div className="w-14 sm:w-16 h-14 sm:h-16 shrink-0 opacity-45 group-hover:opacity-75 transition-opacity text-[#1B4B36]">
+          <div className="w-16 h-16 shrink-0 opacity-45 group-hover:opacity-80 transition-opacity text-[#1B4B36]">
             <svg viewBox="0 0 100 80" className="w-full h-full fill-none stroke-[#1B4B36]" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M50 10 C46 32 40 48 50 62 C60 48 54 32 50 10 Z" />
               <path d="M50 62 C40 48 28 32 32 20 C40 32 46 48 50 62 Z" />
@@ -372,28 +373,30 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
 
       </div>
 
-      {/* 3. MIDDLE ROW - NUTRITION & DOSHA HARMONY & AYURVEDIC WISDOM */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      {/* 3. MIDDLE ROW - 50/50 BILATERAL EXECUTIVE WELLNESS SUITE */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
         
-        {/* Card A: Your Nutrition & Dosha Harmony (7 Cols) */}
-        <div className="lg:col-span-7 bg-[#FAF8F5] border border-[#EAE5D9] hover:border-[#DFB052]/40 rounded-3xl p-5 sm:p-6 shadow-sm flex flex-col justify-between relative overflow-hidden transition-all">
+        {/* Card A: Your Nutrition & Dosha Harmony (6 Cols) */}
+        <div className="lg:col-span-6 bg-[#FAF8F5] border border-[#EAE5D9] hover:border-[#DFB052]/40 rounded-3xl p-6 sm:p-7 shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
           
           {/* Header */}
-          <div className="flex items-center justify-between pb-3.5 border-b border-[#EAE5D9]">
+          <div className="flex items-center justify-between pb-4 border-b border-[#EAE5D9]">
             <div className="flex items-center space-x-2.5">
-              <span className="text-base">🌿</span>
+              <div className="w-8 h-8 rounded-full bg-[#EEF4EE] flex items-center justify-center text-forest">
+                <Leaf className="w-4 h-4" />
+              </div>
               <div>
-                <h2 className="font-serif font-bold text-base sm:text-lg text-forest leading-tight">
+                <h2 className="font-serif font-bold text-lg text-forest leading-tight">
                   Your Nutrition & Dosha Harmony
                 </h2>
                 <span className="text-[11px] text-charcoal-muted font-normal">
-                  Ayurvedic Shad Rasa & Macro Target Distribution
+                  Ayurvedic Shad Rasa & Target Macro Distribution
                 </span>
               </div>
             </div>
             <button
               onClick={() => setActiveTab('disease-diet')}
-              className="text-xs font-bold text-forest hover:text-forest-light flex items-center space-x-1.5 px-3 py-1.5 rounded-full bg-[#EEF4EE] hover:bg-[#E2ECE2] transition-colors cursor-pointer"
+              className="text-xs font-bold text-forest hover:text-forest-light flex items-center space-x-1.5 px-3.5 py-1.5 rounded-full bg-[#EEF4EE] hover:bg-[#E2ECE2] transition-colors cursor-pointer"
             >
               <span>View Diet Plan</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -401,11 +404,11 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
           </div>
 
           {/* Donut Chart & Elevated Macro Pills */}
-          <div className="py-5 flex flex-col sm:flex-row items-center justify-between gap-6">
+          <div className="py-5 flex flex-col sm:flex-row items-center justify-around gap-6">
             
             {/* SVG Donut */}
             <div className="relative w-36 h-36 flex items-center justify-center shrink-0">
-              <svg className="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
+              <svg className="w-full h-full transform -rotate-90 drop-shadow-xs" viewBox="0 0 100 100">
                 {/* Background Ring */}
                 <circle
                   cx="50"
@@ -483,7 +486,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
             <div className="space-y-2.5 w-full flex-1 max-w-xs">
               
               {/* Carbs */}
-              <div className="bg-white/80 border border-[#EAE5D9] rounded-xl px-3.5 py-2 flex items-center justify-between shadow-2xs hover:border-[#15803D]/40 transition-colors">
+              <div className="bg-white/85 border border-[#EAE5D9] rounded-xl px-3.5 py-2.5 flex items-center justify-between shadow-2xs hover:border-[#15803D]/40 transition-colors">
                 <div className="flex items-center space-x-2.5">
                   <span className="w-2.5 h-2.5 rounded-full bg-[#15803D] shrink-0" />
                   <div>
@@ -498,7 +501,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
               </div>
 
               {/* Proteins */}
-              <div className="bg-white/80 border border-[#EAE5D9] rounded-xl px-3.5 py-2 flex items-center justify-between shadow-2xs hover:border-[#DFB052]/40 transition-colors">
+              <div className="bg-white/85 border border-[#EAE5D9] rounded-xl px-3.5 py-2.5 flex items-center justify-between shadow-2xs hover:border-[#DFB052]/40 transition-colors">
                 <div className="flex items-center space-x-2.5">
                   <span className="w-2.5 h-2.5 rounded-full bg-[#DFB052] shrink-0" />
                   <div>
@@ -513,12 +516,12 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
               </div>
 
               {/* Healthy Fats */}
-              <div className="bg-white/80 border border-[#EAE5D9] rounded-xl px-3.5 py-2 flex items-center justify-between shadow-2xs hover:border-[#86B49C]/40 transition-colors">
+              <div className="bg-white/85 border border-[#EAE5D9] rounded-xl px-3.5 py-2.5 flex items-center justify-between shadow-2xs hover:border-[#86B49C]/40 transition-colors">
                 <div className="flex items-center space-x-2.5">
                   <span className="w-2.5 h-2.5 rounded-full bg-[#86B49C] shrink-0" />
                   <div>
                     <span className="text-xs font-semibold text-charcoal block leading-tight">Beneficial Fats (Sneha)</span>
-                    <span className="text-[10px] text-charcoal-muted">Ojas & Nerve Protection</span>
+                    <span className="text-[10px] text-charcoal-muted">Ojas & Nerve Vitality</span>
                   </div>
                 </div>
                 <div className="text-right">
@@ -532,9 +535,9 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
           </div>
 
           {/* Agni (Digestive Fire) Rhythm Harmony Bar */}
-          <div className="pt-3 border-t border-[#EAE5D9]/80 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs">
+          <div className="pt-3.5 border-t border-[#EAE5D9]/80 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs">
             <div className="flex items-center space-x-2 text-forest">
-              <Flame className="w-3.5 h-3.5 text-[#DFB052] shrink-0" />
+              <Flame className="w-4 h-4 text-[#DFB052] shrink-0" />
               <span className="font-semibold">{metrics.agniStatus}</span>
             </div>
             <span className="text-[11px] text-charcoal-muted italic">
@@ -544,49 +547,66 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
 
         </div>
 
-        {/* Card C: Ayurvedic Wisdom (5 Cols) - EXACT MATCH WITH REFERENCE IMAGE */}
-        <div className="lg:col-span-5 bg-gradient-to-br from-[#163B2A] to-[#102C1F] border border-[#D4AF37]/50 rounded-3xl p-5 sm:p-6 shadow-lg text-white flex flex-col justify-between relative overflow-hidden group min-h-[220px]">
+        {/* Card B: Ayurvedic Wisdom & Mindful Reflection (6 Cols) */}
+        <div className="lg:col-span-6 bg-gradient-to-br from-[#163B2A] via-[#123324] to-[#0E281C] border border-[#D4AF37]/50 rounded-3xl p-6 sm:p-7 shadow-xl text-white flex flex-col justify-between relative overflow-hidden group">
           
+          {/* Subtle Ambient Radial Glow */}
+          <div className="absolute right-0 top-1/2 -translate-y-1/2 w-72 h-72 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-[#DFB052]/20 via-transparent to-transparent pointer-events-none" />
+
           {/* Top Header Badge */}
-          <div className="flex items-center space-x-2.5 z-10">
-            <div className="w-7 h-7 rounded-full bg-[#DFB052] flex items-center justify-center shrink-0 shadow-sm">
-              <span className="text-[#133A28] font-serif font-black text-sm leading-none select-none">❝</span>
+          <div className="flex items-center justify-between z-10 pb-4 border-b border-[#D4AF37]/25">
+            <div className="flex items-center space-x-2.5">
+              <div className="w-8 h-8 rounded-full bg-[#DFB052] flex items-center justify-center shrink-0 shadow-sm">
+                <span className="text-[#133A28] font-serif font-black text-sm leading-none select-none">❝</span>
+              </div>
+              <span className="font-serif text-[#E8C576] font-semibold text-lg tracking-wide">
+                Ayurvedic Wisdom & Reflection
+              </span>
             </div>
-            <span className="font-serif text-[#E8C576] font-semibold text-base tracking-wide">
-              Ayurvedic Wisdom
+            <span className="text-[10px] font-bold tracking-widest uppercase px-3 py-1 rounded-full bg-[#DFB052]/15 border border-[#DFB052]/30 text-[#E8C576]">
+              DAILY SUTRA
             </span>
           </div>
 
           {/* Middle Row: Quote Text on Left, Authentic Meditating Yogi on Right */}
-          <div className="my-auto py-3 flex items-center justify-between relative z-10">
-            <div className="space-y-2.5 max-w-[58%] z-10">
-              <p className="font-serif italic text-base sm:text-lg lg:text-[19px] text-[#F8F9F5] leading-snug drop-shadow-xs">
-                “Balance is the key to true health.”
+          <div className="my-auto py-5 flex items-center justify-between gap-4 relative z-10">
+            <div className="space-y-3 max-w-[62%] z-10">
+              <p className="font-serif italic text-base sm:text-lg lg:text-[20px] text-[#F8F9F5] leading-snug drop-shadow-xs">
+                “When diet is wrong, medicine is of no use. When diet is correct, medicine is of no need.”
               </p>
-              <span className="block text-xs sm:text-sm text-[#E8C576] font-medium tracking-wide">
-                — Ayurveda
-              </span>
+              <div className="space-y-0.5">
+                <span className="block text-xs sm:text-sm text-[#E8C576] font-semibold tracking-wide">
+                  — Charaka Samhita
+                </span>
+                <span className="block text-[11px] text-[#DCE7DC]/80 font-normal">
+                  Ancient Ayurvedic treatise on holistic longevity
+                </span>
+              </div>
             </div>
 
-            {/* Glowing Golden Meditating Yogi Illustration from Reference */}
-            <div className="w-28 sm:w-32 h-32 sm:h-36 shrink-0 relative flex items-center justify-center -mr-2">
+            {/* Glowing Golden Meditating Yogi Illustration */}
+            <div className="w-32 sm:w-36 h-36 sm:h-40 shrink-0 relative flex items-center justify-center">
               <img
                 src="/images/meditating_yogi_blended.png"
                 alt="Ayurvedic Meditation Yogi"
-                className="w-full h-full object-contain pointer-events-none select-none drop-shadow-md"
+                className="w-full h-full object-contain pointer-events-none select-none drop-shadow-lg transform group-hover:scale-105 transition-transform duration-500"
               />
             </div>
           </div>
 
-          {/* Bottom Golden Line with Centered Leaf Emblem */}
-          <div className="pt-2 flex items-center justify-center space-x-2.5 z-10">
-            <div className="h-[1.5px] bg-[#DFB052]/70 flex-1" />
+          {/* Bottom Golden Line with Centered Leaf Emblem & Intention */}
+          <div className="pt-3 border-t border-[#D4AF37]/25 flex items-center justify-between text-xs text-[#E8C576] z-10">
+            <div className="flex items-center space-x-2">
+              <span className="w-2 h-2 rounded-full bg-[#DFB052] animate-pulse" />
+              <span className="text-[11px] text-[#F8F9F5]/90 italic">
+                “Allow your breath to calm the mind and nourish the spirit.”
+              </span>
+            </div>
             <div className="shrink-0 text-[#DFB052]">
               <svg viewBox="0 0 24 24" className="w-4 h-4 fill-[#DFB052]">
                 <path d="M17 8C8 10 5.9 16.17 3.82 21.34l1.89.66.95-2.3c.48.17.98.3 1.34.3C19 20 22 3 22 3c-1 2-8 2.25-13 3.25S2 11.5 2 13.5s1.75 3.75 1.75 3.75C7 8 17 8 17 8z" />
               </svg>
             </div>
-            <div className="h-[1.5px] bg-[#DFB052]/70 flex-1" />
           </div>
 
         </div>
