@@ -47,10 +47,10 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = ({ setActiveTab }) => {
         </div>
 
         {/* 2. HERO SECTION - EXACT REPLICA OF REFERENCE DESIGN */}
-        <div className="flex flex-col lg:flex-row items-center justify-between gap-8 lg:gap-12 relative">
+        <div className="flex flex-col lg:flex-row items-center justify-between gap-8 lg:gap-10 relative">
           
           {/* Left Hero Content */}
-          <div className="w-full lg:max-w-xl space-y-4 sm:space-y-5 z-10">
+          <div className="w-full lg:max-w-lg xl:max-w-xl space-y-4 sm:space-y-5 z-10">
             
             <h1 className="text-4xl sm:text-5xl lg:text-[54px] font-serif font-bold text-[#143D32] tracking-tight leading-[1.1]">
               About Us
@@ -76,15 +76,15 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = ({ setActiveTab }) => {
 
           </div>
 
-          {/* Right Artwork with Golden Lotus Arch & Feathered Lighting */}
-          <div className="w-full lg:w-auto flex justify-center lg:justify-end z-10">
-            <div className="relative max-w-md sm:max-w-lg lg:max-w-xl w-full flex items-center justify-center">
+          {/* Right Artwork with Golden Lotus Arch & Feathered Lighting (Prominent & Larger) */}
+          <div className="w-full lg:flex-1 flex justify-center lg:justify-end z-10">
+            <div className="relative w-full max-w-lg sm:max-w-xl lg:max-w-2xl flex items-center justify-center">
               {/* Soft Ambient Radial Sunbeam Glow */}
-              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-[#F6E6CA]/70 via-[#FAF2E4]/30 to-transparent blur-2xl pointer-events-none" />
+              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-[#F6E6CA]/80 via-[#FAF2E4]/35 to-transparent blur-3xl pointer-events-none scale-110" />
               <img
                 src="/images/about_hero_art.png"
                 alt="Ayurvedic Mortar and Pestle with Fresh Herbs, Fenugreek and Golden Lotus Arch"
-                className="w-full h-auto max-h-[380px] lg:max-h-[420px] object-contain drop-shadow-md pointer-events-none select-none relative z-10"
+                className="w-full h-auto max-h-[460px] sm:max-h-[500px] lg:max-h-[540px] xl:max-h-[560px] object-contain drop-shadow-lg pointer-events-none select-none relative z-10 transition-transform duration-500 hover:scale-[1.01]"
               />
             </div>
           </div>
