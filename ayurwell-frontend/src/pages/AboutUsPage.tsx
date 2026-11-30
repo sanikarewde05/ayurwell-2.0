@@ -250,61 +250,10 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = ({ setActiveTab }) => {
 
           <div className="max-w-7xl mx-auto space-y-12 relative z-10">
             
-            {/* Top 4-Column Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-10">
+            {/* Top 3-Column Grid */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 lg:gap-12">
               
-              {/* Column 1: ABOUT & GOVERNANCE */}
-              <div className="space-y-4">
-                <h4 className="font-serif text-xs font-bold text-[#DFB45E] tracking-[0.2em] uppercase">
-                  About &amp; Governance
-                </h4>
-                <ul className="space-y-2.5 text-xs text-[#B8CCC1]">
-                  <li>
-                    <button
-                      onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-                      className="hover:text-[#DFB45E] transition-colors cursor-pointer text-left"
-                    >
-                      About Us
-                    </button>
-                  </li>
-                  <li>
-                    <button
-                      onClick={() => window.scrollTo({ top: 350, behavior: 'smooth' })}
-                      className="hover:text-[#DFB45E] transition-colors cursor-pointer text-left"
-                    >
-                      Our Vision
-                    </button>
-                  </li>
-                  <li>
-                    <button
-                      onClick={() => window.scrollTo({ top: 350, behavior: 'smooth' })}
-                      className="hover:text-[#DFB45E] transition-colors cursor-pointer text-left"
-                    >
-                      Our Mission
-                    </button>
-                  </li>
-                  <li className="hover:text-[#DFB45E] transition-colors cursor-pointer">
-                    Terms &amp; Conditions
-                  </li>
-                  <li className="hover:text-[#DFB45E] transition-colors cursor-pointer">
-                    Disclaimer
-                  </li>
-                  <li className="hover:text-[#DFB45E] transition-colors cursor-pointer">
-                    Privacy Policy
-                  </li>
-                  <li className="hover:text-[#DFB45E] transition-colors cursor-pointer">
-                    Cookie Policy
-                  </li>
-                  <li className="hover:text-[#DFB45E] transition-colors cursor-pointer">
-                    Career &amp; Research
-                  </li>
-                  <li className="hover:text-[#DFB45E] transition-colors cursor-pointer">
-                    Contact Us
-                  </li>
-                </ul>
-              </div>
-
-              {/* Column 2: PRIME MODULES */}
+              {/* Column 1: PRIME MODULES */}
               <div className="space-y-4">
                 <h4 className="font-serif text-xs font-bold text-[#DFB45E] tracking-[0.2em] uppercase">
                   Prime Modules
