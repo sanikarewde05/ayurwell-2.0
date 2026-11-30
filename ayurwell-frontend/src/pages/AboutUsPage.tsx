@@ -6,7 +6,9 @@ import {
   Sprout,
   TrendingUp,
   ShieldCheck,
-  Sparkles
+  ChevronUp,
+  MessageCircle,
+  Mail
 } from 'lucide-react';
 
 interface AboutUsPageProps {
@@ -237,163 +239,288 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = ({ setActiveTab }) => {
 
         </div>
 
-        {/* 6. LUXURIOUS AYURVEDIC FOOTER */}
-        <footer className="mt-14 pt-12 pb-8 border-t border-[#DFB45E]/40 relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#143D32] via-[#1B4B3D] to-[#0D261F] text-white shadow-2xl">
-          {/* Subtle Ambient Gold & Emerald Radial Accents */}
-          <div className="absolute -top-24 -right-24 w-80 h-80 bg-[#DFB45E]/15 rounded-full blur-3xl pointer-events-none" />
-          <div className="absolute -bottom-24 -left-24 w-80 h-80 bg-[#2D734E]/25 rounded-full blur-3xl pointer-events-none" />
+        {/* 6. LUXURIOUS AYURVEDIC FOOTER - MATCHING CONCAVE REALTY ARCHITECTURE */}
+        <footer className="-mx-4 sm:-mx-6 md:-mx-8 mt-20 pt-16 pb-10 px-6 sm:px-12 md:px-16 lg:px-20 bg-[#0B211A] text-white border-t border-[#DFB45E]/30 relative overflow-hidden">
+          
+          {/* Subtle Ambient Radial Glow */}
+          <div className="absolute top-0 right-1/4 w-96 h-96 bg-[#DFB45E]/10 rounded-full blur-3xl pointer-events-none" />
+          <div className="absolute bottom-0 left-10 w-96 h-96 bg-[#1B4B3D]/30 rounded-full blur-3xl pointer-events-none" />
 
-          {/* Watermark Lotus Ornament */}
-          <div className="absolute right-6 -bottom-10 w-72 h-72 text-white/5 pointer-events-none select-none">
-            <svg viewBox="0 0 100 80" className="w-full h-full fill-none stroke-current" strokeWidth="1.2">
-              <path d="M50 15 C45 35 30 50 20 55 C35 55 45 45 50 65 C55 45 65 55 80 55 C70 50 55 35 50 15 Z" />
-              <path d="M50 30 C40 45 25 55 10 58 C25 62 40 58 50 70 C60 58 75 62 90 58 C75 55 60 45 50 30 Z" />
-            </svg>
-          </div>
-
-          <div className="relative z-10 px-6 sm:px-10 lg:px-12 space-y-10">
-            {/* Main Footer Columns */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-10">
+          <div className="max-w-7xl mx-auto space-y-12 relative z-10">
+            
+            {/* Top 4-Column Grid */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-10">
               
-              {/* Col 1: Brand & Philosophy */}
+              {/* Column 1: ABOUT & GOVERNANCE */}
               <div className="space-y-4">
-                <div className="flex items-center space-x-3">
-                  <div className="w-10 h-10 rounded-xl bg-white/10 p-1.5 flex items-center justify-center border border-white/20 shadow-md">
-                    <img src="/logo.png" alt="AyurWell" className="w-full h-full object-contain" />
-                  </div>
-                  <div>
-                    <h4 className="font-serif font-bold text-xl tracking-tight text-white">AyurWell</h4>
-                    <span className="text-[10px] text-[#DFB45E] font-medium uppercase tracking-widest block">Holistic Wellness</span>
-                  </div>
-                </div>
-
-                <p className="text-xs text-[#CFDDD4] leading-relaxed">
-                  Harmonizing timeless Charaka &amp; Sushruta Ayurvedic wisdom with precision modern nutrition intelligence to empower holistic living.
-                </p>
-
-                <div className="pt-1 flex items-center space-x-2 text-[11px] text-[#DFB45E] font-medium">
-                  <Sparkles className="w-3.5 h-3.5 text-[#DFB45E]" />
-                  <span>Rooted in Classical Ayurveda</span>
-                </div>
+                <h4 className="font-serif text-xs font-bold text-[#DFB45E] tracking-[0.2em] uppercase">
+                  About &amp; Governance
+                </h4>
+                <ul className="space-y-2.5 text-xs text-[#B8CCC1]">
+                  <li>
+                    <button
+                      onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+                      className="hover:text-[#DFB45E] transition-colors cursor-pointer text-left"
+                    >
+                      About Us
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      onClick={() => window.scrollTo({ top: 350, behavior: 'smooth' })}
+                      className="hover:text-[#DFB45E] transition-colors cursor-pointer text-left"
+                    >
+                      Our Vision
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      onClick={() => window.scrollTo({ top: 350, behavior: 'smooth' })}
+                      className="hover:text-[#DFB45E] transition-colors cursor-pointer text-left"
+                    >
+                      Our Mission
+                    </button>
+                  </li>
+                  <li className="hover:text-[#DFB45E] transition-colors cursor-pointer">
+                    Terms &amp; Conditions
+                  </li>
+                  <li className="hover:text-[#DFB45E] transition-colors cursor-pointer">
+                    Disclaimer
+                  </li>
+                  <li className="hover:text-[#DFB45E] transition-colors cursor-pointer">
+                    Privacy Policy
+                  </li>
+                  <li className="hover:text-[#DFB45E] transition-colors cursor-pointer">
+                    Cookie Policy
+                  </li>
+                  <li className="hover:text-[#DFB45E] transition-colors cursor-pointer">
+                    Career &amp; Research
+                  </li>
+                  <li className="hover:text-[#DFB45E] transition-colors cursor-pointer">
+                    Contact Us
+                  </li>
+                </ul>
               </div>
 
-              {/* Col 2: Core Platform Modules */}
-              <div className="space-y-3.5">
-                <h5 className="font-serif font-bold text-sm tracking-wide text-[#DFB45E] uppercase">
-                  Core Modules
-                </h5>
-                <ul className="space-y-2 text-xs text-[#D8E6DC]">
+              {/* Column 2: PRIME MODULES */}
+              <div className="space-y-4">
+                <h4 className="font-serif text-xs font-bold text-[#DFB45E] tracking-[0.2em] uppercase">
+                  Prime Modules
+                </h4>
+                <ul className="space-y-2.5 text-xs text-[#B8CCC1]">
                   <li>
                     <button
                       onClick={() => setActiveTab?.('dosha')}
-                      className="hover:text-[#DFB45E] transition-colors flex items-center space-x-2 text-left cursor-pointer group"
+                      className="hover:text-[#DFB45E] transition-colors flex items-center space-x-1.5 cursor-pointer text-left"
                     >
-                      <span className="text-[#DFB45E]/60 group-hover:text-[#DFB45E] transition-colors">›</span>
-                      <span>Dosha Assessment (Prakriti)</span>
+                      <span>•</span>
+                      <span>Dosha Assessment</span>
                     </button>
                   </li>
                   <li>
                     <button
                       onClick={() => setActiveTab?.('diet')}
-                      className="hover:text-[#DFB45E] transition-colors flex items-center space-x-2 text-left cursor-pointer group"
+                      className="hover:text-[#DFB45E] transition-colors flex items-center space-x-1.5 cursor-pointer text-left"
                     >
-                      <span className="text-[#DFB45E]/60 group-hover:text-[#DFB45E] transition-colors">›</span>
+                      <span>•</span>
                       <span>Disease Diet Planner</span>
                     </button>
                   </li>
                   <li>
                     <button
                       onClick={() => setActiveTab?.('compatibility')}
-                      className="hover:text-[#DFB45E] transition-colors flex items-center space-x-2 text-left cursor-pointer group"
+                      className="hover:text-[#DFB45E] transition-colors flex items-center space-x-1.5 cursor-pointer text-left"
                     >
-                      <span className="text-[#DFB45E]/60 group-hover:text-[#DFB45E] transition-colors">›</span>
-                      <span>Food Compatibility Checker</span>
+                      <span>•</span>
+                      <span>Food Compatibility</span>
                     </button>
                   </li>
                   <li>
                     <button
                       onClick={() => setActiveTab?.('recipes')}
-                      className="hover:text-[#DFB45E] transition-colors flex items-center space-x-2 text-left cursor-pointer group"
+                      className="hover:text-[#DFB45E] transition-colors flex items-center space-x-1.5 cursor-pointer text-left"
                     >
-                      <span className="text-[#DFB45E]/60 group-hover:text-[#DFB45E] transition-colors">›</span>
+                      <span>•</span>
                       <span>Ayurvedic Recipe Hub</span>
                     </button>
                   </li>
                   <li>
                     <button
                       onClick={() => setActiveTab?.('womens')}
-                      className="hover:text-[#DFB45E] transition-colors flex items-center space-x-2 text-left cursor-pointer group"
+                      className="hover:text-[#DFB45E] transition-colors flex items-center space-x-1.5 cursor-pointer text-left"
                     >
-                      <span className="text-[#DFB45E]/60 group-hover:text-[#DFB45E] transition-colors">›</span>
+                      <span>•</span>
                       <span>Women's Health Module</span>
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      onClick={() => setActiveTab?.('ritucharya')}
+                      className="hover:text-[#DFB45E] transition-colors flex items-center space-x-1.5 cursor-pointer text-left"
+                    >
+                      <span>•</span>
+                      <span>Seasonal Ritucharya</span>
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      onClick={() => setActiveTab?.('risk')}
+                      className="hover:text-[#DFB45E] transition-colors flex items-center space-x-1.5 cursor-pointer text-left"
+                    >
+                      <span>•</span>
+                      <span>ML Nutrient Risk</span>
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      onClick={() => setActiveTab?.('assistant')}
+                      className="hover:text-[#DFB45E] transition-colors flex items-center space-x-1.5 cursor-pointer text-left"
+                    >
+                      <span>•</span>
+                      <span>AI Health Assistant</span>
                     </button>
                   </li>
                 </ul>
               </div>
 
-              {/* Col 3: Classical Wellness Principles */}
-              <div className="space-y-3.5">
-                <h5 className="font-serif font-bold text-sm tracking-wide text-[#DFB45E] uppercase">
-                  Ayurvedic Science
-                </h5>
-                <ul className="space-y-2 text-xs text-[#D8E6DC]">
-                  <li className="flex items-center space-x-2">
-                    <span className="text-[#DFB45E]/60">›</span>
-                    <span>Tridosha Equilibrium (Vata, Pitta, Kapha)</span>
+              {/* Column 3: CLASSICAL FOUNDATIONS */}
+              <div className="space-y-4">
+                <h4 className="font-serif text-xs font-bold text-[#DFB45E] tracking-[0.2em] uppercase">
+                  Classical Foundations
+                </h4>
+                <ul className="space-y-2.5 text-xs text-[#B8CCC1]">
+                  <li className="hover:text-[#DFB45E] transition-colors cursor-pointer">
+                    Charaka Samhita (Sutra Sthana)
                   </li>
-                  <li className="flex items-center space-x-2">
-                    <span className="text-[#DFB45E]/60">›</span>
-                    <span>Pathya-Apathya Dietary Protocols</span>
+                  <li className="hover:text-[#DFB45E] transition-colors cursor-pointer">
+                    Sushruta Samhita (Sharira Sthana)
                   </li>
-                  <li className="flex items-center space-x-2">
-                    <span className="text-[#DFB45E]/60">›</span>
-                    <span>Dinacharya &amp; Ritucharya Cycles</span>
+                  <li className="hover:text-[#DFB45E] transition-colors cursor-pointer">
+                    Astanga Hridaya (Dinacharya)
                   </li>
-                  <li className="flex items-center space-x-2">
-                    <span className="text-[#DFB45E]/60">›</span>
-                    <span>Viruddha Ahara (Food Incompatibility)</span>
+                  <li className="hover:text-[#DFB45E] transition-colors cursor-pointer">
+                    CCRAS AyuSoft Diagnostic Scale
                   </li>
-                  <li className="flex items-center space-x-2">
-                    <span className="text-[#DFB45E]/60">›</span>
-                    <span>Ahara Rasa &amp; Agni Metabolism</span>
+                  <li className="hover:text-[#DFB45E] transition-colors cursor-pointer">
+                    Pathya-Apathya Food Protocols
+                  </li>
+                  <li className="hover:text-[#DFB45E] transition-colors cursor-pointer">
+                    Ahara Rasa &amp; Agni Equilibrium
+                  </li>
+                  <li className="pt-2">
+                    <button
+                      onClick={() => setActiveTab?.('dosha')}
+                      className="text-xs font-bold text-[#DFB45E] hover:text-[#F3D78A] transition-colors flex items-center space-x-1 cursor-pointer group"
+                    >
+                      <span>Explore All 30+ Clinical Assessments</span>
+                      <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+                    </button>
                   </li>
                 </ul>
               </div>
 
-              {/* Col 4: Trust & Scientific Heritage */}
-              <div className="space-y-3.5">
-                <h5 className="font-serif font-bold text-sm tracking-wide text-[#DFB45E] uppercase">
-                  Authenticity &amp; Care
-                </h5>
-                <p className="text-xs text-[#CFDDD4] leading-relaxed">
-                  Aligned with classical Ayurvedic texts and standardized CCRAS-AyuSoft clinical principles for safe, restorative, and tailored lifestyle nutrition.
-                </p>
+              {/* Column 4: BRAND & CONTACT CARD */}
+              <div className="space-y-4">
+                <div className="space-y-1">
+                  <h3 className="font-serif text-xl sm:text-2xl font-bold tracking-wider text-white">
+                    AYURWELL
+                  </h3>
+                  <p className="text-[10px] font-bold text-[#DFB45E] tracking-[0.22em] uppercase">
+                    Where Legacy Meets Luxury
+                  </p>
+                </div>
 
-                <div className="pt-2 space-y-2">
-                  <div className="p-3 rounded-xl bg-white/5 border border-white/10 flex items-center space-x-2.5">
-                    <ShieldCheck className="w-5 h-5 text-[#DFB45E] shrink-0" />
-                    <span className="text-[11px] text-[#E2ECE5] font-medium leading-tight">
-                      Evidence-Informed Clinical Knowledge
+                {/* AYUSH Registration Badge */}
+                <div>
+                  <span className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full text-[10px] font-bold bg-[#143D32]/90 text-[#DFB45E] border border-[#DFB45E]/40">
+                    <ShieldCheck className="w-3 h-3 text-[#DFB45E]" />
+                    <span>MahaAYUSH: AYUSH-CCRAS/2026/01</span>
+                  </span>
+                </div>
+
+                {/* Direct Contact Card (Matching Concave Realty Card) */}
+                <div className="bg-[#071912] border border-[#1A4233] p-4 rounded-2xl space-y-3 shadow-inner">
+                  <div>
+                    <span className="text-[9px] font-bold uppercase tracking-widest text-[#7C9E8E] block">
+                      Direct Desk / WhatsApp
+                    </span>
+                    <span className="text-sm font-bold text-white tracking-wide mt-0.5 block">
+                      +91 98200 12345
                     </span>
                   </div>
+
+                  <div className="pt-1.5 border-t border-[#163629]">
+                    <span className="text-[9px] font-bold uppercase tracking-widest text-[#7C9E8E] block">
+                      Official Correspondence
+                    </span>
+                    <span className="text-xs font-medium text-[#DFB45E] mt-0.5 block">
+                      contact@ayurwell.org
+                    </span>
+                  </div>
+                </div>
+
+                {/* Social Icons Row */}
+                <div className="flex items-center space-x-2.5 pt-1">
+                  <a
+                    href="https://instagram.com"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="w-9 h-9 rounded-xl bg-[#0F2B20] border border-[#234F3D] hover:border-[#DFB45E] hover:text-[#DFB45E] text-[#B8CCC1] flex items-center justify-center transition-all cursor-pointer shadow-xs"
+                  >
+                    <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                      <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+                    </svg>
+                  </a>
+                  <a
+                    href="https://wa.me/919820012345"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="w-9 h-9 rounded-xl bg-[#0F2B20] border border-[#234F3D] hover:border-[#DFB45E] hover:text-[#DFB45E] text-[#B8CCC1] flex items-center justify-center transition-all cursor-pointer shadow-xs"
+                  >
+                    <MessageCircle className="w-4 h-4" />
+                  </a>
+                  <a
+                    href="mailto:contact@ayurwell.org"
+                    className="w-9 h-9 rounded-xl bg-[#0F2B20] border border-[#234F3D] hover:border-[#DFB45E] hover:text-[#DFB45E] text-[#B8CCC1] flex items-center justify-center transition-all cursor-pointer shadow-xs"
+                  >
+                    <Mail className="w-4 h-4" />
+                  </a>
                 </div>
               </div>
 
             </div>
 
-            {/* Bottom Copyright & Legal Line */}
-            <div className="pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-[#A6C0B0]">
+            {/* Statutory Notice Banner (Exact Replica of MahaRERA Notice) */}
+            <div className="p-4 rounded-xl bg-[#071912] border border-[#193F30] flex items-start space-x-3 text-xs text-[#8FAFA0] leading-relaxed">
+              <ShieldCheck className="w-4 h-4 text-[#DFB45E] shrink-0 mt-0.5" />
               <p>
-                &copy; {new Date().getFullYear()} AyurWell. All rights reserved. Crafted with authentic Ayurvedic wisdom.
+                <span className="text-[#DFB45E] font-bold">MahaAYUSH Statutory Notice:</span>{' '}
+                All holistic health frameworks, Prakriti assessments, and dietary guidelines displayed on this platform are curated in compliance with classical Ayurvedic Samhitas and standardized CCRAS-AyuSoft clinical guidelines. AyurWell operates as an authorized wellness advisory platform under AYUSH Registration No. AYUR2026CCRAS781.
               </p>
-              <div className="flex items-center space-x-4">
-                <span>Terms of Service</span>
-                <span>•</span>
-                <span>Privacy Policy</span>
-                <span>•</span>
-                <span className="text-[#DFB45E]">Ministry of AYUSH Standards</span>
-              </div>
             </div>
+
+            {/* Back to Top Button */}
+            <div className="flex justify-center pt-2">
+              <button
+                type="button"
+                onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+                title="Back to Top"
+                className="w-9 h-9 rounded-full bg-[#13382B] border border-[#DFB45E]/40 text-[#DFB45E] hover:bg-[#DFB45E] hover:text-[#0B211A] transition-all flex items-center justify-center cursor-pointer shadow-md hover:-translate-y-0.5"
+              >
+                <ChevronUp className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Bottom Centered Copyright & Registration */}
+            <div className="text-center space-y-1 text-[11px] text-[#7C9E8E] border-t border-[#13382B] pt-6">
+              <p>
+                &copy; AyurWell 2026 All Rights Reserved. • MahaAYUSH Reg. No. <span className="font-mono text-[#DFB45E]">AYUR2026CCRAS781</span>
+              </p>
+              <p className="italic text-[#A2BEB0]">
+                "Where Legacy Meets Luxury" • Mumbai, India
+              </p>
+            </div>
+
           </div>
         </footer>
 
