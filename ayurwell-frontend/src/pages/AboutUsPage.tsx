@@ -18,27 +18,32 @@ interface AboutUsPageProps {
 
 export const AboutUsPage: React.FC<AboutUsPageProps> = ({ setActiveTab }) => {
   return (
-    <div className="relative isolate min-h-screen -m-4 sm:-m-6 md:-m-8 p-4 sm:p-6 md:p-8 overflow-hidden font-sans text-charcoal">
+    <div className="relative isolate min-h-screen -m-4 sm:-m-6 md:-m-8 p-4 sm:p-6 md:p-8 overflow-hidden font-sans text-charcoal bg-gradient-to-b from-[#FBF3E0] via-[#F8EACB] to-[#F5E2BD]">
       
-      {/* ATMOSPHERIC BLURRY AYURVEDA BACKGROUND */}
+      {/* ATMOSPHERIC BLURRY AYURVEDA BACKGROUND WITH LIGHT GOLDEN RADIANCE */}
       <div className="absolute inset-0 -z-10 pointer-events-none select-none overflow-hidden">
-        {/* Soft, blurred organic Ayurvedic backdrop (herbs, brass bowls, warm sunlight bokeh) */}
+        {/* Soft, blurred organic Ayurvedic backdrop */}
         <img
           src="/images/about_ayurveda_bg.jpg"
           alt=""
-          className="w-full h-full object-cover object-center filter blur-md sm:blur-lg scale-105 opacity-25 brightness-105"
+          className="w-full h-full object-cover object-center filter blur-md sm:blur-lg scale-105 opacity-30 mix-blend-multiply brightness-105"
         />
-        {/* Harmonizing Ayurvedic Color Overlays */}
-        <div className="absolute inset-0 bg-gradient-to-b from-[#FAF7F2]/80 via-[#FAF7F2]/65 to-[#FAF7F2]/95" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-[#DFB45E]/15 via-transparent to-transparent" />
+        {/* Multi-tier Light Golden Overlays */}
+        <div className="absolute inset-0 bg-gradient-to-b from-[#FBF3E0]/85 via-[#F8EACB]/70 to-[#F5E2BD]/90" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-[#DFB45E]/25 via-[#F9ECCF]/40 to-transparent" />
+        
+        {/* Soft Golden Ambient Orbs for Warm Depth */}
+        <div className="absolute -top-32 right-10 w-96 h-96 bg-[#DFB45E]/20 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute top-1/2 -left-20 w-80 h-80 bg-[#E8C882]/20 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute bottom-10 right-1/4 w-72 h-72 bg-[#D4A548]/15 rounded-full blur-2xl pointer-events-none" />
       </div>
 
       <div className="max-w-7xl mx-auto space-y-10 sm:space-y-12 animate-fade-in pb-16">
         
         {/* 1. BREADCRUMB */}
-        <div className="flex items-center space-x-2 text-xs sm:text-sm text-[#4A5568]">
+        <div className="flex items-center space-x-2 text-xs sm:text-sm text-[#3E4F46]">
           <Home className="w-4 h-4 text-[#143D32]" />
-          <span className="font-medium text-[#143D32]">About Us</span>
+          <span className="font-semibold text-[#143D32]">About Us</span>
         </div>
 
         {/* 2. HERO SECTION - EXACT REPLICA OF REFERENCE DESIGN */}
@@ -55,14 +60,14 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = ({ setActiveTab }) => {
               Rooted in Ayurveda. Designed for You.
             </h2>
 
-            <p className="text-xs sm:text-sm md:text-[15px] text-[#4A5568] leading-relaxed max-w-lg font-normal">
+            <p className="text-xs sm:text-sm md:text-[15px] text-[#3D4B42] leading-relaxed max-w-lg font-normal">
               At AyurWell, we believe in the timeless wisdom of Ayurveda to help you achieve a balanced, healthy and harmonious life. Our platform brings together ancient knowledge and modern technology to guide you towards better nutrition, wellness and well-being.
             </p>
 
             <div className="pt-2">
               <button
                 onClick={() => setActiveTab?.('dosha')}
-                className="group px-7 sm:px-8 py-3.5 rounded-2xl bg-gradient-to-r from-[#E5C378] via-[#DFB45E] to-[#D4A548] hover:from-[#E8C882] hover:via-[#E2BA65] hover:to-[#DBAA4E] active:from-[#C89438] active:to-[#B88428] text-[#143D32] font-bold text-xs sm:text-sm tracking-wider uppercase transition-all duration-300 shadow-[0_4px_16px_rgba(202,152,61,0.28)] hover:shadow-[0_6px_22px_rgba(202,152,61,0.38)] flex items-center space-x-2.5 cursor-pointer transform hover:-translate-y-0.5 active:translate-y-0"
+                className="group px-7 sm:px-8 py-3.5 rounded-2xl bg-gradient-to-r from-[#E5C378] via-[#DFB45E] to-[#D4A548] hover:from-[#E8C882] hover:via-[#E2BA65] hover:to-[#DBAA4E] active:from-[#C89438] active:to-[#B88428] text-[#143D32] font-bold text-xs sm:text-sm tracking-wider uppercase transition-all duration-300 shadow-[0_4px_16px_rgba(202,152,61,0.32)] hover:shadow-[0_6px_22px_rgba(202,152,61,0.45)] flex items-center space-x-2.5 cursor-pointer transform hover:-translate-y-0.5 active:translate-y-0"
               >
                 <span className="font-bold">TAKE ASSESSMENT</span>
                 <ArrowRight className="w-4 h-4 text-[#143D32] group-hover:translate-x-1 transition-transform duration-200" />
@@ -75,7 +80,7 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = ({ setActiveTab }) => {
           <div className="w-full lg:w-auto flex justify-center lg:justify-end z-10">
             <div className="relative max-w-md sm:max-w-lg lg:max-w-xl w-full flex items-center justify-center">
               {/* Soft Ambient Radial Sunbeam Glow */}
-              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-[#F6E6CA]/60 via-[#FAF2E4]/20 to-transparent blur-2xl pointer-events-none" />
+              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-[#F6E6CA]/70 via-[#FAF2E4]/30 to-transparent blur-2xl pointer-events-none" />
               <img
                 src="/images/about_hero_art.png"
                 alt="Ayurvedic Mortar and Pestle with Fresh Herbs, Fenugreek and Golden Lotus Arch"
@@ -90,8 +95,8 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = ({ setActiveTab }) => {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6 pt-2">
           
           {/* Card 1: Our Vision */}
-          <div className="bg-[#FFFDFB]/90 backdrop-blur-md border border-[#EAE5D9]/80 hover:border-[#DFB45E]/60 rounded-2xl sm:rounded-3xl p-6 sm:p-7 shadow-[0_2px_12px_rgba(20,61,50,0.03)] hover:shadow-[0_8px_24px_rgba(20,61,50,0.08)] hover:-translate-y-1 transition-all duration-300 flex items-start space-x-4 sm:space-x-5 group">
-            <div className="w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-[#E2EDE2] flex items-center justify-center shrink-0 text-[#143D32] group-hover:scale-105 transition-transform duration-300 shadow-2xs">
+          <div className="bg-white/90 backdrop-blur-md border border-[#E8D9B6] hover:border-[#DFB45E] rounded-2xl sm:rounded-3xl p-6 sm:p-7 shadow-[0_4px_16px_rgba(180,130,50,0.06)] hover:shadow-[0_8px_24px_rgba(180,130,50,0.12)] hover:-translate-y-1 transition-all duration-300 flex items-start space-x-4 sm:space-x-5 group">
+            <div className="w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-[#E2EDE2] flex items-center justify-center shrink-0 text-[#143D32] group-hover:scale-105 transition-transform duration-300 shadow-2xs border border-[#CDE1CB]">
               <Sprout className="w-6 h-6 sm:w-7 sm:h-7 text-[#143D32] stroke-[1.8]" />
             </div>
             <div className="space-y-1.5 flex-1">
@@ -105,8 +110,8 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = ({ setActiveTab }) => {
           </div>
 
           {/* Card 2: Our Mission */}
-          <div className="bg-[#FFFDFB]/90 backdrop-blur-md border border-[#EAE5D9]/80 hover:border-[#DFB45E]/60 rounded-2xl sm:rounded-3xl p-6 sm:p-7 shadow-[0_2px_12px_rgba(20,61,50,0.03)] hover:shadow-[0_8px_24px_rgba(20,61,50,0.08)] hover:-translate-y-1 transition-all duration-300 flex items-start space-x-4 sm:space-x-5 group">
-            <div className="w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-[#E2EDE2] flex items-center justify-center shrink-0 text-[#143D32] group-hover:scale-105 transition-transform duration-300 shadow-2xs">
+          <div className="bg-white/90 backdrop-blur-md border border-[#E8D9B6] hover:border-[#DFB45E] rounded-2xl sm:rounded-3xl p-6 sm:p-7 shadow-[0_4px_16px_rgba(180,130,50,0.06)] hover:shadow-[0_8px_24px_rgba(180,130,50,0.12)] hover:-translate-y-1 transition-all duration-300 flex items-start space-x-4 sm:space-x-5 group">
+            <div className="w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-[#E2EDE2] flex items-center justify-center shrink-0 text-[#143D32] group-hover:scale-105 transition-transform duration-300 shadow-2xs border border-[#CDE1CB]">
               <Target className="w-6 h-6 sm:w-7 sm:h-7 text-[#143D32] stroke-[1.8]" />
             </div>
             <div className="space-y-1.5 flex-1">
@@ -120,8 +125,8 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = ({ setActiveTab }) => {
           </div>
 
           {/* Card 3: Our Values */}
-          <div className="bg-[#FFFDFB]/90 backdrop-blur-md border border-[#EAE5D9]/80 hover:border-[#DFB45E]/60 rounded-2xl sm:rounded-3xl p-6 sm:p-7 shadow-[0_2px_12px_rgba(20,61,50,0.03)] hover:shadow-[0_8px_24px_rgba(20,61,50,0.08)] hover:-translate-y-1 transition-all duration-300 flex items-start space-x-4 sm:space-x-5 group">
-            <div className="w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-[#E2EDE2] flex items-center justify-center shrink-0 text-[#143D32] group-hover:scale-105 transition-transform duration-300 shadow-2xs">
+          <div className="bg-white/90 backdrop-blur-md border border-[#E8D9B6] hover:border-[#DFB45E] rounded-2xl sm:rounded-3xl p-6 sm:p-7 shadow-[0_4px_16px_rgba(180,130,50,0.06)] hover:shadow-[0_8px_24px_rgba(180,130,50,0.12)] hover:-translate-y-1 transition-all duration-300 flex items-start space-x-4 sm:space-x-5 group">
+            <div className="w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-[#E2EDE2] flex items-center justify-center shrink-0 text-[#143D32] group-hover:scale-105 transition-transform duration-300 shadow-2xs border border-[#CDE1CB]">
               <Heart className="w-6 h-6 sm:w-7 sm:h-7 fill-[#143D32] text-[#143D32]" />
             </div>
             <div className="space-y-1.5 flex-1">
@@ -129,7 +134,7 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = ({ setActiveTab }) => {
                 Our Values
               </h3>
               <p className="text-xs sm:text-[13px] text-[#4A5568] leading-relaxed pt-0.5">
-                Authenticity <span className="text-[#DFB45E] font-bold mx-1.5">•</span> Holistic Care <span className="text-[#DFB45E] font-bold mx-1.5">•</span> Innovation
+                Authenticity <span className="text-[#C89438] font-bold mx-1.5">•</span> Holistic Care <span className="text-[#C89438] font-bold mx-1.5">•</span> Innovation
               </p>
             </div>
           </div>
@@ -138,24 +143,24 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = ({ setActiveTab }) => {
 
         {/* 4. "WHY AYURWELL?" DIVIDER */}
         <div className="pt-6 sm:pt-10 flex items-center justify-center space-x-6">
-          <div className="h-[1px] bg-gradient-to-r from-transparent via-[#D9D1BF] to-[#D9D1BF] flex-1" />
+          <div className="h-[1px] bg-gradient-to-r from-transparent via-[#DFB45E]/70 to-[#DFB45E]/70 flex-1" />
           <h3 className="font-serif italic text-2xl sm:text-3xl md:text-4xl text-[#143D32] px-3 select-none">
             Why AyurWell?
           </h3>
-          <div className="h-[1px] bg-gradient-to-l from-transparent via-[#D9D1BF] to-[#D9D1BF] flex-1" />
+          <div className="h-[1px] bg-gradient-to-l from-transparent via-[#DFB45E]/70 to-[#DFB45E]/70 flex-1" />
         </div>
 
         {/* 5. FOUR AYURVEDIC PILLARS - ELEGANT EXECUTIVE CARDS */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6 pt-1">
           
           {/* Pillar 1 */}
-          <div className="bg-[#FFFDFB]/90 backdrop-blur-md border border-[#EAE5D9]/80 hover:border-[#DFB45E]/60 rounded-2xl p-5 sm:p-6 space-y-3 hover:shadow-[0_8px_24px_rgba(20,61,50,0.06)] hover:-translate-y-1 transition-all duration-300 group">
-            <div className="w-11 h-11 rounded-xl bg-[#E2EDE2] flex items-center justify-center text-[#143D32] group-hover:scale-105 transition-transform shadow-2xs">
+          <div className="bg-white/90 backdrop-blur-md border border-[#E8D9B6] hover:border-[#DFB45E] rounded-2xl p-5 sm:p-6 space-y-3 hover:shadow-[0_8px_24px_rgba(180,130,50,0.1)] hover:-translate-y-1 transition-all duration-300 group">
+            <div className="w-11 h-11 rounded-xl bg-[#E2EDE2] flex items-center justify-center text-[#143D32] group-hover:scale-105 transition-transform shadow-2xs border border-[#CDE1CB]">
               <Sparkles className="w-5 h-5 text-[#143D32]" />
             </div>
             <div className="space-y-1">
               <h4 className="font-serif font-bold text-base text-[#143D32]">Dosha Personalization</h4>
-              <div className="text-[11px] font-semibold text-[#DFB45E] tracking-wider uppercase">Vata • Pitta • Kapha</div>
+              <div className="text-[11px] font-semibold text-[#B38328] tracking-wider uppercase">Vata • Pitta • Kapha</div>
             </div>
             <p className="text-xs text-[#526358] leading-relaxed">
               Nutritional and lifestyle recommendations uniquely tailored to your inborn Prakriti constitution and dynamic daily Vikriti balance.
@@ -163,13 +168,13 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = ({ setActiveTab }) => {
           </div>
 
           {/* Pillar 2 */}
-          <div className="bg-[#FFFDFB]/90 backdrop-blur-md border border-[#EAE5D9]/80 hover:border-[#DFB45E]/60 rounded-2xl p-5 sm:p-6 space-y-3 hover:shadow-[0_8px_24px_rgba(20,61,50,0.06)] hover:-translate-y-1 transition-all duration-300 group">
-            <div className="w-11 h-11 rounded-xl bg-[#E2EDE2] flex items-center justify-center text-[#143D32] group-hover:scale-105 transition-transform shadow-2xs">
+          <div className="bg-white/90 backdrop-blur-md border border-[#E8D9B6] hover:border-[#DFB45E] rounded-2xl p-5 sm:p-6 space-y-3 hover:shadow-[0_8px_24px_rgba(180,130,50,0.1)] hover:-translate-y-1 transition-all duration-300 group">
+            <div className="w-11 h-11 rounded-xl bg-[#E2EDE2] flex items-center justify-center text-[#143D32] group-hover:scale-105 transition-transform shadow-2xs border border-[#CDE1CB]">
               <Utensils className="w-5 h-5 text-[#143D32]" />
             </div>
             <div className="space-y-1">
               <h4 className="font-serif font-bold text-base text-[#143D32]">Pathya-Apathya Guidance</h4>
-              <div className="text-[11px] font-semibold text-[#DFB45E] tracking-wider uppercase">Nourishment as Medicine</div>
+              <div className="text-[11px] font-semibold text-[#B38328] tracking-wider uppercase">Nourishment as Medicine</div>
             </div>
             <p className="text-xs text-[#526358] leading-relaxed">
               Harmonizing classical Ayurvedic dietary wisdom from the Charaka Samhita with modern clinical macro and micronutrient benchmarks.
@@ -177,13 +182,13 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = ({ setActiveTab }) => {
           </div>
 
           {/* Pillar 3 */}
-          <div className="bg-[#FFFDFB]/90 backdrop-blur-md border border-[#EAE5D9]/80 hover:border-[#DFB45E]/60 rounded-2xl p-5 sm:p-6 space-y-3 hover:shadow-[0_8px_24px_rgba(20,61,50,0.06)] hover:-translate-y-1 transition-all duration-300 group">
-            <div className="w-11 h-11 rounded-xl bg-[#E2EDE2] flex items-center justify-center text-[#143D32] group-hover:scale-105 transition-transform shadow-2xs">
+          <div className="bg-white/90 backdrop-blur-md border border-[#E8D9B6] hover:border-[#DFB45E] rounded-2xl p-5 sm:p-6 space-y-3 hover:shadow-[0_8px_24px_rgba(180,130,50,0.1)] hover:-translate-y-1 transition-all duration-300 group">
+            <div className="w-11 h-11 rounded-xl bg-[#E2EDE2] flex items-center justify-center text-[#143D32] group-hover:scale-105 transition-transform shadow-2xs border border-[#CDE1CB]">
               <ShieldCheck className="w-5 h-5 text-[#143D32]" />
             </div>
             <div className="space-y-1">
               <h4 className="font-serif font-bold text-base text-[#143D32]">Smart Food Incompatibility</h4>
-              <div className="text-[11px] font-semibold text-[#DFB45E] tracking-wider uppercase">Viruddha Ahara Engine</div>
+              <div className="text-[11px] font-semibold text-[#B38328] tracking-wider uppercase">Viruddha Ahara Engine</div>
             </div>
             <p className="text-xs text-[#526358] leading-relaxed">
               Instant algorithmic safety checks that prevent toxic food pairings, such as milk with sour citrus, heated honey, or fish with dairy.
@@ -191,13 +196,13 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = ({ setActiveTab }) => {
           </div>
 
           {/* Pillar 4 */}
-          <div className="bg-[#FFFDFB]/90 backdrop-blur-md border border-[#EAE5D9]/80 hover:border-[#DFB45E]/60 rounded-2xl p-5 sm:p-6 space-y-3 hover:shadow-[0_8px_24px_rgba(20,61,50,0.06)] hover:-translate-y-1 transition-all duration-300 group">
-            <div className="w-11 h-11 rounded-xl bg-[#E2EDE2] flex items-center justify-center text-[#143D32] group-hover:scale-105 transition-transform shadow-2xs">
+          <div className="bg-white/90 backdrop-blur-md border border-[#E8D9B6] hover:border-[#DFB45E] rounded-2xl p-5 sm:p-6 space-y-3 hover:shadow-[0_8px_24px_rgba(180,130,50,0.1)] hover:-translate-y-1 transition-all duration-300 group">
+            <div className="w-11 h-11 rounded-xl bg-[#E2EDE2] flex items-center justify-center text-[#143D32] group-hover:scale-105 transition-transform shadow-2xs border border-[#CDE1CB]">
               <Sun className="w-5 h-5 text-[#143D32]" />
             </div>
             <div className="space-y-1">
               <h4 className="font-serif font-bold text-base text-[#143D32]">Circadian Rhythms</h4>
-              <div className="text-[11px] font-semibold text-[#DFB45E] tracking-wider uppercase">Dinacharya & Ritucharya</div>
+              <div className="text-[11px] font-semibold text-[#B38328] tracking-wider uppercase">Dinacharya & Ritucharya</div>
             </div>
             <p className="text-xs text-[#526358] leading-relaxed">
               Aligning your waking, peak digestive fire (Agni), and restorative sleep cycles with the sun and biological circadian rhythms.
@@ -207,14 +212,14 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = ({ setActiveTab }) => {
         </div>
 
         {/* 6. AUTHENTIC VEDIC WISDOM BANNER */}
-        <div className="relative rounded-2xl sm:rounded-3xl bg-gradient-to-r from-[#143D32] via-[#18483B] to-[#143D32] p-6 sm:p-8 text-white shadow-md overflow-hidden">
+        <div className="relative rounded-2xl sm:rounded-3xl bg-gradient-to-r from-[#143D32] via-[#18483B] to-[#143D32] p-6 sm:p-8 text-white shadow-lg shadow-amber-950/20 border border-[#DFB45E]/30 overflow-hidden">
           {/* Subtle decorative background watermarks */}
-          <div className="absolute top-0 right-0 transform translate-x-10 -translate-y-10 w-48 h-48 bg-[#DFB45E]/10 rounded-full blur-2xl pointer-events-none" />
-          <div className="absolute bottom-0 left-0 transform -translate-x-10 translate-y-10 w-48 h-48 bg-[#DFB45E]/10 rounded-full blur-2xl pointer-events-none" />
+          <div className="absolute top-0 right-0 transform translate-x-10 -translate-y-10 w-48 h-48 bg-[#DFB45E]/15 rounded-full blur-2xl pointer-events-none" />
+          <div className="absolute bottom-0 left-0 transform -translate-x-10 translate-y-10 w-48 h-48 bg-[#DFB45E]/15 rounded-full blur-2xl pointer-events-none" />
 
           <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-6">
             <div className="flex items-start space-x-4 max-w-2xl">
-              <Quote className="w-8 h-8 text-[#DFB45E] shrink-0 mt-1 opacity-80" />
+              <Quote className="w-8 h-8 text-[#DFB45E] shrink-0 mt-1 opacity-85" />
               <div className="space-y-1.5">
                 <p className="font-serif italic text-sm sm:text-base md:text-lg text-[#F2F6F0] leading-relaxed">
                   "Hitāhitam sukham duhkham āyus tasya hitāhitam / Mānam ca tacca yatroktam āyurvedah sa ucyate."
@@ -228,7 +233,7 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = ({ setActiveTab }) => {
             <div className="shrink-0 w-full md:w-auto text-center md:text-right">
               <button
                 onClick={() => setActiveTab?.('recipes')}
-                className="px-5 py-2.5 rounded-full border border-[#DFB45E]/80 text-[#DFB45E] hover:bg-[#DFB45E] hover:text-[#143D32] font-semibold text-xs tracking-wider uppercase transition-all duration-300 shadow-2xs hover:shadow-sm cursor-pointer"
+                className="px-5 py-2.5 rounded-full border border-[#DFB45E] text-[#DFB45E] hover:bg-[#DFB45E] hover:text-[#143D32] font-semibold text-xs tracking-wider uppercase transition-all duration-300 shadow-2xs hover:shadow-md cursor-pointer"
               >
                 Explore Recipes Hub →
               </button>
