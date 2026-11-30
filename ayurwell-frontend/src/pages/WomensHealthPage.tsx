@@ -28,7 +28,6 @@ import {
   RefreshCw,
   Save,
   X,
-  Apple,
   ArrowRight,
   ArrowLeft,
   RotateCcw,
@@ -606,10 +605,10 @@ export const WomensHealthPage: React.FC = () => {
           Math.max(
             50,
             72 +
-              (logSleepHours >= 7 ? 8 : 0) +
-              (logWaterL >= 2.0 ? 8 : 0) -
-              (logCramps === 'Severe' ? 15 : logCramps === 'Moderate' ? 8 : 0) +
-              (logEnergy === 'High' ? 8 : logEnergy === 'Low' ? -8 : 0)
+            (logSleepHours >= 7 ? 8 : 0) +
+            (logWaterL >= 2.0 ? 8 : 0) -
+            (logCramps === 'Severe' ? 15 : logCramps === 'Moderate' ? 8 : 0) +
+            (logEnergy === 'High' ? 8 : logEnergy === 'Low' ? -8 : 0)
           )
         );
 
