@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Info,
   LayoutDashboard,
@@ -13,7 +13,9 @@ import {
   User,
   Bot,
   Database,
-  X
+  X,
+  ChevronRight,
+  ChevronLeft
 } from 'lucide-react';
 import { AyurWellLogo } from '../AyurWellLogo';
 
@@ -30,6 +32,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
   mobileOpen = false,
   setMobileOpen
 }) => {
+  const [aboutSidebarOpen, setAboutSidebarOpen] = useState<boolean>(false);
+
+  // Close drawer if active tab changes
+  useEffect(() => {
+    setAboutSidebarOpen(false);
+  }, [activeTab]);
   const sections = [
     {
       title: 'CORE MODULES',
@@ -69,8 +77,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const sidebarContent = (
     <div className="flex flex-col h-full justify-between p-4 bg-white text-charcoal">
 
-      {/* Mobile Drawer Header */}
-      <div className="md:hidden flex items-center justify-between pb-3 border-b border-ivory-dark mb-2">
+      {/* Drawer Header (shown on mobile or when drawer is opened on About Us) */}
+      <div className={`${aboutSidebarOpen ? 'flex' : 'md:hidden flex'} items-center justify-between pb-3 border-b border-ivory-dark mb-2`}>
         <div className="flex items-center space-x-2.5 max-w-[80%]">
           <AyurWellLogo size="sm" />
           <div className="flex flex-col">
@@ -83,8 +91,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </div>
         </div>
         <button
-          onClick={() => setMobileOpen?.(false)}
-          className="p-1 rounded-lg hover:bg-ivory text-charcoal-muted"
+          onClick={() => {
+            setMobileOpen?.(false);
+            setAboutSidebarOpen(false);
+          }}
+          className="p-1 rounded-lg hover:bg-ivory text-charcoal-muted cursor-pointer"
+          aria-label="Close Sidebar"
         >
           <X className="w-5 h-5" />
         </button>
@@ -106,6 +118,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   onClick={() => {
                     setActiveTab(item.id);
                     setMobileOpen?.(false);
+                    setAboutSidebarOpen(false);
                   }}
                   className={`w-full flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-xs font-medium transition-all group ${isActive
                     ? 'bg-forest text-white shadow-md font-semibold'
@@ -155,12 +168,55 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   return (
     <>
-      {/* Desktop Sidebar */}
-      <aside className="hidden md:flex w-64 border-r border-ivory-dark min-h-[calc(100vh-4rem)] shadow-ayur shrink-0">
-        {sidebarContent}
-      </aside>
+      {/* 1. Desktop Sidebar (Visible on all tabs EXCEPT About Us) */}
+      {activeTab !== 'about' && (
+        <aside className="hidden md:flex w-64 border-r border-ivory-dark min-h-[calc(100vh-4rem)] shadow-ayur shrink-0">
+          {sidebarContent}
+        </aside>
+      )}
 
-      {/* Mobile Drawer Backdrop & Drawer */}
+      {/* 2. About Us: Left Arrow Floating Trigger Button */}
+      {activeTab === 'about' && !aboutSidebarOpen && (
+        <button
+          type="button"
+          onClick={() => setAboutSidebarOpen(true)}
+          className="fixed top-24 left-0 z-40 bg-[#143D32] hover:bg-[#1E5647] text-white pl-2.5 pr-3.5 py-3 rounded-r-2xl border-y border-r border-[#DFB45E]/60 shadow-[0_4px_20px_rgba(20,61,50,0.35)] flex items-center space-x-1.5 transition-all duration-300 hover:pl-3.5 group cursor-pointer animate-fade-in"
+          title="Open Navigation Menu"
+          aria-label="Open Navigation Sidebar"
+        >
+          <ChevronRight className="w-5 h-5 text-[#DFB45E] group-hover:translate-x-1 transition-transform" />
+          <span className="text-[11px] font-bold text-[#DFB45E] tracking-wider uppercase hidden sm:inline">MENU</span>
+        </button>
+      )}
+
+      {/* 3. About Us: Slide-Over Drawer when Arrow is Clicked */}
+      {activeTab === 'about' && aboutSidebarOpen && (
+        <div className="fixed inset-0 z-50 flex animate-fade-in">
+          {/* Backdrop */}
+          <div
+            className="fixed inset-0 bg-black/40 backdrop-blur-xs transition-opacity"
+            onClick={() => setAboutSidebarOpen(false)}
+          />
+
+          {/* Slide-In Drawer */}
+          <div className="relative w-72 max-w-[85vw] bg-white h-full shadow-2xl z-10 flex flex-col transform transition-transform duration-300">
+            {sidebarContent}
+
+            {/* Left-pointing arrow button on drawer edge to collapse */}
+            <button
+              type="button"
+              onClick={() => setAboutSidebarOpen(false)}
+              className="absolute -right-9 top-6 bg-[#143D32] hover:bg-[#1E5647] text-white p-2 rounded-r-xl border-y border-r border-[#DFB45E]/50 shadow-lg cursor-pointer transition-all"
+              title="Close Navigation Menu"
+              aria-label="Close Navigation Sidebar"
+            >
+              <ChevronLeft className="w-5 h-5 text-[#DFB45E]" />
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* 4. Mobile Drawer Backdrop & Drawer (Standard Mobile) */}
       {mobileOpen && (
         <div className="md:hidden fixed inset-0 z-50 flex">
           <div
