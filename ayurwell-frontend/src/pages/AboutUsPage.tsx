@@ -5,7 +5,8 @@ import {
   Heart,
   Sprout,
   TrendingUp,
-  ShieldCheck
+  ShieldCheck,
+  Sparkles
 } from 'lucide-react';
 
 interface AboutUsPageProps {
@@ -235,6 +236,166 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = ({ setActiveTab }) => {
           </div>
 
         </div>
+
+        {/* 6. LUXURIOUS AYURVEDIC FOOTER */}
+        <footer className="mt-14 pt-12 pb-8 border-t border-[#DFB45E]/40 relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#143D32] via-[#1B4B3D] to-[#0D261F] text-white shadow-2xl">
+          {/* Subtle Ambient Gold & Emerald Radial Accents */}
+          <div className="absolute -top-24 -right-24 w-80 h-80 bg-[#DFB45E]/15 rounded-full blur-3xl pointer-events-none" />
+          <div className="absolute -bottom-24 -left-24 w-80 h-80 bg-[#2D734E]/25 rounded-full blur-3xl pointer-events-none" />
+
+          {/* Watermark Lotus Ornament */}
+          <div className="absolute right-6 -bottom-10 w-72 h-72 text-white/5 pointer-events-none select-none">
+            <svg viewBox="0 0 100 80" className="w-full h-full fill-none stroke-current" strokeWidth="1.2">
+              <path d="M50 15 C45 35 30 50 20 55 C35 55 45 45 50 65 C55 45 65 55 80 55 C70 50 55 35 50 15 Z" />
+              <path d="M50 30 C40 45 25 55 10 58 C25 62 40 58 50 70 C60 58 75 62 90 58 C75 55 60 45 50 30 Z" />
+            </svg>
+          </div>
+
+          <div className="relative z-10 px-6 sm:px-10 lg:px-12 space-y-10">
+            {/* Main Footer Columns */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-10">
+              
+              {/* Col 1: Brand & Philosophy */}
+              <div className="space-y-4">
+                <div className="flex items-center space-x-3">
+                  <div className="w-10 h-10 rounded-xl bg-white/10 p-1.5 flex items-center justify-center border border-white/20 shadow-md">
+                    <img src="/logo.png" alt="AyurWell" className="w-full h-full object-contain" />
+                  </div>
+                  <div>
+                    <h4 className="font-serif font-bold text-xl tracking-tight text-white">AyurWell</h4>
+                    <span className="text-[10px] text-[#DFB45E] font-medium uppercase tracking-widest block">Holistic Wellness</span>
+                  </div>
+                </div>
+
+                <p className="text-xs text-[#CFDDD4] leading-relaxed">
+                  Harmonizing timeless Charaka &amp; Sushruta Ayurvedic wisdom with precision modern nutrition intelligence to empower holistic living.
+                </p>
+
+                <div className="pt-1 flex items-center space-x-2 text-[11px] text-[#DFB45E] font-medium">
+                  <Sparkles className="w-3.5 h-3.5 text-[#DFB45E]" />
+                  <span>Rooted in Classical Ayurveda</span>
+                </div>
+              </div>
+
+              {/* Col 2: Core Platform Modules */}
+              <div className="space-y-3.5">
+                <h5 className="font-serif font-bold text-sm tracking-wide text-[#DFB45E] uppercase">
+                  Core Modules
+                </h5>
+                <ul className="space-y-2 text-xs text-[#D8E6DC]">
+                  <li>
+                    <button
+                      onClick={() => setActiveTab?.('dosha')}
+                      className="hover:text-[#DFB45E] transition-colors flex items-center space-x-2 text-left cursor-pointer group"
+                    >
+                      <span className="text-[#DFB45E]/60 group-hover:text-[#DFB45E] transition-colors">›</span>
+                      <span>Dosha Assessment (Prakriti)</span>
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      onClick={() => setActiveTab?.('diet')}
+                      className="hover:text-[#DFB45E] transition-colors flex items-center space-x-2 text-left cursor-pointer group"
+                    >
+                      <span className="text-[#DFB45E]/60 group-hover:text-[#DFB45E] transition-colors">›</span>
+                      <span>Disease Diet Planner</span>
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      onClick={() => setActiveTab?.('compatibility')}
+                      className="hover:text-[#DFB45E] transition-colors flex items-center space-x-2 text-left cursor-pointer group"
+                    >
+                      <span className="text-[#DFB45E]/60 group-hover:text-[#DFB45E] transition-colors">›</span>
+                      <span>Food Compatibility Checker</span>
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      onClick={() => setActiveTab?.('recipes')}
+                      className="hover:text-[#DFB45E] transition-colors flex items-center space-x-2 text-left cursor-pointer group"
+                    >
+                      <span className="text-[#DFB45E]/60 group-hover:text-[#DFB45E] transition-colors">›</span>
+                      <span>Ayurvedic Recipe Hub</span>
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      onClick={() => setActiveTab?.('womens')}
+                      className="hover:text-[#DFB45E] transition-colors flex items-center space-x-2 text-left cursor-pointer group"
+                    >
+                      <span className="text-[#DFB45E]/60 group-hover:text-[#DFB45E] transition-colors">›</span>
+                      <span>Women's Health Module</span>
+                    </button>
+                  </li>
+                </ul>
+              </div>
+
+              {/* Col 3: Classical Wellness Principles */}
+              <div className="space-y-3.5">
+                <h5 className="font-serif font-bold text-sm tracking-wide text-[#DFB45E] uppercase">
+                  Ayurvedic Science
+                </h5>
+                <ul className="space-y-2 text-xs text-[#D8E6DC]">
+                  <li className="flex items-center space-x-2">
+                    <span className="text-[#DFB45E]/60">›</span>
+                    <span>Tridosha Equilibrium (Vata, Pitta, Kapha)</span>
+                  </li>
+                  <li className="flex items-center space-x-2">
+                    <span className="text-[#DFB45E]/60">›</span>
+                    <span>Pathya-Apathya Dietary Protocols</span>
+                  </li>
+                  <li className="flex items-center space-x-2">
+                    <span className="text-[#DFB45E]/60">›</span>
+                    <span>Dinacharya &amp; Ritucharya Cycles</span>
+                  </li>
+                  <li className="flex items-center space-x-2">
+                    <span className="text-[#DFB45E]/60">›</span>
+                    <span>Viruddha Ahara (Food Incompatibility)</span>
+                  </li>
+                  <li className="flex items-center space-x-2">
+                    <span className="text-[#DFB45E]/60">›</span>
+                    <span>Ahara Rasa &amp; Agni Metabolism</span>
+                  </li>
+                </ul>
+              </div>
+
+              {/* Col 4: Trust & Scientific Heritage */}
+              <div className="space-y-3.5">
+                <h5 className="font-serif font-bold text-sm tracking-wide text-[#DFB45E] uppercase">
+                  Authenticity &amp; Care
+                </h5>
+                <p className="text-xs text-[#CFDDD4] leading-relaxed">
+                  Aligned with classical Ayurvedic texts and standardized CCRAS-AyuSoft clinical principles for safe, restorative, and tailored lifestyle nutrition.
+                </p>
+
+                <div className="pt-2 space-y-2">
+                  <div className="p-3 rounded-xl bg-white/5 border border-white/10 flex items-center space-x-2.5">
+                    <ShieldCheck className="w-5 h-5 text-[#DFB45E] shrink-0" />
+                    <span className="text-[11px] text-[#E2ECE5] font-medium leading-tight">
+                      Evidence-Informed Clinical Knowledge
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+            {/* Bottom Copyright & Legal Line */}
+            <div className="pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-[#A6C0B0]">
+              <p>
+                &copy; {new Date().getFullYear()} AyurWell. All rights reserved. Crafted with authentic Ayurvedic wisdom.
+              </p>
+              <div className="flex items-center space-x-4">
+                <span>Terms of Service</span>
+                <span>•</span>
+                <span>Privacy Policy</span>
+                <span>•</span>
+                <span className="text-[#DFB45E]">Ministry of AYUSH Standards</span>
+              </div>
+            </div>
+          </div>
+        </footer>
 
       </div>
 
