@@ -699,42 +699,22 @@ export const PrakritiQuizPage: React.FC<PrakritiQuizPageProps> = ({ onComplete, 
                         <div
                           key={optIdx}
                           onClick={() => handleRadioSelect(q.id, opt.value, opt.dosha)}
-                          className={`p-4 rounded-2xl border text-xs cursor-pointer transition-all duration-200 flex flex-col justify-between group relative ${
+                          className={`p-4 rounded-2xl border text-xs cursor-pointer transition-all duration-200 flex items-start space-x-3 group relative ${
                             isSelected
                               ? 'border-[#143D32] bg-[#F4F9F5] text-[#143D32] ring-2 ring-[#143D32]/15 shadow-sm -translate-y-0.5'
                               : 'border-[#EAE5D9] bg-[#FAF8F5]/60 text-[#3E4F46] hover:border-[#DFB45E] hover:bg-white hover:shadow-xs'
                           }`}
                         >
-                          <div className="flex items-start space-x-3">
-                            <div className={`mt-0.5 w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-all ${
-                              isSelected
-                                ? 'border-[#143D32] bg-[#143D32]'
-                                : 'border-[#C5BFB0] bg-white group-hover:border-[#DFB45E]'
-                            }`}>
-                              {isSelected && <div className="w-2 h-2 rounded-full bg-white" />}
-                            </div>
-                            <span className={`leading-relaxed ${isSelected ? 'font-bold text-[#143D32]' : 'font-medium'}`}>
-                              {opt.label}
-                            </span>
+                          <div className={`mt-0.5 w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-all ${
+                            isSelected
+                              ? 'border-[#143D32] bg-[#143D32]'
+                              : 'border-[#C5BFB0] bg-white group-hover:border-[#DFB45E]'
+                          }`}>
+                            {isSelected && <div className="w-2 h-2 rounded-full bg-white" />}
                           </div>
-
-                          {/* Subtle Dosha Hint Tag */}
-                          {opt.dosha && opt.dosha !== 'NONE' && (
-                            <div className="mt-3 pt-2 border-t border-[#EAE5D9]/50 flex justify-end">
-                              <span className={`inline-flex items-center space-x-1 text-[10px] font-bold px-2 py-0.5 rounded-md ${
-                                opt.dosha === 'VATA'
-                                  ? 'bg-[#EFF6FF] text-[#1E40AF] border border-[#BFDBFE]'
-                                  : opt.dosha === 'PITTA'
-                                  ? 'bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA]'
-                                  : 'bg-[#F0FDF4] text-[#15803D] border border-[#BBF7D0]'
-                              }`}>
-                                {opt.dosha === 'VATA' && <Wind className="w-2.5 h-2.5" />}
-                                {opt.dosha === 'PITTA' && <Flame className="w-2.5 h-2.5" />}
-                                {opt.dosha === 'KAPHA' && <Droplets className="w-2.5 h-2.5" />}
-                                <span>{opt.dosha === 'VATA' ? 'Vata (Air)' : opt.dosha === 'PITTA' ? 'Pitta (Fire)' : 'Kapha (Earth)'}</span>
-                              </span>
-                            </div>
-                          )}
+                          <span className={`leading-relaxed ${isSelected ? 'font-bold text-[#143D32]' : 'font-medium'}`}>
+                            {opt.label}
+                          </span>
                         </div>
                       );
                     })}
@@ -752,41 +732,22 @@ export const PrakritiQuizPage: React.FC<PrakritiQuizPageProps> = ({ onComplete, 
                         <div
                           key={optIdx}
                           onClick={() => handleCheckboxToggle(q.id, opt.value, opt.dosha)}
-                          className={`p-4 rounded-2xl border text-xs cursor-pointer transition-all duration-200 flex flex-col justify-between group relative ${
+                          className={`p-4 rounded-2xl border text-xs cursor-pointer transition-all duration-200 flex items-start space-x-3 group relative ${
                             isChecked
                               ? 'border-[#143D32] bg-[#F4F9F5] text-[#143D32] ring-2 ring-[#143D32]/15 shadow-sm -translate-y-0.5'
                               : 'border-[#EAE5D9] bg-[#FAF8F5]/60 text-[#3E4F46] hover:border-[#DFB45E] hover:bg-white hover:shadow-xs'
                           }`}
                         >
-                          <div className="flex items-start space-x-3">
-                            <div className={`mt-0.5 w-5 h-5 rounded-lg border-2 flex items-center justify-center shrink-0 transition-all ${
-                              isChecked
-                                ? 'border-[#143D32] bg-[#143D32] text-white'
-                                : 'border-[#C5BFB0] bg-white group-hover:border-[#DFB45E]'
-                            }`}>
-                              {isChecked && <Check className="w-3.5 h-3.5 stroke-[3]" />}
-                            </div>
-                            <span className={`leading-relaxed ${isChecked ? 'font-bold text-[#143D32]' : 'font-medium'}`}>
-                              {opt.label}
-                            </span>
+                          <div className={`mt-0.5 w-5 h-5 rounded-lg border-2 flex items-center justify-center shrink-0 transition-all ${
+                            isChecked
+                              ? 'border-[#143D32] bg-[#143D32] text-white'
+                              : 'border-[#C5BFB0] bg-white group-hover:border-[#DFB45E]'
+                          }`}>
+                            {isChecked && <Check className="w-3.5 h-3.5 stroke-[3]" />}
                           </div>
-
-                          {opt.dosha && opt.dosha !== 'NONE' && (
-                            <div className="mt-3 pt-2 border-t border-[#EAE5D9]/50 flex justify-end">
-                              <span className={`inline-flex items-center space-x-1 text-[10px] font-bold px-2 py-0.5 rounded-md ${
-                                opt.dosha === 'VATA'
-                                  ? 'bg-[#EFF6FF] text-[#1E40AF] border border-[#BFDBFE]'
-                                  : opt.dosha === 'PITTA'
-                                  ? 'bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA]'
-                                  : 'bg-[#F0FDF4] text-[#15803D] border border-[#BBF7D0]'
-                              }`}>
-                                {opt.dosha === 'VATA' && <Wind className="w-2.5 h-2.5" />}
-                                {opt.dosha === 'PITTA' && <Flame className="w-2.5 h-2.5" />}
-                                {opt.dosha === 'KAPHA' && <Droplets className="w-2.5 h-2.5" />}
-                                <span>{opt.dosha === 'VATA' ? 'Vata (Air)' : opt.dosha === 'PITTA' ? 'Pitta (Fire)' : 'Kapha (Earth)'}</span>
-                              </span>
-                            </div>
-                          )}
+                          <span className={`leading-relaxed ${isChecked ? 'font-bold text-[#143D32]' : 'font-medium'}`}>
+                            {opt.label}
+                          </span>
                         </div>
                       );
                     })}
