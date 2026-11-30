@@ -298,18 +298,42 @@ export const PrakritiQuizPage: React.FC<PrakritiQuizPageProps> = ({ onComplete, 
             </p>
           </div>
 
-          {submitted && (
-            <div className="shrink-0 flex md:flex-col items-center gap-3">
+          {/* Right Side: Ayurvedic Tridosha Artwork */}
+          <div className="shrink-0 flex flex-col items-center justify-center relative self-center md:self-auto">
+            <div className="relative w-44 h-44 sm:w-52 sm:h-52 md:w-56 md:h-56 flex items-center justify-center">
+              {/* Soft Golden Ambient Glow behind image */}
+              <div className="absolute inset-0 bg-gradient-to-tr from-[#DFB45E]/30 to-[#2E7D52]/40 rounded-full blur-xl scale-95 pointer-events-none" />
+
+              {/* Glassmorphic Frame with Gold Trim */}
+              <div className="relative w-full h-full rounded-3xl p-1.5 bg-gradient-to-b from-[#DFB45E]/40 via-white/10 to-transparent border border-white/20 shadow-2xl backdrop-blur-xs overflow-hidden flex items-center justify-center group">
+                <img
+                  src="/images/tridosha_hero_art.jpg"
+                  alt="Tridosha Vata Pitta Kapha Balance"
+                  className="w-full h-full object-cover rounded-2xl group-hover:scale-105 transition-transform duration-500"
+                />
+
+                {/* Floating Tridosha Micro-Badge */}
+                <div className="absolute bottom-2.5 left-1/2 -translate-x-1/2 bg-[#143D32]/90 backdrop-blur-md border border-[#DFB45E]/50 px-3 py-1 rounded-full text-[10px] font-bold text-[#DFB45E] shadow-lg flex items-center space-x-1.5 whitespace-nowrap">
+                  <span>💨 Vata</span>
+                  <span className="text-white/40">•</span>
+                  <span>🔥 Pitta</span>
+                  <span className="text-white/40">•</span>
+                  <span>💧 Kapha</span>
+                </div>
+              </div>
+            </div>
+
+            {submitted && (
               <button
                 type="button"
                 onClick={handleRetake}
-                className="px-5 py-2.5 rounded-2xl bg-white/15 hover:bg-white/25 active:bg-white/30 backdrop-blur-md border border-white/25 text-xs font-bold text-white transition-all duration-200 flex items-center space-x-2 shadow-lg cursor-pointer hover:-translate-y-0.5"
+                className="mt-3 px-5 py-2 rounded-xl bg-white/15 hover:bg-white/25 active:bg-white/30 backdrop-blur-md border border-white/25 text-xs font-bold text-white transition-all flex items-center space-x-2 shadow-md cursor-pointer hover:-translate-y-0.5"
               >
                 <RotateCcw className="w-3.5 h-3.5 text-[#DFB45E]" />
                 <span>Retake Assessment</span>
               </button>
-            </div>
-          )}
+            )}
+          </div>
         </div>
 
         {/* Progress Bar Inside Hero */}
