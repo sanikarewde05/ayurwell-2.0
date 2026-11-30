@@ -97,11 +97,10 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab, setMobi
           {/* Home Nav Button in Top Navbar */}
           <button
             onClick={() => setActiveTab('about')}
-            className={`hidden sm:inline-flex items-center space-x-1.5 px-3.5 py-1.5 rounded-full border text-xs font-semibold transition-all cursor-pointer shadow-2xs ${
-              activeTab === 'about'
-                ? 'bg-forest text-white border-forest'
-                : 'bg-[#FAF7F2] text-charcoal border-[#EAE5D9] hover:bg-sage-light/40'
-            }`}
+            className={`hidden sm:inline-flex items-center space-x-1.5 px-3.5 py-1.5 rounded-full border text-xs font-semibold transition-all cursor-pointer shadow-2xs ${activeTab === 'about'
+              ? 'bg-forest text-white border-forest'
+              : 'bg-[#FAF7F2] text-charcoal border-[#EAE5D9] hover:bg-sage-light/40'
+              }`}
           >
             <span>Home</span>
           </button>
