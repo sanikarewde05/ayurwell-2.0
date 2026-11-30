@@ -67,21 +67,13 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = ({ setActiveTab }) => {
               At AyurWell, we believe in the timeless wisdom of Ayurveda to help you achieve a balanced, healthy and harmonious life. Our platform brings together ancient knowledge and modern technology to guide you towards better nutrition, wellness and well-being.
             </p>
 
-            <div className="pt-2 flex flex-wrap items-center gap-3">
+            <div className="pt-2">
               <button
                 onClick={() => setActiveTab?.('dosha')}
                 className="group px-7 sm:px-8 py-3.5 rounded-2xl bg-gradient-to-r from-[#E5C378] via-[#DFB45E] to-[#D4A548] hover:from-[#E8C882] hover:via-[#E2BA65] hover:to-[#DBAA4E] active:from-[#C89438] active:to-[#B88428] text-[#143D32] font-bold text-xs sm:text-sm tracking-wider uppercase transition-all duration-300 shadow-[0_4px_16px_rgba(202,152,61,0.32)] hover:shadow-[0_6px_22px_rgba(202,152,61,0.45)] flex items-center space-x-2.5 cursor-pointer transform hover:-translate-y-0.5 active:translate-y-0"
               >
                 <span className="font-bold">TAKE ASSESSMENT</span>
                 <ArrowRight className="w-4 h-4 text-[#143D32] group-hover:translate-x-1 transition-transform duration-200" />
-              </button>
-
-              <button
-                onClick={() => setActiveTab?.('dashboard')}
-                className="px-6 py-3.5 rounded-2xl bg-white/80 hover:bg-white text-[#143D32] font-bold text-xs sm:text-sm tracking-wider uppercase transition-all duration-300 border border-[#E8D9B6] hover:border-[#DFB45E] shadow-xs hover:shadow-md flex items-center space-x-2 cursor-pointer transform hover:-translate-y-0.5 active:translate-y-0"
-              >
-                <span>EXPLORE DASHBOARD</span>
-                <ArrowRight className="w-4 h-4 text-[#143D32]" />
               </button>
             </div>
 
