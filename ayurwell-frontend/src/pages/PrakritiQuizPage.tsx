@@ -467,7 +467,6 @@ export const PrakritiQuizPage: React.FC<PrakritiQuizPageProps> = ({ onComplete, 
                   <span className="text-charcoal-muted text-lg sm:text-xl font-normal ml-2"> (Secondary: {result.secondaryPrakriti})</span>
                 )}
               </h2>
-              <p className="text-xs sm:text-sm text-[#4A5568] leading-relaxed">{result.description}</p>
             </div>
 
             {/* Constitutional Proportion Gauges */}
