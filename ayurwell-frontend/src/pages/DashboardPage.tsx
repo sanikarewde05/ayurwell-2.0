@@ -267,52 +267,10 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
 
       </div>
 
-      {/* 2. TOP METRIC CARDS ROW (4 CARDS) - EXECUTIVE WELLNESS GLASS TILES */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4.5">
+      {/* 2. TOP METRIC CARDS ROW (3 CARDS) - EXECUTIVE WELLNESS GLASS TILES */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4.5">
         
-        {/* Card 1: Wellness Score */}
-        <div className="bg-gradient-to-br from-[#EEF4EE] via-[#F4F8F4] to-[#E5EFE5] border border-[#DEE8DE] hover:border-[#1B4B36]/40 rounded-2xl p-4.5 sm:p-5 shadow-2xs hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 flex items-center justify-between min-h-[108px] group">
-          <div className="flex items-center space-x-3.5">
-            {/* Solid Dark Green Heart with ECG in circle */}
-            <div className="w-12 h-12 rounded-2xl bg-[#DCE7DC] flex items-center justify-center shrink-0 shadow-inner group-hover:scale-105 transition-transform">
-              <svg viewBox="0 0 24 24" className="w-6 h-6 fill-[#1B4B36]">
-                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
-                <path d="M7 11h2l1-3 2 6 1.5-4 1 2h2.5" fill="none" stroke="#DCE7DC" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </div>
-            <div>
-              <span className="block text-[11px] font-semibold text-[#526358] tracking-tight uppercase">Wellness Score</span>
-              <span className="text-[24px] sm:text-[26px] font-bold font-serif text-[#183B2B] leading-tight tracking-tight">
-                {metrics.wellnessScore}
-              </span>
-              <span className="inline-block text-[11px] font-semibold text-[#2D734E] bg-[#2D734E]/10 px-2 py-0.5 rounded-full mt-0.5">
-                {hasAssessment ? `↑ ${metrics.wellnessTrend}` : metrics.wellnessTrend}
-              </span>
-            </div>
-          </div>
-
-          {/* Smooth Flowing Green Wave when Assessed, Calm Dashed Line when Pending */}
-          <div className="w-20 sm:w-24 h-11 shrink-0 flex items-center justify-center">
-            {hasAssessment ? (
-              <svg viewBox="0 0 100 45" className="w-full h-full" preserveAspectRatio="none">
-                <defs>
-                  <linearGradient id="wave-grad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#2E7D52" stopOpacity="0.3" />
-                    <stop offset="100%" stopColor="#2E7D52" stopOpacity="0.0" />
-                  </linearGradient>
-                </defs>
-                <path d="M 0 32 Q 25 10, 50 24 T 98 10 L 98 45 L 0 45 Z" fill="url(#wave-grad)" />
-                <path d="M 0 32 Q 25 10, 50 24 T 98 10" fill="none" stroke="#2E7D52" strokeWidth="2.5" strokeLinecap="round" />
-              </svg>
-            ) : (
-              <svg viewBox="0 0 100 45" className="w-full h-full stroke-[#526358]/40 fill-none" strokeWidth="2" strokeDasharray="4 4">
-                <line x1="5" y1="24" x2="95" y2="24" />
-              </svg>
-            )}
-          </div>
-        </div>
-
-        {/* Card 2: Water Intake */}
+        {/* Card 1: Water Intake */}
         <div className="bg-gradient-to-br from-[#FCF1DF] via-[#FDF6EB] to-[#F5E5CD] border border-[#F5E6CC] hover:border-[#C89438]/40 rounded-2xl p-4.5 sm:p-5 shadow-2xs hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 flex items-center justify-between min-h-[108px] group">
           <div className="flex items-center space-x-3.5">
             {/* Solid Golden Droplet in warm circle */}
@@ -344,7 +302,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
           </div>
         </div>
 
-        {/* Card 3: Nutrition */}
+        {/* Card 2: Nutrition */}
         <div className="bg-gradient-to-br from-[#F2F4E8] via-[#F7F9F0] to-[#E5EBD8] border border-[#E3E7D5] hover:border-[#1B4B36]/40 rounded-2xl p-4.5 sm:p-5 shadow-2xs hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 flex items-center justify-between min-h-[108px] group">
           <div className="flex items-center space-x-3.5">
             {/* Solid Dark Green Fork & Knife in circle */}
@@ -375,7 +333,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
           </div>
         </div>
 
-        {/* Card 4: Prakriti */}
+        {/* Card 3: Prakriti */}
         <div
           onClick={() => setActiveTab('dosha')}
           className="bg-gradient-to-br from-[#EEF4EE] via-[#F4F8F4] to-[#E5EFE5] border border-[#DEE8DE] hover:border-[#1B4B36]/40 rounded-2xl p-4.5 sm:p-5 shadow-2xs hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 flex items-center justify-between relative overflow-hidden min-h-[108px] cursor-pointer group"
