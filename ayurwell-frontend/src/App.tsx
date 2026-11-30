@@ -16,6 +16,7 @@ import { Navbar } from './components/layout/Navbar';
 import { Sidebar } from './components/layout/Sidebar';
 
 import { AuthPage } from './pages/AuthPage';
+import { AboutUsPage } from './pages/AboutUsPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { PrakritiQuizPage } from './pages/PrakritiQuizPage';
 import { DiseaseDietPlannerPage } from './pages/DiseaseDietPlannerPage';
@@ -48,7 +49,14 @@ export function App() {
     setShowOnboarding(false);
   };
 
-  const [activeTab, setActiveTab] = useState<string>('dashboard');
+  const [activeTab, setActiveTab] = useState<string>(() => {
+    const redirect = sessionStorage.getItem('ayurwell_redirect_tab');
+    if (redirect) {
+      sessionStorage.removeItem('ayurwell_redirect_tab');
+      return redirect;
+    }
+    return 'dashboard';
+  });
   const [mobileOpen, setMobileOpen] = useState<boolean>(false);
 
   useEffect(() => {
@@ -122,6 +130,8 @@ export function App() {
   // 4. Render Dashboard Views for Authenticated Users
   const renderContent = () => {
     switch (activeTab) {
+      case 'about':
+        return <AboutUsPage setActiveTab={setActiveTab} />;
       case 'dashboard':
         return <DashboardPage setActiveTab={setActiveTab} />;
       case 'dosha':

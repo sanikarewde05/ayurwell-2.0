@@ -239,6 +239,8 @@ export const AuthPage: React.FC = () => {
           if (res.data?.profile) {
             dispatch(setProfile(res.data.profile));
           }
+          sessionStorage.setItem('ayurwell_redirect_tab', 'dashboard');
+          window.dispatchEvent(new CustomEvent('navigate-tab', { detail: 'dashboard' }));
         })
         .catch((err) => {
           setLoading(false);
@@ -329,6 +331,8 @@ export const AuthPage: React.FC = () => {
               profileCompleted: false,
             })
           );
+          sessionStorage.setItem('ayurwell_redirect_tab', 'about');
+          window.dispatchEvent(new CustomEvent('navigate-tab', { detail: 'about' }));
         })
         .catch((err) => {
           setLoading(false);
@@ -390,6 +394,8 @@ export const AuthPage: React.FC = () => {
         profileCompleted: true,
       })
     );
+    sessionStorage.setItem('ayurwell_redirect_tab', 'dashboard');
+    window.dispatchEvent(new CustomEvent('navigate-tab', { detail: 'dashboard' }));
   };
 
   return (
