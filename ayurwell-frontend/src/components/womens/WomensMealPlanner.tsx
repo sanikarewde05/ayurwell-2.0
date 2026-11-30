@@ -12,7 +12,6 @@ import {
   Activity,
   CheckCircle2,
   RefreshCw,
-  Info,
   Clock,
   Sparkles,
   ShieldCheck,
@@ -295,18 +294,11 @@ export const WomensMealPlanner: React.FC<WomensMealPlannerProps> = ({
       <div className="bg-white rounded-3xl p-6 sm:p-8 border border-ivory-dark shadow-sm space-y-6">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-ivory-dark pb-6">
           <div>
-            <div className="flex items-center space-x-2 text-xs font-bold text-forest uppercase tracking-widest mb-1.5">
-              <Utensils className="w-4 h-4 text-gold" />
-              <span>Evidence-Based Indian Ahara Plan</span>
-            </div>
             <h2 className="text-2xl sm:text-3xl font-serif font-bold text-forest-dark">
               {timeHorizon === 'day' && '5-Meal Daily Nutrition Schedule'}
               {timeHorizon === 'week' && '7-Day Cyclical Nutrition Plan'}
               {timeHorizon === 'month' && '4-Week Cyclical Roadmap'}
             </h2>
-            <p className="text-xs sm:text-sm text-charcoal/70 mt-1 max-w-2xl leading-relaxed">
-              Calibrated for <strong className="text-forest font-semibold">{stagePlan.title} ({stagePlan.sanskritSubtitle})</strong> in alignment with ICMR-NIN 2024 dietary guidelines and classical Ayurvedic Ahara principles.
-            </p>
           </div>
 
           {/* Primary PDF Download Action */}
@@ -330,11 +322,10 @@ export const WomensMealPlanner: React.FC<WomensMealPlannerProps> = ({
             <button
               type="button"
               onClick={() => setTimeHorizon('day')}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center space-x-2 ${
-                timeHorizon === 'day'
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center space-x-2 ${timeHorizon === 'day'
                   ? 'bg-forest text-white shadow-xs'
                   : 'text-charcoal/70 hover:text-forest hover:bg-ivory'
-              }`}
+                }`}
             >
               <Clock className="w-3.5 h-3.5" />
               <span>Day Plan (5 Meals)</span>
@@ -343,11 +334,10 @@ export const WomensMealPlanner: React.FC<WomensMealPlannerProps> = ({
             <button
               type="button"
               onClick={() => setTimeHorizon('week')}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center space-x-2 ${
-                timeHorizon === 'week'
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center space-x-2 ${timeHorizon === 'week'
                   ? 'bg-forest text-white shadow-xs'
                   : 'text-charcoal/70 hover:text-forest hover:bg-ivory'
-              }`}
+                }`}
             >
               <CalendarDays className="w-3.5 h-3.5" />
               <span>Weekly Plan (7 Days)</span>
@@ -356,11 +346,10 @@ export const WomensMealPlanner: React.FC<WomensMealPlannerProps> = ({
             <button
               type="button"
               onClick={() => setTimeHorizon('month')}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center space-x-2 ${
-                timeHorizon === 'month'
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center space-x-2 ${timeHorizon === 'month'
                   ? 'bg-forest text-white shadow-xs'
                   : 'text-charcoal/70 hover:text-forest hover:bg-ivory'
-              }`}
+                }`}
             >
               <Calendar className="w-3.5 h-3.5" />
               <span>Monthly Roadmap (4 Weeks)</span>
@@ -376,11 +365,10 @@ export const WomensMealPlanner: React.FC<WomensMealPlannerProps> = ({
               <button
                 key={filter}
                 onClick={() => setActiveDietFilter(filter)}
-                className={`text-xs px-2.5 py-1 rounded-lg font-bold transition-all ${
-                  activeDietFilter === filter
+                className={`text-xs px-2.5 py-1 rounded-lg font-bold transition-all ${activeDietFilter === filter
                     ? 'bg-forest text-white shadow-xs'
                     : 'bg-white text-charcoal/70 border border-ivory-dark hover:text-forest hover:border-forest/30'
-                }`}
+                  }`}
               >
                 {filter}
               </button>
@@ -477,33 +465,19 @@ export const WomensMealPlanner: React.FC<WomensMealPlannerProps> = ({
             return (
               <div
                 key={meal.type}
-                className={`bg-white rounded-3xl p-5 sm:p-6 border transition-all duration-300 ${
-                  isCompleted
+                className={`bg-white rounded-3xl p-5 sm:p-6 border transition-all duration-300 ${isCompleted
                     ? 'border-emerald-300 bg-emerald-50/20 shadow-sm'
                     : 'border-ivory-dark hover:border-forest/40 hover:shadow-md'
-                } ${!isCompatible ? 'opacity-50' : ''}`}
+                  } ${!isCompatible ? 'opacity-50' : ''}`}
               >
-                <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
+                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                   {/* Left: Meal badge & Description */}
-                  <div className="flex-1 space-y-3">
+                  <div className="flex-1 space-y-2">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full text-xs font-bold bg-forest text-white">
                         <Clock className="w-3.5 h-3.5 text-gold" />
                         <span>Meal {index + 1}: {meal.type}</span>
                       </span>
-
-                      <span className="text-xs px-2.5 py-0.5 rounded-full font-semibold bg-ivory text-charcoal border border-ivory-dark">
-                        Portion: {meal.servingSize}
-                      </span>
-
-                      {meal.dietarySuitability.map((suit) => (
-                        <span
-                          key={suit}
-                          className="text-[11px] px-2 py-0.5 rounded-full font-bold bg-emerald-100 text-emerald-800"
-                        >
-                          {suit}
-                        </span>
-                      ))}
 
                       {isCompleted && (
                         <span className="inline-flex items-center space-x-1 text-xs font-bold text-emerald-700 bg-emerald-100 px-2.5 py-0.5 rounded-full">
@@ -516,34 +490,6 @@ export const WomensMealPlanner: React.FC<WomensMealPlannerProps> = ({
                     <h3 className="text-lg sm:text-xl font-serif font-bold text-charcoal">
                       {meal.title}
                     </h3>
-
-                    {/* Highlights Pill */}
-                    <div className="inline-block bg-gold/10 text-forest-dark border border-gold/30 px-3 py-1 rounded-xl text-xs font-bold">
-                      Key Highlights: {meal.keyNutrientHighlights}
-                    </div>
-
-                    {/* Dual Rationale Cards (Clinical + Ayurvedic) */}
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
-                      <div className="bg-blue-50/60 border border-blue-200/70 p-3.5 rounded-2xl text-xs">
-                        <div className="font-bold text-blue-900 mb-1 flex items-center gap-1.5">
-                          <Info className="w-3.5 h-3.5 text-blue-700" />
-                          <span>Evidence-Based Nutrition Rationale</span>
-                        </div>
-                        <p className="text-blue-950/80 leading-relaxed font-sans">
-                          {meal.whyRecommended}
-                        </p>
-                      </div>
-
-                      <div className="bg-amber-50/60 border border-amber-200/70 p-3.5 rounded-2xl text-xs">
-                        <div className="font-bold text-amber-900 mb-1 flex items-center gap-1.5">
-                          <Sparkles className="w-3.5 h-3.5 text-amber-700" />
-                          <span>Ayurvedic Ahara Principle</span>
-                        </div>
-                        <p className="text-amber-950/80 leading-relaxed font-sans">
-                          {meal.ayurvedicNote}
-                        </p>
-                      </div>
-                    </div>
                   </div>
 
                   {/* Right: Macro Pill + Action Buttons */}
@@ -575,11 +521,10 @@ export const WomensMealPlanner: React.FC<WomensMealPlannerProps> = ({
                     <div className="flex flex-col space-y-2 pt-2 border-t border-ivory-dark">
                       <button
                         onClick={() => toggleMealCompleted(meal.type)}
-                        className={`w-full py-2 px-3 rounded-xl font-bold text-xs flex items-center justify-center space-x-1.5 transition-all ${
-                          isCompleted
+                        className={`w-full py-2 px-3 rounded-xl font-bold text-xs flex items-center justify-center space-x-1.5 transition-all ${isCompleted
                             ? 'bg-emerald-600 text-white shadow-sm'
                             : 'bg-white text-forest border border-forest/30 hover:bg-forest/5'
-                        }`}
+                          }`}
                       >
                         <CheckCircle2 className="w-3.5 h-3.5" />
                         <span>{isCompleted ? 'Marked Consumed' : 'Mark as Eaten'}</span>
@@ -615,18 +560,16 @@ export const WomensMealPlanner: React.FC<WomensMealPlannerProps> = ({
                   key={dayItem.dayNumber}
                   type="button"
                   onClick={() => setSelectedWeekDayIdx(idx)}
-                  className={`px-4 py-3 rounded-2xl text-xs font-bold transition-all shrink-0 text-left border ${
-                    isSelected
+                  className={`px-4 py-3 rounded-2xl text-xs font-bold transition-all shrink-0 text-left border ${isSelected
                       ? 'bg-forest text-white border-forest shadow-md'
                       : 'bg-white text-charcoal border-ivory-dark hover:border-forest/40 hover:bg-ivory'
-                  }`}
+                    }`}
                 >
                   <div className="flex items-center justify-between gap-3">
                     <span className="font-serif">{dayItem.dayName}</span>
                     <span
-                      className={`text-[10px] px-2 py-0.5 rounded-full ${
-                        isSelected ? 'bg-white/20 text-white' : 'bg-sage-light text-forest'
-                      }`}
+                      className={`text-[10px] px-2 py-0.5 rounded-full ${isSelected ? 'bg-white/20 text-white' : 'bg-sage-light text-forest'
+                        }`}
                     >
                       {dayItem.targetCalories} kcal
                     </span>
@@ -781,16 +724,14 @@ export const WomensMealPlanner: React.FC<WomensMealPlannerProps> = ({
                   key={phase.weekNumber}
                   type="button"
                   onClick={() => setSelectedMonthPhaseIdx(idx)}
-                  className={`p-4 rounded-2xl text-left border transition-all ${
-                    isSelected
+                  className={`p-4 rounded-2xl text-left border transition-all ${isSelected
                       ? 'bg-forest text-white border-forest shadow-md'
                       : 'bg-white text-charcoal border-ivory-dark hover:border-forest/40 hover:bg-ivory'
-                  }`}
+                    }`}
                 >
                   <span
-                    className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold mb-1.5 ${
-                      isSelected ? 'bg-white/20 text-white' : 'bg-sage-light text-forest'
-                    }`}
+                    className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold mb-1.5 ${isSelected ? 'bg-white/20 text-white' : 'bg-sage-light text-forest'
+                      }`}
                   >
                     Week {phase.weekNumber}
                   </span>
@@ -798,9 +739,8 @@ export const WomensMealPlanner: React.FC<WomensMealPlannerProps> = ({
                     {phase.phaseTitle.split(':')[1] || phase.phaseTitle}
                   </h4>
                   <span
-                    className={`block text-[10px] mt-1 truncate ${
-                      isSelected ? 'text-white/80' : 'text-charcoal-muted'
-                    }`}
+                    className={`block text-[10px] mt-1 truncate ${isSelected ? 'text-white/80' : 'text-charcoal-muted'
+                      }`}
                   >
                     {phase.ayurvedicDhatuFocus}
                   </span>
@@ -964,28 +904,7 @@ export const WomensMealPlanner: React.FC<WomensMealPlannerProps> = ({
                     </span>
                   </div>
 
-                  <div className="flex flex-wrap gap-1.5">
-                    {altMeal.dietarySuitability.map((suit) => (
-                      <span
-                        key={suit}
-                        className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800"
-                      >
-                        {suit}
-                      </span>
-                    ))}
-                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-ivory text-charcoal/70 border border-ivory-dark">
-                      Portion: {altMeal.servingSize}
-                    </span>
-                  </div>
-
-                  <p className="text-xs text-charcoal/80 leading-relaxed font-sans">
-                    <strong>Why:</strong> {altMeal.whyRecommended}
-                  </p>
-
-                  <div className="flex items-center justify-between pt-2 border-t border-ivory-dark">
-                    <span className="text-[11px] text-amber-800 font-medium">
-                      🪷 {altMeal.ayurvedicNote}
-                    </span>
+                  <div className="flex items-center justify-end pt-2 border-t border-ivory-dark">
                     <button
                       onClick={() => handleSwapMeal(swappingMealType, altMeal)}
                       className="px-4 py-1.5 rounded-xl bg-forest hover:bg-forest-light text-white font-bold text-xs shadow-sm transition-all"
