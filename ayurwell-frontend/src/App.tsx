@@ -84,29 +84,36 @@ export function App() {
         dispatch(setProfile(profileData));
 
         if (profileData?.profileCompleted) {
-          axiosClient.get('/dosha/latest')
-            .then((doshaRes) => {
-              if (doshaRes.data) {
-                dispatch(setResult(doshaRes.data));
-              }
-            })
-            .catch(() => { });
+          const isRetakeActive = localStorage.getItem('ayurwell_retake_active') === 'true';
+          if (!isRetakeActive) {
+            axiosClient.get('/dosha/latest')
+              .then((doshaRes) => {
+                if (doshaRes.data) {
+                  dispatch(setResult(doshaRes.data));
+                }
+              })
+              .catch(() => { });
 
-          axiosClient.get('/diet/latest')
-            .then((dietRes) => {
-              if (dietRes.data) {
-                dispatch(setCurrentPlan(dietRes.data));
-              }
-            })
-            .catch(() => { });
+            axiosClient.get('/diet/latest')
+              .then((dietRes) => {
+                if (dietRes.data) {
+                  dispatch(setCurrentPlan(dietRes.data));
+                }
+              })
+              .catch(() => { });
 
-          axiosClient.get('/analytics/summary')
-            .then((anaRes) => {
-              if (anaRes.data) {
-                dispatch(setSummary(anaRes.data));
-              }
-            })
-            .catch(() => { });
+            axiosClient.get('/analytics/summary')
+              .then((anaRes) => {
+                if (anaRes.data) {
+                  dispatch(setSummary(anaRes.data));
+                }
+              })
+              .catch(() => { });
+          } else {
+            dispatch(clearDoshaState());
+            dispatch(clearDietState());
+            dispatch(clearAnalyticsState());
+          }
         } else {
           // If not completed, keep state clear but remain on Dashboard to show null/pending state
           dispatch(clearDoshaState());

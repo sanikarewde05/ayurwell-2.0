@@ -3,7 +3,7 @@ import { useSelector, useDispatch } from 'react-redux';
 import type { RootState } from '../store';
 import { setResult, clearDoshaState } from '../store/slices/doshaSlice';
 import { setProfile } from '../store/slices/authSlice';
-import { setCurrentPlan } from '../store/slices/dietSlice';
+import { setCurrentPlan, clearDietState } from '../store/slices/dietSlice';
 import { axiosClient } from '../api/axiosClient';
 import type { DoshaAssessmentResult, DoshaType } from '../types';
 import {
@@ -75,12 +75,19 @@ export const PrakritiQuizPage: React.FC<PrakritiQuizPageProps> = ({ onComplete, 
   }, [answers]);
 
   useEffect(() => {
+    const isRetake = localStorage.getItem('ayurwell_retake_active') === 'true';
+    if (isRetake) {
+      setSubmitted(false);
+      setAnswers({});
+      return;
+    }
+
     if (result && !isRetakingRef.current) {
       setSubmitted(true);
     } else if (!isRetakingRef.current) {
       axiosClient.get('/dosha/latest')
         .then((res) => {
-          if (res.data && !isRetakingRef.current) {
+          if (res.data && !isRetakingRef.current && localStorage.getItem('ayurwell_retake_active') !== 'true') {
             dispatch(setResult(res.data));
             setSubmitted(true);
           }
@@ -225,6 +232,7 @@ export const PrakritiQuizPage: React.FC<PrakritiQuizPageProps> = ({ onComplete, 
     }
 
     dispatch(setResult(assessmentData));
+    localStorage.removeItem('ayurwell_retake_active');
     localStorage.setItem('ayurwell_latest_prakriti', JSON.stringify(assessmentData));
 
     if (profile) {
@@ -260,11 +268,22 @@ export const PrakritiQuizPage: React.FC<PrakritiQuizPageProps> = ({ onComplete, 
 
   const handleRetake = () => {
     isRetakingRef.current = true;
+    localStorage.setItem('ayurwell_retake_active', 'true');
+    localStorage.removeItem('ayurwell_latest_prakriti');
     setSubmitted(false);
     setAnswers({});
     setErrorMsg('');
     dispatch(clearDoshaState());
-    localStorage.removeItem('ayurwell_latest_prakriti');
+    dispatch(clearDietState());
+    if (profile) {
+      dispatch(
+        setProfile({
+          ...profile,
+          profileCompleted: false,
+          primaryDosha: undefined,
+        })
+      );
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 

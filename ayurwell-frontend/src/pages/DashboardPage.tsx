@@ -1,6 +1,9 @@
 import React, { useMemo } from 'react';
-import { useSelector } from 'react-redux';
+import { useSelector, useDispatch } from 'react-redux';
 import type { RootState } from '../store';
+import { clearDoshaState } from '../store/slices/doshaSlice';
+import { clearDietState } from '../store/slices/dietSlice';
+import { setProfile } from '../store/slices/authSlice';
 import {
   ArrowRight,
   Bot,
@@ -15,29 +18,53 @@ interface DashboardPageProps {
 }
 
 export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) => {
+  const dispatch = useDispatch();
   const { user, profile } = useSelector((state: RootState) => state.auth);
   const { result: doshaResult } = useSelector((state: RootState) => state.dosha);
 
-  // Check if assessment has been completed in Redux or localStorage
+  // Check if assessment has been completed or if user is currently retaking
+  const isRetakeActive = Boolean(localStorage.getItem('ayurwell_retake_active') === 'true');
+
   const localSavedPrakriti = useMemo(() => {
+    if (isRetakeActive) return null;
     try {
       const saved = localStorage.getItem('ayurwell_latest_prakriti');
       return saved ? JSON.parse(saved) : null;
     } catch {
       return null;
     }
-  }, []);
+  }, [isRetakeActive]);
 
-  const rawPrakriti =
-    doshaResult?.primaryPrakriti ||
-    profile?.primaryDosha ||
-    localSavedPrakriti?.primaryPrakriti ||
-    (user as any)?.prakriti ||
-    null;
+  const rawPrakriti = isRetakeActive
+    ? null
+    : (doshaResult?.primaryPrakriti ||
+       profile?.primaryDosha ||
+       localSavedPrakriti?.primaryPrakriti ||
+       (user as any)?.prakriti ||
+       null);
 
   // Real assessment detection: dynamic when assessed, null when unassessed
   const hasAssessment = Boolean(rawPrakriti);
   const effectivePrakriti = rawPrakriti;
+
+  const handleStartOrRetake = () => {
+    if (rawPrakriti) {
+      localStorage.setItem('ayurwell_retake_active', 'true');
+      localStorage.removeItem('ayurwell_latest_prakriti');
+      dispatch(clearDoshaState());
+      dispatch(clearDietState());
+      if (profile) {
+        dispatch(
+          setProfile({
+            ...profile,
+            profileCompleted: false,
+            primaryDosha: undefined,
+          })
+        );
+      }
+    }
+    setActiveTab('dosha');
+  };
 
   // Dynamic user name strictly derived from user information
   const displayName = useMemo(() => {
@@ -244,7 +271,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
           <div className="pt-1.5 flex flex-wrap items-center gap-3">
             <button
               type="button"
-              onClick={() => setActiveTab('dosha')}
+              onClick={handleStartOrRetake}
               className="px-6 py-2.5 sm:py-3 rounded-full bg-gradient-to-r from-[#F3C74D] to-[#E5A93C] hover:from-[#FCD366] hover:to-[#F3C74D] active:from-[#D4A738] active:to-[#C89438] text-[#143D32] font-bold text-xs sm:text-sm transition-all shadow-md hover:shadow-lg flex items-center space-x-2 transform hover:-translate-y-0.5 active:translate-y-0 cursor-pointer"
             >
               <Stethoscope className="w-4 h-4 text-[#143D32]" />
@@ -272,7 +299,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
         
         {/* Card 1: Prakriti */}
         <div
-          onClick={() => setActiveTab('dosha')}
+          onClick={handleStartOrRetake}
           className="bg-gradient-to-br from-[#EEF4EE] via-[#F4F8F4] to-[#E5EFE5] border border-[#DEE8DE] hover:border-[#1B4B36]/40 rounded-2xl p-4.5 sm:p-5 shadow-2xs hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 flex items-center justify-between relative overflow-hidden min-h-[108px] cursor-pointer group"
         >
           <div className="flex items-center space-x-3.5 z-10">
