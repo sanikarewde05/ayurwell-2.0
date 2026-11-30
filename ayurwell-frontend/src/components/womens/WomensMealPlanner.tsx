@@ -291,11 +291,11 @@ export const WomensMealPlanner: React.FC<WomensMealPlannerProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* SECTION HEADER */}
+      {/* SECTION HEADER & PRIMARY ACTION */}
       <div className="bg-white rounded-3xl p-6 sm:p-8 border border-ivory-dark shadow-sm space-y-6">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-ivory-dark pb-6">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-ivory-dark pb-6">
           <div>
-            <div className="flex items-center space-x-2 text-xs font-bold text-forest uppercase tracking-widest mb-1">
+            <div className="flex items-center space-x-2 text-xs font-bold text-forest uppercase tracking-widest mb-1.5">
               <Utensils className="w-4 h-4 text-gold" />
               <span>Evidence-Based Indian Ahara Plan</span>
             </div>
@@ -304,43 +304,36 @@ export const WomensMealPlanner: React.FC<WomensMealPlannerProps> = ({
               {timeHorizon === 'week' && '7-Day Cyclical Nutrition Plan'}
               {timeHorizon === 'month' && '4-Week Cyclical Roadmap'}
             </h2>
-            <p className="text-xs sm:text-sm text-charcoal/70 mt-1 max-w-2xl">
+            <p className="text-xs sm:text-sm text-charcoal/70 mt-1 max-w-2xl leading-relaxed">
               Calibrated for <strong className="text-forest font-semibold">{stagePlan.title} ({stagePlan.sanskritSubtitle})</strong> in alignment with ICMR-NIN 2024 dietary guidelines and classical Ayurvedic Ahara principles.
             </p>
           </div>
 
-          {/* DIETARY FILTER PILLS */}
-          <div className="flex flex-wrap items-center gap-1.5 self-start md:self-auto bg-ivory p-1.5 rounded-2xl border border-ivory-dark">
-            <span className="text-[11px] font-bold text-charcoal/60 px-2 flex items-center gap-1">
-              <Filter className="w-3 h-3" /> Filter:
-            </span>
-            {['All', 'Vegetarian', 'Vegan', 'Eggetarian', 'Non-Vegetarian', 'Lactose-Free'].map((filter) => (
-              <button
-                key={filter}
-                onClick={() => setActiveDietFilter(filter)}
-                className={`text-xs px-3 py-1 rounded-xl font-bold transition-all ${
-                  activeDietFilter === filter
-                    ? 'bg-forest text-white shadow-sm'
-                    : 'text-charcoal/70 hover:text-forest hover:bg-white'
-                }`}
-              >
-                {filter}
-              </button>
-            ))}
+          {/* Primary PDF Download Action */}
+          <div className="flex items-center space-x-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => handleDownloadPdf('complete')}
+              className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-2xl bg-forest hover:bg-forest-light text-white font-bold text-xs shadow-sm hover:shadow-md transition-all transform hover:scale-[1.01]"
+              title="Download clinical printable PDF of this personalized diet plan"
+            >
+              <Download className="w-4 h-4 text-gold" />
+              <span>Download Diet Plan (PDF)</span>
+            </button>
           </div>
         </div>
 
-        {/* TIME HORIZON TABS & DOWNLOAD PDF BUTTON */}
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pt-1">
-          {/* Day / Week / Month Switcher */}
-          <div className="inline-flex p-1.5 rounded-2xl bg-ivory border border-ivory-dark gap-1 self-start">
+        {/* UNIFIED CONTROL TOOLBAR: TIME HORIZON & DIETARY FILTER */}
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-ivory/60 p-2.5 rounded-2xl border border-ivory-dark">
+          {/* Left: Day / Week / Month Segmented Switcher */}
+          <div className="inline-flex p-1 rounded-xl bg-white border border-ivory-dark gap-1">
             <button
               type="button"
               onClick={() => setTimeHorizon('day')}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center space-x-2 ${
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center space-x-2 ${
                 timeHorizon === 'day'
-                  ? 'bg-forest text-white shadow-sm'
-                  : 'text-charcoal hover:text-forest hover:bg-white/80'
+                  ? 'bg-forest text-white shadow-xs'
+                  : 'text-charcoal/70 hover:text-forest hover:bg-ivory'
               }`}
             >
               <Clock className="w-3.5 h-3.5" />
@@ -350,10 +343,10 @@ export const WomensMealPlanner: React.FC<WomensMealPlannerProps> = ({
             <button
               type="button"
               onClick={() => setTimeHorizon('week')}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center space-x-2 ${
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center space-x-2 ${
                 timeHorizon === 'week'
-                  ? 'bg-forest text-white shadow-sm'
-                  : 'text-charcoal hover:text-forest hover:bg-white/80'
+                  ? 'bg-forest text-white shadow-xs'
+                  : 'text-charcoal/70 hover:text-forest hover:bg-ivory'
               }`}
             >
               <CalendarDays className="w-3.5 h-3.5" />
@@ -363,10 +356,10 @@ export const WomensMealPlanner: React.FC<WomensMealPlannerProps> = ({
             <button
               type="button"
               onClick={() => setTimeHorizon('month')}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center space-x-2 ${
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center space-x-2 ${
                 timeHorizon === 'month'
-                  ? 'bg-forest text-white shadow-sm'
-                  : 'text-charcoal hover:text-forest hover:bg-white/80'
+                  ? 'bg-forest text-white shadow-xs'
+                  : 'text-charcoal/70 hover:text-forest hover:bg-ivory'
               }`}
             >
               <Calendar className="w-3.5 h-3.5" />
@@ -374,86 +367,102 @@ export const WomensMealPlanner: React.FC<WomensMealPlannerProps> = ({
             </button>
           </div>
 
-          {/* Download PDF Plan Dropdown / Button */}
-          <div className="flex items-center space-x-2 self-start lg:self-auto">
-            <button
-              type="button"
-              onClick={() => handleDownloadPdf('complete')}
-              className="inline-flex items-center space-x-2 px-4 py-2.5 rounded-2xl bg-forest hover:bg-forest-light text-white font-bold text-xs shadow-md hover:shadow-lg transition-all transform hover:scale-[1.02]"
-              title="Download clinical printable PDF of this personalized diet plan"
-            >
-              <Download className="w-4 h-4 text-gold" />
-              <span>Download Full PDF Plan</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => handleDownloadPdf(timeHorizon)}
-              className="inline-flex items-center space-x-1.5 px-3 py-2.5 rounded-2xl bg-ivory hover:bg-white border border-ivory-dark text-forest font-bold text-xs shadow-xs transition-all"
-              title="Download PDF for current view"
-            >
-              <span>Download {timeHorizon === 'day' ? 'Day' : timeHorizon === 'week' ? 'Week' : 'Month'} PDF</span>
-            </button>
+          {/* Right: Dietary Filter Pills */}
+          <div className="flex flex-wrap items-center gap-1">
+            <span className="text-[11px] font-bold text-charcoal/60 px-2 flex items-center gap-1">
+              <Filter className="w-3 h-3 text-forest" /> Diet:
+            </span>
+            {['All', 'Vegetarian', 'Vegan', 'Eggetarian', 'Non-Vegetarian', 'Lactose-Free'].map((filter) => (
+              <button
+                key={filter}
+                onClick={() => setActiveDietFilter(filter)}
+                className={`text-xs px-2.5 py-1 rounded-lg font-bold transition-all ${
+                  activeDietFilter === filter
+                    ? 'bg-forest text-white shadow-xs'
+                    : 'bg-white text-charcoal/70 border border-ivory-dark hover:text-forest hover:border-forest/30'
+                }`}
+              >
+                {filter}
+              </button>
+            ))}
           </div>
         </div>
 
-        {/* DAILY MACRO SUMMARY CARDS */}
-        <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 sm:gap-4 pt-2">
-          <div className="bg-gradient-to-br from-amber-50/80 to-amber-100/40 p-4 rounded-2xl border border-amber-200/70">
-            <div className="flex items-center justify-between text-amber-800 text-xs font-bold mb-1">
-              <span>Energy</span>
-              <Flame className="w-4 h-4" />
+        {/* DAILY MACRO TARGETS (SHOWN IN DAY VIEW) */}
+        {timeHorizon === 'day' && (
+          <div className="space-y-2 pt-1 animate-in fade-in duration-200">
+            <div className="flex items-center justify-between text-xs text-charcoal/70 px-1">
+              <span className="font-bold text-forest uppercase tracking-wider text-[11px]">
+                Daily Nutrition Breakdown (ICMR-NIN 2024 Reference)
+              </span>
+              <span className="text-[11px] font-medium text-charcoal-muted">
+                Values calculated from active 5-meal schedule
+              </span>
             </div>
-            <div className="text-2xl font-serif font-bold text-amber-950">
-              {Math.round(dailyTotals.calories)}
-            </div>
-            <div className="text-[11px] text-amber-700/80 font-medium">kcal daily total</div>
-          </div>
 
-          <div className="bg-gradient-to-br from-emerald-50/80 to-emerald-100/40 p-4 rounded-2xl border border-emerald-200/70">
-            <div className="flex items-center justify-between text-emerald-800 text-xs font-bold mb-1">
-              <span>Protein</span>
-              <Activity className="w-4 h-4" />
-            </div>
-            <div className="text-2xl font-serif font-bold text-emerald-950">
-              {dailyTotals.protein.toFixed(1)}g
-            </div>
-            <div className="text-[11px] text-emerald-700/80 font-medium">ICMR RDA target ~46–65g</div>
-          </div>
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+              {/* Energy */}
+              <div className="bg-stone-50/80 p-3.5 rounded-2xl border border-stone-200/80 hover:border-amber-300 transition-all">
+                <div className="flex items-center justify-between text-charcoal/70 text-xs font-bold mb-1">
+                  <span>Energy</span>
+                  <Flame className="w-3.5 h-3.5 text-amber-600" />
+                </div>
+                <div className="text-xl sm:text-2xl font-serif font-bold text-charcoal">
+                  {Math.round(dailyTotals.calories)}
+                </div>
+                <div className="text-[11px] text-charcoal/60 font-medium mt-0.5">kcal daily total</div>
+              </div>
 
-          <div className="bg-gradient-to-br from-sky-50/80 to-sky-100/40 p-4 rounded-2xl border border-sky-200/70">
-            <div className="flex items-center justify-between text-sky-800 text-xs font-bold mb-1">
-              <span>Carbohydrates</span>
-              <Wheat className="w-4 h-4" />
-            </div>
-            <div className="text-2xl font-serif font-bold text-sky-950">
-              {dailyTotals.carbs.toFixed(1)}g
-            </div>
-            <div className="text-[11px] text-sky-700/80 font-medium">Complex low-GI grains</div>
-          </div>
+              {/* Protein */}
+              <div className="bg-stone-50/80 p-3.5 rounded-2xl border border-stone-200/80 hover:border-emerald-300 transition-all">
+                <div className="flex items-center justify-between text-charcoal/70 text-xs font-bold mb-1">
+                  <span>Protein</span>
+                  <Activity className="w-3.5 h-3.5 text-emerald-600" />
+                </div>
+                <div className="text-xl sm:text-2xl font-serif font-bold text-forest">
+                  {dailyTotals.protein.toFixed(1)}g
+                </div>
+                <div className="text-[11px] text-charcoal/60 font-medium mt-0.5">RDA target: 46–65g</div>
+              </div>
 
-          <div className="bg-gradient-to-br from-purple-50/80 to-purple-100/40 p-4 rounded-2xl border border-purple-200/70">
-            <div className="flex items-center justify-between text-purple-800 text-xs font-bold mb-1">
-              <span>Dietary Fibre</span>
-              <Sparkles className="w-4 h-4" />
-            </div>
-            <div className="text-2xl font-serif font-bold text-purple-950">
-              {dailyTotals.fiber.toFixed(1)}g
-            </div>
-            <div className="text-[11px] text-purple-700/80 font-medium">Min 30g daily goal</div>
-          </div>
+              {/* Carbohydrates */}
+              <div className="bg-stone-50/80 p-3.5 rounded-2xl border border-stone-200/80 hover:border-sky-300 transition-all">
+                <div className="flex items-center justify-between text-charcoal/70 text-xs font-bold mb-1">
+                  <span>Carbohydrates</span>
+                  <Wheat className="w-3.5 h-3.5 text-sky-700" />
+                </div>
+                <div className="text-xl sm:text-2xl font-serif font-bold text-charcoal">
+                  {dailyTotals.carbs.toFixed(1)}g
+                </div>
+                <div className="text-[11px] text-charcoal/60 font-medium mt-0.5">Complex low-GI grains</div>
+              </div>
 
-          <div className="col-span-2 sm:col-span-1 bg-gradient-to-br from-rose-50/80 to-rose-100/40 p-4 rounded-2xl border border-rose-200/70">
-            <div className="flex items-center justify-between text-rose-800 text-xs font-bold mb-1">
-              <span>Healthy Fats</span>
-              <ShieldCheck className="w-4 h-4" />
+              {/* Dietary Fibre */}
+              <div className="bg-stone-50/80 p-3.5 rounded-2xl border border-stone-200/80 hover:border-purple-300 transition-all">
+                <div className="flex items-center justify-between text-charcoal/70 text-xs font-bold mb-1">
+                  <span>Dietary Fibre</span>
+                  <Sparkles className="w-3.5 h-3.5 text-purple-600" />
+                </div>
+                <div className="text-xl sm:text-2xl font-serif font-bold text-charcoal">
+                  {dailyTotals.fiber.toFixed(1)}g
+                </div>
+                <div className="text-[11px] text-charcoal/60 font-medium mt-0.5">Goal: ≥ 30g daily</div>
+              </div>
+
+              {/* Healthy Fats */}
+              <div className="col-span-2 sm:col-span-1 bg-stone-50/80 p-3.5 rounded-2xl border border-stone-200/80 hover:border-rose-300 transition-all">
+                <div className="flex items-center justify-between text-charcoal/70 text-xs font-bold mb-1">
+                  <span>Healthy Fats</span>
+                  <ShieldCheck className="w-3.5 h-3.5 text-rose-600" />
+                </div>
+                <div className="text-xl sm:text-2xl font-serif font-bold text-charcoal">
+                  {dailyTotals.fat.toFixed(1)}g
+                </div>
+                <div className="text-[11px] text-charcoal/60 font-medium mt-0.5">Ghee, nuts & seeds</div>
+              </div>
             </div>
-            <div className="text-2xl font-serif font-bold text-rose-950">
-              {dailyTotals.fat.toFixed(1)}g
-            </div>
-            <div className="text-[11px] text-rose-700/80 font-medium">Desi ghee, nuts & seeds</div>
           </div>
-        </div>
+        )}
       </div>
 
       {/* ========================================================================= */}
