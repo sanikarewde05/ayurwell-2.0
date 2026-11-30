@@ -218,32 +218,6 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = ({ setActiveTab }) => {
 
         </div>
 
-        {/* 6. DECORATIVE ORGANIC WAVY BOTTOM ACCENT */}
-        <div className="pt-6 sm:pt-10 overflow-hidden pointer-events-none select-none">
-          <svg
-            viewBox="0 0 1440 90"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-            className="w-full h-auto opacity-75"
-          >
-            <path
-              d="M0 45C240 75 480 75 720 38C960 2 1200 2 1440 32V90H0V45Z"
-              fill="#EADCC2"
-              fillOpacity="0.45"
-            />
-            <path
-              d="M0 60C280 88 560 76 840 50C1120 24 1300 42 1440 54V90H0V60Z"
-              fill="#DFCBA3"
-              fillOpacity="0.55"
-            />
-            <path
-              d="M0 72C320 92 640 84 960 64C1200 48 1350 60 1440 68V90H0V72Z"
-              fill="#D4BF94"
-              fillOpacity="0.65"
-            />
-          </svg>
-        </div>
-
       </div>
 
     </div>
