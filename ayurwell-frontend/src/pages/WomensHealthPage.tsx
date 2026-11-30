@@ -951,7 +951,7 @@ export const WomensHealthPage: React.FC = () => {
 
               <div>
                 <h1 className="text-2xl md:text-3xl font-serif font-bold text-forest tracking-tight">
-                  {activeJourneyConfig.title} Dashboard
+                  {activeJourneyConfig.title}
                 </h1>
               </div>
             </div>
@@ -1197,21 +1197,16 @@ export const WomensHealthPage: React.FC = () => {
                       <div className="bg-gradient-to-br from-white via-rose-50/25 to-white p-6 md:p-7 rounded-3xl border border-rose-200/80 shadow-ayur space-y-5 transition-all hover:shadow-md">
                         {/* Header */}
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-rose-100 pb-4">
-                          <div className="flex items-center space-x-3">
-                            <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-rose-500 to-rose-400 text-white flex items-center justify-center shadow-xs text-lg shrink-0">
-                              🍎
-                            </div>
-                            <div>
-                              <h3 className="font-serif font-bold text-forest text-base leading-snug">
-                                Menstrual Nutrition & Iron Superfoods
-                              </h3>
-                              <p className="text-[11px] text-charcoal-muted mt-0.5">
-                                Rakta Dhatu (Blood Tissue) replenishment with plant iron & Vitamin C catalysts
-                              </p>
-                            </div>
+                          <div>
+                            <h3 className="font-serif font-bold text-forest text-base leading-snug">
+                              Menstrual Nutrition & Iron Superfoods
+                            </h3>
+                            <p className="text-[11px] text-charcoal-muted mt-0.5">
+                              Rakta Dhatu (Blood Tissue) replenishment with plant iron & Vitamin C catalysts
+                            </p>
                           </div>
                           <span className="self-start sm:self-center px-2.5 py-1 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800 border border-rose-200 shrink-0">
-                            🌸 Rakta Poshan
+                            Rakta Poshan
                           </span>
                         </div>
 
@@ -1220,7 +1215,6 @@ export const WomensHealthPage: React.FC = () => {
                           {/* Item 1 */}
                           <div className="group p-3.5 rounded-2xl bg-white border border-rose-100/90 hover:border-rose-300 hover:shadow-xs transition-all space-y-2">
                             <div className="flex items-center justify-between">
-                              <span className="text-xl group-hover:scale-110 transition-transform">🍇</span>
                               <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-rose-50 text-rose-800 border border-rose-200">
                                 Gentle Plant Iron
                               </span>
@@ -1238,7 +1232,6 @@ export const WomensHealthPage: React.FC = () => {
                           {/* Item 2 */}
                           <div className="group p-3.5 rounded-2xl bg-white border border-emerald-100/90 hover:border-emerald-300 hover:shadow-xs transition-all space-y-2">
                             <div className="flex items-center justify-between">
-                              <span className="text-xl group-hover:scale-110 transition-transform">🥬</span>
                               <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
                                 Bio-Catalyst
                               </span>
@@ -1256,7 +1249,6 @@ export const WomensHealthPage: React.FC = () => {
                           {/* Item 3 */}
                           <div className="group p-3.5 rounded-2xl bg-white border border-amber-100/90 hover:border-amber-300 hover:shadow-xs transition-all space-y-2">
                             <div className="flex items-center justify-between">
-                              <span className="text-xl group-hover:scale-110 transition-transform">🥤</span>
                               <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-900 border border-amber-200">
                                 Pitta Cooling
                               </span>
@@ -1274,7 +1266,6 @@ export const WomensHealthPage: React.FC = () => {
                           {/* Item 4 */}
                           <div className="group p-3.5 rounded-2xl bg-white border border-rose-100/90 hover:border-rose-300 hover:shadow-xs transition-all space-y-2">
                             <div className="flex items-center justify-between">
-                              <span className="text-xl group-hover:scale-110 transition-transform">🍯</span>
                               <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-orange-50 text-orange-800 border border-orange-200">
                                 Spasm Soother
                               </span>
@@ -1292,7 +1283,6 @@ export const WomensHealthPage: React.FC = () => {
 
                         {/* Nutrition Tip Pill */}
                         <div className="p-3 rounded-2xl bg-rose-50/70 border border-rose-200/70 flex items-center space-x-2 text-[11px] text-rose-900">
-                          <span className="text-xs">💡</span>
                           <span className="font-medium">
                             <strong>Ayurvedic Synergy Rule:</strong> Always pair plant iron foods with Vitamin C (lemon, amla) and keep dairy/calcium 2 hours apart.
                           </span>
@@ -1303,21 +1293,16 @@ export const WomensHealthPage: React.FC = () => {
                       <div className="bg-gradient-to-br from-white via-emerald-50/25 to-white p-6 md:p-7 rounded-3xl border border-emerald-200/80 shadow-ayur space-y-5 transition-all hover:shadow-md">
                         {/* Header */}
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-emerald-100 pb-4">
-                          <div className="flex items-center space-x-3">
-                            <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-emerald-600 to-emerald-500 text-white flex items-center justify-center shadow-xs text-lg shrink-0">
-                              🌱
-                            </div>
-                            <div>
-                              <h3 className="font-serif font-bold text-forest text-base leading-snug">
-                                Ayurvedic Menstrual Wellness Tips
-                              </h3>
-                              <p className="text-[11px] text-charcoal-muted mt-0.5">
-                                Rajaswala Paricharya rituals for Apana Vayu downward harmony & calm
-                              </p>
-                            </div>
+                          <div>
+                            <h3 className="font-serif font-bold text-forest text-base leading-snug">
+                              Ayurvedic Menstrual Wellness Tips
+                            </h3>
+                            <p className="text-[11px] text-charcoal-muted mt-0.5">
+                              Rajaswala Paricharya rituals for Apana Vayu downward harmony & calm
+                            </p>
                           </div>
                           <span className="self-start sm:self-center px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-900 border border-emerald-200 shrink-0">
-                            🌿 Apana Balance
+                            Apana Balance
                           </span>
                         </div>
 
@@ -1326,7 +1311,6 @@ export const WomensHealthPage: React.FC = () => {
                           {/* Tip 1 */}
                           <div className="group p-3.5 rounded-2xl bg-white border border-emerald-100/90 hover:border-emerald-300 hover:shadow-xs transition-all space-y-2">
                             <div className="flex items-center justify-between">
-                              <span className="text-xl group-hover:scale-110 transition-transform">🫖</span>
                               <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-900 border border-amber-200">
                                 Acute Cramp Relief
                               </span>
@@ -1344,7 +1328,6 @@ export const WomensHealthPage: React.FC = () => {
                           {/* Tip 2 */}
                           <div className="group p-3.5 rounded-2xl bg-white border border-purple-100/90 hover:border-purple-300 hover:shadow-xs transition-all space-y-2">
                             <div className="flex items-center justify-between">
-                              <span className="text-xl group-hover:scale-110 transition-transform">🧘</span>
                               <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-purple-50 text-purple-900 border border-purple-200">
                                 Unimpeded Flow
                               </span>
@@ -1362,7 +1345,6 @@ export const WomensHealthPage: React.FC = () => {
                           {/* Tip 3 */}
                           <div className="group p-3.5 rounded-2xl bg-white border border-teal-100/90 hover:border-teal-300 hover:shadow-xs transition-all space-y-2">
                             <div className="flex items-center justify-between">
-                              <span className="text-xl group-hover:scale-110 transition-transform">🦶</span>
                               <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-teal-50 text-teal-900 border border-teal-200">
                                 Nervous Calm
                               </span>
@@ -1380,7 +1362,6 @@ export const WomensHealthPage: React.FC = () => {
                           {/* Tip 4 */}
                           <div className="group p-3.5 rounded-2xl bg-white border border-emerald-100/90 hover:border-emerald-300 hover:shadow-xs transition-all space-y-2">
                             <div className="flex items-center justify-between">
-                              <span className="text-xl group-hover:scale-110 transition-transform">🌿</span>
                               <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-900 border border-emerald-200">
                                 Classical Rasayana
                               </span>
@@ -1398,7 +1379,6 @@ export const WomensHealthPage: React.FC = () => {
 
                         {/* Lifestyle Tip Pill */}
                         <div className="p-3 rounded-2xl bg-emerald-50/70 border border-emerald-200/70 flex items-center space-x-2 text-[11px] text-emerald-900">
-                          <span className="text-xs">✨</span>
                           <span className="font-medium">
                             <strong>Ritual Insight:</strong> Rajaswala Paricharya emphasizes warm, unctuous (Snigdha), easily digestible foods to protect digestive fire (Agni).
                           </span>
