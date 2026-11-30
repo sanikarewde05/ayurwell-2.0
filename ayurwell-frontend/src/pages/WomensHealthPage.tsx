@@ -764,27 +764,16 @@ export const WomensHealthPage: React.FC = () => {
   return (
     <div className="relative isolate min-h-screen -m-4 sm:-m-6 md:-m-8 p-4 sm:p-6 md:p-8 overflow-hidden font-sans text-charcoal bg-[linear-gradient(120deg,#FDFBF7_0%,#FFF8F2_25%,#FAF3E6_50%,#FFF8F0_75%,#FDFBF7_100%)]">
       {/* AUTHENTIC AYURVEDIC WOMEN'S HEALTH BACKGROUND BACKDROP */}
-      <div className="absolute inset-0 -z-10 pointer-events-none select-none overflow-hidden">
-        {/* Soft, blurred authentic Ayurvedic botanical backdrop */}
+      <div className="fixed inset-0 pointer-events-none select-none z-0 overflow-hidden">
+        {/* High-fidelity custom Ayurvedic illustrated backdrop */}
         <img
           src="/images/womens_health_bg.jpg"
           alt=""
-          className="w-full h-full object-cover object-center filter blur-md sm:blur-lg scale-105 opacity-15 mix-blend-multiply brightness-110"
+          className="w-full h-full object-cover object-center opacity-85 transition-opacity duration-700"
         />
 
-        {/* Specular Rose & Golden Luminous Sheen Layer */}
-        <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(255,255,255,0.65)_0%,rgba(255,245,242,0.3)_25%,rgba(255,253,248,0.7)_50%,rgba(254,242,238,0.35)_75%,rgba(255,255,255,0.65)_100%)]" />
-
-        {/* Sunburst Golden-Rose Glow */}
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_90%_60%_at_50%_-10%,rgba(255,236,230,0.65)_0%,rgba(252,243,227,0.45)_45%,transparent_75%)]" />
-
-        {/* Ambient Prismatic Glow Accents */}
-        <div className="absolute -top-24 right-1/4 w-[500px] h-[500px] bg-gradient-to-br from-[#FFE8E8]/40 via-[#F9E2D2]/25 to-transparent rounded-full blur-3xl pointer-events-none transform rotate-12" />
-        <div className="absolute top-1/3 -left-20 w-[450px] h-[450px] bg-gradient-to-tr from-[#FFF0D4]/40 via-[#FCEAE4]/25 to-transparent rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-10 right-10 w-[450px] h-[450px] bg-gradient-to-tl from-[#FFEFE0]/50 via-[#FDECE8]/25 to-transparent rounded-full blur-2xl pointer-events-none" />
-
-        {/* Subtle Diagonal Shimmer Streak */}
-        <div className="absolute inset-0 bg-[linear-gradient(65deg,transparent_20%,rgba(255,255,255,0.25)_48%,rgba(255,252,235,0.4)_50%,rgba(255,255,255,0.25)_52%,transparent_75%)] pointer-events-none" />
+        {/* Soft luminous warm veil ensuring optimal text contrast */}
+        <div className="absolute inset-0 bg-[#FDFBF7]/20 pointer-events-none" />
       </div>
 
       <div className="space-y-6 max-w-7xl mx-auto pb-16 relative z-10">
