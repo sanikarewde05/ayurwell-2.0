@@ -86,8 +86,8 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = ({ setActiveTab }) => {
               <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-[#F6E6CA]/80 via-[#FAF2E4]/35 to-transparent blur-3xl pointer-events-none scale-110" />
               <img
                 src="/images/about_hero_art.png"
-                alt="Ayurvedic Mortar and Pestle with Fresh Herbs, Fenugreek and Golden Lotus Arch"
-                className="w-full h-auto max-h-[460px] sm:max-h-[500px] lg:max-h-[540px] xl:max-h-[560px] object-contain drop-shadow-lg pointer-events-none select-none relative z-10 transition-transform duration-500 hover:scale-[1.01]"
+                alt="Photorealistic Ayurvedic Stone Mortar with Dewy Herbs, Turmeric Churna Bowls and Golden Lotus Mandala"
+                className="w-full h-auto max-h-[460px] sm:max-h-[500px] lg:max-h-[540px] xl:max-h-[560px] object-contain drop-shadow-2xl pointer-events-none select-none relative z-10 transition-transform duration-500 hover:scale-[1.01]"
               />
             </div>
           </div>
