@@ -79,7 +79,7 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = ({ setActiveTab }) => {
               <img
                 src="/images/about_hero_art.png"
                 alt="Ayurvedic Mortar and Pestle with Fresh Herbs, Fenugreek and Golden Lotus Arch"
-                className="w-full h-auto max-h-[350px] object-contain drop-shadow-sm pointer-events-none select-none relative z-10"
+                className="w-full h-auto max-h-[380px] lg:max-h-[420px] object-contain drop-shadow-md pointer-events-none select-none relative z-10"
               />
             </div>
           </div>
