@@ -264,22 +264,15 @@ export const PrakritiQuizPage: React.FC<PrakritiQuizPageProps> = ({ onComplete, 
   return (
     <div className="space-y-6 max-w-5xl mx-auto pb-16">
       
-      {/* Official Government of India / CCRAS AyuSoft Assessment Header */}
+      {/* Prakriti Assessment Header */}
       <div className="bg-white p-6 rounded-2xl border border-ivory-dark shadow-ayur space-y-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-ivory-dark pb-5">
           <div>
-            <div className="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-wider text-charcoal-muted mb-1.5">
-              <span className="text-forest bg-sage-light px-2.5 py-0.5 rounded-full">Ministry of Ayush</span>
-              <span>•</span>
-              <span>Government of India</span>
-              <span>•</span>
-              <span className="text-terracotta">CCRAS - AyuSoft Assessment Scale</span>
-            </div>
             <h1 className="text-xl md:text-2xl font-serif font-bold text-forest">
-              Official 30-Question Prakriti Assessment Questionnaire
+              30-Question Prakriti Assessment Questionnaire
             </h1>
             <p className="text-xs text-charcoal-muted mt-1 leading-relaxed">
-              Standardized Diagnostic Scale &mdash; 30 Essential Clinical &amp; Constitutional Indicators (Ministry of Ayush / CCRAS Standard)
+              Standardized Diagnostic Scale &mdash; 30 Essential Clinical &amp; Constitutional Indicators
             </p>
           </div>
 
