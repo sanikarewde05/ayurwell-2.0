@@ -200,17 +200,17 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
     <div className="space-y-7 sm:space-y-8 animate-fade-in pb-16 font-sans text-charcoal">
       
       {/* 1. HERO BANNER - EXECUTIVE AYURVEDIC WELLNESS BANNER */}
-      <div className="relative rounded-3xl overflow-hidden shadow-xl border border-[#D4AF37]/50 min-h-[195px] sm:min-h-[215px] md:min-h-[230px] flex items-center bg-[#183E2D] group">
+      <div className="relative rounded-3xl overflow-hidden shadow-xl border border-[#D4AF37]/50 min-h-[195px] sm:min-h-[215px] md:min-h-[230px] flex items-center bg-[#072114] group">
         
-        {/* Exact Original Asset (2048x356 Ultra-HD) - Crystal Clear & Bright Natural Light */}
+        {/* Ultra-Photorealistic Commercial Ayurvedic Banner (2048x450 HD) */}
         <img
-          src="/images/wellness_hero_perfect.jpg?v=final_clear"
+          src="/images/wellness_hero_perfect.jpg?v=realistic_hd"
           alt="Authentic Ayurvedic Apothecary & Herbal Bowls"
           className="absolute inset-0 w-full h-full object-cover object-right pointer-events-none select-none transition-transform duration-700 group-hover:scale-[1.01]"
         />
 
-        {/* Soft Contrast Gradient Protection for Mobile & Left Vector Content */}
-        <div className="absolute inset-0 bg-gradient-to-r from-[#183E2D] via-[#183E2D]/65 sm:via-[#183E2D]/25 md:via-transparent to-transparent pointer-events-none" />
+        {/* Soft Contrast Gradient Protection for Mobile & Left Text Content */}
+        <div className="absolute inset-0 bg-gradient-to-r from-[#072114] via-[#072114]/75 sm:via-[#072114]/35 md:via-transparent to-transparent pointer-events-none" />
 
         {/* Interactive Content Frame */}
         <div className="relative z-10 p-6 sm:p-8 md:p-10 max-w-xl md:max-w-2xl space-y-3.5">
