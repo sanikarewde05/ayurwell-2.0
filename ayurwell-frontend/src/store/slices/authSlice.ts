@@ -12,10 +12,18 @@ interface AuthState {
 }
 
 const initialToken = localStorage.getItem('ayurwell_jwt');
+const initialUser = (() => {
+  try {
+    const saved = localStorage.getItem('ayurwell_user');
+    return saved ? JSON.parse(saved) : null;
+  } catch {
+    return null;
+  }
+})();
 
 const initialState: AuthState = {
   token: initialToken,
-  user: null,
+  user: initialUser,
   profile: null,
   isAuthenticated: Boolean(initialToken),
   loading: false,
@@ -39,9 +47,23 @@ const authSlice = createSlice({
       };
       state.isAuthenticated = true;
       localStorage.setItem('ayurwell_jwt', action.payload.token);
+      localStorage.setItem('ayurwell_user', JSON.stringify(state.user));
     },
     setProfile: (state, action: PayloadAction<UserProfile | null>) => {
       state.profile = action.payload;
+      if (action.payload?.fullName) {
+        if (!state.user) {
+          state.user = {
+            id: action.payload.userId || 0,
+            email: action.payload.email || '',
+            fullName: action.payload.fullName,
+            role: 'ROLE_USER',
+          };
+        } else if (!state.user.fullName || state.user.fullName === 'User') {
+          state.user.fullName = action.payload.fullName;
+        }
+        localStorage.setItem('ayurwell_user', JSON.stringify(state.user));
+      }
     },
     logout: (state) => {
       state.token = null;
@@ -49,6 +71,7 @@ const authSlice = createSlice({
       state.profile = null;
       state.isAuthenticated = false;
       localStorage.removeItem('ayurwell_jwt');
+      localStorage.removeItem('ayurwell_user');
     },
     setLoading: (state, action: PayloadAction<boolean>) => {
       state.loading = action.payload;

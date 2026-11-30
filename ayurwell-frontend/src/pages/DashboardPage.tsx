@@ -39,11 +39,45 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
   const hasAssessment = Boolean(rawPrakriti);
   const effectivePrakriti = rawPrakriti;
 
-  // Dynamic user name from authenticated account, default to Sanika
-  const rawName = user?.fullName?.trim();
-  const displayName = rawName && !rawName.toLowerCase().includes('practitioner') && !rawName.toLowerCase().includes('user')
-    ? rawName.split(' ')[0]
-    : 'Sanika';
+  // Dynamic user name strictly derived from user information
+  const displayName = useMemo(() => {
+    // 1. Direct full name from Redux user or profile
+    const rawFullName = user?.fullName?.trim() || profile?.fullName?.trim();
+    if (rawFullName && rawFullName.toLowerCase() !== 'user' && rawFullName.toLowerCase() !== 'null') {
+      const first = rawFullName.split(' ')[0].trim();
+      if (first) {
+        return first.charAt(0).toUpperCase() + first.slice(1);
+      }
+    }
+
+    // 2. Persisted user object in localStorage
+    try {
+      const savedUser = localStorage.getItem('ayurwell_user');
+      if (savedUser) {
+        const parsed = JSON.parse(savedUser);
+        const savedName = parsed?.fullName?.trim() || parsed?.name?.trim();
+        if (savedName && savedName.toLowerCase() !== 'user' && savedName.toLowerCase() !== 'null') {
+          const first = savedName.split(' ')[0].trim();
+          if (first) {
+            return first.charAt(0).toUpperCase() + first.slice(1);
+          }
+        }
+      }
+    } catch {
+      // ignore
+    }
+
+    // 3. Fallback to username from email (e.g., "rahul" from "rahul@gmail.com")
+    const email = user?.email || profile?.email;
+    if (email && email.includes('@')) {
+      const prefix = email.split('@')[0].replace(/[._0-9]/g, ' ').trim().split(' ')[0];
+      if (prefix && prefix.toLowerCase() !== 'user') {
+        return prefix.charAt(0).toUpperCase() + prefix.slice(1);
+      }
+    }
+
+    return null;
+  }, [user, profile]);
 
   // Format Dosha / Prakriti Name
   const formattedPrakriti = useMemo(() => {
@@ -191,7 +225,14 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
 
           {/* Main Welcome Heading with Dynamic User Name */}
           <h1 className="text-2xl sm:text-3xl md:text-4xl font-serif font-bold text-white leading-tight drop-shadow-md tracking-tight">
-            Welcome to AyurWell, <span className="text-[#F3C74D] font-serif font-bold">{displayName}!</span> <span className="inline-block text-xl sm:text-2xl not-italic ml-0.5">🌿</span>
+            Welcome to AyurWell{displayName ? (
+              <>
+                , <span className="text-[#F3C74D] font-serif font-bold">{displayName}!</span>
+              </>
+            ) : (
+              '!'
+            )}{' '}
+            <span className="inline-block text-xl sm:text-2xl not-italic ml-0.5">🌿</span>
           </h1>
 
           {/* Subtitle */}
