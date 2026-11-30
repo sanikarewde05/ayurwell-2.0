@@ -94,7 +94,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab, setMobi
         {/* Right Badges & Profile Dropdown */}
         <div className="flex items-center space-x-3">
 
-          {/* About Us Nav Button in Top Navbar */}
+          {/* Home Nav Button in Top Navbar */}
           <button
             onClick={() => setActiveTab('about')}
             className={`hidden sm:inline-flex items-center space-x-1.5 px-3.5 py-1.5 rounded-full border text-xs font-semibold transition-all cursor-pointer shadow-2xs ${
@@ -103,7 +103,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab, setMobi
                 : 'bg-[#FAF7F2] text-charcoal border-[#EAE5D9] hover:bg-sage-light/40'
             }`}
           >
-            <span>About Us</span>
+            <span>Home</span>
           </button>
 
           {/* Prakriti Badge */}

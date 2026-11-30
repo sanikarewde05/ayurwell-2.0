@@ -46,7 +46,7 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = ({ setActiveTab }) => {
         {/* 1. BREADCRUMB */}
         <div className="flex items-center space-x-2 text-xs sm:text-sm text-[#3E4F46]">
           <Home className="w-4 h-4 text-[#143D32]" />
-          <span className="font-semibold text-[#143D32]">About Us</span>
+          <span className="font-semibold text-[#143D32]">Home</span>
         </div>
 
         {/* 2. HERO SECTION - EXACT REPLICA OF REFERENCE DESIGN */}
@@ -56,7 +56,7 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = ({ setActiveTab }) => {
           <div className="w-full lg:max-w-lg xl:max-w-xl space-y-4 sm:space-y-5 z-10">
             
             <h1 className="text-4xl sm:text-5xl lg:text-[54px] font-serif font-bold text-[#143D32] tracking-tight leading-[1.1]">
-              About Us
+              Home
             </h1>
 
             <h2 className="text-lg sm:text-xl md:text-[22px] font-serif italic text-[#143D32] font-semibold leading-snug">
