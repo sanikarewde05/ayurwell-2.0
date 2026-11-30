@@ -144,13 +144,38 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = ({ setActiveTab }) => {
 
         </div>
 
-        {/* 4. "WHY AYURWELL?" DIVIDER */}
-        <div className="pt-6 sm:pt-10 flex items-center justify-center space-x-6">
-          <div className="h-[1px] bg-gradient-to-r from-transparent via-[#DFB45E]/70 to-[#DFB45E]/70 flex-1" />
-          <h3 className="font-serif italic text-2xl sm:text-3xl md:text-4xl text-[#143D32] px-3 select-none">
+        {/* 4. "WHY AYURWELL?" SECTION HEADER WITH CENTERED LEAF DIVIDER & GOLD LINES */}
+        <div className="pt-8 sm:pt-12 text-center space-y-3">
+          <h3 className="font-serif italic text-3xl sm:text-4xl md:text-[42px] font-semibold text-[#143D32] tracking-tight select-none">
             Why AyurWell?
           </h3>
-          <div className="h-[1px] bg-gradient-to-l from-transparent via-[#DFB45E]/70 to-[#DFB45E]/70 flex-1" />
+          
+          {/* Centered Decorative Divider with Left & Right Gold Lines and Center Leaf */}
+          <div className="flex items-center justify-center space-x-3.5 max-w-xl sm:max-w-2xl md:max-w-3xl mx-auto px-4">
+            <div className="h-[1.5px] bg-gradient-to-r from-transparent via-[#DFB45E] to-[#C89438] flex-1 rounded-full shadow-[0_1px_3px_rgba(202,152,61,0.25)]" />
+            
+            <div className="flex items-center justify-center shrink-0 px-1">
+              <svg viewBox="0 0 28 15" className="w-6.5 h-3.5 text-[#3D734E]" fill="none" xmlns="http://www.w3.org/2000/svg">
+                {/* Organic Leaf Blade */}
+                <path
+                  d="M1.5 8 C4.5 8 7.5 5.5 12.5 4 C17.5 2.5 23 3.5 26 6.5 C26 7.5 22.5 11 17 12 C11.5 13 7 10.5 4 9 L1.5 8 Z"
+                  fill="#417852"
+                  stroke="#2F5C3E"
+                  strokeWidth="0.6"
+                />
+                {/* Central Leaf Vein */}
+                <path
+                  d="M3 8.3 C8.5 8 14.5 6.5 23 6"
+                  stroke="#A2D1AC"
+                  strokeWidth="0.8"
+                  strokeLinecap="round"
+                  opacity="0.8"
+                />
+              </svg>
+            </div>
+            
+            <div className="h-[1.5px] bg-gradient-to-l from-transparent via-[#DFB45E] to-[#C89438] flex-1 rounded-full shadow-[0_1px_3px_rgba(202,152,61,0.25)]" />
+          </div>
         </div>
 
         {/* 5. "WHY AYURWELL?" FOUR BENEFIT CARDS (EXACT REPLICA OF REFERENCE) */}
