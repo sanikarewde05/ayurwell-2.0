@@ -85,8 +85,8 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = ({ setActiveTab }) => {
               {/* Soft Ambient Radial Sunbeam Glow */}
               <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-[#F6E6CA]/80 via-[#FAF2E4]/35 to-transparent blur-3xl pointer-events-none scale-110" />
               <img
-                src="/images/about_hero_art.png"
-                alt="Photorealistic Ayurvedic Stone Mortar with Dewy Herbs, Turmeric Churna Bowls and Golden Lotus Mandala"
+                src="/images/about_hero_art.png?v=luxury_ayurveda"
+                alt="Photorealistic Ayurvedic White Marble Mortar, Dewy Tulsi Herbs, Brass Oil Vessel, Churna Bowls and Golden Lotus Mandala"
                 className="w-full h-auto max-h-[460px] sm:max-h-[500px] lg:max-h-[540px] xl:max-h-[560px] object-contain drop-shadow-2xl pointer-events-none select-none relative z-10 transition-transform duration-500 hover:scale-[1.01]"
               />
             </div>
