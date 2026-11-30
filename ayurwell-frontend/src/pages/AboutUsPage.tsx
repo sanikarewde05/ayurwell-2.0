@@ -4,7 +4,9 @@ import {
   ArrowRight,
   Target,
   Heart,
-  Sprout
+  Sprout,
+  TrendingUp,
+  ShieldCheck
 } from 'lucide-react';
 
 interface AboutUsPageProps {
@@ -39,7 +41,7 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = ({ setActiveTab }) => {
         <div className="absolute inset-0 bg-[linear-gradient(65deg,transparent_20%,rgba(255,255,255,0.25)_48%,rgba(255,252,235,0.4)_50%,rgba(255,255,255,0.25)_52%,transparent_75%)] pointer-events-none" />
       </div>
 
-      <div className="max-w-7xl mx-auto space-y-10 sm:space-y-12 animate-fade-in pb-20">
+      <div className="max-w-7xl mx-auto space-y-10 sm:space-y-12 animate-fade-in pb-16">
         
         {/* 1. BREADCRUMB */}
         <div className="flex items-center space-x-2 text-xs sm:text-sm text-[#3E4F46]">
@@ -149,6 +151,97 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = ({ setActiveTab }) => {
             Why AyurWell?
           </h3>
           <div className="h-[1px] bg-gradient-to-l from-transparent via-[#DFB45E]/70 to-[#DFB45E]/70 flex-1" />
+        </div>
+
+        {/* 5. "WHY AYURWELL?" FOUR BENEFIT CARDS (EXACT REPLICA OF REFERENCE) */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 pt-1">
+          
+          {/* Card 1: Ancient Wisdom, Modern Science */}
+          <div className="bg-white/90 backdrop-blur-md border border-[#E8D9B6] hover:border-[#DFB45E] rounded-2xl sm:rounded-3xl p-5 sm:p-6 shadow-[0_4px_16px_rgba(180,130,50,0.06)] hover:shadow-[0_8px_24px_rgba(180,130,50,0.12)] hover:-translate-y-1 transition-all duration-300 flex items-start space-x-3.5 sm:space-x-4 group">
+            <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#E2EDE2] flex items-center justify-center shrink-0 text-[#143D32] group-hover:scale-105 transition-transform duration-300 shadow-2xs border border-[#CDE1CB]">
+              <Sprout className="w-5 h-5 sm:w-6 sm:h-6 text-[#143D32] stroke-[1.8]" />
+            </div>
+            <div className="space-y-1 flex-1">
+              <h4 className="font-serif font-bold text-sm sm:text-[15px] text-[#143D32] leading-snug">
+                Ancient Wisdom, Modern Science
+              </h4>
+              <p className="text-xs sm:text-[12.5px] text-[#4A5568] leading-relaxed">
+                Experience the perfect blend of Ayurveda and technology.
+              </p>
+            </div>
+          </div>
+
+          {/* Card 2: Personalized Wellness */}
+          <div className="bg-white/90 backdrop-blur-md border border-[#E8D9B6] hover:border-[#DFB45E] rounded-2xl sm:rounded-3xl p-5 sm:p-6 shadow-[0_4px_16px_rgba(180,130,50,0.06)] hover:shadow-[0_8px_24px_rgba(180,130,50,0.12)] hover:-translate-y-1 transition-all duration-300 flex items-start space-x-3.5 sm:space-x-4 group">
+            <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#E2EDE2] flex items-center justify-center shrink-0 text-[#143D32] group-hover:scale-105 transition-transform duration-300 shadow-2xs border border-[#CDE1CB]">
+              <Heart className="w-5 h-5 sm:w-6 sm:h-6 fill-[#143D32] text-[#143D32]" />
+            </div>
+            <div className="space-y-1 flex-1">
+              <h4 className="font-serif font-bold text-sm sm:text-[15px] text-[#143D32] leading-snug">
+                Personalized Wellness
+              </h4>
+              <p className="text-xs sm:text-[12.5px] text-[#4A5568] leading-relaxed">
+                Get insights tailored to your unique Prakriti.
+              </p>
+            </div>
+          </div>
+
+          {/* Card 3: Holistic Health Approach */}
+          <div className="bg-white/90 backdrop-blur-md border border-[#E8D9B6] hover:border-[#DFB45E] rounded-2xl sm:rounded-3xl p-5 sm:p-6 shadow-[0_4px_16px_rgba(180,130,50,0.06)] hover:shadow-[0_8px_24px_rgba(180,130,50,0.12)] hover:-translate-y-1 transition-all duration-300 flex items-start space-x-3.5 sm:space-x-4 group">
+            <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#E2EDE2] flex items-center justify-center shrink-0 text-[#143D32] group-hover:scale-105 transition-transform duration-300 shadow-2xs border border-[#CDE1CB]">
+              <TrendingUp className="w-5 h-5 sm:w-6 sm:h-6 text-[#143D32] stroke-[1.8]" />
+            </div>
+            <div className="space-y-1 flex-1">
+              <h4 className="font-serif font-bold text-sm sm:text-[15px] text-[#143D32] leading-snug">
+                Holistic Health Approach
+              </h4>
+              <p className="text-xs sm:text-[12.5px] text-[#4A5568] leading-relaxed">
+                Nourish your body, balance your mind and uplift your life.
+              </p>
+            </div>
+          </div>
+
+          {/* Card 4: Trusted & Reliable */}
+          <div className="bg-white/90 backdrop-blur-md border border-[#E8D9B6] hover:border-[#DFB45E] rounded-2xl sm:rounded-3xl p-5 sm:p-6 shadow-[0_4px_16px_rgba(180,130,50,0.06)] hover:shadow-[0_8px_24px_rgba(180,130,50,0.12)] hover:-translate-y-1 transition-all duration-300 flex items-start space-x-3.5 sm:space-x-4 group">
+            <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#E2EDE2] flex items-center justify-center shrink-0 text-[#143D32] group-hover:scale-105 transition-transform duration-300 shadow-2xs border border-[#CDE1CB]">
+              <ShieldCheck className="w-5 h-5 sm:w-6 sm:h-6 text-[#143D32] stroke-[1.8]" />
+            </div>
+            <div className="space-y-1 flex-1">
+              <h4 className="font-serif font-bold text-sm sm:text-[15px] text-[#143D32] leading-snug">
+                Trusted & Reliable
+              </h4>
+              <p className="text-xs sm:text-[12.5px] text-[#4A5568] leading-relaxed">
+                Your well-being is our highest priority.
+              </p>
+            </div>
+          </div>
+
+        </div>
+
+        {/* 6. DECORATIVE ORGANIC WAVY BOTTOM ACCENT */}
+        <div className="pt-6 sm:pt-10 overflow-hidden pointer-events-none select-none">
+          <svg
+            viewBox="0 0 1440 90"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            className="w-full h-auto opacity-75"
+          >
+            <path
+              d="M0 45C240 75 480 75 720 38C960 2 1200 2 1440 32V90H0V45Z"
+              fill="#EADCC2"
+              fillOpacity="0.45"
+            />
+            <path
+              d="M0 60C280 88 560 76 840 50C1120 24 1300 42 1440 54V90H0V60Z"
+              fill="#DFCBA3"
+              fillOpacity="0.55"
+            />
+            <path
+              d="M0 72C320 92 640 84 960 64C1200 48 1350 60 1440 68V90H0V72Z"
+              fill="#D4BF94"
+              fillOpacity="0.65"
+            />
+          </svg>
         </div>
 
       </div>
