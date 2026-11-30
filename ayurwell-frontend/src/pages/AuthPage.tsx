@@ -874,33 +874,6 @@ export const AuthPage: React.FC<AuthPageProps> = ({ setActiveTab }) => {
           </button>
         </form>
 
-        {/* Toggle between Login and Signup */}
-        <div className="pt-4 text-center text-xs text-charcoal-muted border-t border-ivory-dark">
-          {!isRegister ? (
-            <p>
-              Don't have an account?{' '}
-              <button
-                type="button"
-                onClick={handleSwitchToSignUp}
-                className="text-forest font-semibold hover:underline cursor-pointer"
-              >
-                Sign In / Register
-              </button>
-            </p>
-          ) : (
-            <p>
-              Already have an account?{' '}
-              <button
-                type="button"
-                onClick={handleSwitchToLogin}
-                className="text-forest font-semibold hover:underline cursor-pointer"
-              >
-                Log In
-              </button>
-            </p>
-          )}
-        </div>
-
       </div>
     </div>
   );
