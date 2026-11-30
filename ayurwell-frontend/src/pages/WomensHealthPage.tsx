@@ -1192,35 +1192,218 @@ export const WomensHealthPage: React.FC = () => {
                       </div>
                     </div>
 
-                    {/* Menstrual Nutrition & Iron Superfoods */}
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                      <div className="bg-white p-6 rounded-3xl border border-ivory-dark shadow-ayur space-y-4">
-                        <div className="flex items-center space-x-2 border-b border-ivory-dark pb-3">
-                          <Apple className="w-4 h-4 text-rose-700" />
-                          <h3 className="font-serif font-bold text-forest text-base">Menstrual Nutrition & Iron Superfoods</h3>
+                    {/* Menstrual Nutrition & Iron Superfoods & Wellness Tips */}
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                      {/* Card 1: Menstrual Nutrition & Iron Superfoods */}
+                      <div className="bg-gradient-to-br from-white via-rose-50/25 to-white p-6 md:p-7 rounded-3xl border border-rose-200/80 shadow-ayur space-y-5 transition-all hover:shadow-md">
+                        {/* Header */}
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-rose-100 pb-4">
+                          <div className="flex items-center space-x-3">
+                            <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-rose-500 to-rose-400 text-white flex items-center justify-center shadow-xs text-lg shrink-0">
+                              🍎
+                            </div>
+                            <div>
+                              <h3 className="font-serif font-bold text-forest text-base leading-snug">
+                                Menstrual Nutrition & Iron Superfoods
+                              </h3>
+                              <p className="text-[11px] text-charcoal-muted mt-0.5">
+                                Rakta Dhatu (Blood Tissue) replenishment with plant iron & Vitamin C catalysts
+                              </p>
+                            </div>
+                          </div>
+                          <span className="self-start sm:self-center px-2.5 py-1 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800 border border-rose-200 shrink-0">
+                            🌸 Rakta Poshan
+                          </span>
                         </div>
-                        <p className="text-xs text-charcoal-muted leading-relaxed">
-                          Replenish lost red blood cells (Rakta Dhatu) with bioavailable plant iron paired with natural Vitamin C catalysts:
-                        </p>
-                        <ul className="text-xs text-charcoal space-y-2 list-disc list-inside leading-relaxed">
-                          <li><strong>Soaked Black Raisins (Munakka):</strong> 10-12 soaked overnight, replenishes bioavailable iron without constipation.</li>
-                          <li><strong>Spinach in Cast Iron Skillet:</strong> Palak cooked with cumin and A2 cow ghee enhances hemoglobin synthesis.</li>
-                          <li><strong>Pomegranate & Beetroot Juice:</strong> Fresh pomegranate arils with a pinch of roasted cumin cool Pitta-induced heavy bleeding.</li>
-                          <li><strong>Pure Sugarcane Jaggery (Gur):</strong> Traditional iron source that gently warms and settles menstrual spasms.</li>
-                        </ul>
+
+                        {/* Superfoods Interactive Grid */}
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                          {/* Item 1 */}
+                          <div className="group p-3.5 rounded-2xl bg-white border border-rose-100/90 hover:border-rose-300 hover:shadow-xs transition-all space-y-2">
+                            <div className="flex items-center justify-between">
+                              <span className="text-xl group-hover:scale-110 transition-transform">🍇</span>
+                              <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-rose-50 text-rose-800 border border-rose-200">
+                                Gentle Plant Iron
+                              </span>
+                            </div>
+                            <div>
+                              <h4 className="text-xs font-bold text-forest group-hover:text-rose-900 transition-colors">
+                                Soaked Black Raisins (Munakka)
+                              </h4>
+                              <p className="text-[11px] text-charcoal leading-relaxed mt-1">
+                                <strong className="text-rose-950 font-semibold">10–12 soaked overnight:</strong> Restores natural iron reserves without heating the body or causing sluggish digestion.
+                              </p>
+                            </div>
+                          </div>
+
+                          {/* Item 2 */}
+                          <div className="group p-3.5 rounded-2xl bg-white border border-emerald-100/90 hover:border-emerald-300 hover:shadow-xs transition-all space-y-2">
+                            <div className="flex items-center justify-between">
+                              <span className="text-xl group-hover:scale-110 transition-transform">🥬</span>
+                              <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
+                                Bio-Catalyst
+                              </span>
+                            </div>
+                            <div>
+                              <h4 className="text-xs font-bold text-forest group-hover:text-emerald-900 transition-colors">
+                                Spinach in Cast Iron Skillet
+                              </h4>
+                              <p className="text-[11px] text-charcoal leading-relaxed mt-1">
+                                <strong className="text-emerald-950 font-semibold">Cooked with cumin & A2 ghee:</strong> Cooking in cast iron infuses non-heme iron while healthy fats dramatically boost cellular uptake.
+                              </p>
+                            </div>
+                          </div>
+
+                          {/* Item 3 */}
+                          <div className="group p-3.5 rounded-2xl bg-white border border-amber-100/90 hover:border-amber-300 hover:shadow-xs transition-all space-y-2">
+                            <div className="flex items-center justify-between">
+                              <span className="text-xl group-hover:scale-110 transition-transform">🥤</span>
+                              <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-900 border border-amber-200">
+                                Pitta Cooling
+                              </span>
+                            </div>
+                            <div>
+                              <h4 className="text-xs font-bold text-forest group-hover:text-amber-900 transition-colors">
+                                Pomegranate & Beetroot Elixir
+                              </h4>
+                              <p className="text-[11px] text-charcoal leading-relaxed mt-1">
+                                <strong className="text-amber-950 font-semibold">Fresh juice + pinch of cumin:</strong> Rich in Vitamin C catalysts that cool Pitta-induced heavy flow while revitalizing tissue Ojas.
+                              </p>
+                            </div>
+                          </div>
+
+                          {/* Item 4 */}
+                          <div className="group p-3.5 rounded-2xl bg-white border border-rose-100/90 hover:border-rose-300 hover:shadow-xs transition-all space-y-2">
+                            <div className="flex items-center justify-between">
+                              <span className="text-xl group-hover:scale-110 transition-transform">🍯</span>
+                              <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-orange-50 text-orange-800 border border-orange-200">
+                                Spasm Soother
+                              </span>
+                            </div>
+                            <div>
+                              <h4 className="text-xs font-bold text-forest group-hover:text-rose-900 transition-colors">
+                                Pure Sugarcane Jaggery (Gur)
+                              </h4>
+                              <p className="text-[11px] text-charcoal leading-relaxed mt-1">
+                                <strong className="text-orange-950 font-semibold">Natural unrefined iron:</strong> Supplies bioavailable iron while gentle warming potency dispels uterine cramping and chills.
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Nutrition Tip Pill */}
+                        <div className="p-3 rounded-2xl bg-rose-50/70 border border-rose-200/70 flex items-center space-x-2 text-[11px] text-rose-900">
+                          <span className="text-xs">💡</span>
+                          <span className="font-medium">
+                            <strong>Ayurvedic Synergy Rule:</strong> Always pair plant iron foods with Vitamin C (lemon, amla) and keep dairy/calcium 2 hours apart.
+                          </span>
+                        </div>
                       </div>
 
-                      <div className="bg-white p-6 rounded-3xl border border-ivory-dark shadow-ayur space-y-4">
-                        <div className="flex items-center space-x-2 border-b border-ivory-dark pb-3">
-                          <Sparkles className="w-4 h-4 text-sage" />
-                          <h3 className="font-serif font-bold text-forest text-base">Ayurvedic Menstrual Wellness Tips</h3>
+                      {/* Card 2: Ayurvedic Menstrual Wellness Tips */}
+                      <div className="bg-gradient-to-br from-white via-emerald-50/25 to-white p-6 md:p-7 rounded-3xl border border-emerald-200/80 shadow-ayur space-y-5 transition-all hover:shadow-md">
+                        {/* Header */}
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-emerald-100 pb-4">
+                          <div className="flex items-center space-x-3">
+                            <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-emerald-600 to-emerald-500 text-white flex items-center justify-center shadow-xs text-lg shrink-0">
+                              🌱
+                            </div>
+                            <div>
+                              <h3 className="font-serif font-bold text-forest text-base leading-snug">
+                                Ayurvedic Menstrual Wellness Tips
+                              </h3>
+                              <p className="text-[11px] text-charcoal-muted mt-0.5">
+                                Rajaswala Paricharya rituals for Apana Vayu downward harmony & calm
+                              </p>
+                            </div>
+                          </div>
+                          <span className="self-start sm:self-center px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-900 border border-emerald-200 shrink-0">
+                            🌿 Apana Balance
+                          </span>
                         </div>
-                        <ul className="text-xs text-charcoal space-y-2.5 list-disc list-inside leading-relaxed">
-                          <li><strong>Warm Ginger-Ajwain Infusion:</strong> Boil 1/2 tsp ajwain (carom seeds) and crushed ginger in 2 cups water to naturally ease abdominal cramping.</li>
-                          <li><strong>Restorative Downtime:</strong> Avoid intense cardio or inversions during active flow to allow Apana Vayu to move downwards unimpeded.</li>
-                          <li><strong>Warm Foot Oil Massage (Pada Abhyanga):</strong> Massage feet with warm sesame oil before sleep to soothe the nervous system.</li>
-                          <li><strong>Classical Herbal Allies:</strong> Ashoka (uterine tonic), Lodhra (soothes excess flow), and Dashamula (eases spasms).</li>
-                        </ul>
+
+                        {/* Tips Interactive Grid */}
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                          {/* Tip 1 */}
+                          <div className="group p-3.5 rounded-2xl bg-white border border-emerald-100/90 hover:border-emerald-300 hover:shadow-xs transition-all space-y-2">
+                            <div className="flex items-center justify-between">
+                              <span className="text-xl group-hover:scale-110 transition-transform">🫖</span>
+                              <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-900 border border-amber-200">
+                                Acute Cramp Relief
+                              </span>
+                            </div>
+                            <div>
+                              <h4 className="text-xs font-bold text-forest group-hover:text-emerald-900 transition-colors">
+                                Warm Ginger-Ajwain Infusion
+                              </h4>
+                              <p className="text-[11px] text-charcoal leading-relaxed mt-1">
+                                <strong className="text-amber-950 font-semibold">1/2 tsp ajwain + fresh ginger:</strong> Boil in 2 cups water. Naturally kindles Agni, disperses trapped pelvic Vata, and releases muscular spasms.
+                              </p>
+                            </div>
+                          </div>
+
+                          {/* Tip 2 */}
+                          <div className="group p-3.5 rounded-2xl bg-white border border-purple-100/90 hover:border-purple-300 hover:shadow-xs transition-all space-y-2">
+                            <div className="flex items-center justify-between">
+                              <span className="text-xl group-hover:scale-110 transition-transform">🧘</span>
+                              <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-purple-50 text-purple-900 border border-purple-200">
+                                Unimpeded Flow
+                              </span>
+                            </div>
+                            <div>
+                              <h4 className="text-xs font-bold text-forest group-hover:text-purple-900 transition-colors">
+                                Restorative Downtime
+                              </h4>
+                              <p className="text-[11px] text-charcoal leading-relaxed mt-1">
+                                <strong className="text-purple-950 font-semibold">Avoid intense cardio & inversions:</strong> Honor the body's natural downward cleansing cycle (Apana Vayu) with gentle pacing and warm quiet rest.
+                              </p>
+                            </div>
+                          </div>
+
+                          {/* Tip 3 */}
+                          <div className="group p-3.5 rounded-2xl bg-white border border-teal-100/90 hover:border-teal-300 hover:shadow-xs transition-all space-y-2">
+                            <div className="flex items-center justify-between">
+                              <span className="text-xl group-hover:scale-110 transition-transform">🦶</span>
+                              <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-teal-50 text-teal-900 border border-teal-200">
+                                Nervous Calm
+                              </span>
+                            </div>
+                            <div>
+                              <h4 className="text-xs font-bold text-forest group-hover:text-teal-900 transition-colors">
+                                Warm Foot Massage (Pada Abhyanga)
+                              </h4>
+                              <p className="text-[11px] text-charcoal leading-relaxed mt-1">
+                                <strong className="text-teal-950 font-semibold">Warm sesame oil on soles:</strong> Massage before sleep to calm hyperactive Vata in the nervous system (Majja Dhatu) and invite restorative deep sleep.
+                              </p>
+                            </div>
+                          </div>
+
+                          {/* Tip 4 */}
+                          <div className="group p-3.5 rounded-2xl bg-white border border-emerald-100/90 hover:border-emerald-300 hover:shadow-xs transition-all space-y-2">
+                            <div className="flex items-center justify-between">
+                              <span className="text-xl group-hover:scale-110 transition-transform">🌿</span>
+                              <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-900 border border-emerald-200">
+                                Classical Rasayana
+                              </span>
+                            </div>
+                            <div>
+                              <h4 className="text-xs font-bold text-forest group-hover:text-emerald-900 transition-colors">
+                                Classical Herbal Allies
+                              </h4>
+                              <p className="text-[11px] text-charcoal leading-relaxed mt-1">
+                                <strong className="text-emerald-950 font-semibold">Ashoka, Lodhra & Dashamula:</strong> Revered classical botanical allies that tone the endometrial lining, calm pelvic spasms, and normalize flow volume.
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Lifestyle Tip Pill */}
+                        <div className="p-3 rounded-2xl bg-emerald-50/70 border border-emerald-200/70 flex items-center space-x-2 text-[11px] text-emerald-900">
+                          <span className="text-xs">✨</span>
+                          <span className="font-medium">
+                            <strong>Ritual Insight:</strong> Rajaswala Paricharya emphasizes warm, unctuous (Snigdha), easily digestible foods to protect digestive fire (Agni).
+                          </span>
+                        </div>
                       </div>
                     </div>
                   </div>
