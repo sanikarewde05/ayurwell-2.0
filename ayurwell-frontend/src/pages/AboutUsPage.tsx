@@ -241,24 +241,24 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = ({ setActiveTab }) => {
 
       </div>
 
-      {/* 6. LUXURIOUS AYURVEDIC FOOTER - MATCHING CONCAVE REALTY ARCHITECTURE */}
-      <footer className="w-full mt-20 pt-16 pb-10 px-6 sm:px-12 md:px-16 lg:px-20 bg-[#0B211A] text-white border-t border-[#DFB45E]/30 relative overflow-hidden">
+      {/* 6. LUXURIOUS AYURVEDIC FOOTER - COMPACT & SLEEK */}
+      <footer className="w-full mt-10 pt-8 pb-5 px-6 sm:px-12 md:px-16 lg:px-20 bg-[#0B211A] text-white border-t border-[#DFB45E]/30 relative overflow-hidden">
           
           {/* Subtle Ambient Radial Glow */}
-          <div className="absolute top-0 right-1/4 w-96 h-96 bg-[#DFB45E]/10 rounded-full blur-3xl pointer-events-none" />
-          <div className="absolute bottom-0 left-10 w-96 h-96 bg-[#1B4B3D]/30 rounded-full blur-3xl pointer-events-none" />
+          <div className="absolute top-0 right-1/4 w-80 h-80 bg-[#DFB45E]/10 rounded-full blur-3xl pointer-events-none" />
+          <div className="absolute bottom-0 left-10 w-80 h-80 bg-[#1B4B3D]/30 rounded-full blur-3xl pointer-events-none" />
 
-          <div className="max-w-7xl mx-auto space-y-12 relative z-10">
+          <div className="max-w-7xl mx-auto space-y-5 relative z-10">
             
             {/* Top 3-Column Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 lg:gap-12">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-10">
               
               {/* Column 1: PRIME MODULES */}
-              <div className="space-y-4">
+              <div className="space-y-2.5">
                 <h4 className="font-serif text-xs font-bold text-[#DFB45E] tracking-[0.2em] uppercase">
                   Prime Modules
                 </h4>
-                <ul className="space-y-2.5 text-xs text-[#B8CCC1]">
+                <ul className="space-y-1.5 text-xs text-[#B8CCC1]">
                   <li>
                     <button
                       onClick={() => setActiveTab?.('dosha')}
@@ -334,12 +334,12 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = ({ setActiveTab }) => {
                 </ul>
               </div>
 
-              {/* Column 3: CLASSICAL FOUNDATIONS */}
-              <div className="space-y-4">
+              {/* Column 2: CLASSICAL FOUNDATIONS */}
+              <div className="space-y-2.5">
                 <h4 className="font-serif text-xs font-bold text-[#DFB45E] tracking-[0.2em] uppercase">
                   Classical Foundations
                 </h4>
-                <ul className="space-y-2.5 text-xs text-[#B8CCC1]">
+                <ul className="space-y-1.5 text-xs text-[#B8CCC1]">
                   <li className="hover:text-[#DFB45E] transition-colors cursor-pointer">
                     Charaka Samhita (Sutra Sthana)
                   </li>
@@ -362,35 +362,35 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = ({ setActiveTab }) => {
               </div>
 
               {/* Column 3: BRAND & SOCIAL */}
-              <div className="space-y-4">
-                <div className="space-y-2">
+              <div className="space-y-3">
+                <div className="space-y-1.5">
                   <div className="flex items-center space-x-3">
-                    <div className="w-10 h-10 rounded-xl bg-white/10 p-1.5 flex items-center justify-center border border-white/20 shadow-md">
+                    <div className="w-9 h-9 rounded-xl bg-white/10 p-1 flex items-center justify-center border border-white/20 shadow-md">
                       <img src="/logo.png" alt="AyurWell" className="w-full h-full object-contain" />
                     </div>
                     <div>
-                      <h3 className="font-serif text-xl sm:text-2xl font-bold tracking-wider text-white">
+                      <h3 className="font-serif text-lg sm:text-xl font-bold tracking-wider text-white leading-tight">
                         AYURWELL
                       </h3>
-                      <p className="text-[11px] text-[#DFB45E] italic">
+                      <p className="text-[10.5px] text-[#DFB45E] italic">
                         Rooted in Ayurveda. Designed for You.
                       </p>
                     </div>
                   </div>
-                  <p className="text-xs text-[#B8CCC1] leading-relaxed pt-1">
+                  <p className="text-[11.5px] text-[#B8CCC1] leading-relaxed pt-0.5">
                     Harmonizing classical Ayurvedic wisdom with modern nutrition intelligence to empower a balanced, vibrant life.
                   </p>
                 </div>
 
                 {/* Social Icons Row */}
-                <div className="flex items-center space-x-2.5 pt-1">
+                <div className="flex items-center space-x-2 pt-0.5">
                   <a
                     href="https://instagram.com"
                     target="_blank"
                     rel="noreferrer"
-                    className="w-9 h-9 rounded-xl bg-[#0F2B20] border border-[#234F3D] hover:border-[#DFB45E] hover:text-[#DFB45E] text-[#B8CCC1] flex items-center justify-center transition-all cursor-pointer shadow-xs"
+                    className="w-8 h-8 rounded-lg bg-[#0F2B20] border border-[#234F3D] hover:border-[#DFB45E] hover:text-[#DFB45E] text-[#B8CCC1] flex items-center justify-center transition-all cursor-pointer shadow-xs"
                   >
-                    <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                    <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
                       <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
                     </svg>
                   </a>
@@ -398,15 +398,15 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = ({ setActiveTab }) => {
                     href="https://wa.me/919820012345"
                     target="_blank"
                     rel="noreferrer"
-                    className="w-9 h-9 rounded-xl bg-[#0F2B20] border border-[#234F3D] hover:border-[#DFB45E] hover:text-[#DFB45E] text-[#B8CCC1] flex items-center justify-center transition-all cursor-pointer shadow-xs"
+                    className="w-8 h-8 rounded-lg bg-[#0F2B20] border border-[#234F3D] hover:border-[#DFB45E] hover:text-[#DFB45E] text-[#B8CCC1] flex items-center justify-center transition-all cursor-pointer shadow-xs"
                   >
-                    <MessageCircle className="w-4 h-4" />
+                    <MessageCircle className="w-3.5 h-3.5" />
                   </a>
                   <a
                     href="mailto:contact@ayurwell.org"
-                    className="w-9 h-9 rounded-xl bg-[#0F2B20] border border-[#234F3D] hover:border-[#DFB45E] hover:text-[#DFB45E] text-[#B8CCC1] flex items-center justify-center transition-all cursor-pointer shadow-xs"
+                    className="w-8 h-8 rounded-lg bg-[#0F2B20] border border-[#234F3D] hover:border-[#DFB45E] hover:text-[#DFB45E] text-[#B8CCC1] flex items-center justify-center transition-all cursor-pointer shadow-xs"
                   >
-                    <Mail className="w-4 h-4" />
+                    <Mail className="w-3.5 h-3.5" />
                   </a>
                 </div>
               </div>
@@ -414,19 +414,19 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = ({ setActiveTab }) => {
             </div>
 
             {/* Back to Top Button */}
-            <div className="flex justify-center pt-2">
+            <div className="flex justify-center">
               <button
                 type="button"
                 onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
                 title="Back to Top"
-                className="w-9 h-9 rounded-full bg-[#13382B] border border-[#DFB45E]/40 text-[#DFB45E] hover:bg-[#DFB45E] hover:text-[#0B211A] transition-all flex items-center justify-center cursor-pointer shadow-md hover:-translate-y-0.5"
+                className="w-8 h-8 rounded-full bg-[#13382B] border border-[#DFB45E]/40 text-[#DFB45E] hover:bg-[#DFB45E] hover:text-[#0B211A] transition-all flex items-center justify-center cursor-pointer shadow-md hover:-translate-y-0.5"
               >
-                <ChevronUp className="w-4 h-4" />
+                <ChevronUp className="w-3.5 h-3.5" />
               </button>
             </div>
 
             {/* Bottom Centered Copyright */}
-            <div className="text-center space-y-1 text-[11px] text-[#7C9E8E] border-t border-[#13382B] pt-6">
+            <div className="text-center space-y-0.5 text-[10.5px] text-[#7C9E8E] border-t border-[#13382B] pt-3">
               <p>
                 &copy; AyurWell {new Date().getFullYear()} All Rights Reserved.
               </p>
