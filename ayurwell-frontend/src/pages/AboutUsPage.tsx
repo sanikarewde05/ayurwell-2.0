@@ -17,7 +17,7 @@ interface AboutUsPageProps {
 
 export const AboutUsPage: React.FC<AboutUsPageProps> = ({ setActiveTab }) => {
   return (
-    <div className="relative isolate min-h-screen -m-4 sm:-m-6 md:-m-8 p-4 sm:p-6 md:p-8 overflow-hidden font-sans text-charcoal bg-[linear-gradient(120deg,#FBF4DC_0%,#FFF9E8_22%,#F8E9C2_45%,#FFFDF4_60%,#F5E4B5_80%,#FAF2D6_100%)]">
+    <div className="relative isolate min-h-screen w-full overflow-hidden font-sans text-charcoal bg-[linear-gradient(120deg,#FBF4DC_0%,#FFF9E8_22%,#F8E9C2_45%,#FFFDF4_60%,#F5E4B5_80%,#FAF2D6_100%)] flex flex-col justify-between">
       
       {/* SHINY LUMINOUS AYURVEDIC GOLDEN BACKGROUND */}
       <div className="absolute inset-0 -z-10 pointer-events-none select-none overflow-hidden">
@@ -43,7 +43,7 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = ({ setActiveTab }) => {
         <div className="absolute inset-0 bg-[linear-gradient(65deg,transparent_20%,rgba(255,255,255,0.25)_48%,rgba(255,252,235,0.4)_50%,rgba(255,255,255,0.25)_52%,transparent_75%)] pointer-events-none" />
       </div>
 
-      <div className="max-w-7xl mx-auto space-y-10 sm:space-y-12 animate-fade-in pb-16">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-8 pt-6 sm:pt-8 md:pt-10 space-y-10 sm:space-y-12 animate-fade-in w-full pb-8">
         
         {/* HERO SECTION - EXACT REPLICA OF REFERENCE DESIGN */}
         <div className="flex flex-col lg:flex-row items-center justify-between gap-8 lg:gap-10 relative">
@@ -239,8 +239,10 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = ({ setActiveTab }) => {
 
         </div>
 
-        {/* 6. LUXURIOUS AYURVEDIC FOOTER - MATCHING CONCAVE REALTY ARCHITECTURE */}
-        <footer className="-mx-4 sm:-mx-6 md:-mx-8 mt-20 pt-16 pb-10 px-6 sm:px-12 md:px-16 lg:px-20 bg-[#0B211A] text-white border-t border-[#DFB45E]/30 relative overflow-hidden">
+      </div>
+
+      {/* 6. LUXURIOUS AYURVEDIC FOOTER - MATCHING CONCAVE REALTY ARCHITECTURE */}
+      <footer className="w-full mt-20 pt-16 pb-10 px-6 sm:px-12 md:px-16 lg:px-20 bg-[#0B211A] text-white border-t border-[#DFB45E]/30 relative overflow-hidden">
           
           {/* Subtle Ambient Radial Glow */}
           <div className="absolute top-0 right-1/4 w-96 h-96 bg-[#DFB45E]/10 rounded-full blur-3xl pointer-events-none" />
@@ -523,8 +525,6 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = ({ setActiveTab }) => {
 
           </div>
         </footer>
-
-      </div>
 
     </div>
   );

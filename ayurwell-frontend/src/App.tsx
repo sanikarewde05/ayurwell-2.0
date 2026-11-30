@@ -190,7 +190,7 @@ export function App() {
             setMobileOpen={setMobileOpen}
           />
 
-          <main className={`flex-1 overflow-x-hidden ${activeTab === 'about' ? 'bg-[linear-gradient(120deg,#FBF4DC_0%,#FFF9E8_22%,#F8E9C2_45%,#FFFDF4_60%,#F5E4B5_80%,#FAF2D6_100%)] p-4 sm:p-6 md:p-8' : 'p-4 sm:p-6 md:p-8 max-w-7xl'}`}>
+          <main className={`flex-1 overflow-x-hidden ${activeTab === 'about' ? 'bg-[linear-gradient(120deg,#FBF4DC_0%,#FFF9E8_22%,#F8E9C2_45%,#FFFDF4_60%,#F5E4B5_80%,#FAF2D6_100%)] p-0' : 'p-4 sm:p-6 md:p-8 max-w-7xl'}`}>
             {renderContent()}
           </main>
         </div>
