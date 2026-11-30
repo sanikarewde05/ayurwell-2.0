@@ -1201,9 +1201,6 @@ export const WomensHealthPage: React.FC = () => {
                             <h3 className="font-serif font-bold text-forest text-base leading-snug">
                               Menstrual Nutrition & Iron Superfoods
                             </h3>
-                            <p className="text-[11px] text-charcoal-muted mt-0.5">
-                              Rakta Dhatu (Blood Tissue) replenishment with plant iron & Vitamin C catalysts
-                            </p>
                           </div>
                           <span className="self-start sm:self-center px-2.5 py-1 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800 border border-rose-200 shrink-0">
                             Rakta Poshan
@@ -1213,71 +1210,43 @@ export const WomensHealthPage: React.FC = () => {
                         {/* Superfoods Interactive Grid */}
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                           {/* Item 1 */}
-                          <div className="group p-3.5 rounded-2xl bg-white border border-rose-100/90 hover:border-rose-300 hover:shadow-xs transition-all space-y-2">
-                            <div className="flex items-center justify-between">
-                              <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-rose-50 text-rose-800 border border-rose-200">
-                                Gentle Plant Iron
-                              </span>
-                            </div>
-                            <div>
-                              <h4 className="text-xs font-bold text-forest group-hover:text-rose-900 transition-colors">
-                                Soaked Black Raisins (Munakka)
-                              </h4>
-                              <p className="text-[11px] text-charcoal leading-relaxed mt-1">
-                                <strong className="text-rose-950 font-semibold">10–12 soaked overnight:</strong> Restores natural iron reserves without heating the body or causing sluggish digestion.
-                              </p>
-                            </div>
+                          <div className="group p-3.5 rounded-2xl bg-white border border-rose-100/90 hover:border-rose-300 hover:shadow-xs transition-all space-y-1.5">
+                            <h4 className="text-xs font-bold text-forest group-hover:text-rose-900 transition-colors">
+                              Soaked Black Raisins (Munakka)
+                            </h4>
+                            <p className="text-[11px] text-charcoal leading-relaxed">
+                              <strong className="text-rose-950 font-semibold">10–12 soaked overnight:</strong> Restores natural iron reserves without heating the body or causing sluggish digestion.
+                            </p>
                           </div>
 
                           {/* Item 2 */}
-                          <div className="group p-3.5 rounded-2xl bg-white border border-emerald-100/90 hover:border-emerald-300 hover:shadow-xs transition-all space-y-2">
-                            <div className="flex items-center justify-between">
-                              <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
-                                Bio-Catalyst
-                              </span>
-                            </div>
-                            <div>
-                              <h4 className="text-xs font-bold text-forest group-hover:text-emerald-900 transition-colors">
-                                Spinach in Cast Iron Skillet
-                              </h4>
-                              <p className="text-[11px] text-charcoal leading-relaxed mt-1">
-                                <strong className="text-emerald-950 font-semibold">Cooked with cumin & A2 ghee:</strong> Cooking in cast iron infuses non-heme iron while healthy fats dramatically boost cellular uptake.
-                              </p>
-                            </div>
+                          <div className="group p-3.5 rounded-2xl bg-white border border-emerald-100/90 hover:border-emerald-300 hover:shadow-xs transition-all space-y-1.5">
+                            <h4 className="text-xs font-bold text-forest group-hover:text-emerald-900 transition-colors">
+                              Spinach in Cast Iron Skillet
+                            </h4>
+                            <p className="text-[11px] text-charcoal leading-relaxed">
+                              <strong className="text-emerald-950 font-semibold">Cooked with cumin & A2 ghee:</strong> Cooking in cast iron infuses non-heme iron while healthy fats dramatically boost cellular uptake.
+                            </p>
                           </div>
 
                           {/* Item 3 */}
-                          <div className="group p-3.5 rounded-2xl bg-white border border-amber-100/90 hover:border-amber-300 hover:shadow-xs transition-all space-y-2">
-                            <div className="flex items-center justify-between">
-                              <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-900 border border-amber-200">
-                                Pitta Cooling
-                              </span>
-                            </div>
-                            <div>
-                              <h4 className="text-xs font-bold text-forest group-hover:text-amber-900 transition-colors">
-                                Pomegranate & Beetroot Elixir
-                              </h4>
-                              <p className="text-[11px] text-charcoal leading-relaxed mt-1">
-                                <strong className="text-amber-950 font-semibold">Fresh juice + pinch of cumin:</strong> Rich in Vitamin C catalysts that cool Pitta-induced heavy flow while revitalizing tissue Ojas.
-                              </p>
-                            </div>
+                          <div className="group p-3.5 rounded-2xl bg-white border border-amber-100/90 hover:border-amber-300 hover:shadow-xs transition-all space-y-1.5">
+                            <h4 className="text-xs font-bold text-forest group-hover:text-amber-900 transition-colors">
+                              Pomegranate & Beetroot Elixir
+                            </h4>
+                            <p className="text-[11px] text-charcoal leading-relaxed">
+                              <strong className="text-amber-950 font-semibold">Fresh juice + pinch of cumin:</strong> Rich in Vitamin C catalysts that cool Pitta-induced heavy flow while revitalizing tissue Ojas.
+                            </p>
                           </div>
 
                           {/* Item 4 */}
-                          <div className="group p-3.5 rounded-2xl bg-white border border-rose-100/90 hover:border-rose-300 hover:shadow-xs transition-all space-y-2">
-                            <div className="flex items-center justify-between">
-                              <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-orange-50 text-orange-800 border border-orange-200">
-                                Spasm Soother
-                              </span>
-                            </div>
-                            <div>
-                              <h4 className="text-xs font-bold text-forest group-hover:text-rose-900 transition-colors">
-                                Pure Sugarcane Jaggery (Gur)
-                              </h4>
-                              <p className="text-[11px] text-charcoal leading-relaxed mt-1">
-                                <strong className="text-orange-950 font-semibold">Natural unrefined iron:</strong> Supplies bioavailable iron while gentle warming potency dispels uterine cramping and chills.
-                              </p>
-                            </div>
+                          <div className="group p-3.5 rounded-2xl bg-white border border-rose-100/90 hover:border-rose-300 hover:shadow-xs transition-all space-y-1.5">
+                            <h4 className="text-xs font-bold text-forest group-hover:text-rose-900 transition-colors">
+                              Pure Sugarcane Jaggery (Gur)
+                            </h4>
+                            <p className="text-[11px] text-charcoal leading-relaxed">
+                              <strong className="text-orange-950 font-semibold">Natural unrefined iron:</strong> Supplies bioavailable iron while gentle warming potency dispels uterine cramping and chills.
+                            </p>
                           </div>
                         </div>
 
@@ -1297,9 +1266,6 @@ export const WomensHealthPage: React.FC = () => {
                             <h3 className="font-serif font-bold text-forest text-base leading-snug">
                               Ayurvedic Menstrual Wellness Tips
                             </h3>
-                            <p className="text-[11px] text-charcoal-muted mt-0.5">
-                              Rajaswala Paricharya rituals for Apana Vayu downward harmony & calm
-                            </p>
                           </div>
                           <span className="self-start sm:self-center px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-900 border border-emerald-200 shrink-0">
                             Apana Balance
@@ -1309,71 +1275,43 @@ export const WomensHealthPage: React.FC = () => {
                         {/* Tips Interactive Grid */}
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                           {/* Tip 1 */}
-                          <div className="group p-3.5 rounded-2xl bg-white border border-emerald-100/90 hover:border-emerald-300 hover:shadow-xs transition-all space-y-2">
-                            <div className="flex items-center justify-between">
-                              <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-900 border border-amber-200">
-                                Acute Cramp Relief
-                              </span>
-                            </div>
-                            <div>
-                              <h4 className="text-xs font-bold text-forest group-hover:text-emerald-900 transition-colors">
-                                Warm Ginger-Ajwain Infusion
-                              </h4>
-                              <p className="text-[11px] text-charcoal leading-relaxed mt-1">
-                                <strong className="text-amber-950 font-semibold">1/2 tsp ajwain + fresh ginger:</strong> Boil in 2 cups water. Naturally kindles Agni, disperses trapped pelvic Vata, and releases muscular spasms.
-                              </p>
-                            </div>
+                          <div className="group p-3.5 rounded-2xl bg-white border border-emerald-100/90 hover:border-emerald-300 hover:shadow-xs transition-all space-y-1.5">
+                            <h4 className="text-xs font-bold text-forest group-hover:text-emerald-900 transition-colors">
+                              Warm Ginger-Ajwain Infusion
+                            </h4>
+                            <p className="text-[11px] text-charcoal leading-relaxed">
+                              <strong className="text-amber-950 font-semibold">1/2 tsp ajwain + fresh ginger:</strong> Boil in 2 cups water. Naturally kindles Agni, disperses trapped pelvic Vata, and releases muscular spasms.
+                            </p>
                           </div>
 
                           {/* Tip 2 */}
-                          <div className="group p-3.5 rounded-2xl bg-white border border-purple-100/90 hover:border-purple-300 hover:shadow-xs transition-all space-y-2">
-                            <div className="flex items-center justify-between">
-                              <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-purple-50 text-purple-900 border border-purple-200">
-                                Unimpeded Flow
-                              </span>
-                            </div>
-                            <div>
-                              <h4 className="text-xs font-bold text-forest group-hover:text-purple-900 transition-colors">
-                                Restorative Downtime
-                              </h4>
-                              <p className="text-[11px] text-charcoal leading-relaxed mt-1">
-                                <strong className="text-purple-950 font-semibold">Avoid intense cardio & inversions:</strong> Honor the body's natural downward cleansing cycle (Apana Vayu) with gentle pacing and warm quiet rest.
-                              </p>
-                            </div>
+                          <div className="group p-3.5 rounded-2xl bg-white border border-purple-100/90 hover:border-purple-300 hover:shadow-xs transition-all space-y-1.5">
+                            <h4 className="text-xs font-bold text-forest group-hover:text-purple-900 transition-colors">
+                              Restorative Downtime
+                            </h4>
+                            <p className="text-[11px] text-charcoal leading-relaxed">
+                              <strong className="text-purple-950 font-semibold">Avoid intense cardio & inversions:</strong> Honor the body's natural downward cleansing cycle (Apana Vayu) with gentle pacing and warm quiet rest.
+                            </p>
                           </div>
 
                           {/* Tip 3 */}
-                          <div className="group p-3.5 rounded-2xl bg-white border border-teal-100/90 hover:border-teal-300 hover:shadow-xs transition-all space-y-2">
-                            <div className="flex items-center justify-between">
-                              <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-teal-50 text-teal-900 border border-teal-200">
-                                Nervous Calm
-                              </span>
-                            </div>
-                            <div>
-                              <h4 className="text-xs font-bold text-forest group-hover:text-teal-900 transition-colors">
-                                Warm Foot Massage (Pada Abhyanga)
-                              </h4>
-                              <p className="text-[11px] text-charcoal leading-relaxed mt-1">
-                                <strong className="text-teal-950 font-semibold">Warm sesame oil on soles:</strong> Massage before sleep to calm hyperactive Vata in the nervous system (Majja Dhatu) and invite restorative deep sleep.
-                              </p>
-                            </div>
+                          <div className="group p-3.5 rounded-2xl bg-white border border-teal-100/90 hover:border-teal-300 hover:shadow-xs transition-all space-y-1.5">
+                            <h4 className="text-xs font-bold text-forest group-hover:text-teal-900 transition-colors">
+                              Warm Foot Massage (Pada Abhyanga)
+                            </h4>
+                            <p className="text-[11px] text-charcoal leading-relaxed">
+                              <strong className="text-teal-950 font-semibold">Warm sesame oil on soles:</strong> Massage before sleep to calm hyperactive Vata in the nervous system (Majja Dhatu) and invite restorative deep sleep.
+                            </p>
                           </div>
 
                           {/* Tip 4 */}
-                          <div className="group p-3.5 rounded-2xl bg-white border border-emerald-100/90 hover:border-emerald-300 hover:shadow-xs transition-all space-y-2">
-                            <div className="flex items-center justify-between">
-                              <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-900 border border-emerald-200">
-                                Classical Rasayana
-                              </span>
-                            </div>
-                            <div>
-                              <h4 className="text-xs font-bold text-forest group-hover:text-emerald-900 transition-colors">
-                                Classical Herbal Allies
-                              </h4>
-                              <p className="text-[11px] text-charcoal leading-relaxed mt-1">
-                                <strong className="text-emerald-950 font-semibold">Ashoka, Lodhra & Dashamula:</strong> Revered classical botanical allies that tone the endometrial lining, calm pelvic spasms, and normalize flow volume.
-                              </p>
-                            </div>
+                          <div className="group p-3.5 rounded-2xl bg-white border border-emerald-100/90 hover:border-emerald-300 hover:shadow-xs transition-all space-y-1.5">
+                            <h4 className="text-xs font-bold text-forest group-hover:text-emerald-900 transition-colors">
+                              Classical Herbal Allies
+                            </h4>
+                            <p className="text-[11px] text-charcoal leading-relaxed">
+                              <strong className="text-emerald-950 font-semibold">Ashoka, Lodhra & Dashamula:</strong> Revered classical botanical allies that tone the endometrial lining, calm pelvic spasms, and normalize flow volume.
+                            </p>
                           </div>
                         </div>
 
