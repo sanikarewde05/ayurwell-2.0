@@ -183,7 +183,7 @@ export function App() {
             setMobileOpen={setMobileOpen}
           />
 
-          <main className="flex-1 p-4 sm:p-6 md:p-8 max-w-7xl overflow-x-hidden">
+          <main className={`flex-1 overflow-x-hidden ${activeTab === 'about' ? 'bg-gradient-to-b from-[#F8E8C0] via-[#F5E1B2] to-[#F2D99E] p-4 sm:p-6 md:p-8' : 'p-4 sm:p-6 md:p-8 max-w-7xl'}`}>
             {renderContent()}
           </main>
         </div>
