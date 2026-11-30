@@ -370,44 +370,25 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = ({ setActiveTab }) => {
                 </ul>
               </div>
 
-              {/* Column 4: BRAND & CONTACT CARD */}
+              {/* Column 3: BRAND & SOCIAL */}
               <div className="space-y-4">
-                <div className="space-y-1">
-                  <h3 className="font-serif text-xl sm:text-2xl font-bold tracking-wider text-white">
-                    AYURWELL
-                  </h3>
-                  <p className="text-[10px] font-bold text-[#DFB45E] tracking-[0.22em] uppercase">
-                    Where Legacy Meets Luxury
+                <div className="space-y-2">
+                  <div className="flex items-center space-x-3">
+                    <div className="w-10 h-10 rounded-xl bg-white/10 p-1.5 flex items-center justify-center border border-white/20 shadow-md">
+                      <img src="/logo.png" alt="AyurWell" className="w-full h-full object-contain" />
+                    </div>
+                    <div>
+                      <h3 className="font-serif text-xl sm:text-2xl font-bold tracking-wider text-white">
+                        AYURWELL
+                      </h3>
+                      <p className="text-[11px] text-[#DFB45E] italic">
+                        Rooted in Ayurveda. Designed for You.
+                      </p>
+                    </div>
+                  </div>
+                  <p className="text-xs text-[#B8CCC1] leading-relaxed pt-1">
+                    Harmonizing classical Ayurvedic wisdom with modern nutrition intelligence to empower a balanced, vibrant life.
                   </p>
-                </div>
-
-                {/* AYUSH Registration Badge */}
-                <div>
-                  <span className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full text-[10px] font-bold bg-[#143D32]/90 text-[#DFB45E] border border-[#DFB45E]/40">
-                    <ShieldCheck className="w-3 h-3 text-[#DFB45E]" />
-                    <span>MahaAYUSH: AYUSH-CCRAS/2026/01</span>
-                  </span>
-                </div>
-
-                {/* Direct Contact Card (Matching Concave Realty Card) */}
-                <div className="bg-[#071912] border border-[#1A4233] p-4 rounded-2xl space-y-3 shadow-inner">
-                  <div>
-                    <span className="text-[9px] font-bold uppercase tracking-widest text-[#7C9E8E] block">
-                      Direct Desk / WhatsApp
-                    </span>
-                    <span className="text-sm font-bold text-white tracking-wide mt-0.5 block">
-                      +91 98200 12345
-                    </span>
-                  </div>
-
-                  <div className="pt-1.5 border-t border-[#163629]">
-                    <span className="text-[9px] font-bold uppercase tracking-widest text-[#7C9E8E] block">
-                      Official Correspondence
-                    </span>
-                    <span className="text-xs font-medium text-[#DFB45E] mt-0.5 block">
-                      contact@ayurwell.org
-                    </span>
-                  </div>
                 </div>
 
                 {/* Social Icons Row */}
@@ -468,7 +449,7 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = ({ setActiveTab }) => {
                 &copy; AyurWell 2026 All Rights Reserved. • MahaAYUSH Reg. No. <span className="font-mono text-[#DFB45E]">AYUR2026CCRAS781</span>
               </p>
               <p className="italic text-[#A2BEB0]">
-                "Where Legacy Meets Luxury" • Mumbai, India
+                "Rooted in Ayurveda. Designed for You." • Mumbai, India
               </p>
             </div>
 
