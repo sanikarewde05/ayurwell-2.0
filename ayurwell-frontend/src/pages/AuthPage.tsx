@@ -872,18 +872,6 @@ export const AuthPage: React.FC<AuthPageProps> = ({ setActiveTab }) => {
               </>
             )}
           </button>
-
-          {/* Instant Demo Access */}
-          <div className="pt-2 text-center">
-            <button
-              type="button"
-              onClick={handleGuestLogin}
-              className="w-full py-2.5 px-4 rounded-xl border border-forest/30 bg-sage-light text-forest font-semibold text-xs hover:bg-forest hover:text-white transition-all flex items-center justify-center space-x-2 cursor-pointer shadow-xs"
-            >
-              <span>⚡ Instant Demo Access (Explore AyurWell)</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
-          </div>
         </form>
 
         {/* Toggle between Login and Signup */}
