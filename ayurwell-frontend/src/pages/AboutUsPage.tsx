@@ -1,6 +1,5 @@
 import React from 'react';
 import {
-  Home,
   ArrowRight,
   Target,
   Heart,
@@ -43,13 +42,7 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = ({ setActiveTab }) => {
 
       <div className="max-w-7xl mx-auto space-y-10 sm:space-y-12 animate-fade-in pb-16">
         
-        {/* 1. BREADCRUMB */}
-        <div className="flex items-center space-x-2 text-xs sm:text-sm text-[#3E4F46]">
-          <Home className="w-4 h-4 text-[#143D32]" />
-          <span className="font-semibold text-[#143D32]">About Us</span>
-        </div>
-
-        {/* 2. HERO SECTION - EXACT REPLICA OF REFERENCE DESIGN */}
+        {/* HERO SECTION - EXACT REPLICA OF REFERENCE DESIGN */}
         <div className="flex flex-col lg:flex-row items-center justify-between gap-8 lg:gap-10 relative">
           
           {/* Left Hero Content */}
