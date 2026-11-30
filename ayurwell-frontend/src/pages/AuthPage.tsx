@@ -24,7 +24,11 @@ import {
 } from 'lucide-react';
 import { AyurWellLogo } from '../components/AyurWellLogo';
 
-export const AuthPage: React.FC = () => {
+interface AuthPageProps {
+  setActiveTab?: (tab: string) => void;
+}
+
+export const AuthPage: React.FC<AuthPageProps> = ({ setActiveTab }) => {
   const dispatch = useDispatch();
   const [isRegister, setIsRegister] = useState<boolean>(false);
   const [signUpStep, setSignUpStep] = useState<number>(1); // 1: Account, 2: Profile
@@ -228,6 +232,11 @@ export const AuthPage: React.FC = () => {
           dispatch(clearDoshaState());
           dispatch(clearDietState());
           dispatch(clearAnalyticsState());
+          sessionStorage.setItem('ayurwell_redirect_tab', 'dashboard');
+          if (setActiveTab) {
+            setActiveTab('dashboard');
+          }
+          window.dispatchEvent(new CustomEvent('navigate-tab', { detail: 'dashboard' }));
           dispatch(
             setCredentials({
               token: res.data?.token,
@@ -239,8 +248,6 @@ export const AuthPage: React.FC = () => {
           if (res.data?.profile) {
             dispatch(setProfile(res.data.profile));
           }
-          sessionStorage.setItem('ayurwell_redirect_tab', 'dashboard');
-          window.dispatchEvent(new CustomEvent('navigate-tab', { detail: 'dashboard' }));
         })
         .catch((err) => {
           setLoading(false);
@@ -304,6 +311,11 @@ export const AuthPage: React.FC = () => {
           dispatch(clearDoshaState());
           dispatch(clearDietState());
           dispatch(clearAnalyticsState());
+          sessionStorage.setItem('ayurwell_redirect_tab', 'about');
+          if (setActiveTab) {
+            setActiveTab('about');
+          }
+          window.dispatchEvent(new CustomEvent('navigate-tab', { detail: 'about' }));
           dispatch(
             setCredentials({
               token: res.data?.token,
@@ -331,8 +343,6 @@ export const AuthPage: React.FC = () => {
               profileCompleted: false,
             })
           );
-          sessionStorage.setItem('ayurwell_redirect_tab', 'about');
-          window.dispatchEvent(new CustomEvent('navigate-tab', { detail: 'about' }));
         })
         .catch((err) => {
           setLoading(false);
@@ -395,6 +405,9 @@ export const AuthPage: React.FC = () => {
       })
     );
     sessionStorage.setItem('ayurwell_redirect_tab', 'dashboard');
+    if (setActiveTab) {
+      setActiveTab('dashboard');
+    }
     window.dispatchEvent(new CustomEvent('navigate-tab', { detail: 'dashboard' }));
   };
 
@@ -470,6 +483,32 @@ export const AuthPage: React.FC = () => {
                   ? 'Enter your details to get started with tailored nutrition.'
                   : 'Help us personalize your Ayurvedic wellness experience.'}
             </p>
+          </div>
+
+          {/* Top Auth Mode Tabs: Log In (Dashboard) vs Sign In / Register (About Us) */}
+          <div className="flex rounded-xl bg-[#F4EFE6] p-1 border border-[#E3DAC9]">
+            <button
+              type="button"
+              onClick={handleSwitchToLogin}
+              className={`flex-1 py-2 text-xs font-bold rounded-lg transition-all cursor-pointer ${
+                !isRegister
+                  ? 'bg-white text-forest shadow-xs'
+                  : 'text-charcoal-muted hover:text-charcoal'
+              }`}
+            >
+              Log In
+            </button>
+            <button
+              type="button"
+              onClick={handleSwitchToSignUp}
+              className={`flex-1 py-2 text-xs font-bold rounded-lg transition-all cursor-pointer ${
+                isRegister
+                  ? 'bg-white text-forest shadow-xs'
+                  : 'text-charcoal-muted hover:text-charcoal'
+              }`}
+            >
+              Sign In / Register
+            </button>
           </div>
         </div>
 
@@ -817,17 +856,17 @@ export const AuthPage: React.FC = () => {
                     ? signUpStep === 1
                       ? 'Please wait...'
                       : 'Creating profile...'
-                    : 'Signing in...'}
+                    : 'Logging in...'}
                 </span>
               </div>
             ) : (
               <>
                 <span>
                   {!isRegister
-                    ? 'Login'
+                    ? 'Log In to Dashboard'
                     : signUpStep === 1
                       ? 'Continue'
-                      : 'Complete Profile & Start'}
+                      : 'Complete Registration & Start'}
                 </span>
                 <ArrowRight className="w-4 h-4" />
               </>
@@ -857,7 +896,7 @@ export const AuthPage: React.FC = () => {
                 onClick={handleSwitchToSignUp}
                 className="text-forest font-semibold hover:underline cursor-pointer"
               >
-                Sign Up
+                Sign In / Register
               </button>
             </p>
           ) : (
@@ -868,7 +907,7 @@ export const AuthPage: React.FC = () => {
                 onClick={handleSwitchToLogin}
                 className="text-forest font-semibold hover:underline cursor-pointer"
               >
-                Login
+                Log In
               </button>
             </p>
           )}

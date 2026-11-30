@@ -71,6 +71,13 @@ export function App() {
   useEffect(() => {
     if (!isAuthenticated) return;
 
+    // Check if there is a pending redirect tab stored in sessionStorage
+    const redirect = sessionStorage.getItem('ayurwell_redirect_tab');
+    if (redirect) {
+      sessionStorage.removeItem('ayurwell_redirect_tab');
+      setActiveTab(redirect);
+    }
+
     axiosClient.get('/users/profile')
       .then((res) => {
         const profileData = res.data;
@@ -124,7 +131,7 @@ export function App() {
 
   // 3. Display Authentication Page if user is not logged in
   if (!isAuthenticated) {
-    return <AuthPage />;
+    return <AuthPage setActiveTab={setActiveTab} />;
   }
 
   // 4. Render Dashboard Views for Authenticated Users
