@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import type { RootState } from '../store';
 import { setResult, clearDoshaState } from '../store/slices/doshaSlice';
@@ -41,6 +41,7 @@ export const PrakritiQuizPage: React.FC<PrakritiQuizPageProps> = ({ onComplete, 
   const [submitting, setSubmitting] = useState<boolean>(false);
   const [submitted, setSubmitted] = useState<boolean>(Boolean(result));
   const [errorMsg, setErrorMsg] = useState<string>('');
+  const isRetakingRef = useRef<boolean>(false);
 
   // Extract distinct sections
   const sections = useMemo(() => {
@@ -74,19 +75,19 @@ export const PrakritiQuizPage: React.FC<PrakritiQuizPageProps> = ({ onComplete, 
   }, [answers]);
 
   useEffect(() => {
-    if (result) {
+    if (result && !isRetakingRef.current) {
       setSubmitted(true);
-    } else {
+    } else if (!isRetakingRef.current) {
       axiosClient.get('/dosha/latest')
         .then((res) => {
-          if (res.data) {
+          if (res.data && !isRetakingRef.current) {
             dispatch(setResult(res.data));
             setSubmitted(true);
           }
         })
         .catch(() => {});
     }
-  }, [result, dispatch]);
+  }, []);
 
   const handleRadioSelect = (qId: string, value: string, dosha?: string) => {
     setErrorMsg('');
@@ -251,17 +252,20 @@ export const PrakritiQuizPage: React.FC<PrakritiQuizPageProps> = ({ onComplete, 
     }
 
     setSubmitted(true);
+    isRetakingRef.current = false;
     setErrorMsg('');
     setSubmitting(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleRetake = () => {
+    isRetakingRef.current = true;
     setSubmitted(false);
     setAnswers({});
     setErrorMsg('');
     dispatch(clearDoshaState());
     localStorage.removeItem('ayurwell_latest_prakriti');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   return (
