@@ -152,24 +152,6 @@ export const DoshaDietPlanPage: React.FC<DoshaDietPlanPageProps> = ({ setActiveT
     return plan.meals.filter((m) => m.dayIndex === activeDayIndex || (!m.dayIndex && activeDayIndex === 1));
   }, [plan, activeDayIndex]);
 
-  const dayTotals = useMemo(() => {
-    let calories = 0, protein = 0, carbs = 0, fat = 0, fiber = 0;
-    dayMeals.forEach((m) => {
-      calories += m.calories || 0;
-      protein += m.protein || 0;
-      carbs += m.carbs || 0;
-      fat += m.fat || 0;
-      fiber += m.fiber || 0;
-    });
-    return {
-      calories: Math.round(calories),
-      protein: Math.round(protein * 10) / 10,
-      carbs: Math.round(carbs * 10) / 10,
-      fat: Math.round(fat * 10) / 10,
-      fiber: Math.round(fiber * 10) / 10,
-    };
-  }, [dayMeals]);
-
   const daysArray = useMemo(() => {
     const count = plan?.durationDays || 7;
     return Array.from({ length: count }, (_, i) => i + 1);
@@ -368,41 +350,6 @@ export const DoshaDietPlanPage: React.FC<DoshaDietPlanPageProps> = ({ setActiveT
       {/* Plan Content */}
       {plan && (
         <>
-          {/* Summary Stats Row */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="bg-white border border-ivory-dark rounded-2xl p-4 shadow-2xs">
-              <span className="text-[11px] font-bold uppercase text-charcoal-muted">Daily Avg Calories</span>
-              <span className="block text-2xl font-serif font-bold text-forest mt-1">
-                {Math.round(plan.totalDailyCalories || dayTotals.calories)} kcal
-              </span>
-              <span className="text-[11px] text-charcoal-muted">Balanced Pathya energy</span>
-            </div>
-
-            <div className="bg-white border border-ivory-dark rounded-2xl p-4 shadow-2xs">
-              <span className="text-[11px] font-bold uppercase text-charcoal-muted">AyurScore</span>
-              <span className="block text-2xl font-serif font-bold text-[#9E7124] mt-1">
-                {plan.ayurvedicNutritionScore || 92} / 100
-              </span>
-              <span className="text-[11px] text-charcoal-muted">Dosha harmony rating</span>
-            </div>
-
-            <div className="bg-white border border-ivory-dark rounded-2xl p-4 shadow-2xs">
-              <span className="text-[11px] font-bold uppercase text-charcoal-muted">Day {activeDayIndex} Macros</span>
-              <span className="block text-sm font-bold text-forest mt-1.5">
-                {dayTotals.carbs}g Carbs • {dayTotals.protein}g Prot • {dayTotals.fat}g Fat
-              </span>
-              <span className="text-[11px] text-charcoal-muted">{dayTotals.fiber}g dietary fiber</span>
-            </div>
-
-            <div className="bg-white border border-ivory-dark rounded-2xl p-4 shadow-2xs">
-              <span className="text-[11px] font-bold uppercase text-charcoal-muted">Est. Daily Budget</span>
-              <span className="block text-2xl font-serif font-bold text-forest mt-1">
-                ₹{Math.round(plan.totalDailyBudgetInr || 150)}
-              </span>
-              <span className="text-[11px] text-charcoal-muted">Home-cooked Indian meals</span>
-            </div>
-          </div>
-
           {/* 7-Day Selector */}
           <div className="bg-white rounded-3xl border border-ivory-dark shadow-ayur p-6 space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-ivory-dark pb-4">
