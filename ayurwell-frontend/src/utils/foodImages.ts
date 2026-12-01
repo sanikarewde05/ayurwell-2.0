@@ -38,6 +38,9 @@ export const FOOD_IMAGES: Record<string, string> = {
   'Thin Moong Dal Soup with Soft Steamed Rice & Ghee': '/images/moong_dal_khichdi.jpg',
   'Light Broken Wheat (Dalia) Vegetable Soup': '/images/barley_vegetable_upma.jpg',
   'Warm Vegetable Stew with Small Portion Steamed Basmati': '/images/lauki_moong_soup.jpg',
+  'Red Rice Poha with Steamed Peas & Curry Leaves': '/images/barley_vegetable_upma.jpg',
+  'Steamed Brown Rice with Pumpkin Moong Dal & Coriander Rasam': '/images/moong_dal_khichdi.jpg',
+  'Warm Red Rice Kanji with Steamed Ridge Gourd (Turai)': '/images/lauki_moong_soup.jpg',
 
   // Raw Ingredients & Ingredients
   'Warm Cow Milk': 'https://images.unsplash.com/photo-1550583724-b2692b85b150?auto=format&fit=crop&w=600&q=80',
