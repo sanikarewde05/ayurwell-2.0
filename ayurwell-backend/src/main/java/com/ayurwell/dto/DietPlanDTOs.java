@@ -23,6 +23,8 @@ public class DietPlanDTOs {
         private List<String> includedMeals; // BREAKFAST, MID_MORNING, LUNCH, EVENING_SNACK, DINNER
         private Double targetCalories;
         private List<String> allergies;
+        private String primaryDosha;
+        private String secondaryDosha;
     }
 
     @Getter

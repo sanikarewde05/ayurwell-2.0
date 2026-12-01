@@ -1,14 +1,21 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import type { RootState } from '../store';
 import { clearDoshaState } from '../store/slices/doshaSlice';
-import { clearDietState } from '../store/slices/dietSlice';
+import { clearDietState, setCurrentPlan } from '../store/slices/dietSlice';
 import { setProfile } from '../store/slices/authSlice';
+import { axiosClient } from '../api/axiosClient';
 import {
   ArrowRight,
   Bot,
   Stethoscope,
-  Sparkles
+  Sparkles,
+  UtensilsCrossed,
+  ShieldAlert,
+  Leaf,
+  Loader2,
+  Plus,
+  X
 } from 'lucide-react';
 
 interface DashboardPageProps {
@@ -43,9 +50,76 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
        (user as any)?.prakriti ||
        null);
 
+  const rawSecondaryPrakriti = isRetakeActive
+    ? null
+    : (doshaResult?.secondaryPrakriti ||
+       localSavedPrakriti?.secondaryPrakriti ||
+       null);
+
   // Real assessment detection: dynamic when assessed, null when unassessed
   const hasAssessment = Boolean(rawPrakriti);
   const effectivePrakriti = rawPrakriti;
+
+  // Allergies state synced with localStorage and Diet Planner
+  const [selectedAllergies, setSelectedAllergies] = useState<string[]>(() => {
+    try {
+      const saved = localStorage.getItem('ayurwell_user_allergies');
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [customAllergy, setCustomAllergy] = useState('');
+  const [generatingDiet, setGeneratingDiet] = useState(false);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('ayurwell_user_allergies', JSON.stringify(selectedAllergies));
+    } catch {
+      // ignore storage errors
+    }
+  }, [selectedAllergies]);
+
+  const toggleAllergy = (allergy: string) => {
+    setSelectedAllergies((prev) =>
+      prev.includes(allergy) ? prev.filter((a) => a !== allergy) : [...prev, allergy]
+    );
+  };
+
+  const handleAddCustomAllergy = () => {
+    const trimmed = customAllergy.trim();
+    if (trimmed && !selectedAllergies.some((a) => a.toLowerCase() === trimmed.toLowerCase())) {
+      setSelectedAllergies((prev) => [...prev, trimmed]);
+      setCustomAllergy('');
+    }
+  };
+
+  const handleViewDoshaDietPlan = async () => {
+    if (!hasAssessment) {
+      setActiveTab('dosha');
+      return;
+    }
+
+    setGeneratingDiet(true);
+    try {
+      const res = await axiosClient.post('/diet/generate', {
+        primaryDosha: rawPrakriti,
+        secondaryDosha: rawSecondaryPrakriti || undefined,
+        allergies: selectedAllergies,
+        targetDisease: profile?.targetDiseaseCondition || 'General Digestive Health',
+        season: 'VASANTA',
+        maxDailyBudget: profile?.budgetPerDayInr || 200,
+      });
+      if (res.data) {
+        dispatch(setCurrentPlan(res.data));
+      }
+    } catch (err) {
+      console.warn('Diet generation from dashboard fallback:', err);
+    } finally {
+      setGeneratingDiet(false);
+      setActiveTab('disease-diet');
+    }
+  };
 
   // User info validation: must have completed assessment and user physical profile info (e.g. weightKg)
   const hasValidProfile = Boolean(profile && profile.weightKg && Number(profile.weightKg) > 0);
@@ -111,14 +185,20 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
   }, [user, profile]);
 
   // Format Dosha / Prakriti Name
-  const formattedPrakriti = useMemo(() => {
-    if (!effectivePrakriti) return null;
-    return String(effectivePrakriti)
+  const formatDoshaName = (doshaVal: string | null | undefined) => {
+    if (!doshaVal) return null;
+    return String(doshaVal)
       .toLowerCase()
       .split('_')
       .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
       .join('-');
-  }, [effectivePrakriti]);
+  };
+
+  const formattedPrakriti = useMemo(() => formatDoshaName(effectivePrakriti), [effectivePrakriti]);
+  const formattedSecondaryPrakriti = useMemo(
+    () => formatDoshaName(rawSecondaryPrakriti),
+    [rawSecondaryPrakriti]
+  );
 
   // Associated Ayurvedic Mahabhutas (Elements)
   const elementalAssociation = useMemo(() => {
@@ -444,9 +524,164 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
 
       </div>
 
-      {/* 3. AYURVEDIC WISDOM & MINDFUL REFLECTION */}
-      <div className="w-full">
-        <div className="bg-gradient-to-br from-[#163B2A] via-[#123324] to-[#0E281C] border border-[#D4AF37]/50 rounded-3xl p-6 sm:p-7 shadow-xl text-white flex flex-col justify-between relative overflow-hidden group">
+      {/* 3. MIDDLE ROW - 50/50 BILATERAL EXECUTIVE WELLNESS SUITE */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+
+        {/* Card A: Personalized Dosha, Secondary Dosha & Allergy Diet Plan (6 Cols) */}
+        <div className="lg:col-span-6 bg-[#FAF8F5] border border-[#EAE5D9] hover:border-[#DFB052]/40 rounded-3xl p-6 sm:p-7 shadow-sm hover:shadow-md transition-all flex flex-col justify-between space-y-5">
+
+          {/* Header */}
+          <div className="flex items-center justify-between pb-4 border-b border-[#EAE5D9]">
+            <div className="flex items-center space-x-2.5">
+              <div className="w-9 h-9 rounded-full bg-[#EEF4EE] flex items-center justify-center text-forest shrink-0">
+                <Leaf className="w-4 h-4" />
+              </div>
+              <div>
+                <h2 className="font-serif font-bold text-lg text-forest leading-tight">
+                  Dosha &amp; Allergy Diet Plan
+                </h2>
+                <span className="text-[11px] text-charcoal-muted font-normal block">
+                  Tailored to Primary Dosha, Secondary Dosha &amp; Allergies
+                </span>
+              </div>
+            </div>
+            <span className="text-[10px] font-bold tracking-wider uppercase px-2.5 py-1 rounded-full bg-[#EEF4EE] text-forest border border-[#1B4B36]/15 shrink-0">
+              Pathya Ahara
+            </span>
+          </div>
+
+          {/* Primary & Secondary Dosha Basis */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="bg-white/90 border border-[#EAE5D9] rounded-2xl p-3.5 shadow-2xs">
+              <span className="block text-[10px] uppercase font-bold text-charcoal-muted tracking-wider">
+                Primary Dosha
+              </span>
+              <span className="text-base font-serif font-bold text-forest mt-0.5 block">
+                {formattedPrakriti || 'Not Assessed'}
+              </span>
+              <span className="text-[11px] text-charcoal-muted block mt-0.5">
+                {formattedPrakriti ? elementalAssociation : 'Take quiz to detect'}
+              </span>
+            </div>
+
+            <div className="bg-white/90 border border-[#EAE5D9] rounded-2xl p-3.5 shadow-2xs">
+              <span className="block text-[10px] uppercase font-bold text-charcoal-muted tracking-wider">
+                Secondary Dosha
+              </span>
+              <span className="text-base font-serif font-bold text-[#9E7124] mt-0.5 block">
+                {formattedSecondaryPrakriti || (formattedPrakriti ? 'Balanced' : 'Not Assessed')}
+              </span>
+              <span className="text-[11px] text-charcoal-muted block mt-0.5">
+                {formattedPrakriti ? 'Supporting constitution' : 'Complete assessment'}
+              </span>
+            </div>
+          </div>
+
+          {/* Food Allergies Consideration */}
+          <div className="space-y-2.5 bg-white/75 border border-[#EAE5D9] rounded-2xl p-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center space-x-1.5">
+                <ShieldAlert className="w-3.5 h-3.5 text-[#C85A32]" />
+                <span className="text-xs font-bold text-charcoal">
+                  Allergies &amp; Food Sensitivities
+                </span>
+              </div>
+              <span className="text-[10px] font-semibold text-charcoal-muted">
+                {selectedAllergies.length > 0 ? `${selectedAllergies.length} excluded` : 'None selected'}
+              </span>
+            </div>
+
+            <div className="flex flex-wrap gap-1.5">
+              {['Dairy/Lactose', 'Gluten', 'Peanuts', 'Tree Nuts', 'Soy', 'Sesame'].map((allergy) => {
+                const isSelected = selectedAllergies.includes(allergy);
+                return (
+                  <button
+                    key={allergy}
+                    type="button"
+                    onClick={() => toggleAllergy(allergy)}
+                    className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-all cursor-pointer ${
+                      isSelected
+                        ? 'bg-[#C85A32] text-white border-[#C85A32] shadow-xs'
+                        : 'bg-[#FAF8F5] text-charcoal border-[#EAE5D9] hover:border-[#1B4B36]/40 hover:bg-white'
+                    }`}
+                  >
+                    {isSelected ? `✓ ${allergy}` : `+ ${allergy}`}
+                  </button>
+                );
+              })}
+
+              {selectedAllergies
+                .filter((a) => !['Dairy/Lactose', 'Gluten', 'Peanuts', 'Tree Nuts', 'Soy', 'Sesame'].includes(a))
+                .map((custom) => (
+                  <button
+                    key={custom}
+                    type="button"
+                    onClick={() => toggleAllergy(custom)}
+                    className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#C85A32] text-white border border-[#C85A32] flex items-center space-x-1 cursor-pointer"
+                  >
+                    <span>{custom}</span>
+                    <X className="w-3 h-3" />
+                  </button>
+                ))}
+            </div>
+
+            <div className="flex items-center gap-2 pt-1">
+              <input
+                type="text"
+                value={customAllergy}
+                onChange={(e) => setCustomAllergy(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    handleAddCustomAllergy();
+                  }
+                }}
+                placeholder="Add custom allergy (e.g. Coconut, Nightshades)..."
+                className="flex-1 px-3 py-1.5 text-xs bg-white border border-[#EAE5D9] rounded-xl focus:outline-none focus:border-forest"
+              />
+              <button
+                type="button"
+                onClick={handleAddCustomAllergy}
+                className="px-3 py-1.5 rounded-xl bg-[#EEF4EE] hover:bg-[#E2ECE2] text-forest text-xs font-bold flex items-center space-x-1 transition-colors cursor-pointer"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>Add</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Primary CTA: View Diet Plan */}
+          <div className="pt-1 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+            <span className="text-[11px] text-charcoal-muted">
+              {hasAssessment
+                ? `Filters meals for ${formattedPrakriti}${formattedSecondaryPrakriti ? ` + ${formattedSecondaryPrakriti}` : ''}${selectedAllergies.length > 0 ? ` • Excludes ${selectedAllergies.join(', ')}` : ''}`
+                : 'Complete your Prakriti quiz to generate a Dosha & allergy-safe meal plan.'}
+            </span>
+            <button
+              type="button"
+              onClick={handleViewDoshaDietPlan}
+              disabled={generatingDiet}
+              className="px-6 py-3 rounded-full bg-gradient-to-r from-[#143D32] to-[#1B4B3D] hover:from-[#1B4B3D] hover:to-[#245E4D] text-white font-bold text-xs sm:text-sm transition-all shadow-md hover:shadow-lg flex items-center justify-center space-x-2 shrink-0 cursor-pointer disabled:opacity-60"
+            >
+              {generatingDiet ? (
+                <>
+                  <Loader2 className="w-4 h-4 text-[#F3C74D] animate-spin" />
+                  <span>Preparing Plan...</span>
+                </>
+              ) : (
+                <>
+                  <UtensilsCrossed className="w-4 h-4 text-[#F3C74D]" />
+                  <span>{hasAssessment ? 'View Diet Plan' : 'Start Assessment'}</span>
+                  <ArrowRight className="w-4 h-4 text-[#F3C74D]" />
+                </>
+              )}
+            </button>
+          </div>
+
+        </div>
+
+        {/* Card B: Ayurvedic Wisdom & Mindful Reflection (6 Cols) */}
+        <div className="lg:col-span-6 bg-gradient-to-br from-[#163B2A] via-[#123324] to-[#0E281C] border border-[#D4AF37]/50 rounded-3xl p-6 sm:p-7 shadow-xl text-white flex flex-col justify-between relative overflow-hidden group">
           
           {/* Subtle Ambient Radial Glow */}
           <div className="absolute right-0 top-1/2 -translate-y-1/2 w-72 h-72 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-[#DFB052]/20 via-transparent to-transparent pointer-events-none" />

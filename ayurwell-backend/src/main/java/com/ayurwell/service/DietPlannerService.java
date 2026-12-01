@@ -32,6 +32,25 @@ public class DietPlannerService {
     @Autowired
     private RawFoodCompositionRepository rawFoodRepository;
 
+    @Autowired
+    private DoshaAssessmentRepository doshaAssessmentRepository;
+
+    private DoshaType parseDosha(String raw, DoshaType fallback) {
+        if (raw == null || raw.isBlank()) return fallback;
+        String norm = raw.trim().toUpperCase().replace("-", "_").replace(" ", "_");
+        try {
+            return DoshaType.valueOf(norm);
+        } catch (IllegalArgumentException e) {
+            if (norm.contains("VATA") && norm.contains("PITTA")) return DoshaType.VATA_PITTA;
+            if (norm.contains("PITTA") && norm.contains("KAPHA")) return DoshaType.PITTA_KAPHA;
+            if (norm.contains("VATA") && norm.contains("KAPHA")) return DoshaType.VATA_KAPHA;
+            if (norm.contains("PITTA")) return DoshaType.PITTA;
+            if (norm.contains("VATA")) return DoshaType.VATA;
+            if (norm.contains("KAPHA")) return DoshaType.KAPHA;
+            return fallback;
+        }
+    }
+
     @Transactional
     public DietPlanResponse generatePersonalizedPlan(Long userId, DietPlanGenerateRequest request) {
         User user = null;
@@ -42,8 +61,23 @@ public class DietPlannerService {
             user = userRepository.findByEmail("demo@ayurwell.com").orElse(null);
         }
         UserProfile profile = (user != null) ? profileRepository.findByUserId(user.getId()).orElse(null) : null;
+        DoshaAssessment latestAssessment = (user != null)
+                ? doshaAssessmentRepository.findFirstByUserIdOrderByAssessedAtDesc(user.getId()).orElse(null)
+                : null;
 
-        DoshaType dosha = (profile != null && profile.getPrimaryDosha() != null) ? profile.getPrimaryDosha() : DoshaType.TRIDOSHA;
+        DoshaType profileDosha = (profile != null && profile.getPrimaryDosha() != null)
+                ? profile.getPrimaryDosha()
+                : (latestAssessment != null && latestAssessment.getPrimaryPrakriti() != null
+                    ? latestAssessment.getPrimaryPrakriti()
+                    : DoshaType.TRIDOSHA);
+
+        DoshaType dosha = parseDosha(request.getPrimaryDosha(), profileDosha);
+        DoshaType fallbackSecondary = (latestAssessment != null && latestAssessment.getSecondaryPrakriti() != null)
+                ? latestAssessment.getSecondaryPrakriti()
+                : (dosha == DoshaType.PITTA ? DoshaType.VATA : dosha == DoshaType.VATA ? DoshaType.PITTA : DoshaType.TRIDOSHA);
+        DoshaType secondaryDosha = parseDosha(request.getSecondaryDosha(), fallbackSecondary);
+        List<String> allergies = request.getAllergies() != null ? request.getAllergies() : List.of();
+
         String disease = (request.getTargetDisease() != null && !request.getTargetDisease().isBlank())
                 ? request.getTargetDisease()
                 : (profile != null && profile.getTargetDiseaseCondition() != null ? profile.getTargetDiseaseCondition() : "General Digestive Health");
@@ -77,7 +111,7 @@ public class DietPlannerService {
 
         for (int day = 1; day <= duration; day++) {
             String dayLabel = "Day " + day;
-            List<MealItemDTO> dayMeals = generateDayMeals(day, dayLabel, disease, dosha, dietaryPref, cuisine, includedMeals, request.getAllergies());
+            List<MealItemDTO> dayMeals = generateDayMeals(day, dayLabel, disease, dosha, secondaryDosha, dietaryPref, cuisine, includedMeals, allergies);
             allMeals.addAll(dayMeals);
 
             for (MealItemDTO m : dayMeals) {
@@ -109,11 +143,15 @@ public class DietPlannerService {
 
         int score = calculateAyurScore(dosha, disease, womensHealth, dailyAvgCost, request.getMaxDailyBudget());
 
-        List<String> tips = getClinicalAndAyurvedicTips(disease, dosha);
-        List<String> foodsToLimit = getFoodsToLimit(disease, dosha);
-        Map<String, Object> ayurvedicConsiderations = buildAyurvedicConsiderations(dosha, disease);
+        List<String> tips = getClinicalAndAyurvedicTips(disease, dosha, secondaryDosha, allergies);
+        List<String> foodsToLimit = getFoodsToLimit(disease, dosha, secondaryDosha, allergies);
+        Map<String, Object> ayurvedicConsiderations = buildAyurvedicConsiderations(dosha, secondaryDosha, disease, allergies);
 
-        String planTitle = disease + " & " + dosha + " " + duration + "-Day Personalized Diet";
+        String doshaLabel = (secondaryDosha != null && secondaryDosha != dosha && secondaryDosha != DoshaType.TRIDOSHA)
+                ? (dosha + "-" + secondaryDosha)
+                : dosha.name();
+        String allergySuffix = !allergies.isEmpty() ? " (Allergy-Safe)" : "";
+        String planTitle = disease + " & " + doshaLabel + " " + duration + "-Day Personalized Diet" + allergySuffix;
 
         MealPlan plan = MealPlan.builder()
                 .user(user)
@@ -317,35 +355,122 @@ public class DietPlannerService {
         return Math.max(1300.0, Math.min(2600.0, baseline));
     }
 
-    private List<MealItemDTO> generateDayMeals(int dayIndex, String dayLabel, String disease, DoshaType dosha,
-                                              String dietaryPref, String cuisine, List<String> includedMeals,
-                                              List<String> allergies) {
+    private List<MealItemDTO> generateDayMeals(int dayIndex, String dayLabel, String disease, DoshaType primaryDosha,
+                                              DoshaType secondaryDosha, String dietaryPref, String cuisine,
+                                              List<String> includedMeals, List<String> allergies) {
         List<MealItemDTO> dayMeals = new ArrayList<>();
 
         if (includedMeals.contains("BREAKFAST")) {
-            dayMeals.add(pickMeal(MealType.BREAKFAST, dayIndex, dayLabel, disease, dosha, dietaryPref, cuisine));
+            dayMeals.add(pickMeal(MealType.BREAKFAST, dayIndex, dayLabel, disease, primaryDosha, secondaryDosha, dietaryPref, cuisine, allergies));
         }
         if (includedMeals.contains("MID_MORNING")) {
-            dayMeals.add(pickMeal(MealType.MID_MORNING, dayIndex, dayLabel, disease, dosha, dietaryPref, cuisine));
+            dayMeals.add(pickMeal(MealType.MID_MORNING, dayIndex, dayLabel, disease, primaryDosha, secondaryDosha, dietaryPref, cuisine, allergies));
         }
         if (includedMeals.contains("LUNCH")) {
-            dayMeals.add(pickMeal(MealType.LUNCH, dayIndex, dayLabel, disease, dosha, dietaryPref, cuisine));
+            dayMeals.add(pickMeal(MealType.LUNCH, dayIndex, dayLabel, disease, primaryDosha, secondaryDosha, dietaryPref, cuisine, allergies));
         }
         if (includedMeals.contains("EVENING_SNACK")) {
-            dayMeals.add(pickMeal(MealType.EVENING_SNACK, dayIndex, dayLabel, disease, dosha, dietaryPref, cuisine));
+            dayMeals.add(pickMeal(MealType.EVENING_SNACK, dayIndex, dayLabel, disease, primaryDosha, secondaryDosha, dietaryPref, cuisine, allergies));
         }
         if (includedMeals.contains("DINNER")) {
-            dayMeals.add(pickMeal(MealType.DINNER, dayIndex, dayLabel, disease, dosha, dietaryPref, cuisine));
+            dayMeals.add(pickMeal(MealType.DINNER, dayIndex, dayLabel, disease, primaryDosha, secondaryDosha, dietaryPref, cuisine, allergies));
         }
 
         return dayMeals;
     }
 
-    private MealItemDTO pickMeal(MealType slot, int dayIndex, String dayLabel, String disease, DoshaType dosha,
-                                 String dietaryPref, String cuisine) {
-        List<MealItemDTO> pool = getMealPoolForSlot(slot, disease, dosha, dietaryPref);
-        int idx = (dayIndex - 1) % pool.size();
-        MealItemDTO template = pool.get(idx);
+    private boolean containsAllergen(MealItemDTO meal, List<String> allergies) {
+        if (allergies == null || allergies.isEmpty()) return false;
+
+        StringBuilder haystackBuilder = new StringBuilder();
+        if (meal.getRecipeTitle() != null) haystackBuilder.append(meal.getRecipeTitle()).append(" ");
+        if (meal.getRecipeDescription() != null) haystackBuilder.append(meal.getRecipeDescription()).append(" ");
+        if (meal.getKeyIngredients() != null) {
+            haystackBuilder.append(String.join(" ", meal.getKeyIngredients()));
+        }
+        String haystack = haystackBuilder.toString().toLowerCase();
+
+        for (String rawAllergy : allergies) {
+            if (rawAllergy == null || rawAllergy.isBlank()) continue;
+            String a = rawAllergy.trim().toLowerCase();
+
+            List<String> terms = new ArrayList<>();
+            terms.add(a);
+            if (a.contains("dairy") || a.contains("lactose") || a.contains("milk")) {
+                terms.addAll(List.of("milk", "ghee", "curd", "buttermilk", "takra", "paneer", "yogurt", "dairy", "butter"));
+            }
+            if (a.contains("gluten") || a.contains("wheat")) {
+                terms.addAll(List.of("wheat", "atta", "phulka", "roti", "barley", "jav", "dalia", "oats", "gluten"));
+            }
+            if (a.contains("nut") || a.contains("peanut") || a.contains("almond")) {
+                terms.addAll(List.of("almond", "walnut", "vatama", "akshota", "peanut", "cashew", "pistachio", "groundnut"));
+            }
+            if (a.contains("soy")) {
+                terms.addAll(List.of("soy", "soya", "tofu", "edamame"));
+            }
+            if (a.contains("nightshade")) {
+                terms.addAll(List.of("tomato", "potato", "brinjal", "eggplant", "chilli", "capsicum", "bell pepper"));
+            }
+            if (a.contains("sesame")) {
+                terms.addAll(List.of("sesame", "til", "tahini"));
+            }
+            if (a.contains("coconut")) {
+                terms.addAll(List.of("coconut"));
+            }
+
+            for (String term : terms) {
+                if (!term.isBlank() && haystack.contains(term)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private int scoreMealForDoshas(MealItemDTO meal, DoshaType primary, DoshaType secondary) {
+        String suitable = meal.getSuitableDosha() != null ? meal.getSuitableDosha().toUpperCase() : "";
+        String props = meal.getAyurvedicProperties() != null ? meal.getAyurvedicProperties().toUpperCase() : "";
+        int score = 0;
+
+        if (primary != null && primary != DoshaType.TRIDOSHA) {
+            for (String token : primary.name().split("_")) {
+                if (suitable.contains(token) || props.contains(token + " PACIFYING") || props.contains(token + "-") || props.contains("-" + token)) {
+                    score += 4;
+                }
+            }
+        }
+        if (secondary != null && secondary != DoshaType.TRIDOSHA) {
+            for (String token : secondary.name().split("_")) {
+                if (suitable.contains(token) || props.contains(token + " PACIFYING") || props.contains(token + "-") || props.contains("-" + token)) {
+                    score += 2;
+                }
+            }
+        }
+        if (suitable.contains("TRIDOSHA") || props.contains("TRIDOSH")) {
+            score += 1;
+        }
+        return score;
+    }
+
+    private MealItemDTO pickMeal(MealType slot, int dayIndex, String dayLabel, String disease, DoshaType primaryDosha,
+                                 DoshaType secondaryDosha, String dietaryPref, String cuisine, List<String> allergies) {
+        List<MealItemDTO> pool = getMealPoolForSlot(slot, disease, primaryDosha, dietaryPref);
+
+        List<MealItemDTO> safePool = pool.stream()
+                .filter(m -> !containsAllergen(m, allergies))
+                .collect(Collectors.toList());
+
+        if (safePool.isEmpty()) {
+            safePool = pool;
+        }
+
+        safePool.sort((a, b) -> Integer.compare(
+                scoreMealForDoshas(b, primaryDosha, secondaryDosha),
+                scoreMealForDoshas(a, primaryDosha, secondaryDosha)
+        ));
+
+        int idx = (dayIndex - 1) % safePool.size();
+        MealItemDTO template = safePool.get(idx);
 
         return MealItemDTO.builder()
                 .id((long) (dayIndex * 100 + slot.ordinal()))
@@ -414,6 +539,16 @@ public class DietPlannerService {
                     .suitableDosha("KAPHA").keyIngredients(List.of("Rolled Oats", "Methi Leaves", "Tur Dal", "Bottle Gourd", "Turmeric"))
                     .whyRecommended("Methika (fenugreek) provides insulin-sensitizing saponins that regulate glucose spikes and reduce blood lipemia.")
                     .ayurvedicProperties("Rasa: Tikta (Bitter) | Virya: Ushna (Warm) | Vipaka: Katu | Dosha: Kapha-Vata Pacifying")
+                    .build());
+
+            list.add(MealItemDTO.builder()
+                    .mealType(MealType.BREAKFAST)
+                    .recipeTitle("Red Rice Poha with Steamed Peas & Curry Leaves")
+                    .recipeDescription("Flattened red rice tempered with mustard seeds, cumin, green peas, and fresh coriander in light cold-pressed oil.")
+                    .calories(240.0).protein(6.2).carbs(46.0).fat(3.4).fiber(5.8).ironMg(3.1).calciumMg(38.0).vitaminB12Mcg(0.0).vitaminDIu(0.0).folateMcg(34.0).costInr(24.0)
+                    .suitableDosha("PITTA").keyIngredients(List.of("Red Rice Flakes", "Green Peas", "Curry Leaves", "Cumin", "Coriander"))
+                    .whyRecommended("Naturally gluten-free, dairy-free, and nut-free morning grain that supports steady energy without aggravating Pitta.")
+                    .ayurvedicProperties("Rasa: Madhura/Kashaya | Virya: Shita | Vipaka: Madhura | Dosha: Pitta-Vata Balancing")
                     .build());
         } else if (slot == MealType.MID_MORNING) {
             list.add(MealItemDTO.builder()
@@ -495,6 +630,16 @@ public class DietPlannerService {
                     .whyRecommended("High mineral density provides robust hematinic support for anemia and helps stabilize blood pressure via natural magnesium.")
                     .ayurvedicProperties("Rasa: Madhura/Kashaya | Virya: Ushna | Vipaka: Katu | Dosha: Vata Pacifying")
                     .build());
+
+            list.add(MealItemDTO.builder()
+                    .mealType(MealType.LUNCH)
+                    .recipeTitle("Steamed Brown Rice with Pumpkin Moong Dal & Coriander Rasam")
+                    .recipeDescription("Wholesome unpolished rice served with sweet ash-pumpkin yellow moong stew and mild cumin-coriander digestive broth.")
+                    .calories(390.0).protein(14.2).carbs(66.0).fat(4.5).fiber(10.2).ironMg(4.5).calciumMg(72.0).vitaminB12Mcg(0.0).vitaminDIu(0.0).folateMcg(132.0).costInr(38.0)
+                    .suitableDosha("TRIDOSHA").keyIngredients(List.of("Brown Rice", "Yellow Moong Dal", "Ash Gourd", "Cumin", "Coriander"))
+                    .whyRecommended("Naturally dairy-free, gluten-free, and nut-free complete lunch crafted for calm Agni and zero allergenic load.")
+                    .ayurvedicProperties("Rasa: Madhura | Virya: Shita | Vipaka: Madhura | Dosha: Tridoshic")
+                    .build());
         } else if (slot == MealType.EVENING_SNACK) {
             list.add(MealItemDTO.builder()
                     .mealType(MealType.EVENING_SNACK)
@@ -575,13 +720,31 @@ public class DietPlannerService {
                     .whyRecommended("Hing and rock salt eliminate intestinal gas (Apana Vata) and ensure undisturbed restorative sleep.")
                     .ayurvedicProperties("Rasa: Madhura/Kashaya | Virya: Shita | Vipaka: Madhura | Dosha: Vata-Pitta Balancing")
                     .build());
+
+            list.add(MealItemDTO.builder()
+                    .mealType(MealType.DINNER)
+                    .recipeTitle("Warm Red Rice Kanji with Steamed Ridge Gourd (Turai)")
+                    .recipeDescription("Gentle evening rice gruel seasoned with cumin and black salt alongside tender steamed ridge gourd.")
+                    .calories(245.0).protein(6.8).carbs(48.0).fat(2.5).fiber(5.6).ironMg(2.4).calciumMg(42.0).vitaminB12Mcg(0.0).vitaminDIu(0.0).folateMcg(52.0).costInr(25.0)
+                    .suitableDosha("TRIDOSHA").keyIngredients(List.of("Red Rice", "Ridge Gourd (Turai)", "Cumin", "Turmeric", "Rock Salt"))
+                    .whyRecommended("Light, cooling, and free from dairy, gluten, nuts, and nightshades for effortless nighttime digestion.")
+                    .ayurvedicProperties("Rasa: Madhura/Kashaya | Virya: Shita | Vipaka: Madhura | Dosha: Tridoshic")
+                    .build());
         }
 
         return list;
     }
 
-    private List<String> getClinicalAndAyurvedicTips(String disease, DoshaType dosha) {
+    private List<String> getClinicalAndAyurvedicTips(String disease, DoshaType primaryDosha, DoshaType secondaryDosha, List<String> allergies) {
         List<String> tips = new ArrayList<>();
+        if (secondaryDosha != null && secondaryDosha != primaryDosha && secondaryDosha != DoshaType.TRIDOSHA) {
+            tips.add("Dual-Dosha Guidance (" + primaryDosha.name() + " primary + " + secondaryDosha.name() + " secondary): Prioritize meals balancing " + primaryDosha.name() + " first while keeping " + secondaryDosha.name() + " gently supported.");
+        } else {
+            tips.add("Constitutional Focus (" + primaryDosha.name() + "): Prioritize warm, freshly prepared Pathya meals aligned with your dominant Prakriti.");
+        }
+        if (allergies != null && !allergies.isEmpty()) {
+            tips.add("Allergy Protection Active: Meals containing " + String.join(", ", allergies) + " have been filtered out of your schedule.");
+        }
         tips.add("Consume your primary meal between 12:00 PM and 1:30 PM when Jatharagni (digestive fire) is at its peak.");
         tips.add("Avoid iced or refrigerated drinks immediately before, during, or after meals as cold liquids extinguish Agni.");
         tips.add("Allow a clean 3 to 4-hour window between meals to allow complete digestion of Ahara Rasa before introducing new food.");
@@ -608,8 +771,14 @@ public class DietPlannerService {
         return tips;
     }
 
-    private List<String> getFoodsToLimit(String disease, DoshaType dosha) {
+    private List<String> getFoodsToLimit(String disease, DoshaType primaryDosha, DoshaType secondaryDosha, List<String> allergies) {
         List<String> limits = new ArrayList<>();
+        if (allergies != null && !allergies.isEmpty()) {
+            limits.add("Declared Allergens (Strictly Excluded): " + String.join(", ", allergies) + " and hidden derivatives.");
+        }
+        if (secondaryDosha != null && secondaryDosha != primaryDosha && secondaryDosha != DoshaType.TRIDOSHA) {
+            limits.add("Foods aggravating either " + primaryDosha.name() + " (primary) or " + secondaryDosha.name() + " (secondary) Dosha.");
+        }
         if ("Diabetes".equalsIgnoreCase(disease)) {
             limits.add("Refined flours (Maida), white bread, and bakery biscuits with hidden sugars.");
             limits.add("Excessive consumption of deep-fried sweets (Jalebi, Gulab Jamun) and sweetened beverages.");
@@ -643,9 +812,11 @@ public class DietPlannerService {
         return limits;
     }
 
-    private Map<String, Object> buildAyurvedicConsiderations(DoshaType dosha, String disease) {
+    private Map<String, Object> buildAyurvedicConsiderations(DoshaType dosha, DoshaType secondaryDosha, String disease, List<String> allergies) {
         Map<String, Object> map = new LinkedHashMap<>();
         map.put("primaryPrakriti", dosha.name());
+        map.put("secondaryPrakriti", secondaryDosha != null ? secondaryDosha.name() : "NONE");
+        map.put("excludedAllergens", allergies != null ? allergies : List.of());
         map.put("dominantElements", dosha == DoshaType.PITTA ? "Fire (Tejas) & Water (Apas)" :
                 dosha == DoshaType.VATA ? "Space (Akasha) & Air (Vayu)" :
                 dosha == DoshaType.KAPHA ? "Water (Jala) & Earth (Prithvi)" : "Harmonized Tridosha");

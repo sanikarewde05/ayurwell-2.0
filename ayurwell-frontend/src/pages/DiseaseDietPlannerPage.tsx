@@ -73,9 +73,10 @@ interface MlDeficiencyResponse {
 
 export const DiseaseDietPlannerPage: React.FC = () => {
   const dispatch = useDispatch();
-  const [activePlan, setActivePlan] = useState<DietPlan | null>(null);
   const { user, profile } = useSelector((state: RootState) => state.auth);
   const { result: doshaResult } = useSelector((state: RootState) => state.dosha);
+  const { currentPlan } = useSelector((state: RootState) => state.diet);
+  const [activePlan, setActivePlan] = useState<DietPlan | null>(currentPlan || null);
 
   // Health Conditions
   const supportedConditions = [
@@ -103,8 +104,23 @@ export const DiseaseDietPlannerPage: React.FC = () => {
     'DINNER',
   ]);
   const [targetCalories, setTargetCalories] = useState<number>(1850);
-  const [selectedAllergies, setSelectedAllergies] = useState<string[]>([]);
+  const [selectedAllergies, setSelectedAllergies] = useState<string[]>(() => {
+    try {
+      const saved = localStorage.getItem('ayurwell_user_allergies');
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
   const [customAllergy, setCustomAllergy] = useState<string>('');
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('ayurwell_user_allergies', JSON.stringify(selectedAllergies));
+    } catch {
+      // ignore
+    }
+  }, [selectedAllergies]);
 
   // UI Flow State
   const [activeDayIndex, setActiveDayIndex] = useState<number>(1);
@@ -156,10 +172,13 @@ export const DiseaseDietPlannerPage: React.FC = () => {
     }
   }, [profile, selectedDisease]);
 
-  // Fetch saved plans count/list and latest plan on mount
+  // Fetch saved plans count/list and use Redux currentPlan or latest plan on mount
   useEffect(() => {
     fetchSavedPlans();
-    if (!activePlan) {
+    if (currentPlan) {
+      setActivePlan(currentPlan);
+      runMlDeficiencyRiskAnalysis(currentPlan);
+    } else if (!activePlan) {
       axiosClient.get('/diet/latest')
         .then((res) => {
           if (res.data) {
@@ -171,6 +190,12 @@ export const DiseaseDietPlannerPage: React.FC = () => {
         .catch(() => {});
     }
   }, []);
+
+  useEffect(() => {
+    if (currentPlan) {
+      setActivePlan(currentPlan);
+    }
+  }, [currentPlan]);
 
   const fetchSavedPlans = async () => {
     setLoadingSavedPlans(true);
@@ -206,6 +231,8 @@ export const DiseaseDietPlannerPage: React.FC = () => {
         includedMeals: includedMeals,
         targetCalories: targetCalories,
         allergies: selectedAllergies,
+        primaryDosha: userPrakriti,
+        secondaryDosha: userSecondaryPrakriti || undefined,
       };
 
       const res = await axiosClient.post('/diet/generate', payload);
@@ -441,7 +468,8 @@ export const DiseaseDietPlannerPage: React.FC = () => {
     return Array.from({ length: daysCount }, (_, i) => i + 1);
   }, [activePlan?.durationDays, durationDays]);
 
-  const userPrakriti = profile?.primaryDosha || doshaResult?.primaryPrakriti || 'TRIDOSHA';
+  const userPrakriti = doshaResult?.primaryPrakriti || profile?.primaryDosha || 'TRIDOSHA';
+  const userSecondaryPrakriti = doshaResult?.secondaryPrakriti || null;
 
   return (
     <div className="space-y-8 pb-16 print:p-0 print:space-y-4">
@@ -541,7 +569,9 @@ export const DiseaseDietPlannerPage: React.FC = () => {
           <div className="p-3 rounded-2xl bg-sage-light border border-sage/20">
             <span className="block text-[10px] uppercase font-bold text-sage">Prakriti</span>
             <span className="text-xs font-bold text-forest mt-0.5 block">
-              {userPrakriti}
+              {userSecondaryPrakriti && userSecondaryPrakriti !== userPrakriti
+                ? `${userPrakriti} / ${userSecondaryPrakriti}`
+                : userPrakriti}
             </span>
           </div>
 
@@ -731,7 +761,7 @@ export const DiseaseDietPlannerPage: React.FC = () => {
         <div className="space-y-2 pt-2 border-t border-ivory-dark">
           <label className="block text-xs font-bold text-charcoal">Allergies / Dietary Restrictions</label>
           <div className="flex flex-wrap items-center gap-2">
-            {['Dairy/Lactose', 'Gluten', 'Peanuts', 'Soy', 'Nightshades'].map((allg) => {
+            {['Dairy/Lactose', 'Gluten', 'Peanuts', 'Tree Nuts', 'Soy', 'Sesame', 'Nightshades'].map((allg) => {
               const active = selectedAllergies.includes(allg);
               return (
                 <button
@@ -752,6 +782,19 @@ export const DiseaseDietPlannerPage: React.FC = () => {
                 </button>
               );
             })}
+            {selectedAllergies
+              .filter((a) => !['Dairy/Lactose', 'Gluten', 'Peanuts', 'Tree Nuts', 'Soy', 'Sesame', 'Nightshades'].includes(a))
+              .map((custom) => (
+                <button
+                  key={custom}
+                  type="button"
+                  onClick={() => setSelectedAllergies((prev) => prev.filter((a) => a !== custom))}
+                  className="px-3 py-1 rounded-lg text-xs font-semibold bg-terracotta text-white border border-terracotta flex items-center space-x-1"
+                >
+                  <span>{custom}</span>
+                  <X className="w-3 h-3" />
+                </button>
+              ))}
             <div className="flex items-center space-x-1.5">
               <input
                 type="text"
