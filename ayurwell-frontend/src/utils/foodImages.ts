@@ -28,8 +28,8 @@ export const FOOD_IMAGES: Record<string, string> = {
   'Warm Spiced A2 Golden Turmeric Milk with Soaked Walnuts': '/images/golden_turmeric_milk.jpg',
   'Fresh Amla (Indian Gooseberry) & Mint Detox Infusion': '/images/amla_mint_detox.jpg',
   'Cooling Coconut Rice Porridge with Cardamom': '/images/coconut_rice_porridge.jpg',
-  'Steamed Methi & Oats Idli with Vegetable Sambar': 'https://images.unsplash.com/photo-1589301760014-d929f3979dbc?auto=format&fit=crop&w=600&q=80',
-  'Tender Coconut Water with Soaked Sabja (Sweet Basil) Seeds': 'https://images.unsplash.com/photo-1525385133512-2f3bdd039054?auto=format&fit=crop&w=600&q=80',
+  'Steamed Methi & Oats Idli with Vegetable Sambar': '/images/methi_oats_idli.jpg',
+  'Tender Coconut Water with Soaked Sabja (Sweet Basil) Seeds': '/images/coconut_sabja_cooler.jpg',
   'Pomegranate (Dadima) Pearls with Roasted Cumin': 'https://images.unsplash.com/photo-1615485290382-441e4d049cb5?auto=format&fit=crop&w=600&q=80',
   'Whole Wheat Phulkas with Tur Dal, Karela Poriyal & Steamed Rice': '/images/lauki_moong_soup.jpg',
   'Bajra Roti with Palak Dal Tadka & Fresh Curd': '/images/jowar_bhakri_moong_usal.jpg',
@@ -141,12 +141,12 @@ export function getFoodImage(name: string): string {
 
   // 13. Idli & Sambar
   if (lower.includes('idli') || lower.includes('sambar')) {
-    return 'https://images.unsplash.com/photo-1589301760014-d929f3979dbc?auto=format&fit=crop&w=600&q=80';
+    return '/images/methi_oats_idli.jpg';
   }
 
   // 14. Tender Coconut Water
   if (lower.includes('coconut water') || lower.includes('sabja')) {
-    return 'https://images.unsplash.com/photo-1525385133512-2f3bdd039054?auto=format&fit=crop&w=600&q=80';
+    return '/images/coconut_sabja_cooler.jpg';
   }
 
   // 15. Pomegranate / Dadima
