@@ -25,7 +25,6 @@ interface DoshaDietPlanPageProps {
 }
 
 const COMMON_ALLERGIES = ['Dairy/Lactose', 'Gluten', 'Peanuts', 'Tree Nuts', 'Soy', 'Sesame'];
-const DOSHA_OPTIONS = ['VATA', 'PITTA', 'KAPHA', 'VATA_PITTA', 'PITTA_KAPHA', 'VATA_KAPHA', 'TRIDOSHA'];
 
 const formatDosha = (val: string | null | undefined) => {
   if (!val) return 'Not Set';
@@ -59,19 +58,17 @@ export const DoshaDietPlanPage: React.FC<DoshaDietPlanPageProps> = ({ setActiveT
     }
   }, []);
 
-  const initialPrimary =
+  const primaryDosha =
     doshaResult?.primaryPrakriti ||
     profile?.primaryDosha ||
     localSavedPrakriti?.primaryPrakriti ||
-    'PITTA';
+    'TRIDOSHA';
 
-  const initialSecondary =
+  const secondaryDosha =
     doshaResult?.secondaryPrakriti ||
     localSavedPrakriti?.secondaryPrakriti ||
-    (initialPrimary === 'PITTA' ? 'VATA' : initialPrimary === 'VATA' ? 'PITTA' : 'TRIDOSHA');
+    null;
 
-  const [primaryDosha, setPrimaryDosha] = useState<string>(initialPrimary);
-  const [secondaryDosha, setSecondaryDosha] = useState<string>(initialSecondary);
   const [dietaryPreference, setDietaryPreference] = useState<string>(profile?.dietaryPreference || 'Vegetarian');
   const [season, setSeason] = useState<string>('VASANTA');
   const [selectedAllergies, setSelectedAllergies] = useState<string[]>(() => {
@@ -254,29 +251,19 @@ export const DoshaDietPlanPage: React.FC<DoshaDietPlanPageProps> = ({ setActiveT
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="space-y-1.5">
-            <label className="block text-xs font-bold text-charcoal">Primary Dosha</label>
-            <select
-              value={primaryDosha}
-              onChange={(e) => setPrimaryDosha(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-ivory-dark bg-ivory text-xs font-semibold text-forest focus:outline-none focus:border-forest"
-            >
-              {DOSHA_OPTIONS.map((d) => (
-                <option key={d} value={d}>{formatDosha(d)}</option>
-              ))}
-            </select>
+            <label className="block text-xs font-bold text-charcoal">Primary Dosha (Assessed)</label>
+            <div className="w-full px-3.5 py-2.5 rounded-xl border border-ivory-dark bg-ivory text-xs font-bold text-forest flex items-center justify-between">
+              <span>{formatDosha(primaryDosha)}</span>
+              <span className="text-[10px] font-semibold text-sage bg-sage-light px-2 py-0.5 rounded-full">Quiz Result</span>
+            </div>
           </div>
 
           <div className="space-y-1.5">
-            <label className="block text-xs font-bold text-charcoal">Secondary Dosha</label>
-            <select
-              value={secondaryDosha}
-              onChange={(e) => setSecondaryDosha(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-ivory-dark bg-ivory text-xs font-semibold text-forest focus:outline-none focus:border-forest"
-            >
-              {DOSHA_OPTIONS.map((d) => (
-                <option key={d} value={d}>{formatDosha(d)}</option>
-              ))}
-            </select>
+            <label className="block text-xs font-bold text-charcoal">Secondary Dosha (Assessed)</label>
+            <div className="w-full px-3.5 py-2.5 rounded-xl border border-ivory-dark bg-ivory text-xs font-bold text-[#9E7124] flex items-center justify-between">
+              <span>{secondaryDosha ? formatDosha(secondaryDosha) : 'Balanced'}</span>
+              <span className="text-[10px] font-semibold text-sage bg-sage-light px-2 py-0.5 rounded-full">Quiz Result</span>
+            </div>
           </div>
 
           <div className="space-y-1.5">
