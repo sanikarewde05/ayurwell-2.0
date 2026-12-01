@@ -19,6 +19,7 @@ import { AuthPage } from './pages/AuthPage';
 import { AboutUsPage } from './pages/AboutUsPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { PrakritiQuizPage } from './pages/PrakritiQuizPage';
+import { DoshaDietPlanPage } from './pages/DoshaDietPlanPage';
 import { DiseaseDietPlannerPage } from './pages/DiseaseDietPlannerPage';
 import { WomensHealthPage } from './pages/WomensHealthPage';
 import { ViruddhaCheckerPage } from './pages/ViruddhaCheckerPage';
@@ -150,6 +151,8 @@ export function App() {
         return <DashboardPage setActiveTab={setActiveTab} />;
       case 'dosha':
         return <PrakritiQuizPage setActiveTab={setActiveTab} onComplete={() => setActiveTab('dashboard')} />;
+      case 'dosha-diet':
+        return <DoshaDietPlanPage setActiveTab={setActiveTab} />;
       case 'disease-diet':
         return <DiseaseDietPlannerPage />;
       case 'womens-health':

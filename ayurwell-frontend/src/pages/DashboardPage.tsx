@@ -117,7 +117,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
       console.warn('Diet generation from dashboard fallback:', err);
     } finally {
       setGeneratingDiet(false);
-      setActiveTab('disease-diet');
+      setActiveTab('dosha-diet');
     }
   };
 

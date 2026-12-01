@@ -15,7 +15,8 @@ import {
   Database,
   X,
   ChevronRight,
-  ChevronLeft
+  ChevronLeft,
+  Leaf
 } from 'lucide-react';
 import { AyurWellLogo } from '../AyurWellLogo';
 
@@ -45,6 +46,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         { id: 'about', label: 'Home', icon: Home },
         { id: 'dashboard', label: 'Dashboard Overview', icon: LayoutDashboard },
         { id: 'dosha', label: 'Dosha Assessment (Prakriti)', icon: Sparkles },
+        { id: 'dosha-diet', label: 'Dosha Diet Plan', icon: Leaf },
         { id: 'disease-diet', label: 'Disease Diet Planner', icon: UtensilsCrossed },
         { id: 'womens-health', label: "Women's Health Module", icon: HeartHandshake, highlight: true },
       ]
