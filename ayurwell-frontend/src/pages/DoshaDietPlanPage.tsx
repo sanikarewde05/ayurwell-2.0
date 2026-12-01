@@ -70,7 +70,6 @@ export const DoshaDietPlanPage: React.FC<DoshaDietPlanPageProps> = ({ setActiveT
     null;
 
   const [dietaryPreference, setDietaryPreference] = useState<string>(profile?.dietaryPreference || 'Vegetarian');
-  const [season, setSeason] = useState<string>('VASANTA');
   const [selectedAllergies, setSelectedAllergies] = useState<string[]>(() => {
     try {
       const saved = localStorage.getItem('ayurwell_user_allergies');
@@ -107,10 +106,10 @@ export const DoshaDietPlanPage: React.FC<DoshaDietPlanPageProps> = ({ setActiveT
     try {
       const res = await axiosClient.post('/diet/generate', {
         primaryDosha,
-        secondaryDosha,
+        secondaryDosha: secondaryDosha || undefined,
         allergies: allergiesToUse,
         targetDisease: profile?.targetDiseaseCondition || 'General Digestive Health',
-        season,
+        season: 'VASANTA',
         dietaryPreference,
         maxDailyBudget: profile?.budgetPerDayInr || 200,
         durationDays: 7,
@@ -249,7 +248,7 @@ export const DoshaDietPlanPage: React.FC<DoshaDietPlanPageProps> = ({ setActiveT
           <span className="text-[11px] text-charcoal-muted">Changes filter meals and regenerate your 7-day plan</span>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className="space-y-1.5">
             <label className="block text-xs font-bold text-charcoal">Primary Dosha (Assessed)</label>
             <div className="w-full px-3.5 py-2.5 rounded-xl border border-ivory-dark bg-ivory text-xs font-bold text-forest flex items-center justify-between">
@@ -277,22 +276,6 @@ export const DoshaDietPlanPage: React.FC<DoshaDietPlanPageProps> = ({ setActiveT
               <option value="Vegan">Vegan</option>
               <option value="Eggetarian">Eggetarian</option>
               <option value="Non-Vegetarian">Non-Vegetarian</option>
-            </select>
-          </div>
-
-          <div className="space-y-1.5">
-            <label className="block text-xs font-bold text-charcoal">Season (Ritu)</label>
-            <select
-              value={season}
-              onChange={(e) => setSeason(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-ivory-dark bg-ivory text-xs font-semibold text-forest focus:outline-none focus:border-forest"
-            >
-              <option value="VASANTA">Vasanta (Spring)</option>
-              <option value="GRISHMA">Grishma (Summer)</option>
-              <option value="VARSHA">Varsha (Monsoon)</option>
-              <option value="SHARAD">Sharad (Autumn)</option>
-              <option value="HEMANTA">Hemanta (Early Winter)</option>
-              <option value="SHISHIRA">Shishira (Late Winter)</option>
             </select>
           </div>
         </div>
