@@ -388,57 +388,90 @@ export const DoshaDietPlanPage: React.FC<DoshaDietPlanPageProps> = ({ setActiveT
         )}
       </div>
 
-      {/* 1. VIBRANT BOTANICAL CULINARY HERO CANVAS */}
-      <div className="relative overflow-hidden rounded-[2rem] bg-[#0B241B] text-white shadow-2xl border border-[#DFB45E]/40 min-h-[250px] flex items-center">
-        {/* Full-Color Photorealistic Right-Side Backdrop */}
+      {/* 1. LUXURY BOTANICAL WAVE & SUNLIT CULINARY HERO BANNER */}
+      <div className="relative overflow-hidden rounded-[2rem] bg-[#163827] text-white shadow-2xl border border-[#DFB45E]/40 min-h-[250px] sm:min-h-[270px] flex items-center">
+        {/* Background Artwork matching reference: Emerald botanical wave + gold curve + sunlit food spread */}
         <img
-          src="/images/wellness_hero_perfect.jpg"
-          alt="Ayurvedic Herbs and Culinary Spread"
-          className="hidden md:block absolute right-0 top-0 h-full w-[58%] object-cover object-center opacity-85 pointer-events-none select-none"
+          src="/images/dosha_diet_hero.jpg"
+          alt="Ayurvedic Culinary Wellness Spread"
+          className="hidden md:block absolute inset-0 w-full h-full object-cover object-right pointer-events-none select-none"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#0B241B] via-[#0E2D22]/90 to-[#0B241B]/25 pointer-events-none" />
-        <div className="absolute -bottom-24 -left-24 w-80 h-80 bg-[#DFB45E]/15 rounded-full blur-3xl pointer-events-none" />
 
-        <div className="relative z-10 w-full p-6 sm:p-9 lg:p-10 flex flex-col xl:flex-row xl:items-end justify-between gap-7">
-          <div className="space-y-3.5 max-w-xl">
-            <div className="inline-flex items-center space-x-2 bg-black/40 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-[#DFB45E]/50 text-[11px] font-bold tracking-[0.16em] uppercase text-[#F3C74D]">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>Bespoke Ayurvedic Ahara Menu</span>
-            </div>
+        {/* Subtle protective left scrim on mobile / compact screens */}
+        <div className="md:hidden absolute inset-0 bg-gradient-to-br from-[#163827] via-[#1B422F] to-[#112C1F] pointer-events-none" />
 
-            <h1 className="text-3xl sm:text-4xl lg:text-[42px] font-serif font-bold text-white leading-[1.12] tracking-tight drop-shadow-md">
-              Curated for <span className="text-[#F3C74D]">{formatDosha(primaryDosha)}</span> &amp;{' '}
-              <span className="text-[#E9D7A8]">{formatDosha(secondaryDosha)}</span>
+        {/* Left Content Frame aligned within the emerald botanical zone */}
+        <div className="relative z-10 w-full md:max-w-[56%] p-6 sm:p-8 lg:px-10 lg:py-8 space-y-4">
+          {/* Top Golden Leaf Pill */}
+          <div className="inline-flex items-center space-x-2.5 bg-[#122E20]/80 backdrop-blur-sm px-3.5 py-1.5 rounded-full border border-[#DFB45E]/60 shadow-sm">
+            <span className="w-5 h-5 rounded-full bg-[#DFB45E]/20 border border-[#DFB45E]/60 flex items-center justify-center">
+              <Leaf className="w-3 h-3 text-[#F3C74D]" />
+            </span>
+            <span className="text-[11px] sm:text-xs font-serif font-medium tracking-wide text-[#F3D78A]">
+              Your Ayurvedic Diet Plan
+            </span>
+          </div>
+
+          {/* Main Serif Display Heading */}
+          <div className="space-y-1.5">
+            <h1 className="text-3xl sm:text-4xl lg:text-[40px] font-serif font-bold text-white leading-[1.12] tracking-tight drop-shadow-sm">
+              Curated for{' '}
+              <span className="text-[#E8C576]">
+                {formatDosha(primaryDosha)} &amp; {formatDosha(secondaryDosha)}
+              </span>
             </h1>
-
-            <p className="text-xs sm:text-sm text-[#E2ECE7] leading-relaxed drop-shadow-xs">
-              Every dish is selected from classical Pathya formulations to harmonize your Primary and Secondary Prakriti while honoring your allergy profile.
+            <p className="text-xs sm:text-sm text-[#DCE7DC] font-normal tracking-wide">
+              Nourish your body with the right balance.
             </p>
           </div>
 
-          {/* Floating Smoked-Emerald Constitution Triad */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 shrink-0">
-            <div className="bg-black/50 backdrop-blur-md border border-[#DFB45E]/40 rounded-2xl px-4 py-3 min-w-[135px] shadow-lg">
-              <span className="block text-[10px] uppercase tracking-widest text-[#B8CCC1] mb-1">Primary</span>
+          {/* Ornamental Lotus & Hairline Divider */}
+          <div className="flex items-center space-x-3 max-w-sm py-0.5">
+            <div className="h-[1px] flex-1 bg-gradient-to-r from-transparent via-[#DFB45E]/70 to-[#DFB45E]/40" />
+            <svg viewBox="0 0 60 32" className="w-7 h-4 text-[#DFB45E] fill-none stroke-current shrink-0" strokeWidth="1.8">
+              <path d="M30 4 C27 14 23 21 30 27 C37 21 33 14 30 4 Z" />
+              <path d="M30 27 C23 21 15 15 17 9 C22 14 27 21 30 27 Z" />
+              <path d="M30 27 C37 21 45 15 43 9 C38 14 33 21 30 27 Z" />
+              <path d="M30 27 C19 23 8 18 10 13 C17 17 24 23 30 27 Z" />
+              <path d="M30 27 C41 23 52 18 50 13 C43 17 36 23 30 27 Z" />
+            </svg>
+            <div className="h-[1px] flex-1 bg-gradient-to-l from-transparent via-[#DFB45E]/70 to-[#DFB45E]/40" />
+          </div>
+
+          {/* Smoked-Emerald Constitution & Allergy Pills Row */}
+          <div className="flex flex-wrap items-stretch gap-2.5 pt-0.5">
+            <div className="inline-flex items-center space-x-4 bg-[#102B1E]/85 backdrop-blur-md border border-white/15 rounded-2xl px-4 py-2.5 shadow-md">
               <div className="flex items-center space-x-2">
                 {getDoshaIcon(primaryDosha)}
-                <span className="text-base font-serif font-bold text-[#F3C74D]">{formatDosha(primaryDosha)}</span>
+                <div>
+                  <span className="block text-[10px] text-[#B8CCC1] leading-tight">Primary</span>
+                  <span className="text-xs sm:text-sm font-serif font-bold text-white leading-tight">
+                    {formatDosha(primaryDosha)}
+                  </span>
+                </div>
               </div>
-            </div>
 
-            <div className="bg-black/50 backdrop-blur-md border border-white/20 rounded-2xl px-4 py-3 min-w-[135px] shadow-lg">
-              <span className="block text-[10px] uppercase tracking-widest text-[#B8CCC1] mb-1">Secondary</span>
+              <div className="h-6 w-[1px] bg-white/15" />
+
               <div className="flex items-center space-x-2">
                 {getDoshaIcon(secondaryDosha)}
-                <span className="text-base font-serif font-bold text-white">{formatDosha(secondaryDosha)}</span>
+                <div>
+                  <span className="block text-[10px] text-[#B8CCC1] leading-tight">Secondary</span>
+                  <span className="text-xs sm:text-sm font-serif font-bold text-white leading-tight">
+                    {formatDosha(secondaryDosha)}
+                  </span>
+                </div>
               </div>
             </div>
 
-            <div className="bg-black/50 backdrop-blur-md border border-[#F7A386]/40 rounded-2xl px-4 py-3 min-w-[155px] shadow-lg">
-              <span className="block text-[10px] uppercase tracking-widest text-[#B8CCC1] mb-1">Allergy Guard</span>
-              <div className="flex items-center space-x-1.5">
-                <ShieldAlert className="w-4 h-4 text-[#F7A386] shrink-0" />
-                <span className="text-xs font-bold text-[#FFD1C1] truncate max-w-[135px]" title={selectedAllergies.join(', ')}>
+            <div className="inline-flex items-center space-x-2.5 bg-[#102B1E]/85 backdrop-blur-md border border-white/15 rounded-2xl px-4 py-2.5 shadow-md">
+              <ShieldAlert className="w-4 h-4 text-[#DFB45E] shrink-0" />
+              <div>
+                <span className="block text-[10px] text-[#B8CCC1] leading-tight">Allergy Guard</span>
+                <span
+                  className="text-xs sm:text-sm font-serif font-bold text-white leading-tight truncate max-w-[140px] block"
+                  title={selectedAllergies.join(', ')}
+                >
                   {selectedAllergies.length > 0 ? selectedAllergies.join(', ') : 'None Selected'}
                 </span>
               </div>
