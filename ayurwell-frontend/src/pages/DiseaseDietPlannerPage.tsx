@@ -706,8 +706,6 @@ export const DiseaseDietPlannerPage: React.FC = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const userPrakriti = profile?.primaryDosha || doshaResult?.primaryPrakriti || 'Tridosha';
-  const userSecondaryPrakriti = doshaResult?.secondaryPrakriti || null;
   const localSavedPrakriti = useMemo(() => {
     try {
       const saved = localStorage.getItem('ayurwell_latest_prakriti');
@@ -1400,8 +1398,7 @@ export const DiseaseDietPlannerPage: React.FC = () => {
                           activePlan.meals &&
                           activePlan.meals.length > 0 &&
                           matchConditionKey(activePlan.targetDisease) === selectedDisease &&
-                          (activePlan.durationDays || 7) === durationDays;
-                        (activePlan.durationDays || 7) === durationDays &&
+                          (activePlan.durationDays || 7) === durationDays &&
                           (!planPrimaryDosha || planPrimaryDosha === userPrakriti.toUpperCase());
 
                         if (matchedActive) {
