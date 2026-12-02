@@ -211,22 +211,22 @@ export const WomensAiAssistantModal: React.FC<WomensAiAssistantModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm animate-fade-in">
-      <div className="bg-white rounded-3xl max-w-3xl w-full h-[85vh] flex flex-col border border-ivory-dark shadow-2xl overflow-hidden">
+      <div className="bg-[#FFF8F4] rounded-3xl max-w-3xl w-full h-[85vh] flex flex-col border-2 border-[#174B3A]/25 shadow-2xl overflow-hidden text-[#263B32]">
         
-        {/* MODAL HEADER */}
-        <div className="bg-gradient-to-r from-forest to-forest-light text-white p-5 flex items-center justify-between border-b border-forest-light/30">
+        {/* MODAL HEADER — Deep Emerald with Gold & Berry Pink accents */}
+        <div className="bg-gradient-to-r from-[#174B3A] via-[#1C5A46] to-[#174B3A] text-white p-5 flex items-center justify-between border-b-4 border-[#F3B94F]">
           <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 rounded-2xl bg-white/10 flex items-center justify-center border border-white/20">
-              <Bot className="w-6 h-6 text-gold" />
+            <div className="w-10 h-10 rounded-2xl bg-[#F3B94F] flex items-center justify-center shadow-sm">
+              <Bot className="w-6 h-6 text-[#174B3A]" />
             </div>
             <div>
               <div className="flex items-center space-x-2">
-                <h3 className="font-serif font-bold text-lg">AyurWell Health Assistant</h3>
-                <span className="text-[10px] bg-gold/20 text-gold px-2 py-0.5 rounded-full font-bold">
+                <h3 className="font-serif font-bold text-xl text-white">AyurWell Health Assistant</h3>
+                <span className="text-xs bg-[#D94F76] text-white px-2.5 py-0.5 rounded-full font-extrabold shadow-2xs">
                   Evidence-Grounded
                 </span>
               </div>
-              <p className="text-xs text-white/80">
+              <p className="text-sm text-[#E8F0E7]">
                 Grounded in ICMR-NIN, IFCT & Monash PCOS Guidelines
               </p>
             </div>
@@ -234,22 +234,22 @@ export const WomensAiAssistantModal: React.FC<WomensAiAssistantModalProps> = ({
 
           <button
             onClick={onClose}
-            className="p-2 rounded-full hover:bg-white/10 text-white/80 hover:text-white transition-colors"
+            className="p-2 rounded-full bg-[#D94F76] hover:bg-[#BE3E63] text-white transition-colors cursor-pointer shadow-xs"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* QUICK QUESTION PILLS */}
-        <div className="bg-ivory/60 p-3 border-b border-ivory-dark overflow-x-auto flex items-center space-x-2 scrollbar-none">
-          <span className="text-[11px] font-bold text-forest shrink-0 flex items-center gap-1">
-            <Sparkles className="w-3.5 h-3.5 text-gold" /> Ask:
+        <div className="bg-[#E8F0E7]/85 p-3 border-b border-[#174B3A]/15 overflow-x-auto flex items-center space-x-2 scrollbar-none">
+          <span className="text-[13px] font-extrabold text-[#174B3A] shrink-0 flex items-center gap-1">
+            <Sparkles className="w-3.5 h-3.5 text-[#D94F76]" /> Ask:
           </span>
           {(PRESET_PROMPTS[currentStage] || []).map((prompt, idx) => (
             <button
               key={idx}
               onClick={() => handleSendMessage(prompt)}
-              className="text-xs shrink-0 px-3 py-1.5 rounded-xl bg-white hover:bg-forest hover:text-white text-charcoal border border-ivory-dark shadow-2xs transition-all font-medium"
+              className="text-sm shrink-0 px-3 py-1.5 rounded-xl bg-[#FFF8F4] hover:bg-[#174B3A] hover:text-white text-[#263B32] border border-[#E6D9CE] hover:border-[#174B3A] shadow-2xs transition-all font-bold cursor-pointer"
             >
               {prompt}
             </button>
@@ -257,7 +257,7 @@ export const WomensAiAssistantModal: React.FC<WomensAiAssistantModalProps> = ({
         </div>
 
         {/* CHAT MESSAGES BODY */}
-        <div className="flex-1 p-5 overflow-y-auto space-y-4 bg-[#FAF8F5]/40">
+        <div className="flex-1 p-5 overflow-y-auto space-y-4 bg-[#FFF8F4]/70">
           {messages.map((msg) => {
             const isAi = msg.sender === 'ai';
             const ref = msg.referenceKey ? SCIENTIFIC_REFERENCES[msg.referenceKey] : null;
@@ -268,79 +268,79 @@ export const WomensAiAssistantModal: React.FC<WomensAiAssistantModalProps> = ({
                 className={`flex items-start space-x-3 ${isAi ? '' : 'flex-row-reverse space-x-reverse'}`}
               >
                 <div
-                  className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
+                  className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 shadow-xs ${
                     isAi
-                      ? 'bg-forest text-gold border border-gold/40'
-                      : 'bg-charcoal text-white'
+                      ? 'bg-[#174B3A] text-[#F3B94F]'
+                      : 'bg-[#D94F76] text-white'
                   }`}
                 >
                   {isAi ? <Bot className="w-4 h-4" /> : <User className="w-4 h-4" />}
                 </div>
 
                 <div
-                  className={`max-w-[82%] rounded-2xl p-4 text-xs sm:text-sm space-y-2 shadow-2xs leading-relaxed ${
+                  className={`max-w-[82%] rounded-2xl p-4 text-sm sm:text-base space-y-2 shadow-sm leading-relaxed ${
                     isAi
-                      ? 'bg-white text-charcoal border border-ivory-dark'
-                      : 'bg-forest text-white'
+                      ? 'bg-white text-[#263B32] border-2 border-[#E6D9CE]'
+                      : 'bg-[#174B3A] text-white'
                   }`}
                 >
                   {isAi && msg.evidenceBadge && (
-                    <div className="flex items-center space-x-1.5 pb-1 border-b border-ivory-dark text-[11px]">
-                      <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-                      <span className="font-bold text-forest">{msg.evidenceBadge}</span>
+                    <div className="flex items-center space-x-1.5 pb-1.5 border-b border-[#E6D9CE] text-[13px]">
+                      <ShieldCheck className="w-3.5 h-3.5 text-[#D94F76]" />
+                      <span className="font-extrabold text-[#174B3A]">{msg.evidenceBadge}</span>
                     </div>
                   )}
 
                   <div className="whitespace-pre-line font-sans">{msg.text}</div>
 
                   {ref && (
-                    <div className="mt-2 pt-2 border-t border-ivory-dark text-[11px] text-charcoal/60 flex items-center justify-between">
+                    <div className="mt-2 pt-2 border-t border-[#E6D9CE] text-[13px] text-[#56695F] flex items-center justify-between">
                       <span className="flex items-center gap-1 font-medium">
-                        <BookOpen className="w-3 h-3 text-gold" />
+                        <BookOpen className="w-3 h-3 text-[#D94F76]" />
                         Ref: {ref.title} ({ref.year})
                       </span>
                       <a
                         href={ref.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-forest hover:underline font-bold"
+                        className="text-[#174B3A] hover:text-[#D94F76] hover:underline font-extrabold"
                       >
                         Source PDF ↗
                       </a>
                     </div>
                   )}
 
-                  <div className="text-[10px] text-charcoal/40 text-right">{msg.timestamp}</div>
+                  <div className={`text-xs text-right ${isAi ? 'text-[#56695F]' : 'text-[#E8F0E7]'}`}>{msg.timestamp}</div>
                 </div>
               </div>
             );
           })}
 
           {isTyping && (
-            <div className="flex items-center space-x-2 text-xs text-charcoal/60 italic p-2">
-              <Bot className="w-4 h-4 animate-bounce text-forest" />
+            <div className="flex items-center space-x-2 text-sm text-[#56695F] italic p-2">
+              <Bot className="w-4 h-4 animate-bounce text-[#174B3A]" />
               <span>AyurWell assistant is compiling evidence...</span>
             </div>
           )}
         </div>
 
         {/* INPUT FORM FOOTER */}
-        <div className="p-4 bg-white border-t border-ivory-dark flex items-center space-x-2">
+        <div className="p-4 bg-[#FFF8F4] border-t-2 border-[#E6D9CE] flex items-center space-x-2">
           <input
             type="text"
             value={inputText}
             onChange={(e) => setInputText(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && handleSendMessage()}
             placeholder={`Ask about ${WOMENS_HEALTH_JOURNEYS[currentStage]?.title || 'nutrition'}, foods, safety...`}
-            className="flex-1 px-4 py-2.5 rounded-2xl border border-ivory-dark bg-ivory/50 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-forest/20 text-charcoal"
+            className="flex-1 px-4 py-2.5 rounded-2xl border border-[#E6D9CE] bg-white text-sm sm:text-base focus:outline-none focus:border-[#174B3A] text-[#263B32]"
           />
           <button
             onClick={() => handleSendMessage()}
             disabled={!inputText.trim()}
-            className="px-5 py-2.5 rounded-2xl bg-forest hover:bg-forest-light disabled:opacity-50 text-white font-bold text-xs flex items-center space-x-1.5 shadow-sm transition-all"
+            className="px-5 py-2.5 rounded-2xl bg-[#174B3A] hover:bg-[#11392C] disabled:opacity-50 text-white font-bold text-sm flex items-center space-x-1.5 shadow-sm transition-all cursor-pointer"
           >
             <span>Send</span>
-            <Send className="w-3.5 h-3.5 text-gold" />
+            <Send className="w-3.5 h-3.5 text-[#F3B94F]" />
           </button>
         </div>
 

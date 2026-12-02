@@ -42,16 +42,21 @@ const COMMON_CONDITIONS = [
   'Digestive Sensitivity',
 ];
 
-export const WomensPersonalizationModal: React.FC<WomensPersonalizationModalProps> = ({
-  isOpen,
+const getDefaultLastPeriodDate = () =>
+  new Date(Date.now() - 7 * 86400000).toISOString().split('T')[0];
+
+export const WomensPersonalizationModal: React.FC<WomensPersonalizationModalProps> = (props) => {
+  if (!props.isOpen) return null;
+  return <WomensPersonalizationModalContent {...props} />;
+};
+
+const WomensPersonalizationModalContent: React.FC<WomensPersonalizationModalProps> = ({
   onClose,
   currentStage,
   initialProfile,
   onSave,
   isSaving = false,
 }) => {
-  if (!isOpen) return null;
-
   const journey = WOMENS_HEALTH_JOURNEYS[currentStage] || WOMENS_HEALTH_JOURNEYS.MENSTRUATION;
 
   // Form State initialized from initialProfile
@@ -71,7 +76,7 @@ export const WomensPersonalizationModal: React.FC<WomensPersonalizationModalProp
     initialProfile?.periodDurationDays || 5
   );
   const [lastPeriodDate, setLastPeriodDate] = useState(
-    initialProfile?.lastPeriodDate || new Date(Date.now() - 7 * 86400000).toISOString().split('T')[0]
+    () => initialProfile?.lastPeriodDate || getDefaultLastPeriodDate()
   );
   const [flowLevel, setFlowLevel] = useState<string>(
     (initialProfile as any)?.flowLevel || 'Medium'
@@ -114,10 +119,10 @@ export const WomensPersonalizationModal: React.FC<WomensPersonalizationModalProp
     parseFloat(liveBmi) < 18.5
       ? 'Underweight'
       : parseFloat(liveBmi) <= 22.9
-      ? 'Normal (ICMR-NIN Asian Range)'
-      : parseFloat(liveBmi) <= 24.9
-      ? 'Overweight'
-      : 'Obese';
+        ? 'Normal (ICMR-NIN Asian Range)'
+        : parseFloat(liveBmi) <= 24.9
+          ? 'Overweight'
+          : 'Obese';
 
   // Allergies & Conditions multi-select
   const [selectedAllergies, setSelectedAllergies] = useState<string[]>(
@@ -178,54 +183,53 @@ export const WomensPersonalizationModal: React.FC<WomensPersonalizationModalProp
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm animate-fade-in">
-      <div className="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 max-h-[90vh] overflow-y-auto border border-ivory-dark shadow-2xl">
-        
-        {/* MODAL HEADER */}
-        <div className="flex items-center justify-between border-b border-ivory-dark pb-4 mb-6">
+      <div className="bg-[#FFF8F4] rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto border-2 border-[#174B3A]/25 shadow-2xl text-[#263B32]">
+
+        {/* MODAL HEADER — Deep Emerald with Gold & Berry Pink accents */}
+        <div className="bg-gradient-to-r from-[#174B3A] via-[#1C5B46] to-[#174B3A] px-6 sm:px-8 py-5 flex items-center justify-between border-b-4 border-[#F3B94F] rounded-t-3xl">
           <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 rounded-2xl bg-forest/10 flex items-center justify-center">
-              <Sparkles className="w-5 h-5 text-gold" />
+            <div className="w-10 h-10 rounded-2xl bg-[#F3B94F] flex items-center justify-center shadow-sm">
+              <Sparkles className="w-5 h-5 text-[#174B3A]" />
             </div>
             <div>
-              <span className="text-[11px] font-bold text-forest uppercase tracking-wider block">
+              <span className="text-[13px] font-extrabold text-[#F7C7D5] uppercase tracking-wider block">
                 Personalized Care Configuration
               </span>
-              <h3 className="text-xl sm:text-2xl font-serif font-bold text-forest-dark">
+              <h3 className="text-2xl sm:text-2xl font-serif font-bold text-white">
                 {journey.title} Personalization
               </h3>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-2 rounded-full hover:bg-ivory text-charcoal/60 hover:text-charcoal transition-colors"
+            className="p-2 rounded-full bg-[#D94F76] hover:bg-[#BE3E63] text-white transition-colors cursor-pointer shadow-xs"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-6">
-          
+        <form onSubmit={handleSubmit} className="p-6 sm:p-8 space-y-6">
+
           {/* USER BIOMETRIC & PHYSIOLOGY CONTEXT (ICMR-NIN 2024 REFERENCE) */}
-          <div className="bg-ivory/60 p-5 rounded-2xl border border-ivory-dark space-y-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center space-x-2 text-xs font-bold text-forest uppercase tracking-wider">
-                <Sparkles className="w-4 h-4 text-gold" />
+          <div className="bg-[#E8F0E7]/70 p-5 rounded-2xl border-2 border-[#174B3A]/15 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center space-x-2 text-sm font-extrabold text-[#174B3A] uppercase tracking-wider">
+                <Sparkles className="w-4 h-4 text-[#D94F76]" />
                 <span>Biometric & Body Composition (ICMR-NIN 2024 Reference)</span>
               </div>
-              <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${
-                liveBmiCat.includes('Normal') 
-                  ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+              <span className={`text-[13px] font-extrabold px-3 py-0.5 rounded-full border ${liveBmiCat.includes('Normal')
+                  ? 'bg-[#174B3A] text-white border-[#174B3A]'
                   : liveBmiCat.includes('Underweight')
-                  ? 'bg-amber-50 text-amber-800 border-amber-200'
-                  : 'bg-rose-50 text-rose-800 border-rose-200'
-              }`}>
+                    ? 'bg-[#F1E2C9] text-[#8F6214] border-[#F3B94F]'
+                    : 'bg-[#FDEBF0] text-[#D94F76] border-[#D94F76]/40'
+                }`}>
                 BMI {liveBmi} • {liveBmiCat}
               </span>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label className="block text-xs font-bold text-charcoal mb-1">
+                <label className="block text-sm font-bold text-[#174B3A] mb-1">
                   Age (Years)
                 </label>
                 <input
@@ -234,12 +238,12 @@ export const WomensPersonalizationModal: React.FC<WomensPersonalizationModalProp
                   max="90"
                   value={age}
                   onChange={(e) => setAge(parseInt(e.target.value) || 26)}
-                  className="w-full px-3 py-2 rounded-xl border border-ivory-dark bg-white text-xs font-semibold focus:ring-1 focus:ring-forest"
+                  className="w-full px-3 py-2 rounded-xl border border-[#E6D9CE] bg-white text-sm font-semibold text-[#263B32] focus:outline-none focus:border-[#174B3A]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-charcoal mb-1">
+                <label className="block text-sm font-bold text-[#174B3A] mb-1">
                   Height (cm)
                 </label>
                 <input
@@ -248,12 +252,12 @@ export const WomensPersonalizationModal: React.FC<WomensPersonalizationModalProp
                   max="220"
                   value={heightCm}
                   onChange={(e) => setHeightCm(parseInt(e.target.value) || 162)}
-                  className="w-full px-3 py-2 rounded-xl border border-ivory-dark bg-white text-xs font-semibold focus:ring-1 focus:ring-forest"
+                  className="w-full px-3 py-2 rounded-xl border border-[#E6D9CE] bg-white text-sm font-semibold text-[#263B32] focus:outline-none focus:border-[#174B3A]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-charcoal mb-1">
+                <label className="block text-sm font-bold text-[#174B3A] mb-1">
                   Weight (kg)
                 </label>
                 <input
@@ -263,14 +267,14 @@ export const WomensPersonalizationModal: React.FC<WomensPersonalizationModalProp
                   step="0.5"
                   value={weightKg}
                   onChange={(e) => setWeightKg(parseFloat(e.target.value) || 56)}
-                  className="w-full px-3 py-2 rounded-xl border border-ivory-dark bg-white text-xs font-semibold focus:ring-1 focus:ring-forest"
+                  className="w-full px-3 py-2 rounded-xl border border-[#E6D9CE] bg-white text-sm font-semibold text-[#263B32] focus:outline-none focus:border-[#174B3A]"
                 />
               </div>
             </div>
 
             {/* Activity Level Selector */}
             <div>
-              <label className="block text-xs font-bold text-charcoal mb-1.5">
+              <label className="block text-sm font-bold text-[#174B3A] mb-1.5">
                 Physical Activity Level (PAL Factor)
               </label>
               <div className="grid grid-cols-3 gap-2">
@@ -283,14 +287,13 @@ export const WomensPersonalizationModal: React.FC<WomensPersonalizationModalProp
                     type="button"
                     key={act.label}
                     onClick={() => setActivityLevel(act.label)}
-                    className={`p-2 rounded-xl text-left border transition-all ${
-                      activityLevel === act.label
-                        ? 'bg-forest text-white border-forest shadow-sm'
-                        : 'bg-white text-charcoal border-ivory-dark hover:border-forest/40'
-                    }`}
+                    className={`p-2.5 rounded-xl text-left border-2 transition-all cursor-pointer ${activityLevel === act.label
+                        ? 'bg-[#174B3A] text-white border-[#174B3A] shadow-sm'
+                        : 'bg-[#FFF8F4] text-[#263B32] border-[#E6D9CE] hover:border-[#D94F76] hover:bg-[#FDEBF0]'
+                      }`}
                   >
-                    <div className="text-xs font-bold">{act.label}</div>
-                    <div className={`text-[10px] ${activityLevel === act.label ? 'text-white/80' : 'text-charcoal/60'}`}>{act.desc}</div>
+                    <div className="text-sm font-bold">{act.label}</div>
+                    <div className={`text-xs ${activityLevel === act.label ? 'text-[#E8F0E7]' : 'text-[#56695F]'}`}>{act.desc}</div>
                   </button>
                 ))}
               </div>
@@ -298,7 +301,7 @@ export const WomensPersonalizationModal: React.FC<WomensPersonalizationModalProp
 
             {/* Prakriti Constitution */}
             <div>
-              <label className="block text-xs font-bold text-charcoal mb-1.5">
+              <label className="block text-sm font-bold text-[#174B3A] mb-1.5">
                 Ayurvedic Prakriti Constitution
               </label>
               <div className="flex flex-wrap gap-1.5">
@@ -315,11 +318,10 @@ export const WomensPersonalizationModal: React.FC<WomensPersonalizationModalProp
                     type="button"
                     key={dosha}
                     onClick={() => setPrakriti(dosha)}
-                    className={`text-xs px-3 py-1.5 rounded-xl font-bold border transition-all ${
-                      prakriti.toUpperCase() === dosha
-                        ? 'bg-forest text-white border-forest shadow-2xs'
-                        : 'bg-white text-charcoal/80 border-ivory-dark hover:border-forest/40'
-                    }`}
+                    className={`text-sm px-3 py-1.5 rounded-xl font-bold border transition-all cursor-pointer ${prakriti.toUpperCase() === dosha
+                        ? 'bg-[#174B3A] text-white border-[#174B3A] shadow-xs'
+                        : 'bg-[#FFF8F4] text-[#263B32] border-[#E6D9CE] hover:border-[#D94F76] hover:bg-[#FDEBF0]'
+                      }`}
                   >
                     {dosha}
                   </button>
@@ -327,10 +329,10 @@ export const WomensPersonalizationModal: React.FC<WomensPersonalizationModalProp
               </div>
             </div>
           </div>
-          
+
           {/* DIETARY PREFERENCE SELECTOR */}
           <div>
-            <label className="block text-xs font-bold text-charcoal uppercase tracking-wider mb-2">
+            <label className="block text-sm font-extrabold text-[#D94F76] uppercase tracking-wider mb-2">
               Dietary Preference
             </label>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -339,11 +341,10 @@ export const WomensPersonalizationModal: React.FC<WomensPersonalizationModalProp
                   type="button"
                   key={pref}
                   onClick={() => setDietaryPreference(pref)}
-                  className={`py-2 px-3 rounded-xl text-xs font-bold border transition-all text-center ${
-                    dietaryPreference === pref
-                      ? 'bg-forest text-white border-forest shadow-sm'
-                      : 'bg-ivory text-charcoal border-ivory-dark hover:border-forest/40'
-                  }`}
+                  className={`py-2 px-3 rounded-xl text-sm font-bold border-2 transition-all text-center cursor-pointer ${dietaryPreference === pref
+                      ? 'bg-[#174B3A] text-white border-[#174B3A] shadow-sm'
+                      : 'bg-[#FFF8F4] text-[#263B32] border-[#E6D9CE] hover:border-[#D94F76] hover:bg-[#FDEBF0]'
+                    }`}
                 >
                   {pref}
                 </button>
@@ -352,9 +353,9 @@ export const WomensPersonalizationModal: React.FC<WomensPersonalizationModalProp
           </div>
 
           {/* JOURNEY-SPECIFIC FIELDS */}
-          <div className="bg-ivory/60 p-5 rounded-2xl border border-ivory-dark space-y-4">
-            <div className="flex items-center space-x-2 text-xs font-bold text-forest uppercase tracking-wider">
-              <Calendar className="w-4 h-4 text-gold" />
+          <div className="bg-[#F4EAF1]/70 p-5 rounded-2xl border-2 border-[#80516F]/20 space-y-4">
+            <div className="flex items-center space-x-2 text-sm font-extrabold text-[#80516F] uppercase tracking-wider">
+              <Calendar className="w-4 h-4 text-[#D94F76]" />
               <span>Journey-Specific Inputs ({journey.badge})</span>
             </div>
 
@@ -363,7 +364,7 @@ export const WomensPersonalizationModal: React.FC<WomensPersonalizationModalProp
               <div className="space-y-3">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-bold text-charcoal mb-1">
+                    <label className="block text-sm font-bold text-[#263B32] mb-1">
                       Cycle Length (Days)
                     </label>
                     <input
@@ -372,11 +373,11 @@ export const WomensPersonalizationModal: React.FC<WomensPersonalizationModalProp
                       max="45"
                       value={cycleLengthDays}
                       onChange={(e) => setCycleLengthDays(parseInt(e.target.value) || 28)}
-                      className="w-full px-3 py-2 rounded-xl border border-ivory-dark bg-white text-xs font-semibold"
+                      className="w-full px-3 py-2 rounded-xl border border-[#E6D9CE] bg-white text-sm font-semibold text-[#263B32] focus:outline-none focus:border-[#174B3A]"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-charcoal mb-1">
+                    <label className="block text-sm font-bold text-[#263B32] mb-1">
                       Period Duration (Days)
                     </label>
                     <input
@@ -385,26 +386,26 @@ export const WomensPersonalizationModal: React.FC<WomensPersonalizationModalProp
                       max="10"
                       value={periodDurationDays}
                       onChange={(e) => setPeriodDurationDays(parseInt(e.target.value) || 5)}
-                      className="w-full px-3 py-2 rounded-xl border border-ivory-dark bg-white text-xs font-semibold"
+                      className="w-full px-3 py-2 rounded-xl border border-[#E6D9CE] bg-white text-sm font-semibold text-[#263B32] focus:outline-none focus:border-[#174B3A]"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-charcoal mb-1">
+                  <label className="block text-sm font-bold text-[#263B32] mb-1">
                     First Day of Last Period (LMP)
                   </label>
                   <input
                     type="date"
                     value={lastPeriodDate}
                     onChange={(e) => setLastPeriodDate(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-ivory-dark bg-white text-xs font-semibold"
+                    className="w-full px-3 py-2 rounded-xl border border-[#E6D9CE] bg-white text-sm font-semibold text-[#263B32] focus:outline-none focus:border-[#174B3A]"
                   />
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
                   <div>
-                    <label className="block text-xs font-bold text-charcoal mb-1.5">
+                    <label className="block text-sm font-bold text-[#263B32] mb-1.5">
                       Menstrual Flow Level
                     </label>
                     <div className="grid grid-cols-3 gap-1.5">
@@ -413,11 +414,10 @@ export const WomensPersonalizationModal: React.FC<WomensPersonalizationModalProp
                           type="button"
                           key={fl}
                           onClick={() => setFlowLevel(fl)}
-                          className={`py-1.5 px-2 rounded-xl text-xs font-bold border transition-all text-center ${
-                            flowLevel === fl
-                              ? 'bg-rose-700 text-white border-rose-700 shadow-2xs'
-                              : 'bg-white text-charcoal border-ivory-dark hover:border-rose-300'
-                          }`}
+                          className={`py-1.5 px-2 rounded-xl text-sm font-bold border transition-all text-center cursor-pointer ${flowLevel === fl
+                              ? 'bg-[#174B3A] text-white border-[#174B3A] shadow-xs'
+                              : 'bg-[#FFF8F4] text-[#263B32] border-[#E6D9CE] hover:bg-[#FDEBF0]'
+                            }`}
                         >
                           {fl}
                         </button>
@@ -426,7 +426,7 @@ export const WomensPersonalizationModal: React.FC<WomensPersonalizationModalProp
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-charcoal mb-1.5">
+                    <label className="block text-sm font-bold text-[#263B32] mb-1.5">
                       Cramps / Dysmenorrhea
                     </label>
                     <div className="grid grid-cols-4 gap-1">
@@ -435,11 +435,10 @@ export const WomensPersonalizationModal: React.FC<WomensPersonalizationModalProp
                           type="button"
                           key={cr}
                           onClick={() => setCrampsSeverity(cr)}
-                          className={`py-1.5 px-1.5 rounded-xl text-[11px] font-bold border transition-all text-center ${
-                            crampsSeverity === cr
-                              ? 'bg-amber-700 text-white border-amber-700 shadow-2xs'
-                              : 'bg-white text-charcoal border-ivory-dark hover:border-amber-300'
-                          }`}
+                          className={`py-1.5 px-1.5 rounded-xl text-[13px] font-bold border transition-all text-center cursor-pointer ${crampsSeverity === cr
+                              ? 'bg-[#174B3A] text-white border-[#174B3A] shadow-xs'
+                              : 'bg-[#FFF8F4] text-[#263B32] border-[#E6D9CE] hover:bg-[#FDEBF0]'
+                            }`}
                         >
                           {cr}
                         </button>
@@ -453,21 +452,21 @@ export const WomensPersonalizationModal: React.FC<WomensPersonalizationModalProp
             {/* B. PCOS FIELDS */}
             {stage === 'PCOS' && (
               <div className="space-y-3">
-                <div className="flex items-center space-x-3 bg-white p-3 rounded-xl border border-ivory-dark">
+                <div className="flex items-center space-x-3 bg-white p-3 rounded-xl border border-[#E6D9CE]">
                   <input
                     type="checkbox"
                     id="pcosCheck"
                     checked={pcosDiagnosed}
                     onChange={(e) => setPcosDiagnosed(e.target.checked)}
-                    className="w-4 h-4 rounded text-forest focus:ring-forest"
+                    className="w-4 h-4 rounded accent-[#174B3A]"
                   />
-                  <label htmlFor="pcosCheck" className="text-xs font-bold text-charcoal cursor-pointer">
+                  <label htmlFor="pcosCheck" className="text-sm font-bold text-[#263B32] cursor-pointer">
                     Clinically diagnosed with PCOS / PCOD by a gynecologist or endocrinologist
                   </label>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-charcoal mb-1">
+                  <label className="block text-sm font-bold text-[#263B32] mb-1">
                     Average Cycle Length (Days)
                   </label>
                   <input
@@ -476,7 +475,7 @@ export const WomensPersonalizationModal: React.FC<WomensPersonalizationModalProp
                     max="180"
                     value={cycleLengthDays}
                     onChange={(e) => setCycleLengthDays(parseInt(e.target.value) || 35)}
-                    className="w-full px-3 py-2 rounded-xl border border-ivory-dark bg-white text-xs font-semibold"
+                    className="w-full px-3 py-2 rounded-xl border border-[#E6D9CE] bg-white text-sm font-semibold text-[#263B32] focus:outline-none focus:border-[#174B3A]"
                   />
                 </div>
               </div>
@@ -486,13 +485,13 @@ export const WomensPersonalizationModal: React.FC<WomensPersonalizationModalProp
             {stage === 'PREGNANCY' && (
               <div className="space-y-3">
                 <div>
-                  <label className="block text-xs font-bold text-charcoal mb-1">
+                  <label className="block text-sm font-bold text-[#263B32] mb-1">
                     Current Active Trimester
                   </label>
                   <select
                     value={trimester}
                     onChange={(e) => setTrimester(parseInt(e.target.value) || 1)}
-                    className="w-full px-3 py-2 rounded-xl border border-ivory-dark bg-white text-xs font-bold text-forest"
+                    className="w-full px-3 py-2 rounded-xl border border-[#E6D9CE] bg-white text-sm font-bold text-[#174B3A] focus:outline-none focus:border-[#174B3A]"
                   >
                     <option value={1}>Trimester 1 (Weeks 1 to 12) – Embryonic Development</option>
                     <option value={2}>Trimester 2 (Weeks 13 to 26) – Fetal Growth & Skeletal Formation</option>
@@ -507,20 +506,20 @@ export const WomensPersonalizationModal: React.FC<WomensPersonalizationModalProp
               <div className="space-y-3">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-bold text-charcoal mb-1">
+                    <label className="block text-sm font-bold text-[#263B32] mb-1">
                       Delivery Method
                     </label>
                     <select
                       value={deliveryType}
                       onChange={(e) => setDeliveryType(e.target.value)}
-                      className="w-full px-3 py-2 rounded-xl border border-ivory-dark bg-white text-xs font-bold text-charcoal"
+                      className="w-full px-3 py-2 rounded-xl border border-[#E6D9CE] bg-white text-sm font-bold text-[#263B32] focus:outline-none focus:border-[#174B3A]"
                     >
                       <option value="Vaginal">Normal Vaginal Delivery</option>
                       <option value="Cesarean">Cesarean Section (C-Section)</option>
                     </select>
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-charcoal mb-1">
+                    <label className="block text-sm font-bold text-[#263B32] mb-1">
                       Days Postpartum (Recovery Timeline)
                     </label>
                     <input
@@ -529,20 +528,20 @@ export const WomensPersonalizationModal: React.FC<WomensPersonalizationModalProp
                       max="365"
                       value={daysPostpartum}
                       onChange={(e) => setDaysPostpartum(parseInt(e.target.value) || 14)}
-                      className="w-full px-3 py-2 rounded-xl border border-ivory-dark bg-white text-xs font-semibold"
+                      className="w-full px-3 py-2 rounded-xl border border-[#E6D9CE] bg-white text-sm font-semibold text-[#263B32] focus:outline-none focus:border-[#174B3A]"
                     />
                   </div>
                 </div>
 
-                <div className="flex items-center space-x-3 bg-white p-3 rounded-xl border border-ivory-dark">
+                <div className="flex items-center space-x-3 bg-white p-3 rounded-xl border border-[#E6D9CE]">
                   <input
                     type="checkbox"
                     id="bfCheck"
                     checked={isBreastfeeding}
                     onChange={(e) => setIsBreastfeeding(e.target.checked)}
-                    className="w-4 h-4 rounded text-forest focus:ring-forest"
+                    className="w-4 h-4 rounded accent-[#174B3A]"
                   />
-                  <label htmlFor="bfCheck" className="text-xs font-bold text-charcoal cursor-pointer">
+                  <label htmlFor="bfCheck" className="text-sm font-bold text-[#263B32] cursor-pointer">
                     Currently Breastfeeding / Chestfeeding (requires ~500 kcal & 15g extra protein)
                   </label>
                 </div>
@@ -553,13 +552,13 @@ export const WomensPersonalizationModal: React.FC<WomensPersonalizationModalProp
             {stage === 'MENOPAUSE' && (
               <div className="space-y-3">
                 <div>
-                  <label className="block text-xs font-bold text-charcoal mb-1">
+                  <label className="block text-sm font-bold text-[#263B32] mb-1">
                     Menopause Life Stage
                   </label>
                   <select
                     value={menopauseStage}
                     onChange={(e) => setMenopauseStage(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-ivory-dark bg-white text-xs font-bold text-charcoal"
+                    className="w-full px-3 py-2 rounded-xl border border-[#E6D9CE] bg-white text-sm font-bold text-[#263B32] focus:outline-none focus:border-[#174B3A]"
                   >
                     <option value="Perimenopause">Perimenopause (Irregular cycles & vasomotor shifts)</option>
                     <option value="Menopause">Menopause (12 consecutive months without a period)</option>
@@ -569,7 +568,7 @@ export const WomensPersonalizationModal: React.FC<WomensPersonalizationModalProp
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-bold text-charcoal mb-1">
+                    <label className="block text-sm font-bold text-[#263B32] mb-1">
                       Hot Flashes / Day
                     </label>
                     <input
@@ -578,11 +577,11 @@ export const WomensPersonalizationModal: React.FC<WomensPersonalizationModalProp
                       max="30"
                       value={hotFlashFreq}
                       onChange={(e) => setHotFlashFreq(parseInt(e.target.value) || 0)}
-                      className="w-full px-3 py-2 rounded-xl border border-ivory-dark bg-white text-xs font-semibold"
+                      className="w-full px-3 py-2 rounded-xl border border-[#E6D9CE] bg-white text-sm font-semibold text-[#263B32] focus:outline-none focus:border-[#174B3A]"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-charcoal mb-1">
+                    <label className="block text-sm font-bold text-[#263B32] mb-1">
                       Sleep Quality (1 to 10)
                     </label>
                     <input
@@ -591,20 +590,20 @@ export const WomensPersonalizationModal: React.FC<WomensPersonalizationModalProp
                       max="10"
                       value={sleepQuality}
                       onChange={(e) => setSleepQuality(parseInt(e.target.value) || 8)}
-                      className="w-full px-3 py-2 rounded-xl border border-ivory-dark bg-white text-xs font-semibold"
+                      className="w-full px-3 py-2 rounded-xl border border-[#E6D9CE] bg-white text-sm font-semibold text-[#263B32] focus:outline-none focus:border-[#174B3A]"
                     />
                   </div>
                 </div>
 
-                <div className="flex items-center space-x-3 bg-white p-3 rounded-xl border border-ivory-dark">
+                <div className="flex items-center space-x-3 bg-white p-3 rounded-xl border border-[#E6D9CE]">
                   <input
                     type="checkbox"
                     id="boneCheck"
                     checked={boneHealthConcerns}
                     onChange={(e) => setBoneHealthConcerns(e.target.checked)}
-                    className="w-4 h-4 rounded text-forest focus:ring-forest"
+                    className="w-4 h-4 rounded accent-[#174B3A]"
                   />
-                  <label htmlFor="boneCheck" className="text-xs font-bold text-charcoal cursor-pointer">
+                  <label htmlFor="boneCheck" className="text-sm font-bold text-[#263B32] cursor-pointer">
                     Diagnosed Osteopenia / Osteoporosis or family history of bone loss
                   </label>
                 </div>
@@ -614,7 +613,7 @@ export const WomensPersonalizationModal: React.FC<WomensPersonalizationModalProp
 
           {/* ALLERGIES SELECTION */}
           <div>
-            <label className="block text-xs font-bold text-charcoal uppercase tracking-wider mb-2">
+            <label className="block text-sm font-extrabold text-[#D94F76] uppercase tracking-wider mb-2">
               Food Allergies & Intolerances
             </label>
             <div className="flex flex-wrap gap-1.5">
@@ -625,11 +624,10 @@ export const WomensPersonalizationModal: React.FC<WomensPersonalizationModalProp
                     type="button"
                     key={allergy}
                     onClick={() => toggleAllergy(allergy)}
-                    className={`text-xs px-3 py-1.5 rounded-xl font-bold border transition-all ${
-                      isSelected
-                        ? 'bg-rose-600 text-white border-rose-600 shadow-2xs'
-                        : 'bg-white text-charcoal/70 border-ivory-dark hover:border-rose-400'
-                    }`}
+                    className={`text-sm px-3 py-1.5 rounded-xl font-bold border transition-all cursor-pointer ${isSelected
+                        ? 'bg-[#174B3A] text-white border-[#174B3A] shadow-xs'
+                        : 'bg-[#FFF8F4] text-[#263B32] border-[#E6D9CE] hover:border-[#D94F76] hover:bg-[#FDEBF0]'
+                      }`}
                   >
                     {isSelected ? `✓ ${allergy}` : `+ ${allergy}`}
                   </button>
@@ -640,7 +638,7 @@ export const WomensPersonalizationModal: React.FC<WomensPersonalizationModalProp
 
           {/* MEDICAL CONDITIONS SELECTION */}
           <div>
-            <label className="block text-xs font-bold text-charcoal uppercase tracking-wider mb-2">
+            <label className="block text-sm font-extrabold text-[#D94F76] uppercase tracking-wider mb-2">
               Diagnosed Medical Conditions
             </label>
             <div className="flex flex-wrap gap-1.5">
@@ -651,11 +649,10 @@ export const WomensPersonalizationModal: React.FC<WomensPersonalizationModalProp
                     type="button"
                     key={cond}
                     onClick={() => toggleCondition(cond)}
-                    className={`text-xs px-3 py-1.5 rounded-xl font-bold border transition-all ${
-                      isSelected
-                        ? 'bg-amber-700 text-white border-amber-700 shadow-2xs'
-                        : 'bg-white text-charcoal/70 border-ivory-dark hover:border-amber-500'
-                    }`}
+                    className={`text-sm px-3 py-1.5 rounded-xl font-bold border transition-all cursor-pointer ${isSelected
+                        ? 'bg-[#174B3A] text-white border-[#174B3A] shadow-xs'
+                        : 'bg-[#FFF8F4] text-[#263B32] border-[#E6D9CE] hover:border-[#D94F76] hover:bg-[#FDEBF0]'
+                      }`}
                   >
                     {isSelected ? `✓ ${cond}` : `+ ${cond}`}
                   </button>
@@ -665,23 +662,23 @@ export const WomensPersonalizationModal: React.FC<WomensPersonalizationModalProp
           </div>
 
           {/* MODAL ACTION BUTTONS */}
-          <div className="flex items-center justify-end space-x-3 pt-4 border-t border-ivory-dark">
+          <div className="flex items-center justify-end space-x-3 pt-4 border-t border-[#E6D9CE]">
             <button
               type="button"
               onClick={onClose}
-              className="px-5 py-2.5 rounded-2xl border border-ivory-dark text-xs font-bold text-charcoal hover:bg-ivory"
+              className="px-5 py-2.5 rounded-2xl bg-[#D94F76] hover:bg-[#BE3E63] text-sm font-bold text-white shadow-sm hover:shadow-md transition-all cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSaving}
-              className="px-6 py-2.5 rounded-2xl bg-forest hover:bg-forest-light text-white text-xs font-bold flex items-center space-x-2 shadow-md transition-all"
+              className="px-6 py-2.5 rounded-2xl bg-[#174B3A] hover:bg-[#11392C] text-white text-sm font-bold flex items-center space-x-2 shadow-md hover:shadow-lg transition-all cursor-pointer"
             >
               {isSaving ? (
-                <RefreshCw className="w-4 h-4 animate-spin" />
+                <RefreshCw className="w-4 h-4 animate-spin text-[#F3B94F]" />
               ) : (
-                <Save className="w-4 h-4 text-gold" />
+                <Save className="w-4 h-4 text-[#F3B94F]" />
               )}
               <span>Save Profile & Recalibrate</span>
             </button>

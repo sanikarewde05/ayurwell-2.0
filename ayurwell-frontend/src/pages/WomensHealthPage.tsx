@@ -16,12 +16,16 @@ import type {
 } from '../types';
 import {
   Heart,
+  HeartPulse,
+  Sprout,
+  Flower2,
+  Sun,
+  Baby,
   Sparkles,
   Plus,
   CheckCircle2,
   AlertCircle,
   ShieldAlert,
-  Info,
   Droplets,
   Moon,
   Leaf,
@@ -29,7 +33,6 @@ import {
   Save,
   X,
   ArrowRight,
-  ArrowLeft,
   RotateCcw,
   Utensils,
   Activity,
@@ -47,21 +50,17 @@ interface JourneyCardConfig {
   id: WomensHealthStage;
   title: string;
   subtitle: string;
-  icon: string;
+  tagline: string;
   badge: string;
-  cuteTag: string;
-  cuteBadgeText: string;
   image: string;
   colorScheme: {
     bg: string;
+    hoverBg: string;
     border: string;
-    hoverBorder: string;
-    text: string;
+    iconColor: string;
     accent: string;
     btn: string;
     badgeBg: string;
-    glow: string;
-    avatarBorder: string;
   };
   description: string;
   features: string[];
@@ -69,99 +68,37 @@ interface JourneyCardConfig {
 
 const CuteConditionAvatar: React.FC<{ stage: WomensHealthStage }> = ({ stage }) => {
   switch (stage) {
-    case 'MENSTRUATION':
-      return (
-        <div className="relative w-12 h-12 flex items-center justify-center">
-          <div className="absolute inset-0 rounded-2xl bg-rose-100/80 animate-pulse-subtle" />
-          <span className="relative text-2xl transform group-hover:scale-125 transition-transform duration-300">🌙</span>
-          <span className="absolute -top-1 -right-1 text-xs animate-bounce">✨</span>
-        </div>
-      );
     case 'PCOS':
-      return (
-        <div className="relative w-12 h-12 flex items-center justify-center">
-          <div className="absolute inset-0 rounded-2xl bg-purple-100/80 animate-pulse-subtle" />
-          <span className="relative text-2xl transform group-hover:scale-125 transition-transform duration-300">🌸</span>
-          <span className="absolute -top-1 -right-1 text-xs animate-bounce">🦋</span>
-        </div>
-      );
+      return <HeartPulse className="w-6 h-6 text-[#C84672]" strokeWidth={2} />;
     case 'PREGNANCY':
-      return (
-        <div className="relative w-12 h-12 flex items-center justify-center">
-          <div className="absolute inset-0 rounded-2xl bg-amber-100/80 animate-pulse-subtle" />
-          <span className="relative text-2xl transform group-hover:scale-125 transition-transform duration-300">🤰</span>
-          <span className="absolute -top-1 -right-1 text-xs animate-bounce">💛</span>
-        </div>
-      );
-    case 'POSTPARTUM':
-      return (
-        <div className="relative w-12 h-12 flex items-center justify-center">
-          <div className="absolute inset-0 rounded-2xl bg-emerald-100/80 animate-pulse-subtle" />
-          <span className="relative text-2xl transform group-hover:scale-125 transition-transform duration-300">🤱</span>
-          <span className="absolute -top-1 -right-1 text-xs animate-bounce">🍼</span>
-        </div>
-      );
+      return <Sprout className="w-6 h-6 text-[#1D543D]" strokeWidth={2} />;
+    case 'MENSTRUATION':
+      return <Flower2 className="w-6 h-6 text-[#784A78]" strokeWidth={2} />;
     case 'MENOPAUSE':
-      return (
-        <div className="relative w-12 h-12 flex items-center justify-center">
-          <div className="absolute inset-0 rounded-2xl bg-teal-100/80 animate-pulse-subtle" />
-          <span className="relative text-2xl transform group-hover:scale-125 transition-transform duration-300">🌿</span>
-          <span className="absolute -top-1 -right-1 text-xs animate-bounce">🕊️</span>
-        </div>
-      );
+      return <Sun className="w-6 h-6 text-[#B97A22]" strokeWidth={2} />;
+    case 'POSTPARTUM':
+      return <Baby className="w-6 h-6 text-[#B0305B]" strokeWidth={2} />;
     default:
-      return <span className="text-2xl">🌸</span>;
+      return <Heart className="w-6 h-6 text-[#D4557D]" strokeWidth={2} />;
   }
 };
 
 const JOURNEY_OPTIONS: JourneyCardConfig[] = [
   {
-    id: 'MENSTRUATION',
-    title: 'Menstrual Cycle',
-    subtitle: 'Rajaswala Paricharya',
-    icon: '🩸',
-    badge: 'Monthly Rhythm',
-    cuteTag: '🌙 Monthly Cycle',
-    cuteBadgeText: '🌸 Cycle Rhythm',
-    image: '/images/womens/menstrual_cycle.png',
-    colorScheme: {
-      bg: 'bg-rose-50/70',
-      border: 'border-rose-200',
-      hoverBorder: 'hover:border-rose-400',
-      text: 'text-rose-950',
-      accent: 'text-rose-700',
-      btn: 'bg-gradient-to-r from-rose-600 to-rose-700 hover:from-rose-700 hover:to-rose-800 text-white',
-      badgeBg: 'bg-rose-100/90 text-rose-800 border-rose-300',
-      glow: 'hover:shadow-rose-100/80',
-      avatarBorder: 'border-rose-200 group-hover:border-rose-400',
-    },
-    description: 'Track your natural monthly rhythm, period symptoms, cycle phases, and phase-specific Ayurvedic nutrition.',
-    features: [
-      'Cycle duration & next period calculation',
-      'Period symptom, flow & cramp tracking',
-      'Rajaswala care & iron-rich superfoods',
-      'Apana Vayu downward balance & rest',
-    ],
-  },
-  {
     id: 'PCOS',
     title: 'PCOS Support',
     subtitle: 'Artava Kshaya Harmony',
-    icon: '🌸',
+    tagline: 'Hormonal wellness and nutrition',
     badge: 'Hormonal Balance',
-    cuteTag: '🦋 Hormone Harmony',
-    cuteBadgeText: '✨ Ovarian Health',
-    image: '/images/womens/pcos_harmony.jpg',
+    image: '/images/womens/pcos_card.jpg',
     colorScheme: {
-      bg: 'bg-purple-50/70',
-      border: 'border-purple-200',
-      hoverBorder: 'hover:border-purple-400',
-      text: 'text-purple-950',
-      accent: 'text-purple-700',
-      btn: 'bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 text-white',
-      badgeBg: 'bg-purple-100/90 text-purple-800 border-purple-300',
-      glow: 'hover:shadow-purple-100/80',
-      avatarBorder: 'border-purple-200 group-hover:border-purple-400',
+      bg: 'bg-[#FADAE6]',
+      hoverBg: 'hover:bg-[#F7CEE0]',
+      border: 'border-[#F2C3D5]',
+      iconColor: 'text-[#C84672]',
+      accent: 'text-[#C84672]',
+      btn: 'bg-[#1D543D] hover:bg-[#143D2C] text-white',
+      badgeBg: 'bg-[#D4557D] text-white',
     },
     description: 'Support hormonal harmony, insulin sensitivity, seed cycling, and ovarian health with tailored Ayurvedic protocols.',
     features: [
@@ -175,21 +112,17 @@ const JOURNEY_OPTIONS: JourneyCardConfig[] = [
     id: 'PREGNANCY',
     title: 'Pregnancy Care',
     subtitle: 'Garbhini Paricharya',
-    icon: '🤰',
+    tagline: 'Personalized nutritional guidance',
     badge: 'Prenatal Vitality',
-    cuteTag: '🤰 Trimester Glow',
-    cuteBadgeText: '💛 Prenatal Vitality',
-    image: '/images/womens/pregnancy_care.jpg',
+    image: '/images/womens/pregnancy_card.jpg',
     colorScheme: {
-      bg: 'bg-amber-50/70',
-      border: 'border-amber-200',
-      hoverBorder: 'hover:border-amber-400',
-      text: 'text-amber-950',
-      accent: 'text-amber-800',
-      btn: 'bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-700 hover:to-amber-800 text-white',
-      badgeBg: 'bg-amber-100/90 text-amber-900 border-amber-300',
-      glow: 'hover:shadow-amber-100/80',
-      avatarBorder: 'border-amber-200 group-hover:border-amber-400',
+      bg: 'bg-[#EFF5EF]',
+      hoverBg: 'hover:bg-[#E3EFE3]',
+      border: 'border-[#D5E5D6]',
+      iconColor: 'text-[#1D543D]',
+      accent: 'text-[#1D543D]',
+      btn: 'bg-[#1D543D] hover:bg-[#143D2C] text-white',
+      badgeBg: 'bg-[#1D543D] text-white',
     },
     description: 'Nourish maternal Ojas, fetal tissue development, and trimester-by-trimester Garbhini Paricharya.',
     features: [
@@ -200,52 +133,44 @@ const JOURNEY_OPTIONS: JourneyCardConfig[] = [
     ],
   },
   {
-    id: 'POSTPARTUM',
-    title: 'Postpartum Recovery',
-    subtitle: 'Sutika Paricharya',
-    icon: '🤱',
-    badge: 'Sacred 40-Day Healing',
-    cuteTag: '🤱 Sacred 40 Days',
-    cuteBadgeText: '🌿 Tender Recovery',
-    image: '/images/womens/postpartum_recovery.jpg',
+    id: 'MENSTRUATION',
+    title: 'Menstrual Health',
+    subtitle: 'Rajaswala Paricharya',
+    tagline: 'Cycle and wellness support',
+    badge: 'Monthly Rhythm',
+    image: '/images/womens/menstrual_card.png',
     colorScheme: {
-      bg: 'bg-emerald-50/70',
-      border: 'border-emerald-200',
-      hoverBorder: 'hover:border-emerald-400',
-      text: 'text-emerald-950',
-      accent: 'text-emerald-700',
-      btn: 'bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800 text-white',
-      badgeBg: 'bg-emerald-100/90 text-emerald-900 border-emerald-300',
-      glow: 'hover:shadow-emerald-100/80',
-      avatarBorder: 'border-emerald-200 group-hover:border-emerald-400',
+      bg: 'bg-[#EFE8F6]',
+      hoverBg: 'hover:bg-[#E5DBF0]',
+      border: 'border-[#DDD0EC]',
+      iconColor: 'text-[#784A78]',
+      accent: 'text-[#784A78]',
+      btn: 'bg-[#1D543D] hover:bg-[#143D2C] text-white',
+      badgeBg: 'bg-[#784A78] text-white',
     },
-    description: 'Rebuild maternal vitality, calm aggravated Vata, support lactation (Stanya), and rejuvenate depleted Dhatus.',
+    description: 'Track your natural monthly rhythm, period symptoms, cycle phases, and phase-specific Ayurvedic nutrition.',
     features: [
-      'Sacred 40-day recovery & Udaraveshtana wrapping',
-      'Stanyajanana (healthy lactation) superfoods',
-      'Warm A2 ghee, gond & methi nourishment',
-      'Restorative sleep & deep nervous system calm',
+      'Cycle duration & next period calculation',
+      'Period symptom, flow & cramp tracking',
+      'Rajaswala care & iron-rich superfoods',
+      'Apana Vayu downward balance & rest',
     ],
   },
   {
     id: 'MENOPAUSE',
-    title: 'Menopause Wellness',
+    title: 'Menopause Care',
     subtitle: 'Vata Longevity Transition',
-    icon: '🌿',
+    tagline: 'Nutrition and lifestyle support',
     badge: 'Graceful Transition',
-    cuteTag: '🕊️ Graceful Vitality',
-    cuteBadgeText: '🪷 Pause & Flourish',
-    image: '/images/womens/menopause_wellness.jpg',
+    image: '/images/womens/menopause_card.jpg',
     colorScheme: {
-      bg: 'bg-teal-50/70',
-      border: 'border-teal-200',
-      hoverBorder: 'hover:border-teal-400',
-      text: 'text-teal-950',
-      accent: 'text-teal-800',
-      btn: 'bg-gradient-to-r from-teal-600 to-teal-700 hover:from-teal-700 hover:to-teal-800 text-white',
-      badgeBg: 'bg-teal-100/90 text-teal-900 border-teal-300',
-      glow: 'hover:shadow-teal-100/80',
-      avatarBorder: 'border-teal-200 group-hover:border-teal-400',
+      bg: 'bg-[#FAEAD5]',
+      hoverBg: 'hover:bg-[#F5E0C4]',
+      border: 'border-[#ECD7BA]',
+      iconColor: 'text-[#B97A22]',
+      accent: 'text-[#B97A22]',
+      btn: 'bg-[#1D543D] hover:bg-[#143D2C] text-white',
+      badgeBg: 'bg-[#D99B26] text-[#1E352B]',
     },
     description: 'Pacify Vata, sustain bone mineral density, soothe hot flashes, and cultivate vitality during this natural transition.',
     features: [
@@ -253,6 +178,30 @@ const JOURNEY_OPTIONS: JourneyCardConfig[] = [
       'Asthi Dhatu (bone density) plant calcium',
       'Natural phytoestrogen & sesame guidance',
       'Sheetali cooling pranayama & restful sleep',
+    ],
+  },
+  {
+    id: 'POSTPARTUM',
+    title: 'Postpartum Recovery',
+    subtitle: 'Sutika Paricharya',
+    tagline: 'Restorative recovery and lactation nourishment',
+    badge: 'Sacred 40-Day Healing',
+    image: '/images/womens/postpartum_card.jpg',
+    colorScheme: {
+      bg: 'bg-[#FCECEF]',
+      hoverBg: 'hover:bg-[#F8DCE3]',
+      border: 'border-[#F1CDD6]',
+      iconColor: 'text-[#B0305B]',
+      accent: 'text-[#B0305B]',
+      btn: 'bg-[#1D543D] hover:bg-[#143D2C] text-white',
+      badgeBg: 'bg-[#B0305B] text-white',
+    },
+    description: 'Rebuild maternal vitality, calm aggravated Vata, support lactation (Stanya), and rejuvenate depleted Dhatus.',
+    features: [
+      'Sacred 40-day recovery & Udaraveshtana wrapping',
+      'Stanyajanana (healthy lactation) superfoods',
+      'Warm A2 ghee, gond & methi nourishment',
+      'Restorative sleep & deep nervous system calm',
     ],
   },
 ];
@@ -762,1300 +711,1285 @@ export const WomensHealthPage: React.FC = () => {
     loading ? false : (isChangingJourney || !profileData?.stage || profileData.stage === 'NONE');
 
   return (
-    <div className="relative min-h-screen -m-4 sm:-m-6 md:-m-8 p-4 sm:p-6 md:p-8 font-sans text-charcoal">
+    <div className="relative min-h-screen -m-4 sm:-m-6 md:-m-8 px-3 py-4 sm:px-6 sm:py-6 lg:px-8 lg:py-7 font-sans text-[#263B32]">
       {/* AUTHENTIC AYURVEDIC WOMEN'S HEALTH BACKGROUND BACKDROP */}
       <div className="fixed top-16 left-0 md:left-64 right-0 bottom-0 pointer-events-none select-none z-0 overflow-hidden">
-        {/* High-fidelity custom Ayurvedic illustrated backdrop */}
+        {/* Subtle warm floral backdrop */}
         <img
           src="/images/womens_health_bg.jpg"
           alt=""
-          className="w-full h-full object-cover object-center opacity-85 transition-opacity duration-700"
+          className="w-full h-full object-cover object-center opacity-55 transition-opacity duration-700"
         />
 
-        {/* Soft luminous warm veil ensuring optimal text contrast */}
-        <div className="absolute inset-0 bg-[#FAF4ED]/20 pointer-events-none" />
+        {/* Soft crisp-white readability overlay */}
+        <div className="absolute inset-0 bg-white/55 pointer-events-none" />
       </div>
 
-      <div className="space-y-6 max-w-7xl mx-auto pb-16 relative z-10">
+      <div className="space-y-5 sm:space-y-6 w-full max-w-7xl mx-auto pb-10 sm:pb-14 relative z-10">
         {/* Notifications */}
-      {successMsg && (
-        <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 font-semibold flex items-center space-x-2 animate-in fade-in duration-300">
-          <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
-          <span>{successMsg}</span>
-        </div>
-      )}
-
-      {error && (
-        <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-900 flex items-center justify-between animate-in fade-in duration-300">
-          <div className="flex items-center space-x-2">
-            <AlertCircle className="w-4 h-4 text-rose-600 flex-shrink-0" />
-            <span>{error}</span>
+        {successMsg && (
+          <div className="p-3.5 sm:p-4 rounded-2xl bg-[#E8F0E7] border-2 border-[#174B3A]/40 text-sm text-[#174B3A] font-semibold flex items-center space-x-2 animate-in fade-in duration-300 shadow-md">
+            <CheckCircle2 className="w-4 h-4 text-[#174B3A] flex-shrink-0" />
+            <span>{successMsg}</span>
           </div>
-          <button onClick={fetchInitialData} className="font-bold underline text-xs">
-            Retry
-          </button>
-        </div>
-      )}
+        )}
 
-      {/* ========================================================================= */}
-      {/* FIRST SCREEN: SELECT YOUR HEALTH JOURNEY */}
-      {/* ========================================================================= */}
-      {shouldShowSelectionScreen && (
-        <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
-          {/* Hero Header with Animated Ambient Floating Elements */}
-          <div className="bg-gradient-to-b from-white via-rose-50/20 to-white p-8 md:p-12 rounded-3xl border border-rose-100/70 shadow-ayur text-center space-y-4 relative overflow-hidden">
-            {/* Ambient Animated Blobs */}
-            <div className="absolute -top-12 -right-12 w-64 h-64 bg-rose-200/30 rounded-full blur-3xl pointer-events-none animate-float-slow" />
-            <div className="absolute -bottom-12 -left-12 w-64 h-64 bg-amber-200/30 rounded-full blur-3xl pointer-events-none animate-float-gentle" />
-
-            {/* Floating Cute Badges on Desktop */}
-            <div className="hidden lg:flex items-center space-x-1.5 px-3.5 py-1.5 bg-white/85 backdrop-blur-md rounded-full text-[11px] font-bold text-rose-700 border border-rose-200/60 shadow-sm absolute top-6 left-8 animate-float-slow">
-              <span>🌸 Stri Swasthya Care</span>
+        {error && (
+          <div className="p-3.5 sm:p-4 rounded-2xl bg-[#FDEBF0] border-2 border-[#D94F76] text-sm text-[#263B32] flex items-center justify-between animate-in fade-in duration-300 shadow-md">
+            <div className="flex items-center space-x-2">
+              <AlertCircle className="w-4 h-4 text-[#D94F76] flex-shrink-0" />
+              <span>{error}</span>
             </div>
-            <div className="hidden lg:flex items-center space-x-1.5 px-3.5 py-1.5 bg-white/85 backdrop-blur-md rounded-full text-[11px] font-bold text-emerald-700 border border-emerald-200/60 shadow-sm absolute top-6 right-8 animate-float-gentle">
-              <span>✨ Evidence-Based Ayurveda</span>
-            </div>
-
-            <div className="inline-flex items-center space-x-2 bg-rose-50/90 text-rose-800 px-4 py-1.5 rounded-full text-xs font-semibold border border-rose-200 shadow-sm animate-pulse-subtle">
-              <Heart className="w-3.5 h-3.5 text-rose-600 fill-rose-500/20" />
-              <span>Personalized Health & Nutrition</span>
-              <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-            </div>
-
-            <h1 className="text-3xl md:text-5xl font-serif font-bold text-forest tracking-tight">
-              Your Wellness Journey
-            </h1>
-
-            {profileData?.stage && profileData.stage !== 'NONE' && (
-              <div className="pt-2">
-                <button
-                  onClick={() => setIsChangingJourney(false)}
-                  className="inline-flex items-center space-x-1.5 text-xs font-bold text-forest hover:text-sage transition-colors underline"
-                >
-                  <span>Return to current ({activeJourneyConfig.title}) dashboard</span>
-                </button>
-              </div>
-            )}
-          </div>
-
-          {/* 5 Journey Cards Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
-            {JOURNEY_OPTIONS.map((journey) => {
-              const isSelected = profileData?.stage === journey.id && !isChangingJourney;
-              return (
-                <div
-                  key={journey.id}
-                  className={`bg-white rounded-3xl border ${journey.colorScheme.border} shadow-ayur flex flex-col justify-between transition-all duration-500 transform hover:-translate-y-2 hover:shadow-2xl ${journey.colorScheme.hoverBorder} ${journey.colorScheme.glow} group relative overflow-hidden`}
-                >
-                  <div>
-                    {/* Cute Condition Photo/Artwork Banner */}
-                    <div className="relative h-56 w-full overflow-hidden rounded-t-3xl bg-rose-50/20 flex items-center justify-center">
-                      <img
-                        src={journey.image}
-                        alt={journey.title}
-                        className="w-full h-full object-cover object-center transform transition-transform duration-700 ease-out group-hover:scale-108"
-                        loading="lazy"
-                      />
-                      {/* Gentle protective gradient */}
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-black/10 to-transparent pointer-events-none" />
-
-                      {/* Top Floating Badge Pills */}
-                      <div className="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between z-10">
-                        <span className="px-3 py-1 rounded-full text-[11px] font-bold bg-white/95 backdrop-blur-md text-charcoal shadow-sm border border-white/50 flex items-center space-x-1">
-                          <span>{journey.cuteTag}</span>
-                        </span>
-                        <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider ${journey.colorScheme.badgeBg} shadow-sm backdrop-blur-md`}>
-                          {journey.badge}
-                        </span>
-                      </div>
-
-                      {/* Bottom Banner Tagline */}
-                      <div className="absolute bottom-3 left-4 right-4 z-10 flex items-center justify-between text-white drop-shadow">
-                        <span className="text-xs font-medium tracking-wide flex items-center space-x-1 text-white/95">
-                          <span>{journey.cuteBadgeText}</span>
-                        </span>
-                        <span className="text-xs opacity-0 group-hover:opacity-100 transition-opacity duration-300 font-bold text-gold">
-                          Explore ➔
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Content Container */}
-                    <div className="p-6 pt-4 pb-4">
-                      {/* Title & Cute Animated Icon Avatar */}
-                      <div className="flex items-start justify-between">
-                        <div className="space-y-1">
-                          <h3 className="text-xl font-serif font-bold text-forest group-hover:text-forest-light transition-colors">
-                            {journey.title}
-                          </h3>
-                          <span className="text-xs font-semibold text-charcoal-muted block">
-                            {journey.subtitle}
-                          </span>
-                        </div>
-
-                        {/* Cute Condition Avatar with Animation */}
-                        <div className={`w-12 h-12 rounded-2xl bg-white border-2 ${journey.colorScheme.avatarBorder} shadow-sm flex items-center justify-center flex-shrink-0 group-hover:rotate-6 group-hover:scale-110 transition-all duration-300`}>
-                          <CuteConditionAvatar stage={journey.id} />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Select Journey Action Button */}
-                  <div className="p-6 pt-2">
-                    <button
-                      type="button"
-                      disabled={savingProfile}
-                      onClick={() => handleSelectJourney(journey.id)}
-                      className={`w-full py-3.5 px-4 rounded-2xl text-xs font-bold transition-all duration-300 shadow-md flex items-center justify-center space-x-2 group/btn ${journey.colorScheme.btn}`}
-                    >
-                      {savingProfile ? (
-                        <>
-                          <RefreshCw className="w-4 h-4 animate-spin" />
-                          <span>Personalizing Dashboard...</span>
-                        </>
-                      ) : isSelected ? (
-                        <>
-                          <CheckCircle2 className="w-4 h-4" />
-                          <span>Currently Active Journey</span>
-                        </>
-                      ) : (
-                        <>
-                          <span>Select {journey.title}</span>
-                          <ArrowRight className="w-4 h-4 group-hover/btn:translate-x-1.5 transition-transform duration-300" />
-                        </>
-                      )}
-                    </button>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      {/* ========================================================================= */}
-      {/* PERSONALIZED WELLNESS DASHBOARD (Shown when a journey is active) */}
-      {/* ========================================================================= */}
-      {!shouldShowSelectionScreen && (
-        <div className="space-y-6 animate-in fade-in duration-300">
-          {/* Prominent Back Button to Health Journeys / Condition Options */}
-          <div className="flex items-center justify-between">
-            <button
-              type="button"
-              onClick={() => setIsChangingJourney(true)}
-              className="inline-flex items-center space-x-2 px-4 py-2 rounded-2xl bg-[#F4EFE6] border border-[#DFD5C3] hover:border-forest text-forest hover:bg-forest hover:text-white font-bold text-xs shadow-xs transition-all duration-200 group cursor-pointer"
-            >
-              <ArrowLeft className="w-4 h-4 text-forest group-hover:text-white group-hover:-translate-x-1 transition-all" />
-              <span>← Back to Health Journeys</span>
+            <button onClick={fetchInitialData} className="font-bold underline text-sm text-[#174B3A] cursor-pointer">
+              Retry
             </button>
           </div>
+        )}
 
-          {/* 1. PERSONALIZED DASHBOARD HEADER */}
-          <div className="bg-[#F4EFE6]/95 backdrop-blur-sm p-6 md:p-8 rounded-3xl border border-[#DFD5C3] shadow-md flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-            <div className="flex items-center space-x-5">
-              {/* Active Condition Image Banner */}
-              <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden border-2 border-[#DFD5C3] shadow-xs flex-shrink-0 relative group bg-rose-50/40">
-                <img
-                  src={activeJourneyConfig.image}
-                  alt={activeJourneyConfig.title}
-                  className="w-full h-full object-cover object-center group-hover:scale-110 transition-transform duration-500"
-                />
-              </div>
-
-              <div>
-                <h1 className="text-2xl md:text-3xl font-serif font-bold text-forest tracking-tight">
-                  {activeJourneyConfig.title}
-                </h1>
-              </div>
-            </div>
-
-            {/* Header Action: Refresh */}
-            <div className="flex items-center">
-              <button
-                type="button"
-                onClick={fetchInitialData}
-                title="Refresh Data"
-                className="p-2.5 rounded-xl border border-[#DFD5C3] bg-[#EAE2D2] hover:bg-[#DFD5C3] text-forest transition-all"
-              >
-                <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
-              </button>
-            </div>
-          </div>
-
-          {/* 2. USER PROFILE & BIOMETRIC CONTEXT BAR */}
-          <div className="bg-[#F4EFE6]/95 backdrop-blur-sm p-5 rounded-3xl border border-[#DFD5C3] shadow-md space-y-3.5">
-            <div className="flex items-center justify-between border-b border-[#DFD5C3] pb-3">
-              <div className="flex items-center space-x-2">
-                <Heart className="w-4 h-4 text-rose-600 fill-rose-500/20" />
-                <h2 className="text-xs font-bold uppercase tracking-wider text-forest">
-                  User Profile & Biometric Context
-                </h2>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowSetupModal(true)}
-                className="text-[11px] font-bold text-forest hover:text-forest-dark bg-[#EAE2D2] hover:bg-[#DFD5C3] px-3 py-1.5 rounded-xl border border-[#DFD5C3] flex items-center space-x-1.5 transition-all shadow-2xs"
-              >
-                <Sparkles className="w-3 h-3 text-gold" />
-                <span>✎ Edit Biometrics</span>
-              </button>
-            </div>
-
-            <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-2.5 text-center">
-              <div className="p-2.5 rounded-2xl bg-[#EAE2D2]/80 border border-[#D5C9B4]">
-                <span className="block text-[10px] text-charcoal-muted uppercase font-bold">Age</span>
-                <span className="text-xs font-bold text-forest mt-0.5 block">
-                  {effectiveAge} yrs
+        {/* ========================================================================= */}
+        {/* FIRST SCREEN: SELECT YOUR HEALTH JOURNEY (RESPONSIVE PASTEL CARDS + IMAGES) */}
+        {/* ========================================================================= */}
+        {shouldShowSelectionScreen && (
+          <div className="bg-white/96 backdrop-blur-md rounded-2xl sm:rounded-3xl p-4 sm:p-6 lg:p-8 shadow-xl border border-[#E5ECE6] space-y-4 sm:space-y-5 animate-in fade-in slide-in-from-bottom-4 duration-500 w-full max-w-6xl mx-auto">
+            {/* Deep Forest Green Hero Header */}
+            <div className="bg-[#1D543D] px-5 py-5 sm:px-7 sm:py-6 rounded-2xl shadow-md relative overflow-hidden">
+              <div className="flex items-center justify-between mb-3">
+                <span className="inline-flex items-center px-3 py-0.5 rounded-full bg-[#2B684E] text-[#8CE0B3] text-xs font-extrabold tracking-widest uppercase">
+                  AYURWELL
                 </span>
+                <Heart className="w-5 h-5 text-white/80" />
               </div>
 
-              <div className="p-2.5 rounded-2xl bg-[#EAE2D2]/80 border border-[#D5C9B4]">
-                <span className="block text-[10px] text-charcoal-muted uppercase font-bold">Gender</span>
-                <span className="text-xs font-bold text-forest mt-0.5 block">
-                  {effectiveGender}
-                </span>
-              </div>
-
-              <div className="p-2.5 rounded-2xl bg-[#EAE2D2]/80 border border-[#D5C9B4]">
-                <span className="block text-[10px] text-charcoal-muted uppercase font-bold">Height</span>
-                <span className="text-xs font-bold text-forest mt-0.5 block">
-                  {effectiveHeight} cm
-                </span>
-              </div>
-
-              <div className="p-2.5 rounded-2xl bg-[#EAE2D2]/80 border border-[#D5C9B4]">
-                <span className="block text-[10px] text-charcoal-muted uppercase font-bold">Weight</span>
-                <span className="text-xs font-bold text-forest mt-0.5 block">
-                  {effectiveWeight} kg
-                </span>
-              </div>
-
-              <div className="p-2.5 rounded-2xl bg-[#DDE8D6] border border-[#B9CFB0]">
-                <span className="block text-[10px] text-forest font-bold uppercase">Prakriti</span>
-                <span className="text-xs font-bold text-forest-dark mt-0.5 block truncate" title={effectivePrakriti}>
-                  {effectivePrakriti}
-                </span>
-              </div>
-
-              <div className="p-2.5 rounded-2xl bg-[#EAE2D2]/80 border border-[#D5C9B4]">
-                <span className="block text-[10px] text-charcoal-muted uppercase font-bold">Diet</span>
-                <span className="text-xs font-bold text-forest mt-0.5 block truncate" title={effectiveDiet}>
-                  {effectiveDiet}
-                </span>
-              </div>
-
-              <div className="p-2.5 rounded-2xl bg-[#EAE2D2]/80 border border-[#D5C9B4]">
-                <span className="block text-[10px] text-charcoal-muted uppercase font-bold">Activity</span>
-                <span className="text-xs font-bold text-forest mt-0.5 block truncate" title={effectiveActivity}>
-                  {effectiveActivity}
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* 5-MODULE NAVIGATION TABS */}
-          <div className="flex flex-wrap items-center gap-2 border-b border-[#DFD5C3] pb-3">
-            <button
-              type="button"
-              onClick={() => setActiveModuleTab('overview')}
-              className={`px-4 py-2.5 rounded-2xl text-xs font-bold transition-all flex items-center space-x-2 ${activeModuleTab === 'overview'
-                ? 'bg-forest text-white shadow-md'
-                : 'bg-[#F4EFE6] text-forest-dark border border-[#DFD5C3] hover:bg-[#EAE2D2]'
-                }`}
-            >
-              <Activity className="w-4 h-4 text-gold" />
-              <span>Journey Overview & Tracking</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveModuleTab('nutrients')}
-              className={`px-4 py-2.5 rounded-2xl text-xs font-bold transition-all flex items-center space-x-2 ${activeModuleTab === 'nutrients'
-                ? 'bg-forest text-white shadow-md'
-                : 'bg-[#F4EFE6] text-forest-dark border border-[#DFD5C3] hover:bg-[#EAE2D2]'
-                }`}
-            >
-              <Sparkles className="w-4 h-4 text-gold" />
-              <span>Personalized Nutrient Analyzer</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveModuleTab('meals')}
-              className={`px-4 py-2.5 rounded-2xl text-xs font-bold transition-all flex items-center space-x-2 ${activeModuleTab === 'meals'
-                ? 'bg-forest text-white shadow-md'
-                : 'bg-[#F4EFE6] text-forest-dark border border-[#DFD5C3] hover:bg-[#EAE2D2]'
-                }`}
-            >
-              <Utensils className="w-4 h-4 text-gold" />
-              <span>Personal Diet Plan</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveModuleTab('ayurveda')}
-              className={`px-4 py-2.5 rounded-2xl text-xs font-bold transition-all flex items-center space-x-2 ${activeModuleTab === 'ayurveda'
-                ? 'bg-forest text-white shadow-md'
-                : 'bg-[#F4EFE6] text-forest-dark border border-[#DFD5C3] hover:bg-[#EAE2D2]'
-                }`}
-            >
-              <Leaf className="w-4 h-4 text-gold" />
-              <span>Ayurvedic & Seasonal Ahara</span>
-            </button>
-          </div>
-
-          {/* TAB 1: OVERVIEW & TRACKING */}
-          {activeModuleTab === 'overview' && (
-            <ErrorBoundary fallbackTitle="Journey Overview & Tracking">
-              <div className="space-y-6">
-                <WomensSafetyAlerts
-                  currentStage={currentActiveJourney}
-                  profileData={profileData}
-                  reportedSymptoms={profileData?.symptoms || []}
-                />
-
-                {/* ========================================================================= */}
-                {/* 3. STRICT SELECTION CONTENT: ONLY THE SELECTED JOURNEY IS DISPLAYED */}
-                {/* ========================================================================= */}
-
-                {/* ------------------------------------------------------------------------- */}
-                {/* JOURNEY A: MENSTRUAL CYCLE */}
-                {/* ------------------------------------------------------------------------- */}
-                {currentActiveJourney === 'MENSTRUATION' && (
-                  <div className="space-y-6">
-                    {/* Cycle Dial & Indicators */}
-                    <div className="bg-[#F4EFE6]/95 backdrop-blur-sm p-6 md:p-8 rounded-3xl border border-[#DFD5C3] shadow-md space-y-6">
-                      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-[#DFD5C3] pb-4">
-                        <div>
-                          <h2 className="text-xl font-serif font-bold text-forest">Menstrual Cycle Tracking</h2>
-                        </div>
-
-                        <button
-                          onClick={() => {
-                            setLogType('MENSTRUAL');
-                            setShowLogModal(true);
-                          }}
-                          className="px-3.5 py-2 rounded-xl bg-rose-50 text-rose-800 border border-rose-200 text-xs font-bold hover:bg-rose-100 flex items-center space-x-1.5"
-                        >
-                          <Plus className="w-3.5 h-3.5 text-rose-700" />
-                          <span>Log Menstrual Details</span>
-                        </button>
-                      </div>
-
-                      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
-                        <div className="p-4 rounded-2xl bg-rose-50/70 border border-rose-200 text-center space-y-1">
-                          <span className="block text-[10px] uppercase font-bold text-rose-800">Current Cycle Day</span>
-                          <span className="text-2xl font-serif font-bold text-rose-900 block">
-                            Day {cycleMetrics.currentCycleDay}
-                          </span>
-                          <span className="text-[10px] text-rose-700 block font-semibold">
-                            of {cycleMetrics.cycleLengthDays}-day cycle ({cycleMetrics.daysUntilNextPeriod} days to next)
-                          </span>
-                        </div>
-
-                        <div className="p-4 rounded-2xl bg-[#EAE2D2]/80 border border-[#D5C9B4] text-center space-y-1">
-                          <span className="block text-[10px] uppercase font-bold text-charcoal-muted">Estimated Next Period</span>
-                          <span className="text-lg font-bold text-forest block mt-1">
-                            {cycleMetrics.estimatedNextPeriod}
-                          </span>
-                          <span className="text-[10px] text-emerald-700 font-semibold block">
-                            In {cycleMetrics.daysUntilNextPeriod} days
-                          </span>
-                        </div>
-
-                        <div className="p-4 rounded-2xl bg-[#DDE8D6] border border-[#B9CFB0] text-center space-y-1">
-                          <span className="block text-[10px] uppercase font-bold text-forest">Active Phase</span>
-                          <span className="text-xs font-bold text-forest-dark block mt-1 truncate" title={cycleMetrics.phaseName}>
-                            {cycleMetrics.phaseName}
-                          </span>
-                          <span className="text-[10px] text-forest/80 font-semibold block">
-                            {cycleMetrics.ayurvedicPhase}
-                          </span>
-                        </div>
-
-                        <div className="p-4 rounded-2xl bg-[#EAE2D2]/80 border border-[#D5C9B4] text-center space-y-1">
-                          <span className="block text-[10px] uppercase font-bold text-charcoal-muted">Last Recorded Period</span>
-                          <span className="text-sm font-bold text-charcoal block mt-1">
-                            {cycleMetrics.lastPeriodDate}
-                          </span>
-                          <span className="text-[10px] text-charcoal-muted block">
-                            Duration: {cycleMetrics.periodDurationDays} days
-                          </span>
-                        </div>
-                      </div>
-
-                      {/* Symptom Tracking Cards */}
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                        <div className="p-3.5 rounded-2xl bg-[#EAE2D2]/80 border border-[#D5C9B4]">
-                          <span className="block text-[10px] uppercase font-bold text-charcoal-muted">Flow Level</span>
-                          <span className="text-sm font-bold text-forest mt-0.5 block">{profileData?.flowLevel || 'Medium'}</span>
-                          <span className="text-[10px] text-charcoal-muted">Regulates uterine clearance</span>
-                        </div>
-                        <div className="p-3.5 rounded-2xl bg-[#EAE2D2]/80 border border-[#D5C9B4]">
-                          <span className="block text-[10px] uppercase font-bold text-charcoal-muted">Cramps Severity</span>
-                          <span className="text-sm font-bold text-forest mt-0.5 block">{profileData?.crampsSeverity || 'Mild'}</span>
-                          <span className="text-[10px] text-charcoal-muted">Apana Vayu indicator</span>
-                        </div>
-                        <div className="p-3.5 rounded-2xl bg-[#EAE2D2]/80 border border-[#D5C9B4]">
-                          <span className="block text-[10px] uppercase font-bold text-charcoal-muted">Mood & Energy</span>
-                          <span className="text-sm font-bold text-forest mt-0.5 block">{profileData?.mood || 'Balanced'} • {profileData?.energyLevel || 'Moderate'}</span>
-                          <span className="text-[10px] text-charcoal-muted">Manovaha Srotas calm</span>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Menstrual Nutrition & Iron Superfoods & Wellness Tips */}
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                      {/* Card 1: Menstrual Nutrition & Iron Superfoods */}
-                      <div className="bg-gradient-to-br from-white via-rose-50/25 to-white p-6 md:p-7 rounded-3xl border border-rose-200/80 shadow-ayur space-y-5 transition-all duration-300 hover:shadow-lg">
-                        {/* Header */}
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-rose-100 pb-4">
-                          <div>
-                            <h3 className="font-serif font-bold text-forest text-base leading-snug">
-                              Menstrual Nutrition & Iron Superfoods
-                            </h3>
-                          </div>
-                          <span className="self-start sm:self-center px-2.5 py-1 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800 border border-rose-200 shrink-0">
-                            Rakta Poshan
-                          </span>
-                        </div>
-
-                        {/* Superfoods Interactive Animated Grid */}
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                          {/* Item 1 */}
-                          <div className="group p-4 rounded-2xl bg-white border border-rose-100/90 hover:border-rose-300 hover:shadow-md transition-all duration-300 transform hover:-translate-y-1 cursor-pointer space-y-1.5">
-                            <h4 className="text-xs font-bold text-forest group-hover:text-rose-900 transition-colors">
-                              1. Soaked Black Raisins (Munakka)
-                            </h4>
-                            <p className="text-[11px] text-charcoal leading-relaxed">
-                              Eat 10–12 soaked raisins to add natural nutrients and some iron to your diet.
-                            </p>
-                          </div>
-
-                          {/* Item 2 */}
-                          <div className="group p-4 rounded-2xl bg-white border border-rose-100/90 hover:border-rose-300 hover:shadow-md transition-all duration-300 transform hover:-translate-y-1 cursor-pointer space-y-1.5">
-                            <h4 className="text-xs font-bold text-forest group-hover:text-rose-900 transition-colors">
-                              2. Spinach in a Cast-Iron Pan
-                            </h4>
-                            <p className="text-[11px] text-charcoal leading-relaxed">
-                              Cook spinach with cumin and ghee for a nutritious, iron-containing meal.
-                            </p>
-                          </div>
-
-                          {/* Item 3 */}
-                          <div className="group p-4 rounded-2xl bg-white border border-rose-100/90 hover:border-rose-300 hover:shadow-md transition-all duration-300 transform hover:-translate-y-1 cursor-pointer space-y-1.5">
-                            <h4 className="text-xs font-bold text-forest group-hover:text-rose-900 transition-colors">
-                              3. Pomegranate & Beetroot Juice
-                            </h4>
-                            <p className="text-[11px] text-charcoal leading-relaxed">
-                              A refreshing drink that provides nutrients and supports a balanced diet.
-                            </p>
-                          </div>
-
-                          {/* Item 4 */}
-                          <div className="group p-4 rounded-2xl bg-white border border-rose-100/90 hover:border-rose-300 hover:shadow-md transition-all duration-300 transform hover:-translate-y-1 cursor-pointer space-y-1.5">
-                            <h4 className="text-xs font-bold text-forest group-hover:text-rose-900 transition-colors">
-                              4. Jaggery (Gur)
-                            </h4>
-                            <p className="text-[11px] text-charcoal leading-relaxed">
-                              A natural sweetener that contains small amounts of iron. Use it in moderation.
-                            </p>
-                          </div>
-                        </div>
-
-                        {/* Nutrition Tip Pill */}
-                        <div className="p-3.5 rounded-2xl bg-rose-50/80 border border-rose-200/80 flex items-center space-x-2 text-[11px] text-rose-950 transition-all duration-300 hover:shadow-xs hover:border-rose-300">
-                          <span className="font-medium">
-                            <strong className="font-bold text-rose-900">Iron Absorption Tip:</strong> Add lemon or amla to plant-based iron foods. Avoid having tea or coffee with iron-rich meals.
-                          </span>
-                        </div>
-                      </div>
-
-                      {/* Card 2: Ayurvedic Menstrual Wellness Tips */}
-                      <div className="bg-gradient-to-br from-white via-emerald-50/25 to-white p-6 md:p-7 rounded-3xl border border-emerald-200/80 shadow-ayur space-y-5 transition-all duration-300 hover:shadow-lg">
-                        {/* Header */}
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-emerald-100 pb-4">
-                          <div>
-                            <h3 className="font-serif font-bold text-forest text-base leading-snug">
-                              Ayurvedic Menstrual Wellness Tips
-                            </h3>
-                          </div>
-                          <span className="self-start sm:self-center px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-900 border border-emerald-200 shrink-0">
-                            Apana Balance
-                          </span>
-                        </div>
-
-                        {/* Tips Interactive Animated Grid */}
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                          {/* Tip 1 */}
-                          <div className="group p-4 rounded-2xl bg-white border border-emerald-100/90 hover:border-emerald-300 hover:shadow-md transition-all duration-300 transform hover:-translate-y-1 cursor-pointer space-y-1.5">
-                            <h4 className="text-xs font-bold text-forest group-hover:text-emerald-900 transition-colors">
-                              1. Warm Ginger-Ajwain Water
-                            </h4>
-                            <p className="text-[11px] text-charcoal leading-relaxed">
-                              A warm herbal drink traditionally used to support digestion and comfort.
-                            </p>
-                          </div>
-
-                          {/* Tip 2 */}
-                          <div className="group p-4 rounded-2xl bg-white border border-emerald-100/90 hover:border-emerald-300 hover:shadow-md transition-all duration-300 transform hover:-translate-y-1 cursor-pointer space-y-1.5">
-                            <h4 className="text-xs font-bold text-forest group-hover:text-emerald-900 transition-colors">
-                              2. Rest and Relaxation
-                            </h4>
-                            <p className="text-[11px] text-charcoal leading-relaxed">
-                              Avoid strenuous exercise if you feel uncomfortable. Choose gentle movement and adequate rest.
-                            </p>
-                          </div>
-
-                          {/* Tip 3 */}
-                          <div className="group p-4 rounded-2xl bg-white border border-emerald-100/90 hover:border-emerald-300 hover:shadow-md transition-all duration-300 transform hover:-translate-y-1 cursor-pointer space-y-1.5">
-                            <h4 className="text-xs font-bold text-forest group-hover:text-emerald-900 transition-colors">
-                              3. Warm Foot Massage
-                            </h4>
-                            <p className="text-[11px] text-charcoal leading-relaxed">
-                              Gently massage your feet with warm sesame oil before bedtime to help you relax.
-                            </p>
-                          </div>
-
-                          {/* Tip 4 */}
-                          <div className="group p-4 rounded-2xl bg-white border border-emerald-100/90 hover:border-emerald-300 hover:shadow-md transition-all duration-300 transform hover:-translate-y-1 cursor-pointer space-y-1.5">
-                            <h4 className="text-xs font-bold text-forest group-hover:text-emerald-900 transition-colors">
-                              4. Classical Herbal Ingredients
-                            </h4>
-                            <p className="text-[11px] text-charcoal leading-relaxed">
-                              Ashoka, Lodhra and Dashamula are traditionally used in Ayurveda for women's wellness. Take them only with qualified professional guidance.
-                            </p>
-                          </div>
-                        </div>
-
-                        {/* Lifestyle Tip Pill */}
-                        <div className="p-3.5 rounded-2xl bg-emerald-50/80 border border-emerald-200/80 flex items-center space-x-2 text-[11px] text-emerald-950 transition-all duration-300 hover:shadow-xs hover:border-emerald-300">
-                          <span className="font-medium">
-                            <strong className="font-bold text-emerald-900">Ayurvedic Ritual Insight – Rajaswala Paricharya:</strong> Follow a gentle routine during menstruation with warm, light and easily digestible foods.
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {/* ------------------------------------------------------------------------- */}
-                {/* JOURNEY B: PCOS SUPPORT */}
-                {/* ------------------------------------------------------------------------- */}
-                {currentActiveJourney === 'PCOS' && (
-                  <div className="space-y-6">
-                    {/* PCOS Nutrition & Insulin Harmony */}
-                    <div className="bg-white p-6 md:p-8 rounded-3xl border border-ivory-dark shadow-ayur space-y-6">
-                      <div className="border-b border-ivory-dark pb-4 space-y-1">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-purple-700">
-                          Artava Kshaya & Metabolic Harmony
-                        </span>
-                        <h2 className="text-xl font-serif font-bold text-forest">PCOS Nutrition & Insulin Sensitivity Guidance</h2>
-                        <p className="text-xs text-charcoal-muted leading-relaxed">
-                          PCOS is understood in Ayurveda as Kapha-Vata channel blockage (Srotorodha) combined with sluggish Agni. The protocol focuses on low-glycemic, anti-inflammatory, and fat-metabolizing (Medho-hara) foods.
-                        </p>
-                      </div>
-
-                      {/* Seed Cycling Protocol */}
-                      <div className="p-5 rounded-2xl bg-purple-50/70 border border-purple-200 space-y-3">
-                        <div className="flex items-center space-x-2">
-                          <Sparkles className="w-4 h-4 text-purple-700" />
-                          <h3 className="font-serif font-bold text-purple-950 text-base">Ayurvedic Seed Cycling Protocol</h3>
-                        </div>
-                        <p className="text-xs text-purple-900 leading-relaxed">
-                          Seed cycling gently balances estrogen and progesterone across the monthly biological cycle:
-                        </p>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
-                          <div className="p-4 rounded-xl bg-white border border-purple-200 space-y-1.5">
-                            <span className="text-[11px] font-bold uppercase text-purple-800 block">Phase 1: Days 1 to 14 (Follicular Phase)</span>
-                            <p className="text-xs text-charcoal leading-relaxed">
-                              <strong>1 tbsp fresh ground Flaxseeds + 1 tbsp Pumpkin seeds:</strong> Supplies lignans and zinc to support healthy estrogen production, ovarian follicle maturation, and smooth ovulation.
-                            </p>
-                          </div>
-                          <div className="p-4 rounded-xl bg-white border border-purple-200 space-y-1.5">
-                            <span className="text-[11px] font-bold uppercase text-purple-800 block">Phase 2: Days 15 to 28 (Luteal Phase)</span>
-                            <p className="text-xs text-charcoal leading-relaxed">
-                              <strong>1 tbsp fresh ground White Sesame seeds + 1 tbsp Sunflower seeds:</strong> Supplies selenium and vitamin E to sustain corpus luteum progesterone production and clear excess circulating androgens.
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Recommended vs Foods to Limit */}
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div className="p-5 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-2">
-                          <h4 className="font-bold text-xs uppercase tracking-wider text-emerald-900 flex items-center space-x-1.5">
-                            <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                            <span>Recommended Foods (Pathya)</span>
-                          </h4>
-                          <ul className="text-xs text-emerald-950 space-y-1.5 list-disc list-inside leading-relaxed">
-                            <li>Ancient grains with low glycemic index: Steamed Barley (Jav), Foxtail Millet, Ragi.</li>
-                            <li>Bitter & astringent spices: Methi (Fenugreek) seeds soaked in warm water, Ceylon Cinnamon.</li>
-                            <li>Sprouted legumes: Yellow Moong, Horsegram (Kulthi - scrapes excess Kapha medas).</li>
-                            <li>Herbal tea: Fresh spearmint tea (shown to support androgen balance and clear acne).</li>
-                          </ul>
-                        </div>
-
-                        <div className="p-5 rounded-2xl bg-rose-50 border border-rose-200 space-y-2">
-                          <h4 className="font-bold text-xs uppercase tracking-wider text-rose-900 flex items-center space-x-1.5">
-                            <AlertCircle className="w-4 h-4 text-rose-600" />
-                            <span>Foods to Limit (Apathya)</span>
-                          </h4>
-                          <ul className="text-xs text-rose-950 space-y-1.5 list-disc list-inside leading-relaxed">
-                            <li>Refined flours (Maida), white bread, and sugary bakery biscuits.</li>
-                            <li>Excess refined white sugar, sweetened carbonated sodas, and synthetic syrups.</li>
-                            <li>Thick cold dairy, ice cream, and processed cheese (aggravates Srotorodha channels).</li>
-                            <li>Deep-fried reheated snacks and trans-fat baked goods.</li>
-                          </ul>
-                        </div>
-                      </div>
-
-                      {/* Ayurvedic Lifestyle & Herbs */}
-                      <div className="p-5 rounded-2xl bg-ivory border border-ivory-dark space-y-3">
-                        <h4 className="font-serif font-bold text-forest text-sm">Ayurvedic Lifestyle & Classical Herbs for PCOS</h4>
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-                          <div className="p-3.5 rounded-xl bg-white border border-ivory-dark space-y-1">
-                            <strong className="text-purple-900 block">Kanchanar Guggulu</strong>
-                            <p className="text-charcoal-muted leading-relaxed">Classical botanical compound traditionally used to clear micro-channel stagnation and support ovarian follicle health.</p>
-                          </div>
-                          <div className="p-3.5 rounded-xl bg-white border border-ivory-dark space-y-1">
-                            <strong className="text-purple-900 block">Circadian Fasting</strong>
-                            <p className="text-charcoal-muted leading-relaxed">Observe a 12–14 hour overnight digestive rest window (finish dinner by 7:30 PM) to re-sensitize insulin receptors.</p>
-                          </div>
-                          <div className="p-3.5 rounded-xl bg-white border border-ivory-dark space-y-1">
-                            <strong className="text-purple-900 block">Pranayama Movement</strong>
-                            <p className="text-charcoal-muted leading-relaxed">Daily Surya Namaskar at dawn followed by Kapalabhati and Nadi Shodhana to stimulate endocrine glands.</p>
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Disclaimer */}
-                      <p className="text-[11px] text-charcoal-muted italic border-t border-ivory-dark pt-3 flex items-center space-x-1.5">
-                        <Info className="w-3.5 h-3.5 text-sage flex-shrink-0" />
-                        <span>This module provides supportive nutritional and lifestyle guidance and does not claim to cure PCOS.</span>
-                      </p>
-                    </div>
-                  </div>
-                )}
-
-                {/* ------------------------------------------------------------------------- */}
-                {/* JOURNEY C: PREGNANCY CARE */}
-                {/* ------------------------------------------------------------------------- */}
-                {currentActiveJourney === 'PREGNANCY' && (
-                  <div className="space-y-6">
-                    <div className="bg-white p-6 md:p-8 rounded-3xl border border-ivory-dark shadow-ayur space-y-6">
-                      <div className="border-b border-ivory-dark pb-4 space-y-1">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-pink-700">
-                          Garbhini Paricharya • Prenatal Care
-                        </span>
-                        <h2 className="text-xl font-serif font-bold text-forest">Pregnancy Nutrition & Trimester Support</h2>
-                        <p className="text-xs text-charcoal-muted leading-relaxed">
-                          Ayurvedic prenatal care emphasizes Ojas building (vital immunity), maternal tissue transformation (Dhatuposhana), and safe, unctuous nourishment.
-                        </p>
-                      </div>
-
-                      {/* Prominent Medical Notice */}
-                      <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-950 flex items-start space-x-2.5">
-                        <ShieldAlert className="w-5 h-5 text-amber-700 flex-shrink-0 mt-0.5" />
-                        <div className="space-y-0.5">
-                          <span className="font-bold">Important Healthcare Notice:</span>
-                          <p className="leading-relaxed">
-                            This module provides general Ayurvedic nutrition and wellness guidelines and does not replace medical advice, diagnosis, or prenatal monitoring from your obstetrician or healthcare professional.
-                          </p>
-                        </div>
-                      </div>
-
-                      {/* Trimester Selector */}
-                      <div className="space-y-2">
-                        <label className="text-xs font-bold uppercase text-charcoal-muted">Select Active Trimester</label>
-                        <div className="grid grid-cols-3 gap-3">
-                          {[1, 2, 3].map((t) => (
-                            <button
-                              key={t}
-                              type="button"
-                              onClick={() => setFormTrimester(t)}
-                              className={`p-3.5 rounded-2xl border text-center transition-all ${formTrimester === t
-                                ? 'border-pink-500 bg-pink-50 text-pink-900 font-bold ring-2 ring-pink-500/20 shadow-sm'
-                                : 'border-ivory-dark bg-ivory text-charcoal hover:bg-white'
-                                }`}
-                            >
-                              <span className="block text-sm">Trimester {t}</span>
-                              <span className="text-[10px] text-charcoal-muted">
-                                {t === 1 ? 'Weeks 1 - 12' : t === 2 ? 'Weeks 13 - 26' : 'Weeks 27 - 40'}
-                              </span>
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-
-                      {/* Trimester Detailed Protocol */}
-                      <div className="p-5 rounded-2xl bg-ivory/60 border border-ivory-dark space-y-3 text-xs">
-                        <h3 className="font-serif font-bold text-forest text-sm">
-                          Trimester {formTrimester} Clinical & Ayurvedic Protocol
-                        </h3>
-                        {formTrimester === 1 && (
-                          <div className="space-y-2 leading-relaxed">
-                            <p><strong>Nutritional Priorities:</strong> Bioavailable Folate (B9), Vitamin B6 for morning nausea, gentle plant iron, and cellular hydration.</p>
-                            <p><strong>Ayurvedic Strategy:</strong> Soothe morning sickness with warm cardamom water or dry roasted puffed rice. Keep Apana Vayu pacified with small, easily assimilable meals.</p>
-                            <div className="p-3 rounded-xl bg-white border border-ivory-dark">
-                              <strong>Recommended Ojas Foods:</strong> Warm boiled A2 milk with crushed cardamom, peeled soaked almonds, tender coconut water, sweet fresh pomegranates.
-                            </div>
-                          </div>
-                        )}
-                        {formTrimester === 2 && (
-                          <div className="space-y-2 leading-relaxed">
-                            <p><strong>Nutritional Priorities:</strong> Fetal skeletal calcium, maternal red blood cell expansion (Iron & B12), and quality protein.</p>
-                            <p><strong>Ayurvedic Strategy:</strong> Support fetal bone and muscle development (Asthi & Mamsa Dhatu). Consume calcium-rich Ragi and Bajra porridges, fresh paneer, and beetroot soup.</p>
-                            <div className="p-3 rounded-xl bg-white border border-ivory-dark">
-                              <strong>Recommended Ojas Foods:</strong> A2 Desi Cow Ghee in warm milk, soaked walnuts, steamed pumpkin with cumin, organic black raisins.
-                            </div>
-                          </div>
-                        )}
-                        {formTrimester === 3 && (
-                          <div className="space-y-2 leading-relaxed">
-                            <p><strong>Nutritional Priorities:</strong> Sustained energy, gentle fiber to ease constipation, natural electrolytes, and pelvic tissue elasticity.</p>
-                            <p><strong>Ayurvedic Strategy:</strong> Gentle Vata pacification in the pelvic floor. Soft, warm, easily moving foods to encourage smooth downward Apana Vayu.</p>
-                            <div className="p-3 rounded-xl bg-white border border-ivory-dark">
-                              <strong>Recommended Ojas Foods:</strong> Warm Desi Ghee in rice/khichdi, stewed apples with cloves, warm herbal broths, dates soaked in warm milk.
-                            </div>
-                          </div>
-                        )}
-                      </div>
-
-                      {/* Hydration & Sleep Tracking */}
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div className="p-4 rounded-2xl bg-blue-50 border border-blue-200 space-y-1.5 text-xs text-blue-950">
-                          <span className="font-bold flex items-center space-x-1.5 text-blue-900">
-                            <Droplets className="w-4 h-4 text-blue-600" />
-                            <span>Hydration Target: 2.5 - 3.0 Liters/day</span>
-                          </span>
-                          <p className="leading-relaxed">Maintains healthy amniotic fluid volume and prevents urinary tract stagnation. Sip warm boiled water infused with coriander seeds.</p>
-                        </div>
-                        <div className="p-4 rounded-2xl bg-indigo-50 border border-indigo-200 space-y-1.5 text-xs text-indigo-950">
-                          <span className="font-bold flex items-center space-x-1.5 text-indigo-900">
-                            <Moon className="w-4 h-4 text-indigo-600" />
-                            <span>Left-Side Rest Posture (Vamkukshi)</span>
-                          </span>
-                          <p className="leading-relaxed">Ayurveda and modern obstetrics recommend left lateral rest to maximize placental perfusion and reduce pressure on the inferior vena cava.</p>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {/* ------------------------------------------------------------------------- */}
-                {/* JOURNEY D: POSTPARTUM RECOVERY */}
-                {/* ------------------------------------------------------------------------- */}
-                {currentActiveJourney === 'POSTPARTUM' && (
-                  <div className="space-y-6">
-                    <div className="bg-white p-6 md:p-8 rounded-3xl border border-ivory-dark shadow-ayur space-y-6">
-                      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-ivory-dark pb-4">
-                        <div className="space-y-1 max-w-2xl">
-                          <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-800">
-                            Sutika Paricharya • Sacred 40-Day Restoration
-                          </span>
-                          <h2 className="text-xl font-serif font-bold text-forest">Postpartum Recovery & Lactation Support</h2>
-                          <p className="text-xs text-charcoal-muted leading-relaxed">
-                            Following childbirth, maternal Vata is severely elevated and bodily tissues (Dhatus) are depleted. Sutika Paricharya focuses on gentle digestive rekindling (Agni Deepana), tissue replenishment, and healthy lactation (Stanyajanana).
-                          </p>
-                        </div>
-                        <div className="w-24 h-24 rounded-2xl overflow-hidden border-2 border-emerald-200 shadow-sm flex-shrink-0 bg-white">
-                          <img
-                            src="/images/womens/postpartum_calendar.jpg"
-                            alt="Postpartum Recovery Timeline"
-                            className="w-full h-full object-cover"
-                          />
-                        </div>
-                      </div>
-
-                      {/* 40-Day Protocol Guidance */}
-                      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-                        <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-1.5">
-                          <span className="font-bold text-emerald-900 block text-sm">1. Udaraveshtana (Abdominal Wrap)</span>
-                          <p className="text-emerald-950 leading-relaxed">
-                            Gentle wrapping of the abdomen with soft cotton cloth supports the pelvic floor, facilitates natural uterine involution, and prevents empty Vata space.
-                          </p>
-                        </div>
-
-                        <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 space-y-1.5">
-                          <span className="font-bold text-amber-900 block text-sm">2. Stanyajanana (Lactation Foods)</span>
-                          <p className="text-amber-950 leading-relaxed">
-                            Traditional galactagogues: Gond & Methi laddoos in A2 cow ghee, warm garlic moong dal, roasted cumin and fennel water, and shatavari milk.
-                          </p>
-                        </div>
-
-                        <div className="p-4 rounded-2xl bg-sage-light border border-sage/20 space-y-1.5">
-                          <span className="font-bold text-forest block text-sm">3. Sacred Rest Window</span>
-                          <p className="text-charcoal leading-relaxed">
-                            Observing the traditional 40-day resting sanctuary protects lifelong maternal joint health, prevents postpartum blues, and grounds mental Prana.
-                          </p>
-                        </div>
-                      </div>
-
-                      {/* Suitable Diet & Superfoods */}
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div className="p-5 rounded-2xl bg-emerald-50/70 border border-emerald-200 space-y-2 text-xs">
-                          <h4 className="font-bold uppercase tracking-wider text-emerald-900 flex items-center space-x-1.5">
-                            <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                            <span>Postpartum Nourishment (Pathya)</span>
-                          </h4>
-                          <ul className="text-emerald-950 space-y-1.5 list-disc list-inside leading-relaxed">
-                            <li>Gond (Edible Gum) & Methi laddoos with dry fruits cooked in pure A2 cow ghee.</li>
-                            <li>Warm soft Moong Dal Khichdi seasoned with cumin, black pepper, and garlic.</li>
-                            <li>Roasted Jeera & Saunf water sipped warm throughout the day.</li>
-                            <li>Warm A2 milk with green cardamom, a pinch of nutmeg, and organic shatavari.</li>
-                          </ul>
-                        </div>
-
-                        <div className="p-5 rounded-2xl bg-rose-50 border border-rose-200 space-y-2 text-xs">
-                          <h4 className="font-bold uppercase tracking-wider text-rose-900 flex items-center space-x-1.5">
-                            <AlertCircle className="w-4 h-4 text-rose-600" />
-                            <span>Foods to Strictly Avoid (Apathya)</span>
-                          </h4>
-                          <ul className="text-rose-950 space-y-1.5 list-disc list-inside leading-relaxed">
-                            <li>Cold refrigerated drinking water and iced drinks (severely aggravate Vata and colic).</li>
-                            <li>Dry, raw salads, unfermented cabbage, and heavy beans (provoke gas).</li>
-                            <li>Deep-fried reheated snacks that extinguish the delicate postpartum Agni.</li>
-                            <li>Excessive caffeine and artificial stimulants that interfere with maternal sleep.</li>
-                          </ul>
-                        </div>
-                      </div>
-
-                      {/* Classical Herbs */}
-                      <div className="p-4 rounded-2xl bg-ivory border border-ivory-dark space-y-2 text-xs">
-                        <h4 className="font-serif font-bold text-forest text-sm">Classical Ayurvedic Restoratives</h4>
-                        <p className="text-charcoal-muted leading-relaxed">
-                          <strong>Shatavari:</strong> Classical herbal galactagogue to promote abundant, wholesome breast milk. <br />
-                          <strong>Dashamularishta:</strong> Celebrated ten-root formulation to relieve postpartum aches, soothe inflammation, and tone the uterus. <br />
-                          <strong>Jeerakarishta:</strong> Promotes digestive assimilation, dispels Ama, and relieves abdominal gas.
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {/* ------------------------------------------------------------------------- */}
-                {/* JOURNEY E: MENOPAUSE WELLNESS */}
-                {/* ------------------------------------------------------------------------- */}
-                {currentActiveJourney === 'MENOPAUSE' && (
-                  <div className="space-y-6">
-                    <div className="bg-white p-6 md:p-8 rounded-3xl border border-ivory-dark shadow-ayur space-y-6">
-                      <div className="border-b border-ivory-dark pb-4 space-y-1">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-teal-800">
-                          Vata Transition & Bone Vitality
-                        </span>
-                        <h2 className="text-xl font-serif font-bold text-forest">Menopause Wellness & Longevity</h2>
-                        <p className="text-xs text-charcoal-muted leading-relaxed">
-                          In Ayurveda, menopause represents entering the Vata phase of life. Gentle hydration, bone-building plant calcium, and phytoestrogen-rich nutrition help maintain vitality.
-                        </p>
-                      </div>
-
-                      {/* Symptom Tracking Form */}
-                      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-                        <div className="p-4 rounded-2xl bg-ivory border border-ivory-dark space-y-2">
-                          <span className="text-xs font-bold text-charcoal block">Hot Flashes Frequency</span>
-                          <div className="flex items-center space-x-3">
-                            <input
-                              type="number"
-                              min="0"
-                              max="30"
-                              value={formHotFlashFreq}
-                              onChange={(e) => setFormHotFlashFreq(parseInt(e.target.value) || 0)}
-                              className="w-20 px-3 py-1.5 rounded-xl border border-ivory-dark bg-white text-xs font-bold"
-                            />
-                            <span className="text-xs text-charcoal-muted">episodes / day</span>
-                          </div>
-                        </div>
-
-                        <div className="p-4 rounded-2xl bg-ivory border border-ivory-dark space-y-2">
-                          <span className="text-xs font-bold text-charcoal block">Sleep Quality Rating</span>
-                          <div className="flex items-center space-x-2">
-                            <input
-                              type="range"
-                              min="1"
-                              max="10"
-                              value={formSleepQuality}
-                              onChange={(e) => setFormSleepQuality(parseInt(e.target.value))}
-                              className="flex-1 accent-forest"
-                            />
-                            <span className="text-xs font-bold text-forest">{formSleepQuality} / 10</span>
-                          </div>
-                        </div>
-
-                        <div className="p-4 rounded-2xl bg-ivory border border-ivory-dark space-y-2">
-                          <span className="text-xs font-bold text-charcoal block">Calcium Target</span>
-                          <span className="text-sm font-bold text-forest block">1,200 mg / day</span>
-                          <span className="text-[10px] text-charcoal-muted">Protects Asthi Dhatu (Bone Density)</span>
-                        </div>
-                      </div>
-
-                      {/* Menopause Nutrition Strategy */}
-                      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                        <div className="p-4 rounded-2xl bg-sage-light border border-sage/20 space-y-1.5 text-xs">
-                          <h4 className="font-bold text-forest">Natural Phytoestrogens</h4>
-                          <p className="text-charcoal-muted leading-relaxed">
-                            White sesame seeds (Til) and freshly ground golden flaxseeds deliver natural lignans that gently balance fluctuating estrogen levels.
-                          </p>
-                        </div>
-
-                        <div className="p-4 rounded-2xl bg-ivory border border-ivory-dark space-y-1.5 text-xs">
-                          <h4 className="font-bold text-forest">Bone & Joint Nourishment</h4>
-                          <p className="text-charcoal-muted leading-relaxed">
-                            Asthi Dhatu strengthening foods include warm almond milk steeped with nutmeg, A2 cow ghee for joint lubrication, and dark leafy greens.
-                          </p>
-                        </div>
-
-                        <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 space-y-1.5 text-xs">
-                          <h4 className="font-bold text-rose-900">Cooling Potency (Shita Virya)</h4>
-                          <p className="text-rose-950 leading-relaxed">
-                            To calm sudden heat sensations, drink coriander-fennel infused room-temperature water and practice Sheetali pranayama at sunset.
-                          </p>
-                        </div>
-                      </div>
-
-                      {/* Action button */}
-                      <div className="text-right pt-2 border-t border-ivory-dark">
-                        <button
-                          onClick={handleSaveProfile}
-                          className="px-5 py-2.5 rounded-xl bg-forest text-white text-xs font-bold hover:bg-forest-light transition-all flex items-center space-x-1.5 ml-auto"
-                        >
-                          <Save className="w-3.5 h-3.5 text-gold" />
-                          <span>Update Menopause Preferences</span>
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                )}
-              </div>
-            </ErrorBoundary>
-          )}
-
-          {/* TAB 2: NUTRIENTS ANALYZER */}
-          {activeModuleTab === 'nutrients' && (
-            <ErrorBoundary fallbackTitle="Personalized Nutrient Analyzer">
-              <div className="space-y-6">
-                <WomensNutrientAnalyzer currentStage={currentActiveJourney} />
-              </div>
-            </ErrorBoundary>
-          )}
-
-          {/* TAB 3: PERSONAL DIET PLAN */}
-          {activeModuleTab === 'meals' && (
-            <ErrorBoundary fallbackTitle="Personal Diet Plan">
-              <div className="space-y-6">
-                <WomensMealPlanner
-                  currentStage={currentActiveJourney}
-                  dietaryPreference={profileData?.dietaryPreference || profile?.dietaryPreference}
-                />
-              </div>
-            </ErrorBoundary>
-          )}
-
-          {/* TAB 4: AYURVEDIC INTEGRATION LAYER */}
-          {activeModuleTab === 'ayurveda' && (
-            <ErrorBoundary fallbackTitle="Ayurvedic & Seasonal Ahara">
-              <div className="space-y-6">
-                <WomensAyurvedicLayer
-                  currentStage={currentActiveJourney}
-                  userPrakriti={userPrakriti}
-                  onOpenQuiz={() => window.dispatchEvent(new CustomEvent('navigate-tab', { detail: 'prakriti' }))}
-                />
-              </div>
-            </ErrorBoundary>
-          )}
-        </div>
-      )}
-
-      {/* FLOATING AI ASSISTANT PILL */}
-      {!shouldShowSelectionScreen && (
-        <div className="fixed bottom-6 right-6 z-40">
-          <button
-            type="button"
-            onClick={() => setShowAiModal(true)}
-            className="bg-forest hover:bg-forest-light text-white px-5 py-3 rounded-full font-bold text-xs shadow-2xl flex items-center space-x-2 border-2 border-gold transition-all transform hover:scale-105"
-          >
-            <Bot className="w-4 h-4 text-gold" />
-            <span>AI Health Assistant</span>
-            <span className="bg-gold text-forest text-[10px] font-extrabold px-2 py-0.5 rounded-full">
-              Grounded
-            </span>
-          </button>
-        </div>
-      )}
-
-      {/* ========================================================================= */}
-      {/* CONFIRMATION MODAL: CHANGE HEALTH JOURNEY */}
-      {/* ========================================================================= */}
-      {showChangeConfirm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-white w-full max-w-md rounded-3xl p-6 shadow-2xl border border-ivory-dark space-y-5 animate-in zoom-in-95 duration-200">
-            <div className="w-12 h-12 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-700 mx-auto">
-              <RotateCcw className="w-6 h-6" />
-            </div>
-
-            <div className="text-center space-y-2">
-              <h3 className="text-lg font-serif font-bold text-forest">Change Your Health Journey?</h3>
-              <p className="text-xs text-charcoal-muted leading-relaxed">
-                Your previous health records, cycle history, and check-in logs will be safely preserved in your account. You can switch back anytime without losing your data.
+              <h1 className="text-2xl sm:text-3xl lg:text-4xl font-serif font-bold text-white tracking-tight">
+                Women&apos;s Wellness
+              </h1>
+              <p className="text-sm sm:text-base text-[#DCECE3] mt-1 font-normal">
+                Your health, your balance, your journey.
               </p>
-            </div>
 
-            <div className="flex items-center space-x-3 pt-2">
-              <button
-                type="button"
-                onClick={() => setShowChangeConfirm(false)}
-                className="flex-1 py-2.5 rounded-xl border border-ivory-dark bg-ivory text-xs font-bold text-charcoal hover:bg-white transition-all"
-              >
-                Keep Current Journey
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setShowChangeConfirm(false);
-                  setIsChangingJourney(true);
-                }}
-                className="flex-1 py-2.5 rounded-xl bg-forest text-xs font-bold text-white hover:bg-forest-light transition-all shadow-md"
-              >
-                Switch Health Journey
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ========================================================================= */}
-      {/* MODAL: DAILY CHECK-IN */}
-      {/* ========================================================================= */}
-      {showLogModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-          <div
-            className="bg-white w-full max-w-lg rounded-3xl shadow-2xl border border-ivory-dark overflow-hidden flex flex-col max-h-[90vh] animate-in zoom-in-95 duration-200"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="p-5 border-b border-ivory-dark flex items-center justify-between bg-ivory">
-              <div>
-                <h3 className="font-serif font-bold text-forest text-base">
-                  Daily Women's Health Check-in
-                </h3>
-                <span className="text-[11px] text-charcoal-muted">
-                  Log your daily vitality, sleep, hydration, and symptoms
-                </span>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowLogModal(false)}
-                className="p-1 rounded-full text-charcoal-muted hover:text-charcoal hover:bg-white"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <form onSubmit={handleSaveLog} className="p-6 overflow-y-auto space-y-4 text-xs">
-              <div>
-                <label className="block font-bold text-charcoal mb-1">Date</label>
-                <input
-                  type="date"
-                  value={logDate}
-                  onChange={(e) => setLogDate(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-ivory-dark bg-ivory text-xs"
-                />
-              </div>
-
-              {currentActiveJourney === 'MENSTRUATION' && (
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="block font-bold text-charcoal mb-1">Period Flow</label>
-                    <select
-                      value={logFlow}
-                      onChange={(e) => setLogFlow(e.target.value)}
-                      className="w-full px-3 py-2 rounded-xl border border-ivory-dark bg-ivory text-xs"
-                    >
-                      <option>None</option>
-                      <option>Spotting</option>
-                      <option>Light</option>
-                      <option>Medium</option>
-                      <option>Heavy</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label className="block font-bold text-charcoal mb-1">Cramps Severity</label>
-                    <select
-                      value={logCramps}
-                      onChange={(e) => setLogCramps(e.target.value)}
-                      className="w-full px-3 py-2 rounded-xl border border-ivory-dark bg-ivory text-xs"
-                    >
-                      <option>None</option>
-                      <option>Mild</option>
-                      <option>Moderate</option>
-                      <option>Severe</option>
-                    </select>
-                  </div>
+              {profileData?.stage && profileData.stage !== 'NONE' && (
+                <div className="pt-3.5">
+                  <button
+                    type="button"
+                    onClick={() => setIsChangingJourney(false)}
+                    className="inline-flex items-center space-x-2 px-4 py-1.5 rounded-full bg-[#D4557D] hover:bg-[#BE4269] text-white text-xs sm:text-sm font-bold shadow-sm transition-all cursor-pointer"
+                  >
+                    <span>Return to current ({activeJourneyConfig.title}) dashboard</span>
+                  </button>
                 </div>
               )}
+            </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block font-bold text-charcoal mb-1">Energy Level</label>
-                  <select
-                    value={logEnergy}
-                    onChange={(e) => setLogEnergy(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-ivory-dark bg-ivory text-xs"
+            {/* Clean Pastel Cards Grid with Condition Images */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4 lg:gap-5">
+              {JOURNEY_OPTIONS.map((journey, index) => {
+                const isSelected = profileData?.stage === journey.id && !isChangingJourney;
+                const isLastFullSpan = index === JOURNEY_OPTIONS.length - 1 && JOURNEY_OPTIONS.length % 2 === 1;
+                return (
+                  <button
+                    type="button"
+                    key={journey.id}
+                    disabled={savingProfile}
+                    onClick={() => handleSelectJourney(journey.id)}
+                    className={`${journey.colorScheme.bg} ${journey.colorScheme.hoverBg} border ${journey.colorScheme.border} ${
+                      isLastFullSpan ? 'md:col-span-2' : ''
+                    } ${
+                      isSelected ? 'ring-2 ring-[#1D543D] shadow-md' : ''
+                    } rounded-2xl p-4 sm:p-5 text-left transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg group cursor-pointer flex items-center justify-between gap-3 sm:gap-4`}
                   >
-                    <option>High</option>
-                    <option>Moderate</option>
-                    <option>Low</option>
-                    <option>Sluggish</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block font-bold text-charcoal mb-1">Mood</label>
-                  <select
-                    value={logMood}
-                    onChange={(e) => setLogMood(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-ivory-dark bg-ivory text-xs"
-                  >
-                    <option>Balanced</option>
-                    <option>Sensitive</option>
-                    <option>Irritable</option>
-                    <option>Anxious</option>
-                    <option>Low Energy</option>
-                  </select>
-                </div>
-              </div>
+                    <div className="space-y-2.5 min-w-0 flex-1">
+                      <div className="flex items-center space-x-2.5">
+                        <div className="w-10 h-10 rounded-xl bg-white/85 border border-white shadow-2xs flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform duration-300">
+                          <CuteConditionAvatar stage={journey.id} />
+                        </div>
+                        {isSelected && (
+                          <span className="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full bg-[#1D543D] text-white text-xs font-bold">
+                            <CheckCircle2 className="w-3 h-3" />
+                            <span>Active</span>
+                          </span>
+                        )}
+                      </div>
+                      <div>
+                        <h3 className="text-lg sm:text-xl font-bold text-[#1E352B] group-hover:text-[#1D543D] transition-colors leading-snug">
+                          {journey.title}
+                        </h3>
+                        <p className="text-sm text-[#4D5D55] mt-0.5 font-normal leading-snug">
+                          {journey.tagline}
+                        </p>
+                      </div>
+                    </div>
 
-              <div className="grid grid-cols-3 gap-3">
-                <div>
-                  <label className="block font-bold text-charcoal mb-1">Water (Liters)</label>
-                  <input
-                    type="number"
-                    step="0.1"
-                    min="0"
-                    max="10"
-                    value={logWaterL}
-                    onChange={(e) => setLogWaterL(parseFloat(e.target.value) || 0)}
-                    className="w-full px-3 py-2 rounded-xl border border-ivory-dark bg-ivory text-xs font-bold"
+                    {/* Right Framed Condition Image + Arrow */}
+                    <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+                      <div className="w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-24 rounded-xl sm:rounded-2xl overflow-hidden border-2 border-white shadow-sm bg-white">
+                        <img
+                          src={journey.image}
+                          alt={journey.title}
+                          className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
+                          loading="lazy"
+                        />
+                      </div>
+                      <ArrowRight className={`w-4 h-4 sm:w-5 sm:h-5 ${journey.colorScheme.iconColor} opacity-65 group-hover:opacity-100 group-hover:translate-x-1 transition-all duration-300 hidden sm:block`} />
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Full-Width Berry-Rose CTA Button */}
+            <button
+              type="button"
+              disabled={savingProfile}
+              onClick={() =>
+                handleSelectJourney(
+                  profileData?.stage && profileData.stage !== 'NONE' ? profileData.stage : 'PCOS'
+                )
+              }
+              className="w-full py-3.5 sm:py-4 px-6 rounded-full bg-[#D4557D] hover:bg-[#BE4269] text-white font-bold text-sm sm:text-base shadow-md hover:shadow-lg transition-all duration-200 flex items-center justify-center space-x-2 cursor-pointer"
+            >
+              {savingProfile ? (
+                <>
+                  <RefreshCw className="w-5 h-5 animate-spin" />
+                  <span>Personalizing Dashboard...</span>
+                </>
+              ) : (
+                <>
+                  <span>Explore Your Health Journey</span>
+                  <ArrowRight className="w-5 h-5" />
+                </>
+              )}
+            </button>
+          </div>
+        )}
+
+        {/* ========================================================================= */}
+        {/* PERSONALIZED WELLNESS DASHBOARD (Shown when a journey is active) */}
+        {/* ========================================================================= */}
+        {!shouldShowSelectionScreen && (
+          <div className="space-y-5 sm:space-y-6 animate-in fade-in duration-300">
+            {/* 1. PERSONALIZED DASHBOARD HEADER (Deep Forest Emerald Header with Matching Image) */}
+            <div className="bg-[#1D543D] p-5 sm:p-6 lg:p-7 rounded-2xl sm:rounded-3xl border border-[#1D543D] shadow-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 sm:gap-6 relative overflow-hidden">
+              <div className="flex items-center space-x-4 relative z-10">
+                <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden border-2 border-white/80 shadow-md shrink-0 bg-white">
+                  <img
+                    src={activeJourneyConfig.image}
+                    alt={activeJourneyConfig.title}
+                    className="w-full h-full object-cover object-center"
                   />
                 </div>
+
                 <div>
-                  <label className="block font-bold text-charcoal mb-1">Sleep (Hours)</label>
-                  <input
-                    type="number"
-                    min="0"
-                    max="24"
-                    value={logSleepHours}
-                    onChange={(e) => setLogSleepHours(parseInt(e.target.value) || 0)}
-                    className="w-full px-3 py-2 rounded-xl border border-ivory-dark bg-ivory text-xs font-bold"
+                  <span className="inline-flex items-center px-3 py-0.5 rounded-full bg-[#2B684E] text-[#8CE0B3] text-xs font-extrabold tracking-widest uppercase mb-1.5">
+                    AYURWELL
+                  </span>
+                  <h1 className="text-2xl sm:text-3xl lg:text-4xl font-serif font-bold text-white tracking-tight">
+                    {activeJourneyConfig.title}
+                  </h1>
+                </div>
+              </div>
+
+              {/* Header Action: Refresh */}
+              <div className="flex items-center space-x-2 relative z-10 self-end sm:self-center">
+                <button
+                  type="button"
+                  onClick={fetchInitialData}
+                  title="Refresh Data"
+                  className="p-2.5 rounded-xl bg-[#D4557D] hover:bg-[#BE4269] text-white shadow-md hover:shadow-lg transition-all cursor-pointer"
+                >
+                  <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+                </button>
+              </div>
+            </div>
+
+            {/* 2. USER PROFILE & BIOMETRIC CONTEXT BAR */}
+            <div className="bg-[#FFF8F4] rounded-3xl border border-[#E6D9CE] border-t-4 border-t-[#D94F76] shadow-lg p-5 space-y-3.5 transition-all duration-300 hover:shadow-xl">
+              <div className="flex items-center justify-between border-b border-[#E6D9CE] pb-3">
+                <div className="flex items-center space-x-2">
+                  <Heart className="w-4 h-4 text-[#D94F76] fill-[#D94F76]/25" />
+                  <h2 className="text-sm font-bold uppercase tracking-wider text-[#174B3A]">
+                    User Profile & Biometric Context
+                  </h2>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowSetupModal(true)}
+                  className="text-[13px] font-bold text-white bg-[#D94F76] hover:bg-[#BE3E63] px-3.5 py-1.5 rounded-xl flex items-center space-x-1.5 transition-all shadow-sm hover:shadow-md hover:-translate-y-0.5 cursor-pointer"
+                >
+                  <Sparkles className="w-3 h-3 text-[#F3B94F]" />
+                  <span>✎ Edit Biometrics</span>
+                </button>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-2.5 text-center">
+                <div className="p-2.5 rounded-2xl bg-[#F4EAF1] border border-[#80516F]/25">
+                  <span className="block text-xs text-[#80516F] uppercase font-bold">Age</span>
+                  <span className="text-sm font-bold text-[#263B32] mt-0.5 block">
+                    {effectiveAge} yrs
+                  </span>
+                </div>
+
+                <div className="p-2.5 rounded-2xl bg-[#F7C7D5]/35 border border-[#D94F76]/25">
+                  <span className="block text-xs text-[#D94F76] uppercase font-bold">Gender</span>
+                  <span className="text-sm font-bold text-[#263B32] mt-0.5 block">
+                    {effectiveGender}
+                  </span>
+                </div>
+
+                <div className="p-2.5 rounded-2xl bg-[#E8F0E7] border border-[#174B3A]/20">
+                  <span className="block text-xs text-[#174B3A] uppercase font-bold">Height</span>
+                  <span className="text-sm font-bold text-[#263B32] mt-0.5 block">
+                    {effectiveHeight} cm
+                  </span>
+                </div>
+
+                <div className="p-2.5 rounded-2xl bg-[#F1E2C9]/70 border border-[#F3B94F]/50">
+                  <span className="block text-xs text-[#8F6214] uppercase font-bold">Weight</span>
+                  <span className="text-sm font-bold text-[#263B32] mt-0.5 block">
+                    {effectiveWeight} kg
+                  </span>
+                </div>
+
+                <div className="p-2.5 rounded-2xl bg-[#174B3A] border border-[#174B3A] shadow-xs">
+                  <span className="block text-xs text-[#F3B94F] font-bold uppercase">Prakriti</span>
+                  <span className="text-sm font-bold text-white mt-0.5 block truncate" title={effectivePrakriti}>
+                    {effectivePrakriti}
+                  </span>
+                </div>
+
+                <div className="p-2.5 rounded-2xl bg-[#F7C7D5]/35 border border-[#D94F76]/25">
+                  <span className="block text-xs text-[#D94F76] uppercase font-bold">Diet</span>
+                  <span className="text-sm font-bold text-[#263B32] mt-0.5 block truncate" title={effectiveDiet}>
+                    {effectiveDiet}
+                  </span>
+                </div>
+
+                <div className="p-2.5 rounded-2xl bg-[#E8F0E7] border border-[#174B3A]/20">
+                  <span className="block text-xs text-[#174B3A] uppercase font-bold">Activity</span>
+                  <span className="text-sm font-bold text-[#263B32] mt-0.5 block truncate" title={effectiveActivity}>
+                    {effectiveActivity}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* 5-MODULE NAVIGATION TABS */}
+            <div className="flex flex-wrap items-center gap-2.5 pb-2">
+              <button
+                type="button"
+                onClick={() => setActiveModuleTab('overview')}
+                className={`px-4 py-2.5 rounded-2xl text-sm font-bold transition-all duration-200 flex items-center space-x-2 cursor-pointer ${activeModuleTab === 'overview'
+                  ? 'bg-[#174B3A] text-white shadow-lg'
+                  : 'bg-[#FFF8F4] text-[#263B32] border border-[#E6D9CE] hover:border-[#D94F76] hover:bg-[#F7C7D5]/25 shadow-sm'
+                  }`}
+              >
+                <Activity className={`w-4 h-4 ${activeModuleTab === 'overview' ? 'text-[#F3B94F]' : 'text-[#D94F76]'}`} />
+                <span>Journey Overview & Tracking</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setActiveModuleTab('nutrients')}
+                className={`px-4 py-2.5 rounded-2xl text-sm font-bold transition-all duration-200 flex items-center space-x-2 cursor-pointer ${activeModuleTab === 'nutrients'
+                  ? 'bg-[#174B3A] text-white shadow-lg'
+                  : 'bg-[#FFF8F4] text-[#263B32] border border-[#E6D9CE] hover:border-[#F3B94F] hover:bg-[#F1E2C9]/40 shadow-sm'
+                  }`}
+              >
+                <Sparkles className={`w-4 h-4 ${activeModuleTab === 'nutrients' ? 'text-[#F3B94F]' : 'text-[#F3B94F]'}`} />
+                <span>Personalized Nutrient Analyzer</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setActiveModuleTab('meals')}
+                className={`px-4 py-2.5 rounded-2xl text-sm font-bold transition-all duration-200 flex items-center space-x-2 cursor-pointer ${activeModuleTab === 'meals'
+                  ? 'bg-[#174B3A] text-white shadow-lg'
+                  : 'bg-[#FFF8F4] text-[#263B32] border border-[#E6D9CE] hover:border-[#80516F] hover:bg-[#F4EAF1] shadow-sm'
+                  }`}
+              >
+                <Utensils className={`w-4 h-4 ${activeModuleTab === 'meals' ? 'text-[#F3B94F]' : 'text-[#80516F]'}`} />
+                <span>Personal Diet Plan</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setActiveModuleTab('ayurveda')}
+                className={`px-4 py-2.5 rounded-2xl text-sm font-bold transition-all duration-200 flex items-center space-x-2 cursor-pointer ${activeModuleTab === 'ayurveda'
+                  ? 'bg-[#174B3A] text-white shadow-lg'
+                  : 'bg-[#FFF8F4] text-[#263B32] border border-[#E6D9CE] hover:border-[#174B3A] hover:bg-[#E8F0E7] shadow-sm'
+                  }`}
+              >
+                <Leaf className={`w-4 h-4 ${activeModuleTab === 'ayurveda' ? 'text-[#F3B94F]' : 'text-[#174B3A]'}`} />
+                <span>Ayurvedic & Seasonal Ahara</span>
+              </button>
+            </div>
+
+            {/* TAB 1: OVERVIEW & TRACKING */}
+            {activeModuleTab === 'overview' && (
+              <ErrorBoundary fallbackTitle="Journey Overview & Tracking">
+                <div className="space-y-6">
+                  <WomensSafetyAlerts
+                    currentStage={currentActiveJourney}
+                    profileData={profileData}
+                    reportedSymptoms={profileData?.symptoms || []}
+                  />
+
+                  {/* ========================================================================= */}
+                  {/* 3. STRICT SELECTION CONTENT: ONLY THE SELECTED JOURNEY IS DISPLAYED */}
+                  {/* ========================================================================= */}
+
+                  {/* ------------------------------------------------------------------------- */}
+                  {/* JOURNEY A: MENSTRUAL CYCLE (Plum #80516F & Lavender-Pink Accents) */}
+                  {/* ------------------------------------------------------------------------- */}
+                  {currentActiveJourney === 'MENSTRUATION' && (
+                    <div className="space-y-6">
+                      {/* Cycle Dial & Indicators */}
+                      <div className="bg-[#FFF8F4] rounded-3xl border border-[#80516F]/30 shadow-lg overflow-hidden transition-all duration-300 hover:shadow-xl">
+                        {/* Coloured Header Strip */}
+                        <div className="bg-gradient-to-r from-[#80516F] to-[#9B6888] px-6 md:px-8 py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                          <div className="flex items-center space-x-2.5">
+                            <Moon className="w-5 h-5 text-[#F3B94F]" />
+                            <div>
+                              <span className="text-xs font-bold uppercase tracking-widest text-[#F7C7D5] block">
+                                Rajaswala Paricharya • Cycle Monitor
+                              </span>
+                              <h2 className="text-2xl font-serif font-bold text-white">Menstrual Cycle Tracking</h2>
+                            </div>
+                          </div>
+
+                          <button
+                            onClick={() => {
+                              setLogType('MENSTRUAL');
+                              setShowLogModal(true);
+                            }}
+                            className="px-4 py-2 rounded-xl bg-[#D94F76] hover:bg-[#BE3E63] text-white text-sm font-bold shadow-md hover:shadow-lg transition-all flex items-center space-x-1.5 cursor-pointer"
+                          >
+                            <Plus className="w-3.5 h-3.5 text-[#F3B94F]" />
+                            <span>Log Menstrual Details</span>
+                          </button>
+                        </div>
+
+                        <div className="p-6 md:p-8 space-y-6">
+                          {/* Cycle Day Progress Bar */}
+                          <div className="bg-[#F4EAF1] p-4 rounded-2xl border border-[#80516F]/25 space-y-2">
+                            <div className="flex items-center justify-between text-sm">
+                              <span className="font-bold text-[#80516F] uppercase tracking-wider text-[13px]">
+                                Monthly Cycle Progress • {cycleMetrics.phaseName}
+                              </span>
+                              <span className="font-bold text-[#174B3A]">
+                                Day {cycleMetrics.currentCycleDay} of {cycleMetrics.cycleLengthDays}
+                              </span>
+                            </div>
+                            <div className="w-full h-3 rounded-full bg-white border border-[#80516F]/20 overflow-hidden">
+                              <div
+                                className="h-full rounded-full bg-gradient-to-r from-[#80516F] via-[#D94F76] to-[#F3B94F] transition-all duration-500"
+                                style={{
+                                  width: `${Math.min(100, Math.round((cycleMetrics.currentCycleDay / cycleMetrics.cycleLengthDays) * 100))}%`,
+                                }}
+                              />
+                            </div>
+                            <div className="flex items-center justify-between text-xs font-semibold text-[#263B32]/80">
+                              <span>Menstrual</span>
+                              <span>Follicular</span>
+                              <span>Ovulatory</span>
+                              <span>Luteal</span>
+                            </div>
+                          </div>
+
+                          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+                            <div className="p-4 rounded-2xl bg-[#F4EAF1] border-2 border-[#80516F]/35 text-center space-y-1 transition-all hover:-translate-y-0.5 hover:shadow-md">
+                              <span className="block text-xs uppercase font-bold text-[#80516F]">Current Cycle Day</span>
+                              <span className="text-2xl font-serif font-bold text-[#80516F] block">
+                                Day {cycleMetrics.currentCycleDay}
+                              </span>
+                              <span className="text-xs text-[#263B32] block font-semibold">
+                                of {cycleMetrics.cycleLengthDays}-day cycle ({cycleMetrics.daysUntilNextPeriod} days to next)
+                              </span>
+                            </div>
+
+                            <div className="p-4 rounded-2xl bg-[#F7C7D5]/35 border border-[#D94F76]/35 text-center space-y-1 transition-all hover:-translate-y-0.5 hover:shadow-md">
+                              <span className="block text-xs uppercase font-bold text-[#D94F76]">Estimated Next Period</span>
+                              <span className="text-xl font-bold text-[#174B3A] block mt-1">
+                                {cycleMetrics.estimatedNextPeriod}
+                              </span>
+                              <span className="text-xs text-[#D94F76] font-bold block">
+                                In {cycleMetrics.daysUntilNextPeriod} days
+                              </span>
+                            </div>
+
+                            <div className="p-4 rounded-2xl bg-[#E8F0E7] border border-[#174B3A]/25 text-center space-y-1 transition-all hover:-translate-y-0.5 hover:shadow-md">
+                              <span className="block text-xs uppercase font-bold text-[#174B3A]">Active Phase</span>
+                              <span className="text-sm font-bold text-[#174B3A] block mt-1 truncate" title={cycleMetrics.phaseName}>
+                                {cycleMetrics.phaseName}
+                              </span>
+                              <span className="text-xs text-[#263B32] font-semibold block">
+                                {cycleMetrics.ayurvedicPhase}
+                              </span>
+                            </div>
+
+                            <div className="p-4 rounded-2xl bg-[#F1E2C9]/70 border border-[#F3B94F]/60 text-center space-y-1 transition-all hover:-translate-y-0.5 hover:shadow-md">
+                              <span className="block text-xs uppercase font-bold text-[#8F6214]">Last Recorded Period</span>
+                              <span className="text-base font-bold text-[#263B32] block mt-1">
+                                {cycleMetrics.lastPeriodDate}
+                              </span>
+                              <span className="text-xs text-[#263B32]/80 block">
+                                Duration: {cycleMetrics.periodDurationDays} days
+                              </span>
+                            </div>
+                          </div>
+
+                          {/* Symptom Tracking Cards */}
+                          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div className="p-3.5 rounded-2xl bg-[#FDEBF0] border border-[#D94F76]/30">
+                              <span className="block text-xs uppercase font-bold text-[#D94F76]">Flow Level</span>
+                              <span className="text-base font-bold text-[#174B3A] mt-0.5 block">{profileData?.flowLevel || 'Medium'}</span>
+                              <span className="text-xs text-[#263B32]/75">Regulates uterine clearance</span>
+                            </div>
+                            <div className="p-3.5 rounded-2xl bg-[#F4EAF1] border border-[#80516F]/30">
+                              <span className="block text-xs uppercase font-bold text-[#80516F]">Cramps Severity</span>
+                              <span className="text-base font-bold text-[#174B3A] mt-0.5 block">{profileData?.crampsSeverity || 'Mild'}</span>
+                              <span className="text-xs text-[#263B32]/75">Apana Vayu indicator</span>
+                            </div>
+                            <div className="p-3.5 rounded-2xl bg-[#E8F0E7] border border-[#174B3A]/20">
+                              <span className="block text-xs uppercase font-bold text-[#174B3A]">Mood & Energy</span>
+                              <span className="text-base font-bold text-[#174B3A] mt-0.5 block">{profileData?.mood || 'Balanced'} • {profileData?.energyLevel || 'Moderate'}</span>
+                              <span className="text-xs text-[#263B32]/75">Manovaha Srotas calm</span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Menstrual Nutrition & Iron/Anemia Superfoods & Wellness Tips */}
+                      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        {/* Card 1: Anemia / Iron Superfoods (Deep Rose with Soft Pink Accents) */}
+                        <div className="bg-[#FFF8F4] rounded-3xl border border-[#B0305B]/35 shadow-lg overflow-hidden transition-all duration-300 hover:shadow-xl">
+                          <div className="bg-gradient-to-r from-[#B0305B] to-[#D94F76] px-6 py-4 flex items-center justify-between gap-3">
+                            <h3 className="font-serif font-bold text-white text-lg leading-snug">
+                              Menstrual Nutrition & Iron Superfoods
+                            </h3>
+                            <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-[#FDEBF0] text-[#B0305B] shrink-0">
+                              Rakta Poshan • Anemia Care
+                            </span>
+                          </div>
+
+                          <div className="p-6 space-y-5">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                              <div className="group p-4 rounded-2xl bg-[#FDEBF0]/80 border border-[#F7C7D5] hover:border-[#D94F76] hover:shadow-md transition-all duration-300 transform hover:-translate-y-1 cursor-pointer space-y-1.5">
+                                <h4 className="text-sm font-bold text-[#174B3A] group-hover:text-[#B0305B] transition-colors">
+                                  1. Soaked Black Raisins (Munakka)
+                                </h4>
+                                <p className="text-[13px] text-[#263B32] leading-relaxed">
+                                  Eat 10–12 soaked raisins to add natural nutrients and some iron to your diet.
+                                </p>
+                              </div>
+
+                              <div className="group p-4 rounded-2xl bg-[#FDEBF0]/80 border border-[#F7C7D5] hover:border-[#D94F76] hover:shadow-md transition-all duration-300 transform hover:-translate-y-1 cursor-pointer space-y-1.5">
+                                <h4 className="text-sm font-bold text-[#174B3A] group-hover:text-[#B0305B] transition-colors">
+                                  2. Spinach in a Cast-Iron Pan
+                                </h4>
+                                <p className="text-[13px] text-[#263B32] leading-relaxed">
+                                  Cook spinach with cumin and ghee for a nutritious, iron-containing meal.
+                                </p>
+                              </div>
+
+                              <div className="group p-4 rounded-2xl bg-[#FDEBF0]/80 border border-[#F7C7D5] hover:border-[#D94F76] hover:shadow-md transition-all duration-300 transform hover:-translate-y-1 cursor-pointer space-y-1.5">
+                                <h4 className="text-sm font-bold text-[#174B3A] group-hover:text-[#B0305B] transition-colors">
+                                  3. Pomegranate & Beetroot Juice
+                                </h4>
+                                <p className="text-[13px] text-[#263B32] leading-relaxed">
+                                  A refreshing drink that provides nutrients and supports a balanced diet.
+                                </p>
+                              </div>
+
+                              <div className="group p-4 rounded-2xl bg-[#FDEBF0]/80 border border-[#F7C7D5] hover:border-[#D94F76] hover:shadow-md transition-all duration-300 transform hover:-translate-y-1 cursor-pointer space-y-1.5">
+                                <h4 className="text-sm font-bold text-[#174B3A] group-hover:text-[#B0305B] transition-colors">
+                                  4. Jaggery (Gur)
+                                </h4>
+                                <p className="text-[13px] text-[#263B32] leading-relaxed">
+                                  A natural sweetener that contains small amounts of iron. Use it in moderation.
+                                </p>
+                              </div>
+                            </div>
+
+                            <div className="p-3.5 rounded-2xl bg-[#F7C7D5]/45 border border-[#D94F76]/45 flex items-center space-x-2 text-[13px] text-[#263B32]">
+                              <span className="font-medium">
+                                <strong className="font-bold text-[#B0305B]">Iron Absorption Tip:</strong> Add lemon or amla to plant-based iron foods. Avoid having tea or coffee with iron-rich meals.
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Card 2: Ayurvedic Menstrual Wellness Tips (Emerald & Mint) */}
+                        <div className="bg-[#FFF8F4] rounded-3xl border border-[#174B3A]/25 shadow-lg overflow-hidden transition-all duration-300 hover:shadow-xl">
+                          <div className="bg-gradient-to-r from-[#174B3A] to-[#236B53] px-6 py-4 flex items-center justify-between gap-3">
+                            <h3 className="font-serif font-bold text-white text-lg leading-snug">
+                              Ayurvedic Menstrual Wellness Tips
+                            </h3>
+                            <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-[#E8F0E7] text-[#174B3A] shrink-0">
+                              Apana Balance
+                            </span>
+                          </div>
+
+                          <div className="p-6 space-y-5">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                              <div className="group p-4 rounded-2xl bg-[#E8F0E7]/80 border border-[#174B3A]/20 hover:border-[#174B3A] hover:shadow-md transition-all duration-300 transform hover:-translate-y-1 cursor-pointer space-y-1.5">
+                                <h4 className="text-sm font-bold text-[#174B3A] transition-colors">
+                                  1. Warm Ginger-Ajwain Water
+                                </h4>
+                                <p className="text-[13px] text-[#263B32] leading-relaxed">
+                                  A warm herbal drink traditionally used to support digestion and comfort.
+                                </p>
+                              </div>
+
+                              <div className="group p-4 rounded-2xl bg-[#E8F0E7]/80 border border-[#174B3A]/20 hover:border-[#174B3A] hover:shadow-md transition-all duration-300 transform hover:-translate-y-1 cursor-pointer space-y-1.5">
+                                <h4 className="text-sm font-bold text-[#174B3A] transition-colors">
+                                  2. Rest and Relaxation
+                                </h4>
+                                <p className="text-[13px] text-[#263B32] leading-relaxed">
+                                  Avoid strenuous exercise if you feel uncomfortable. Choose gentle movement and adequate rest.
+                                </p>
+                              </div>
+
+                              <div className="group p-4 rounded-2xl bg-[#E8F0E7]/80 border border-[#174B3A]/20 hover:border-[#174B3A] hover:shadow-md transition-all duration-300 transform hover:-translate-y-1 cursor-pointer space-y-1.5">
+                                <h4 className="text-sm font-bold text-[#174B3A] transition-colors">
+                                  3. Warm Foot Massage
+                                </h4>
+                                <p className="text-[13px] text-[#263B32] leading-relaxed">
+                                  Gently massage your feet with warm sesame oil before bedtime to help you relax.
+                                </p>
+                              </div>
+
+                              <div className="group p-4 rounded-2xl bg-[#E8F0E7]/80 border border-[#174B3A]/20 hover:border-[#174B3A] hover:shadow-md transition-all duration-300 transform hover:-translate-y-1 cursor-pointer space-y-1.5">
+                                <h4 className="text-sm font-bold text-[#174B3A] transition-colors">
+                                  4. Classical Herbal Ingredients
+                                </h4>
+                                <p className="text-[13px] text-[#263B32] leading-relaxed">
+                                  Ashoka, Lodhra and Dashamula are traditionally used in Ayurveda for women's wellness. Take them only with qualified professional guidance.
+                                </p>
+                              </div>
+                            </div>
+
+                            <div className="p-3.5 rounded-2xl bg-[#E8F0E7] border border-[#174B3A]/30 flex items-center space-x-2 text-[13px] text-[#263B32]">
+                              <span className="font-medium">
+                                <strong className="font-bold text-[#174B3A]">Ayurvedic Ritual Insight – Rajaswala Paricharya:</strong> Follow a gentle routine during menstruation with warm, light and easily digestible foods.
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* ------------------------------------------------------------------------- */}
+                  {/* JOURNEY B: PCOS SUPPORT (Berry Pink #D94F76 with Blush #F7C7D5) */}
+                  {/* ------------------------------------------------------------------------- */}
+                  {currentActiveJourney === 'PCOS' && (
+                    <div className="space-y-6">
+                      <div className="bg-[#FFF8F4] rounded-3xl border border-[#D94F76]/35 shadow-lg overflow-hidden">
+                        <div className="bg-gradient-to-r from-[#D94F76] to-[#B0305B] px-6 md:px-8 py-5 text-white">
+                          <h2 className="text-2xl md:text-2xl font-serif font-bold text-white">
+                            PCOS Nutrition & Insulin Sensitivity Guidance
+                          </h2>
+                        </div>
+
+                        <div className="p-6 md:p-8 space-y-6">
+                          {/* Seed Cycling Protocol (Blush Pink Highlight) */}
+                          <div className="p-5 rounded-2xl bg-[#F7C7D5]/40 border-2 border-[#D94F76]/40 space-y-3">
+                            <div className="flex items-center space-x-2">
+                              <Sparkles className="w-4 h-4 text-[#D94F76]" />
+                              <h3 className="font-serif font-bold text-[#174B3A] text-lg">Ayurvedic Seed Cycling Protocol</h3>
+                            </div>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
+                              <div className="p-4 rounded-xl bg-[#FFF8F4] border border-[#D94F76]/35 space-y-1.5 shadow-sm">
+                                <span className="text-[13px] font-bold uppercase text-[#D94F76] block">Phase 1: Days 1 to 14 (Follicular Phase)</span>
+                                <p className="text-sm text-[#263B32] leading-relaxed">
+                                  <strong>1 tbsp fresh ground Flaxseeds + 1 tbsp Pumpkin seeds:</strong> Supplies lignans and zinc to support healthy estrogen production, ovarian follicle maturation, and smooth ovulation.
+                                </p>
+                              </div>
+                              <div className="p-4 rounded-xl bg-[#FFF8F4] border border-[#80516F]/35 space-y-1.5 shadow-sm">
+                                <span className="text-[13px] font-bold uppercase text-[#80516F] block">Phase 2: Days 15 to 28 (Luteal Phase)</span>
+                                <p className="text-sm text-[#263B32] leading-relaxed">
+                                  <strong>1 tbsp fresh ground White Sesame seeds + 1 tbsp Sunflower seeds:</strong> Supplies selenium and vitamin E to sustain corpus luteum progesterone production and clear excess circulating androgens.
+                                </p>
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* Recommended vs Foods to Limit */}
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div className="p-5 rounded-2xl bg-[#E8F0E7] border border-[#174B3A]/25 space-y-2">
+                              <h4 className="font-bold text-sm uppercase tracking-wider text-[#174B3A] flex items-center space-x-1.5">
+                                <CheckCircle2 className="w-4 h-4 text-[#174B3A]" />
+                                <span>Recommended Foods (Pathya)</span>
+                              </h4>
+                              <ul className="text-sm text-[#263B32] space-y-1.5 list-disc list-inside leading-relaxed">
+                                <li>Ancient grains with low glycemic index: Steamed Barley (Jav), Foxtail Millet, Ragi.</li>
+                                <li>Bitter & astringent spices: Methi (Fenugreek) seeds soaked in warm water, Ceylon Cinnamon.</li>
+                                <li>Sprouted legumes: Yellow Moong, Horsegram (Kulthi - scrapes excess Kapha medas).</li>
+                                <li>Herbal tea: Fresh spearmint tea (shown to support androgen balance and clear acne).</li>
+                              </ul>
+                            </div>
+
+                            <div className="p-5 rounded-2xl bg-[#FDEBF0] border border-[#D94F76]/40 space-y-2">
+                              <h4 className="font-bold text-sm uppercase tracking-wider text-[#D94F76] flex items-center space-x-1.5">
+                                <AlertCircle className="w-4 h-4 text-[#D94F76]" />
+                                <span>Foods to Limit (Apathya)</span>
+                              </h4>
+                              <ul className="text-sm text-[#263B32] space-y-1.5 list-disc list-inside leading-relaxed">
+                                <li>Refined flours (Maida), white bread, and sugary bakery biscuits.</li>
+                                <li>Excess refined white sugar, sweetened carbonated sodas, and synthetic syrups.</li>
+                                <li>Thick cold dairy, ice cream, and processed cheese (aggravates Srotorodha channels).</li>
+                                <li>Deep-fried reheated snacks and trans-fat baked goods.</li>
+                              </ul>
+                            </div>
+                          </div>
+
+                          {/* Ayurvedic Lifestyle & Herbs */}
+                          <div className="p-5 rounded-2xl bg-[#F1E2C9]/60 border border-[#F3B94F]/50 space-y-3">
+                            <h4 className="font-serif font-bold text-[#174B3A] text-base">Ayurvedic Lifestyle & Classical Herbs for PCOS</h4>
+                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
+                              <div className="p-3.5 rounded-xl bg-[#FFF8F4] border border-[#E6D9CE] space-y-1">
+                                <strong className="text-[#80516F] block">Kanchanar Guggulu</strong>
+                                <p className="text-[#263B32]/85 leading-relaxed">Classical botanical compound traditionally used to clear micro-channel stagnation and support ovarian follicle health.</p>
+                              </div>
+                              <div className="p-3.5 rounded-xl bg-[#FFF8F4] border border-[#E6D9CE] space-y-1">
+                                <strong className="text-[#D94F76] block">Circadian Fasting</strong>
+                                <p className="text-[#263B32]/85 leading-relaxed">Observe a 12–14 hour overnight digestive rest window (finish dinner by 7:30 PM) to re-sensitize insulin receptors.</p>
+                              </div>
+                              <div className="p-3.5 rounded-xl bg-[#FFF8F4] border border-[#E6D9CE] space-y-1">
+                                <strong className="text-[#174B3A] block">Pranayama Movement</strong>
+                                <p className="text-[#263B32]/85 leading-relaxed">Daily Surya Namaskar at dawn followed by Kapalabhati and Nadi Shodhana to stimulate endocrine glands.</p>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* ------------------------------------------------------------------------- */}
+                  {/* JOURNEY C: PREGNANCY CARE (Emerald #174B3A with Mint #E8F0E7) */}
+                  {/* ------------------------------------------------------------------------- */}
+                  {currentActiveJourney === 'PREGNANCY' && (
+                    <div className="space-y-6">
+                      <div className="bg-[#FFF8F4] rounded-3xl border border-[#174B3A]/30 shadow-lg overflow-hidden">
+                        <div className="bg-gradient-to-r from-[#174B3A] to-[#236B53] px-6 md:px-8 py-5 text-white">
+                          <span className="text-xs font-bold uppercase tracking-widest text-[#F3B94F] block">
+                            Garbhini Paricharya • Prenatal Care
+                          </span>
+                          <h2 className="text-2xl md:text-2xl font-serif font-bold text-white mt-0.5">
+                            Pregnancy Nutrition & Trimester Support
+                          </h2>
+                          <p className="text-sm text-[#E8F0E7] leading-relaxed mt-1">
+                            Ayurvedic prenatal care emphasizes Ojas building (vital immunity), maternal tissue transformation (Dhatuposhana), and safe, unctuous nourishment.
+                          </p>
+                        </div>
+
+                        <div className="p-6 md:p-8 space-y-6">
+                          {/* Prominent Medical Notice */}
+                          <div className="p-4 rounded-2xl bg-[#F1E2C9] border border-[#F3B94F] text-sm text-[#263B32] flex items-start space-x-2.5">
+                            <ShieldAlert className="w-5 h-5 text-[#B77D16] flex-shrink-0 mt-0.5" />
+                            <div className="space-y-0.5">
+                              <span className="font-bold text-[#174B3A]">Important Healthcare Notice:</span>
+                              <p className="leading-relaxed">
+                                This module provides general Ayurvedic nutrition and wellness guidelines and does not replace medical advice, diagnosis, or prenatal monitoring from your obstetrician or healthcare professional.
+                              </p>
+                            </div>
+                          </div>
+
+                          {/* Trimester Selector */}
+                          <div className="space-y-2">
+                            <label className="text-sm font-bold uppercase text-[#174B3A]">Select Active Trimester</label>
+                            <div className="grid grid-cols-3 gap-3">
+                              {[1, 2, 3].map((t) => (
+                                <button
+                                  key={t}
+                                  type="button"
+                                  onClick={() => setFormTrimester(t)}
+                                  className={`p-3.5 rounded-2xl border text-center transition-all cursor-pointer ${formTrimester === t
+                                    ? 'bg-[#174B3A] border-[#174B3A] text-white font-bold shadow-md'
+                                    : 'bg-[#FFF8F4] border-[#E6D9CE] text-[#263B32] hover:bg-[#E8F0E7] hover:border-[#174B3A]/40'
+                                    }`}
+                                >
+                                  <span className="block text-base">Trimester {t}</span>
+                                  <span className={`text-xs ${formTrimester === t ? 'text-[#E8F0E7]' : 'text-[#263B32]/70'}`}>
+                                    {t === 1 ? 'Weeks 1 - 12' : t === 2 ? 'Weeks 13 - 26' : 'Weeks 27 - 40'}
+                                  </span>
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+
+                          {/* Trimester Detailed Protocol */}
+                          <div className="p-5 rounded-2xl bg-[#E8F0E7] border border-[#174B3A]/25 space-y-3 text-sm text-[#263B32]">
+                            <h3 className="font-serif font-bold text-[#174B3A] text-base">
+                              Trimester {formTrimester} Clinical & Ayurvedic Protocol
+                            </h3>
+                            {formTrimester === 1 && (
+                              <div className="space-y-2 leading-relaxed">
+                                <p><strong>Nutritional Priorities:</strong> Bioavailable Folate (B9), Vitamin B6 for morning nausea, gentle plant iron, and cellular hydration.</p>
+                                <p><strong>Ayurvedic Strategy:</strong> Soothe morning sickness with warm cardamom water or dry roasted puffed rice. Keep Apana Vayu pacified with small, easily assimilable meals.</p>
+                                <div className="p-3 rounded-xl bg-[#FFF8F4] border border-[#174B3A]/20">
+                                  <strong>Recommended Ojas Foods:</strong> Warm boiled A2 milk with crushed cardamom, peeled soaked almonds, tender coconut water, sweet fresh pomegranates.
+                                </div>
+                              </div>
+                            )}
+                            {formTrimester === 2 && (
+                              <div className="space-y-2 leading-relaxed">
+                                <p><strong>Nutritional Priorities:</strong> Fetal skeletal calcium, maternal red blood cell expansion (Iron & B12), and quality protein.</p>
+                                <p><strong>Ayurvedic Strategy:</strong> Support fetal bone and muscle development (Asthi & Mamsa Dhatu). Consume calcium-rich Ragi and Bajra porridges, fresh paneer, and beetroot soup.</p>
+                                <div className="p-3 rounded-xl bg-[#FFF8F4] border border-[#174B3A]/20">
+                                  <strong>Recommended Ojas Foods:</strong> A2 Desi Cow Ghee in warm milk, soaked walnuts, steamed pumpkin with cumin, organic black raisins.
+                                </div>
+                              </div>
+                            )}
+                            {formTrimester === 3 && (
+                              <div className="space-y-2 leading-relaxed">
+                                <p><strong>Nutritional Priorities:</strong> Sustained energy, gentle fiber to ease constipation, natural electrolytes, and pelvic tissue elasticity.</p>
+                                <p><strong>Ayurvedic Strategy:</strong> Gentle Vata pacification in the pelvic floor. Soft, warm, easily moving foods to encourage smooth downward Apana Vayu.</p>
+                                <div className="p-3 rounded-xl bg-[#FFF8F4] border border-[#174B3A]/20">
+                                  <strong>Recommended Ojas Foods:</strong> Warm Desi Ghee in rice/khichdi, stewed apples with cloves, warm herbal broths, dates soaked in warm milk.
+                                </div>
+                              </div>
+                            )}
+                          </div>
+
+                          {/* Hydration & Sleep Tracking */}
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div className="p-4 rounded-2xl bg-[#E8F0E7] border border-[#174B3A]/25 space-y-1.5 text-sm text-[#263B32]">
+                              <span className="font-bold flex items-center space-x-1.5 text-[#174B3A]">
+                                <Droplets className="w-4 h-4 text-[#D94F76]" />
+                                <span>Hydration Target: 2.5 - 3.0 Liters/day</span>
+                              </span>
+                              <p className="leading-relaxed">Maintains healthy amniotic fluid volume and prevents urinary tract stagnation. Sip warm boiled water infused with coriander seeds.</p>
+                            </div>
+                            <div className="p-4 rounded-2xl bg-[#F4EAF1] border border-[#80516F]/30 space-y-1.5 text-sm text-[#263B32]">
+                              <span className="font-bold flex items-center space-x-1.5 text-[#80516F]">
+                                <Moon className="w-4 h-4 text-[#F3B94F]" />
+                                <span>Left-Side Rest Posture (Vamkukshi)</span>
+                              </span>
+                              <p className="leading-relaxed">Ayurveda and modern obstetrics recommend left lateral rest to maximize placental perfusion and reduce pressure on the inferior vena cava.</p>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* ------------------------------------------------------------------------- */}
+                  {/* JOURNEY D: POSTPARTUM RECOVERY (Deep Rose & Mint) */}
+                  {/* ------------------------------------------------------------------------- */}
+                  {currentActiveJourney === 'POSTPARTUM' && (
+                    <div className="space-y-6">
+                      <div className="bg-[#FFF8F4] rounded-3xl border border-[#B0305B]/35 shadow-lg overflow-hidden">
+                        <div className="bg-gradient-to-r from-[#174B3A] to-[#80516F] px-6 md:px-8 py-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-white">
+                          <div className="space-y-1 max-w-2xl">
+                            <span className="text-xs font-bold uppercase tracking-widest text-[#F3B94F] block">
+                              Sutika Paricharya • Sacred 40-Day Restoration
+                            </span>
+                            <h2 className="text-2xl md:text-2xl font-serif font-bold text-white">Postpartum Recovery & Lactation Support</h2>
+                            <p className="text-sm text-[#E8F0E7] leading-relaxed">
+                              Following childbirth, maternal Vata is severely elevated and bodily tissues (Dhatus) are depleted. Sutika Paricharya focuses on gentle digestive rekindling (Agni Deepana), tissue replenishment, and healthy lactation (Stanyajanana).
+                            </p>
+                          </div>
+                          <div className="w-24 h-24 rounded-2xl overflow-hidden border-2 border-[#F3B94F] shadow-md flex-shrink-0 bg-[#FFF8F4]">
+                            <img
+                              src="/images/womens/postpartum_calendar.jpg"
+                              alt="Postpartum Recovery Timeline"
+                              className="w-full h-full object-cover"
+                            />
+                          </div>
+                        </div>
+
+                        <div className="p-6 md:p-8 space-y-6">
+                          {/* 40-Day Protocol Guidance */}
+                          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+                            <div className="p-4 rounded-2xl bg-[#E8F0E7] border border-[#174B3A]/25 space-y-1.5">
+                              <span className="font-bold text-[#174B3A] block text-base">1. Udaraveshtana (Abdominal Wrap)</span>
+                              <p className="text-[#263B32] leading-relaxed">
+                                Gentle wrapping of the abdomen with soft cotton cloth supports the pelvic floor, facilitates natural uterine involution, and prevents empty Vata space.
+                              </p>
+                            </div>
+
+                            <div className="p-4 rounded-2xl bg-[#F1E2C9] border border-[#F3B94F]/60 space-y-1.5">
+                              <span className="font-bold text-[#174B3A] block text-base">2. Stanyajanana (Lactation Foods)</span>
+                              <p className="text-[#263B32] leading-relaxed">
+                                Traditional galactagogues: Gond & Methi laddoos in A2 cow ghee, warm garlic moong dal, roasted cumin and fennel water, and shatavari milk.
+                              </p>
+                            </div>
+
+                            <div className="p-4 rounded-2xl bg-[#FDEBF0] border border-[#D94F76]/35 space-y-1.5">
+                              <span className="font-bold text-[#B0305B] block text-base">3. Sacred Rest Window</span>
+                              <p className="text-[#263B32] leading-relaxed">
+                                Observing the traditional 40-day resting sanctuary protects lifelong maternal joint health, prevents postpartum blues, and grounds mental Prana.
+                              </p>
+                            </div>
+                          </div>
+
+                          {/* Suitable Diet & Superfoods */}
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div className="p-5 rounded-2xl bg-[#E8F0E7] border border-[#174B3A]/25 space-y-2 text-sm">
+                              <h4 className="font-bold uppercase tracking-wider text-[#174B3A] flex items-center space-x-1.5">
+                                <CheckCircle2 className="w-4 h-4 text-[#174B3A]" />
+                                <span>Postpartum Nourishment (Pathya)</span>
+                              </h4>
+                              <ul className="text-[#263B32] space-y-1.5 list-disc list-inside leading-relaxed">
+                                <li>Gond (Edible Gum) & Methi laddoos with dry fruits cooked in pure A2 cow ghee.</li>
+                                <li>Warm soft Moong Dal Khichdi seasoned with cumin, black pepper, and garlic.</li>
+                                <li>Roasted Jeera & Saunf water sipped warm throughout the day.</li>
+                                <li>Warm A2 milk with green cardamom, a pinch of nutmeg, and organic shatavari.</li>
+                              </ul>
+                            </div>
+
+                            <div className="p-5 rounded-2xl bg-[#FDEBF0] border border-[#D94F76]/35 space-y-2 text-sm">
+                              <h4 className="font-bold uppercase tracking-wider text-[#B0305B] flex items-center space-x-1.5">
+                                <AlertCircle className="w-4 h-4 text-[#D94F76]" />
+                                <span>Foods to Strictly Avoid (Apathya)</span>
+                              </h4>
+                              <ul className="text-[#263B32] space-y-1.5 list-disc list-inside leading-relaxed">
+                                <li>Cold refrigerated drinking water and iced drinks (severely aggravate Vata and colic).</li>
+                                <li>Dry, raw salads, unfermented cabbage, and heavy beans (provoke gas).</li>
+                                <li>Deep-fried reheated snacks that extinguish the delicate postpartum Agni.</li>
+                                <li>Excessive caffeine and artificial stimulants that interfere with maternal sleep.</li>
+                              </ul>
+                            </div>
+                          </div>
+
+                          {/* Classical Herbs */}
+                          <div className="p-4 rounded-2xl bg-[#F4EAF1] border border-[#80516F]/30 space-y-2 text-sm">
+                            <h4 className="font-serif font-bold text-[#80516F] text-base">Classical Ayurvedic Restoratives</h4>
+                            <p className="text-[#263B32] leading-relaxed">
+                              <strong className="text-[#174B3A]">Shatavari:</strong> Classical herbal galactagogue to promote abundant, wholesome breast milk. <br />
+                              <strong className="text-[#174B3A]">Dashamularishta:</strong> Celebrated ten-root formulation to relieve postpartum aches, soothe inflammation, and tone the uterus. <br />
+                              <strong className="text-[#174B3A]">Jeerakarishta:</strong> Promotes digestive assimilation, dispels Ama, and relieves abdominal gas.
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* ------------------------------------------------------------------------- */}
+                  {/* JOURNEY E: MENOPAUSE WELLNESS (Warm Gold #F3B94F with Champagne #F1E2C9) */}
+                  {/* ------------------------------------------------------------------------- */}
+                  {currentActiveJourney === 'MENOPAUSE' && (
+                    <div className="space-y-6">
+                      <div className="bg-[#FFF8F4] rounded-3xl border border-[#F3B94F] shadow-lg overflow-hidden">
+                        <div className="bg-gradient-to-r from-[#F3B94F] via-[#E5A73B] to-[#F3B94F] px-6 md:px-8 py-5 text-[#263B32]">
+                          <span className="text-xs font-extrabold uppercase tracking-widest text-[#174B3A] block">
+                            Vata Transition & Bone Vitality
+                          </span>
+                          <h2 className="text-2xl md:text-2xl font-serif font-bold text-[#174B3A] mt-0.5">Menopause Wellness & Longevity</h2>
+                          <p className="text-sm text-[#263B32] leading-relaxed mt-1 font-medium">
+                            In Ayurveda, menopause represents entering the Vata phase of life. Gentle hydration, bone-building plant calcium, and phytoestrogen-rich nutrition help maintain vitality.
+                          </p>
+                        </div>
+
+                        <div className="p-6 md:p-8 space-y-6">
+                          {/* Symptom Tracking Form */}
+                          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+                            <div className="p-4 rounded-2xl bg-[#F1E2C9]/65 border border-[#F3B94F]/60 space-y-2">
+                              <span className="text-sm font-bold text-[#174B3A] block">Hot Flashes Frequency</span>
+                              <div className="flex items-center space-x-3">
+                                <input
+                                  type="number"
+                                  min="0"
+                                  max="30"
+                                  value={formHotFlashFreq}
+                                  onChange={(e) => setFormHotFlashFreq(parseInt(e.target.value) || 0)}
+                                  className="w-20 px-3 py-1.5 rounded-xl border border-[#E6D9CE] bg-[#FFF8F4] text-sm font-bold text-[#263B32] focus:outline-none focus:border-[#174B3A]"
+                                />
+                                <span className="text-sm text-[#263B32]/80">episodes / day</span>
+                              </div>
+                            </div>
+
+                            <div className="p-4 rounded-2xl bg-[#F4EAF1] border border-[#80516F]/30 space-y-2">
+                              <span className="text-sm font-bold text-[#80516F] block">Sleep Quality Rating</span>
+                              <div className="flex items-center space-x-2">
+                                <input
+                                  type="range"
+                                  min="1"
+                                  max="10"
+                                  value={formSleepQuality}
+                                  onChange={(e) => setFormSleepQuality(parseInt(e.target.value))}
+                                  className="flex-1 accent-[#D94F76]"
+                                />
+                                <span className="text-sm font-bold text-[#174B3A]">{formSleepQuality} / 10</span>
+                              </div>
+                            </div>
+
+                            <div className="p-4 rounded-2xl bg-[#E8F0E7] border border-[#174B3A]/25 space-y-2">
+                              <span className="text-sm font-bold text-[#174B3A] block">Calcium Target</span>
+                              <span className="text-base font-bold text-[#174B3A] block">1,200 mg / day</span>
+                              <span className="text-xs text-[#263B32]/80">Protects Asthi Dhatu (Bone Density)</span>
+                            </div>
+                          </div>
+
+                          {/* Menopause Nutrition Strategy */}
+                          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div className="p-4 rounded-2xl bg-[#F1E2C9]/70 border border-[#F3B94F]/60 space-y-1.5 text-sm">
+                              <h4 className="font-bold text-[#174B3A]">Natural Phytoestrogens</h4>
+                              <p className="text-[#263B32] leading-relaxed">
+                                White sesame seeds (Til) and freshly ground golden flaxseeds deliver natural lignans that gently balance fluctuating estrogen levels.
+                              </p>
+                            </div>
+
+                            <div className="p-4 rounded-2xl bg-[#E8F0E7] border border-[#174B3A]/25 space-y-1.5 text-sm">
+                              <h4 className="font-bold text-[#174B3A]">Bone & Joint Nourishment</h4>
+                              <p className="text-[#263B32] leading-relaxed">
+                                Asthi Dhatu strengthening foods include warm almond milk steeped with nutmeg, A2 cow ghee for joint lubrication, and dark leafy greens.
+                              </p>
+                            </div>
+
+                            <div className="p-4 rounded-2xl bg-[#F7C7D5]/40 border border-[#D94F76]/35 space-y-1.5 text-sm">
+                              <h4 className="font-bold text-[#D94F76]">Cooling Potency (Shita Virya)</h4>
+                              <p className="text-[#263B32] leading-relaxed">
+                                To calm sudden heat sensations, drink coriander-fennel infused room-temperature water and practice Sheetali pranayama at sunset.
+                              </p>
+                            </div>
+                          </div>
+
+                          <div className="text-right pt-2 border-t border-[#E6D9CE]">
+                            <button
+                              onClick={handleSaveProfile}
+                              className="px-5 py-2.5 rounded-xl bg-[#174B3A] text-white text-sm font-bold hover:bg-[#11392C] transition-all flex items-center space-x-1.5 ml-auto cursor-pointer shadow-md"
+                            >
+                              <Save className="w-3.5 h-3.5 text-[#F3B94F]" />
+                              <span>Update Menopause Preferences</span>
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </ErrorBoundary>
+            )}
+
+            {/* TAB 2: NUTRIENTS ANALYZER */}
+            {activeModuleTab === 'nutrients' && (
+              <ErrorBoundary fallbackTitle="Personalized Nutrient Analyzer">
+                <div className="space-y-6">
+                  <WomensNutrientAnalyzer currentStage={currentActiveJourney} />
+                </div>
+              </ErrorBoundary>
+            )}
+
+            {/* TAB 3: PERSONAL DIET PLAN */}
+            {activeModuleTab === 'meals' && (
+              <ErrorBoundary fallbackTitle="Personal Diet Plan">
+                <div className="space-y-6">
+                  <WomensMealPlanner
+                    currentStage={currentActiveJourney}
+                    dietaryPreference={profileData?.dietaryPreference || profile?.dietaryPreference}
                   />
                 </div>
-                <div>
-                  <label className="block font-bold text-charcoal mb-1">Iron (mg)</label>
-                  <input
-                    type="number"
-                    step="0.5"
-                    min="0"
-                    max="60"
-                    value={logIronMg}
-                    onChange={(e) => setLogIronMg(parseFloat(e.target.value) || 0)}
-                    className="w-full px-3 py-2 rounded-xl border border-ivory-dark bg-ivory text-xs font-bold"
+              </ErrorBoundary>
+            )}
+
+            {/* TAB 4: AYURVEDIC INTEGRATION LAYER */}
+            {activeModuleTab === 'ayurveda' && (
+              <ErrorBoundary fallbackTitle="Ayurvedic & Seasonal Ahara">
+                <div className="space-y-6">
+                  <WomensAyurvedicLayer
+                    currentStage={currentActiveJourney}
+                    userPrakriti={userPrakriti}
+                    onOpenQuiz={() => window.dispatchEvent(new CustomEvent('navigate-tab', { detail: 'prakriti' }))}
                   />
                 </div>
+              </ErrorBoundary>
+            )}
+          </div>
+        )}
+
+        {/* FLOATING AI ASSISTANT PILL */}
+        {!shouldShowSelectionScreen && (
+          <div className="fixed bottom-6 right-6 z-40">
+            <button
+              type="button"
+              onClick={() => setShowAiModal(true)}
+              className="bg-[#174B3A] hover:bg-[#11392C] text-white px-5 py-3 rounded-full font-bold text-sm shadow-2xl flex items-center space-x-2 border-2 border-[#F3B94F] transition-all transform hover:scale-105 cursor-pointer"
+            >
+              <Bot className="w-4 h-4 text-[#F3B94F]" />
+              <span>AI Health Assistant</span>
+              <span className="bg-[#D94F76] text-white text-xs font-extrabold px-2 py-0.5 rounded-full">
+                Grounded
+              </span>
+            </button>
+          </div>
+        )}
+
+        {/* ========================================================================= */}
+        {/* CONFIRMATION MODAL: CHANGE HEALTH JOURNEY */}
+        {/* ========================================================================= */}
+        {showChangeConfirm && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
+            <div className="bg-[#FFF8F4] w-full max-w-md rounded-3xl p-6 shadow-2xl border-2 border-[#D94F76]/30 space-y-5 animate-in zoom-in-95 duration-200">
+              <div className="w-12 h-12 rounded-2xl bg-[#F7C7D5]/50 border border-[#D94F76]/40 flex items-center justify-center text-[#D94F76] mx-auto">
+                <RotateCcw className="w-6 h-6" />
               </div>
 
-              <div>
-                <label className="block font-bold text-charcoal mb-1">Active Symptoms</label>
-                <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto p-1.5 border border-ivory-dark rounded-xl bg-ivory">
-                  {commonSymptoms.map((sym) => {
-                    const isSelected = logSymptoms.includes(sym);
-                    return (
-                      <button
-                        key={sym}
-                        type="button"
-                        onClick={() => {
-                          if (isSelected) {
-                            setLogSymptoms(logSymptoms.filter((s) => s !== sym));
-                          } else {
-                            setLogSymptoms([...logSymptoms, sym]);
-                          }
-                        }}
-                        className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all ${isSelected
-                          ? 'bg-forest text-white'
-                          : 'bg-white text-charcoal hover:bg-sage-light'
-                          }`}
-                      >
-                        {sym}
-                      </button>
-                    );
-                  })}
+              <div className="text-center space-y-2">
+                <h3 className="text-xl font-serif font-bold text-[#174B3A]">Change Your Health Journey?</h3>
+                <p className="text-sm text-[#263B32]/80 leading-relaxed">
+                  Your previous health records, cycle history, and check-in logs will be safely preserved in your account. You can switch back anytime without losing your data.
+                </p>
+              </div>
+
+              <div className="flex items-center space-x-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setShowChangeConfirm(false)}
+                  className="flex-1 py-2.5 rounded-xl bg-[#D94F76] text-sm font-bold text-white hover:bg-[#BE3E63] transition-all shadow-sm cursor-pointer"
+                >
+                  Keep Current Journey
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowChangeConfirm(false);
+                    setIsChangingJourney(true);
+                  }}
+                  className="flex-1 py-2.5 rounded-xl bg-[#174B3A] text-sm font-bold text-white hover:bg-[#11392C] transition-all shadow-md cursor-pointer"
+                >
+                  Switch Health Journey
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ========================================================================= */}
+        {/* MODAL: DAILY CHECK-IN */}
+        {/* ========================================================================= */}
+        {showLogModal && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
+            <div
+              className="bg-[#FFF8F4] w-full max-w-lg rounded-3xl shadow-2xl border border-[#80516F]/30 overflow-hidden flex flex-col max-h-[90vh] animate-in zoom-in-95 duration-200"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="p-5 flex items-center justify-between bg-gradient-to-r from-[#174B3A] to-[#80516F] text-white">
+                <div>
+                  <h3 className="font-serif font-bold text-white text-lg">
+                    Daily Women&apos;s Health Check-in
+                  </h3>
+                  <span className="text-[13px] text-[#E8F0E7]">
+                    Log your daily vitality, sleep, hydration, and symptoms
+                  </span>
                 </div>
-              </div>
-
-              <div>
-                <label className="block font-bold text-charcoal mb-1">Journal Notes</label>
-                <textarea
-                  rows={2}
-                  value={logNotes}
-                  onChange={(e) => setLogNotes(e.target.value)}
-                  placeholder="Notes on digestion, herbs taken, or mood..."
-                  className="w-full px-3 py-2 rounded-xl border border-ivory-dark bg-ivory text-xs"
-                />
-              </div>
-
-              <div className="pt-2 flex items-center justify-end space-x-2">
                 <button
                   type="button"
                   onClick={() => setShowLogModal(false)}
-                  className="px-4 py-2 rounded-xl border border-ivory-dark text-charcoal font-bold"
+                  className="p-1.5 rounded-full text-white/80 hover:text-white hover:bg-white/15 cursor-pointer"
                 >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={savingLog}
-                  className="px-5 py-2 rounded-xl bg-forest text-white font-bold hover:bg-forest-light flex items-center space-x-1.5 shadow-md"
-                >
-                  {savingLog ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5 text-gold" />}
-                  <span>Save Daily Check-in</span>
+                  <X className="w-5 h-5" />
                 </button>
               </div>
-            </form>
+
+              <form onSubmit={handleSaveLog} className="p-6 overflow-y-auto space-y-4 text-sm text-[#263B32]">
+                <div>
+                  <label className="block font-bold text-[#174B3A] mb-1">Date</label>
+                  <input
+                    type="date"
+                    value={logDate}
+                    onChange={(e) => setLogDate(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl border border-[#E6D9CE] bg-white text-sm text-[#263B32] focus:outline-none focus:border-[#174B3A]"
+                  />
+                </div>
+
+                {currentActiveJourney === 'MENSTRUATION' && (
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="block font-bold text-[#174B3A] mb-1">Period Flow</label>
+                      <select
+                        value={logFlow}
+                        onChange={(e) => setLogFlow(e.target.value)}
+                        className="w-full px-3 py-2 rounded-xl border border-[#E6D9CE] bg-white text-sm text-[#263B32] focus:outline-none focus:border-[#174B3A]"
+                      >
+                        <option>None</option>
+                        <option>Spotting</option>
+                        <option>Light</option>
+                        <option>Medium</option>
+                        <option>Heavy</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block font-bold text-[#174B3A] mb-1">Cramps Severity</label>
+                      <select
+                        value={logCramps}
+                        onChange={(e) => setLogCramps(e.target.value)}
+                        className="w-full px-3 py-2 rounded-xl border border-[#E6D9CE] bg-white text-sm text-[#263B32] focus:outline-none focus:border-[#174B3A]"
+                      >
+                        <option>None</option>
+                        <option>Mild</option>
+                        <option>Moderate</option>
+                        <option>Severe</option>
+                      </select>
+                    </div>
+                  </div>
+                )}
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block font-bold text-[#174B3A] mb-1">Energy Level</label>
+                    <select
+                      value={logEnergy}
+                      onChange={(e) => setLogEnergy(e.target.value)}
+                      className="w-full px-3 py-2 rounded-xl border border-[#E6D9CE] bg-white text-sm text-[#263B32] focus:outline-none focus:border-[#174B3A]"
+                    >
+                      <option>High</option>
+                      <option>Moderate</option>
+                      <option>Low</option>
+                      <option>Sluggish</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block font-bold text-[#174B3A] mb-1">Mood</label>
+                    <select
+                      value={logMood}
+                      onChange={(e) => setLogMood(e.target.value)}
+                      className="w-full px-3 py-2 rounded-xl border border-[#E6D9CE] bg-white text-sm text-[#263B32] focus:outline-none focus:border-[#174B3A]"
+                    >
+                      <option>Balanced</option>
+                      <option>Sensitive</option>
+                      <option>Irritable</option>
+                      <option>Anxious</option>
+                      <option>Low Energy</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-3 gap-3">
+                  <div>
+                    <label className="block font-bold text-[#174B3A] mb-1">Water (Liters)</label>
+                    <input
+                      type="number"
+                      step="0.1"
+                      min="0"
+                      max="10"
+                      value={logWaterL}
+                      onChange={(e) => setLogWaterL(parseFloat(e.target.value) || 0)}
+                      className="w-full px-3 py-2 rounded-xl border border-[#E6D9CE] bg-white text-sm font-bold text-[#263B32] focus:outline-none focus:border-[#174B3A]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-bold text-[#174B3A] mb-1">Sleep (Hours)</label>
+                    <input
+                      type="number"
+                      min="0"
+                      max="24"
+                      value={logSleepHours}
+                      onChange={(e) => setLogSleepHours(parseInt(e.target.value) || 0)}
+                      className="w-full px-3 py-2 rounded-xl border border-[#E6D9CE] bg-white text-sm font-bold text-[#263B32] focus:outline-none focus:border-[#174B3A]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-bold text-[#174B3A] mb-1">Iron (mg)</label>
+                    <input
+                      type="number"
+                      step="0.5"
+                      min="0"
+                      max="60"
+                      value={logIronMg}
+                      onChange={(e) => setLogIronMg(parseFloat(e.target.value) || 0)}
+                      className="w-full px-3 py-2 rounded-xl border border-[#E6D9CE] bg-white text-sm font-bold text-[#263B32] focus:outline-none focus:border-[#174B3A]"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block font-bold text-[#174B3A] mb-1">Active Symptoms</label>
+                  <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto p-2 border border-[#E6D9CE] rounded-xl bg-white">
+                    {commonSymptoms.map((sym) => {
+                      const isSelected = logSymptoms.includes(sym);
+                      return (
+                        <button
+                          key={sym}
+                          type="button"
+                          onClick={() => {
+                            if (isSelected) {
+                              setLogSymptoms(logSymptoms.filter((s) => s !== sym));
+                            } else {
+                              setLogSymptoms([...logSymptoms, sym]);
+                            }
+                          }}
+                          className={`px-2.5 py-1 rounded-lg text-[13px] font-semibold transition-all cursor-pointer ${isSelected
+                            ? 'bg-[#174B3A] text-white'
+                            : 'bg-[#FFF8F4] text-[#263B32] border border-[#E6D9CE] hover:bg-[#F7C7D5]/40'
+                            }`}
+                        >
+                          {sym}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block font-bold text-[#174B3A] mb-1">Journal Notes</label>
+                  <textarea
+                    rows={2}
+                    value={logNotes}
+                    onChange={(e) => setLogNotes(e.target.value)}
+                    placeholder="Notes on digestion, herbs taken, or mood..."
+                    className="w-full px-3 py-2 rounded-xl border border-[#E6D9CE] bg-white text-sm text-[#263B32] focus:outline-none focus:border-[#174B3A]"
+                  />
+                </div>
+
+                <div className="pt-2 flex items-center justify-end space-x-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowLogModal(false)}
+                    className="px-4 py-2 rounded-xl bg-[#D94F76] hover:bg-[#BE3E63] text-white font-bold shadow-sm cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={savingLog}
+                    className="px-5 py-2 rounded-xl bg-[#174B3A] text-white font-bold hover:bg-[#11392C] flex items-center space-x-1.5 shadow-md cursor-pointer"
+                  >
+                    {savingLog ? <RefreshCw className="w-3.5 h-3.5 animate-spin text-[#F3B94F]" /> : <Save className="w-3.5 h-3.5 text-[#F3B94F]" />}
+                    <span>Save Daily Check-in</span>
+                  </button>
+                </div>
+              </form>
+            </div>
           </div>
-        </div>
-      )}
+        )}
 
-      {/* ========================================================================= */}
-      {/* MODAL: PERSONALIZATION (Condition-Specific Tailored Inputs) */}
-      {/* ========================================================================= */}
-      <WomensPersonalizationModal
-        isOpen={showSetupModal}
-        onClose={() => setShowSetupModal(false)}
-        currentStage={currentActiveJourney}
-        initialProfile={{
-          ...(profileData || {}),
-          age: profileData?.age || profile?.age || 26,
-          heightCm: profileData?.heightCm || profile?.heightCm || 162,
-          weightKg: profileData?.weightKg || profile?.weightKg || 56,
-          activityLevel: profileData?.activityLevel || profile?.activityLevel || 'Moderately Active',
-          prakriti: profileData?.prakriti || profile?.primaryDosha || 'PITTA-KAPHA',
-          dietaryPreference: profileData?.dietaryPreference || profile?.dietaryPreference || 'Vegetarian',
-          lastPeriodDate: profileData?.lastPeriodDate || new Date(Date.now() - 7 * 86400000).toISOString().split('T')[0],
-          cycleLengthDays: profileData?.cycleLengthDays || 28,
-          periodDurationDays: profileData?.periodDurationDays || 5,
-          flowLevel: profileData?.flowLevel || 'Medium',
-          crampsSeverity: profileData?.crampsSeverity || 'Mild',
-        } as any}
-        onSave={handleSaveProfileCustom}
-        isSaving={savingProfile}
-      />
+        {/* ========================================================================= */}
+        {/* MODAL: PERSONALIZATION (Condition-Specific Tailored Inputs) */}
+        {/* ========================================================================= */}
+        <WomensPersonalizationModal
+          isOpen={showSetupModal}
+          onClose={() => setShowSetupModal(false)}
+          currentStage={currentActiveJourney}
+          initialProfile={{
+            ...(profileData || {}),
+            age: profileData?.age || profile?.age || 26,
+            heightCm: profileData?.heightCm || profile?.heightCm || 162,
+            weightKg: profileData?.weightKg || profile?.weightKg || 56,
+            activityLevel: profileData?.activityLevel || profile?.activityLevel || 'Moderately Active',
+            prakriti: profileData?.prakriti || profile?.primaryDosha || 'PITTA-KAPHA',
+            dietaryPreference: profileData?.dietaryPreference || profile?.dietaryPreference || 'Vegetarian',
+            lastPeriodDate: profileData?.lastPeriodDate || new Date(Date.now() - 7 * 86400000).toISOString().split('T')[0],
+            cycleLengthDays: profileData?.cycleLengthDays || 28,
+            periodDurationDays: profileData?.periodDurationDays || 5,
+            flowLevel: profileData?.flowLevel || 'Medium',
+            crampsSeverity: profileData?.crampsSeverity || 'Mild',
+          } as any}
+          onSave={handleSaveProfileCustom}
+          isSaving={savingProfile}
+        />
 
-      {/* ========================================================================= */}
-      {/* MODAL: GROUNDED AI WOMEN'S HEALTH ASSISTANT */}
-      {/* ========================================================================= */}
-      <WomensAiAssistantModal
-        isOpen={showAiModal}
-        onClose={() => setShowAiModal(false)}
-        currentStage={currentActiveJourney}
-      />
+        {/* ========================================================================= */}
+        {/* MODAL: GROUNDED AI WOMEN'S HEALTH ASSISTANT */}
+        {/* ========================================================================= */}
+        <WomensAiAssistantModal
+          isOpen={showAiModal}
+          onClose={() => setShowAiModal(false)}
+          currentStage={currentActiveJourney}
+        />
       </div>
     </div>
   );

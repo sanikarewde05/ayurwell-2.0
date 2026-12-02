@@ -3,13 +3,13 @@ import type { WomensHealthStage } from '../../types';
 import { WOMENS_HEALTH_JOURNEYS } from '../../data/womensHealthData';
 import {
   Sparkles,
-  Flame,
-  Wind,
-  Info,
   CheckCircle2,
   CookingPot,
-  Calendar,
   AlertTriangle,
+  Sun,
+  CloudRain,
+  Leaf,
+  Snowflake,
 } from 'lucide-react';
 
 interface WomensAyurvedicLayerProps {
@@ -30,61 +30,215 @@ export const WomensAyurvedicLayer: React.FC<WomensAyurvedicLayerProps> = ({
 
   const SEASONAL_GUIDELINES: Record<
     string,
-    { name: string; english: string; dosha: string; advice: string; diet: string }
+    {
+      name: string;
+      shortSeason: string;
+      english: string;
+      dosha: string;
+      advice: string;
+      diet: string;
+      emoji: string;
+      headerGradient: string;
+      badgeBg: string;
+      cardTint: string;
+      accentText: string;
+      icon: React.ReactNode;
+    }
   > = {
     Grishma: {
       name: 'Grishma Ritu',
+      shortSeason: 'Summer',
       english: 'Summer (May – June)',
       dosha: 'Pitta accumulates, Kapha pacifies',
       advice: 'Minimize pungent, salty, and sour foods. Prioritize cooling fluids, sweet fruits, tender coconut water, and mint.',
       diet: 'Sattu coolers, sweet lime, sabja seeds, watermelon, and light moong dal.',
+      emoji: '☀️',
+      headerGradient: 'from-[#174B3A] via-[#8F6214] to-[#D94F76]',
+      badgeBg: 'bg-[#F3B94F] text-[#174B3A]',
+      cardTint: 'bg-gradient-to-br from-[#F1E2C9]/85 via-[#FFF8F4] to-[#FDEBF0]/70 border-[#F3B94F]',
+      accentText: 'text-[#8F6214]',
+      icon: <Sun className="w-5 h-5" />,
     },
     Varsha: {
       name: 'Varsha Ritu',
+      shortSeason: 'Monsoon',
       english: 'Monsoon (July – August)',
       dosha: 'Vata aggravates, Pitta accumulates, Agni weakens',
       advice: 'Agni is vulnerable due to damp humidity. Consume freshly cooked, hot meals. Use mild digestive spices (ginger, hing, cumin). Boil all drinking water.',
       diet: 'Warm roasted corn, moong khichdi with ghee, garlic rasam, and cooked squashes.',
+      emoji: '🌧️',
+      headerGradient: 'from-[#174B3A] via-[#1F6B54] to-[#174B3A]',
+      badgeBg: 'bg-[#E8F0E7] text-[#174B3A]',
+      cardTint: 'bg-gradient-to-br from-[#E8F0E7]/90 via-[#FFF8F4] to-[#F1E2C9]/55 border-[#174B3A]/35',
+      accentText: 'text-[#174B3A]',
+      icon: <CloudRain className="w-5 h-5" />,
     },
     Sharad: {
       name: 'Sharad Ritu',
+      shortSeason: 'Autumn',
       english: 'Autumn (September – October)',
       dosha: 'Pitta aggravates naturally',
       advice: 'Body releases accumulated heat. Avoid heavy oily foods and excess red chilies. Favor ghee, sweet, bitter, and astringent tastes.',
       diet: 'Amla juice, cow ghee, pomegranates, green leafy vegetables, and soaked raisins.',
+      emoji: '🍂',
+      headerGradient: 'from-[#80516F] via-[#D94F76] to-[#174B3A]',
+      badgeBg: 'bg-[#F7C7D5] text-[#80516F]',
+      cardTint: 'bg-gradient-to-br from-[#F4EAF1]/90 via-[#FFF8F4] to-[#FDEBF0]/75 border-[#D94F76]/40',
+      accentText: 'text-[#D94F76]',
+      icon: <Leaf className="w-5 h-5" />,
     },
     Hemant: {
       name: 'Hemant & Shishir Ritu',
+      shortSeason: 'Winter',
       english: 'Winter (November – February)',
       dosha: 'Agni is strongest; Vata pacified by nourishment',
       advice: 'Digestive capacity is naturally robust. Wholesome, energy-dense foods, sesame seeds, ragi, and nuts provide steady warmth and vitality.',
       diet: 'Bajra rotis with ghee, sesame-jaggery laddoos, warm milk with nutmeg, and hearty vegetable stews.',
+      emoji: '❄️',
+      headerGradient: 'from-[#174B3A] via-[#80516F] to-[#174B3A]',
+      badgeBg: 'bg-[#F3B94F] text-[#174B3A]',
+      cardTint: 'bg-gradient-to-br from-[#E8F0E7]/85 via-[#FFF8F4] to-[#F4EAF1]/75 border-[#80516F]/35',
+      accentText: 'text-[#80516F]',
+      icon: <Snowflake className="w-5 h-5" />,
     },
   };
 
+  const activeSeasonMeta = SEASONAL_GUIDELINES[selectedSeason];
+
   return (
     <div className="space-y-6">
-      {/* HEADER CARD */}
-      <div className="bg-gradient-to-br from-[#1b382c] to-[#25493a] text-white rounded-3xl p-6 sm:p-8 shadow-xl relative overflow-hidden">
+      {/* 1. RITUCHARYA (SEASONAL NUTRITION GUIDE) — SHIFTED TO FIRST & ANIMATED */}
+      <div className="bg-[#FFF8F4]/98 backdrop-blur-md rounded-3xl border-2 border-[#80516F]/30 shadow-xl overflow-hidden transition-all duration-300 hover:shadow-2xl">
+        {/* Vibrant Animated Gradient Banner Header */}
+        <div className={`bg-gradient-to-r ${activeSeasonMeta.headerGradient} px-6 sm:px-8 py-6 text-white relative overflow-hidden border-b-4 border-[#F3B94F] transition-all duration-500`}>
+          {/* Animated ambient floating orbs & gentle shimmer */}
+          <div className="absolute -right-12 -top-12 w-48 h-48 rounded-full bg-[#F3B94F]/25 blur-2xl animate-float-slow pointer-events-none" />
+          <div className="absolute left-1/4 -bottom-16 w-44 h-44 rounded-full bg-[#F7C7D5]/20 blur-2xl animate-float-gentle pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent -skew-x-12 animate-shimmer-sweep pointer-events-none" />
+
+          <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+            <div className="flex items-start sm:items-center space-x-4">
+              {/* Animated Seasonal Emblem */}
+              <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white/15 backdrop-blur-md border-2 border-[#F3B94F]/80 flex items-center justify-center shrink-0 shadow-lg animate-float-slow">
+                <span className="text-3xl sm:text-4xl drop-shadow">{activeSeasonMeta.emoji}</span>
+              </div>
+
+              <div>
+                <h3 className="text-2xl sm:text-3xl font-serif font-bold text-white tracking-tight">
+                  Harmonizing Your Nutrition with the Seasons
+                </h3>
+              </div>
+            </div>
+
+            {/* Animated Season Selector Tabs */}
+            <div className="flex flex-wrap gap-2 bg-black/20 backdrop-blur-md p-2 rounded-2xl border border-white/20">
+              {Object.keys(SEASONAL_GUIDELINES).map((seasonKey) => {
+                const s = SEASONAL_GUIDELINES[seasonKey];
+                const isActive = selectedSeason === seasonKey;
+                return (
+                  <button
+                    key={seasonKey}
+                    type="button"
+                    onClick={() => setSelectedSeason(seasonKey as any)}
+                    className={`text-sm px-3.5 py-2 rounded-xl font-bold transition-all duration-300 cursor-pointer flex items-center space-x-2 ${
+                      isActive
+                        ? 'bg-[#FFF8F4] text-[#174B3A] shadow-lg scale-[1.04] ring-2 ring-[#F3B94F]'
+                        : 'bg-white/10 text-white hover:bg-white/25 hover:-translate-y-0.5 border border-white/15'
+                    }`}
+                  >
+                    <span className={`${isActive ? 'text-[#D94F76] animate-pulse-subtle' : 'text-[#F3B94F]'}`}>
+                      {s.icon}
+                    </span>
+                    <span>{s.name}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+
+        {/* Selected Season Animated Content Body */}
+        <div className="p-6 sm:p-8">
+          <div
+            key={selectedSeason}
+            className={`${activeSeasonMeta.cardTint} p-6 rounded-3xl border-2 space-y-5 shadow-md animate-in fade-in duration-300 transition-all`}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#174B3A]/15 pb-4">
+              <div className="flex items-center space-x-3.5">
+                <div className="w-12 h-12 rounded-2xl bg-white border-2 border-[#F3B94F] shadow-sm flex items-center justify-center text-2xl animate-pulse-subtle">
+                  {activeSeasonMeta.emoji}
+                </div>
+                <div>
+                  <h4 className="text-xl sm:text-2xl font-serif font-bold text-[#174B3A]">
+                    {activeSeasonMeta.name} – {activeSeasonMeta.english}
+                  </h4>
+                  <p className={`text-sm font-extrabold mt-0.5 flex items-center space-x-1.5 ${activeSeasonMeta.accentText}`}>
+                    <Sparkles className="w-4 h-4 text-[#F3B94F] animate-pulse" />
+                    <span>Dosha State: {activeSeasonMeta.dosha}</span>
+                  </p>
+                </div>
+              </div>
+
+              <span className="inline-flex items-center space-x-2 text-sm font-extrabold px-4 py-1.5 rounded-full bg-[#174B3A] text-white shadow-sm">
+                <span className="w-2 h-2 rounded-full bg-[#F3B94F] animate-pulse" />
+                <span>Indian Seasonal Rhythm</span>
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5 pt-1">
+              <div className="group bg-[#FFF8F4] p-5 rounded-2xl border-2 border-[#174B3A]/20 border-l-4 border-l-[#174B3A] text-sm space-y-2 shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
+                <div className="flex items-center justify-between">
+                  <strong className="text-[#174B3A] font-extrabold text-base">
+                    Seasonal Living Advice
+                  </strong>
+                  <span className="w-8 h-8 rounded-xl bg-[#E8F0E7] text-[#174B3A] flex items-center justify-center group-hover:rotate-6 transition-transform duration-300">
+                    {activeSeasonMeta.icon}
+                  </span>
+                </div>
+                <p className="text-[#263B32] leading-relaxed font-sans">
+                  {activeSeasonMeta.advice}
+                </p>
+              </div>
+
+              <div className="group bg-[#FFF8F4] p-5 rounded-2xl border-2 border-[#D94F76]/25 border-l-4 border-l-[#D94F76] text-sm space-y-2 shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
+                <div className="flex items-center justify-between">
+                  <strong className="text-[#D94F76] font-extrabold text-base">
+                    Recommended Seasonal Ahara
+                  </strong>
+                  <span className="w-8 h-8 rounded-xl bg-[#FDEBF0] text-[#D94F76] flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                    <Sparkles className="w-4 h-4" />
+                  </span>
+                </div>
+                <p className="text-[#263B32] leading-relaxed font-sans">
+                  {activeSeasonMeta.diet}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* 2. HEADER CARD — Deep Emerald with Gold & Berry Pink accents */}
+      <div className="bg-gradient-to-br from-[#174B3A] via-[#1B5844] to-[#11392C] text-white rounded-3xl p-6 sm:p-8 shadow-xl relative overflow-hidden border-2 border-[#174B3A]">
         {/* Subtle decorative circles */}
-        <div className="absolute -right-20 -top-20 w-64 h-64 rounded-full bg-gold/10 blur-2xl pointer-events-none" />
-        <div className="absolute -left-20 -bottom-20 w-64 h-64 rounded-full bg-emerald-400/10 blur-2xl pointer-events-none" />
+        <div className="absolute -right-20 -top-20 w-64 h-64 rounded-full bg-[#F3B94F]/20 blur-2xl pointer-events-none" />
+        <div className="absolute -left-20 -bottom-20 w-64 h-64 rounded-full bg-[#D94F76]/20 blur-2xl pointer-events-none" />
 
         <div className="relative z-10 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="inline-flex items-center space-x-2 px-3.5 py-1 rounded-full bg-white/10 backdrop-blur-md border border-gold/40 text-gold text-xs font-bold">
-              <Sparkles className="w-3.5 h-3.5" />
+            <div className="inline-flex items-center space-x-2 px-3.5 py-1 rounded-full bg-white/15 backdrop-blur-md border border-[#F3B94F]/60 text-[#F1E2C9] text-sm font-bold">
+              <Sparkles className="w-3.5 h-3.5 text-[#F3B94F]" />
               <span>Personalized Ayurvedic Integration Layer</span>
             </div>
 
             {userPrakriti && (
-              <div className="flex items-center space-x-2 bg-white/10 px-3 py-1 rounded-full text-xs font-bold text-white border border-white/20">
+              <div className="flex items-center space-x-2 bg-white/15 px-3.5 py-1.5 rounded-full text-sm font-bold text-white border border-white/25">
                 <span>Active Prakriti:</span>
-                <span className="text-gold underline">{userPrakriti}</span>
+                <span className="text-[#F3B94F] underline">{userPrakriti}</span>
                 {onOpenQuiz && (
                   <button
                     onClick={onOpenQuiz}
-                    className="ml-2 text-[10px] bg-gold/20 hover:bg-gold/40 text-gold px-2 py-0.5 rounded-full transition-colors"
+                    className="ml-2 text-xs bg-[#D94F76] hover:bg-[#BE3E63] text-white px-2.5 py-0.5 rounded-full transition-colors cursor-pointer font-bold shadow-xs"
                   >
                     Retake Quiz
                   </button>
@@ -93,142 +247,39 @@ export const WomensAyurvedicLayer: React.FC<WomensAyurvedicLayerProps> = ({
             )}
           </div>
 
-          <h2 className="text-2xl sm:text-3xl font-serif font-bold tracking-wide">
-            {journey.sanskritSubtitle} – Ayurvedic Dietary Principles
+          <h2 className="text-2xl sm:text-3xl font-serif font-bold tracking-wide text-white">
+            {journey.title} – Ayurvedic Dietary Principles
           </h2>
-
-          <p className="text-xs sm:text-sm text-white/80 max-w-3xl leading-relaxed">
-            Integrating classical concepts of <strong>Tridosha</strong>, <strong>Agni (Digestive Fire)</strong>, and <strong>Ritucharya (Seasonal Living)</strong> with modern nutritional needs. Traditional guidance is curated for gentle home cooking and lifestyle alignment.
-          </p>
-
-          {/* CRITICAL EVIDENCE SEPARATION BADGE */}
-          <div className="bg-amber-950/40 border border-amber-400/40 rounded-2xl p-4 text-xs text-amber-200 flex items-start space-x-3">
-            <Info className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
-            <div className="leading-relaxed">
-              <strong className="text-amber-300 font-bold">Scientific & Cultural Boundary Notice:</strong> Traditional Ayurvedic concepts (Doshas, Dhatus, Agni) provide personalized cultural dietary guidance and mindful eating routines. They are <em>not</em> clinical medical treatments or pharmaceutical cures. AyurWell strictly avoids automated prescribing of herbal medicines, Bhasmas, or extreme fasting.
-            </div>
-          </div>
         </div>
       </div>
 
-      {/* THREE AYURVEDIC PILLARS GRID */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        
-        {/* DOSHA FOCUS */}
-        <div className="bg-white rounded-3xl p-6 border border-ivory-dark shadow-sm space-y-4">
-          <div className="flex items-center space-x-3 text-forest border-b border-ivory-dark pb-3">
-            <div className="w-10 h-10 rounded-2xl bg-forest/10 flex items-center justify-center text-forest">
-              <Wind className="w-5 h-5 text-forest" />
-            </div>
-            <div>
-              <span className="text-[11px] font-bold text-charcoal/60 uppercase tracking-wider block">
-                Pillar 1
-              </span>
-              <h3 className="font-serif font-bold text-forest-dark text-lg">Dosha Alignment</h3>
-            </div>
-          </div>
-
-          <p className="text-xs sm:text-sm text-charcoal/80 leading-relaxed font-sans">
-            {ayurvedicPrinciples.doshaFocus}
-          </p>
-
-          <div className="bg-ivory p-3 rounded-2xl border border-ivory-dark text-xs space-y-1.5">
-            <span className="font-bold text-forest block">Key Dosha Targets:</span>
-            <div className="flex flex-wrap gap-1.5">
-              <span className="px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800 font-bold text-[11px]">
-                Vata: Ground & Lubricate
-              </span>
-              <span className="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800 font-bold text-[11px]">
-                Pitta: Cool & Calm
-              </span>
-              <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[11px]">
-                Kapha: Kindle & Lighten
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {/* AGNI (DIGESTIVE FIRE) */}
-        <div className="bg-white rounded-3xl p-6 border border-ivory-dark shadow-sm space-y-4">
-          <div className="flex items-center space-x-3 text-forest border-b border-ivory-dark pb-3">
-            <div className="w-10 h-10 rounded-2xl bg-amber-500/10 flex items-center justify-center text-amber-700">
-              <Flame className="w-5 h-5 text-amber-600" />
-            </div>
-            <div>
-              <span className="text-[11px] font-bold text-charcoal/60 uppercase tracking-wider block">
-                Pillar 2
-              </span>
-              <h3 className="font-serif font-bold text-forest-dark text-lg">Agni (Metabolic Fire)</h3>
-            </div>
-          </div>
-
-          <p className="text-xs sm:text-sm text-charcoal/80 leading-relaxed font-sans">
-            {ayurvedicPrinciples.agniApproach}
-          </p>
-
-          <div className="bg-amber-50/60 p-3 rounded-2xl border border-amber-200/60 text-xs space-y-1.5 text-amber-950">
-            <span className="font-bold text-amber-900 block">Deepana & Pachana Spices:</span>
-            <p className="text-[11px] text-amber-900/80 leading-relaxed">
-              Ginger (Adrak), Cumin (Jeera), Ajwain, Black Pepper, and Fennel (Saunf) gently awaken gastric enzymes without irritating mucous linings.
-            </p>
-          </div>
-        </div>
-
-        {/* TRADITIONAL AHARA CONCEPT */}
-        <div className="bg-white rounded-3xl p-6 border border-ivory-dark shadow-sm space-y-4">
-          <div className="flex items-center space-x-3 text-forest border-b border-ivory-dark pb-3">
-            <div className="w-10 h-10 rounded-2xl bg-emerald-500/10 flex items-center justify-center text-emerald-700">
-              <CookingPot className="w-5 h-5 text-emerald-600" />
-            </div>
-            <div>
-              <span className="text-[11px] font-bold text-charcoal/60 uppercase tracking-wider block">
-                Pillar 3
-              </span>
-              <h3 className="font-serif font-bold text-forest-dark text-lg">Classical Ahara Concept</h3>
-            </div>
-          </div>
-
-          <p className="text-xs sm:text-sm text-charcoal/80 leading-relaxed font-sans">
-            {ayurvedicPrinciples.traditionalConcept}
-          </p>
-
-          <div className="bg-emerald-50/60 p-3 rounded-2xl border border-emerald-200/60 text-xs space-y-1 text-emerald-950">
-            <span className="font-bold text-emerald-900 block">Classical Reference:</span>
-            <span className="text-[11px] text-emerald-800">
-              Charaka Samhita (Sutra Sthana & Sharira Sthana) & Sushruta Samhita
-            </span>
-          </div>
-        </div>
-
-      </div>
-
-      {/* PREPARATION GUIDELINES & CAUTIONS */}
+      {/* 3. PREPARATION GUIDELINES & CAUTIONS */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         
         {/* RECOMMENDED PREPARATIONS */}
-        <div className="bg-white rounded-3xl p-6 sm:p-7 border border-ivory-dark shadow-sm space-y-4">
-          <div className="flex items-center space-x-2.5 text-forest border-b border-ivory-dark pb-3">
-            <CookingPot className="w-5 h-5 text-gold" />
-            <h3 className="text-lg font-serif font-bold text-forest-dark">
+        <div className="bg-[#FFF8F4]/98 backdrop-blur-md rounded-3xl p-6 sm:p-7 border-2 border-[#174B3A]/20 border-t-4 border-t-[#174B3A] shadow-lg space-y-4">
+          <div className="flex items-center space-x-2.5 border-b border-[#E6D9CE] pb-3">
+            <CookingPot className="w-5 h-5 text-[#F3B94F]" />
+            <h3 className="text-xl font-serif font-bold text-[#174B3A]">
               Traditional Indian Meal Preparation Guidelines
             </h3>
           </div>
 
           <ul className="space-y-3">
             {ayurvedicPrinciples.preparationGuidelines.map((guideline, i) => (
-              <li key={i} className="flex items-start space-x-3 text-xs sm:text-sm text-charcoal/80">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+              <li key={i} className="flex items-start space-x-3 text-sm sm:text-base text-[#263B32]">
+                <CheckCircle2 className="w-4 h-4 text-[#174B3A] shrink-0 mt-0.5" />
                 <span className="leading-relaxed">{guideline}</span>
               </li>
             ))}
-            <li className="flex items-start space-x-3 text-xs sm:text-sm text-charcoal/80">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+            <li className="flex items-start space-x-3 text-sm sm:text-base text-[#263B32]">
+              <CheckCircle2 className="w-4 h-4 text-[#174B3A] shrink-0 mt-0.5" />
               <span className="leading-relaxed">
                 <strong>Cast-Iron Cooking:</strong> Cooking vegetable curries in seasoned cast-iron pans increases available non-heme iron content significantly.
               </span>
             </li>
-            <li className="flex items-start space-x-3 text-xs sm:text-sm text-charcoal/80">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+            <li className="flex items-start space-x-3 text-sm sm:text-base text-[#263B32]">
+              <CheckCircle2 className="w-4 h-4 text-[#174B3A] shrink-0 mt-0.5" />
               <span className="leading-relaxed">
                 <strong>Soaking & Sprouting:</strong> Overnight soaking of lentils and millets neutralizes anti-nutrients (phytic acid), substantially improving mineral bioavailability.
               </span>
@@ -237,23 +288,23 @@ export const WomensAyurvedicLayer: React.FC<WomensAyurvedicLayerProps> = ({
         </div>
 
         {/* TRADITIONAL CAUTIONS */}
-        <div className="bg-white rounded-3xl p-6 sm:p-7 border border-ivory-dark shadow-sm space-y-4">
-          <div className="flex items-center space-x-2.5 text-rose-800 border-b border-ivory-dark pb-3">
-            <AlertTriangle className="w-5 h-5 text-rose-600" />
-            <h3 className="text-lg font-serif font-bold text-rose-950">
+        <div className="bg-[#FFF8F4]/98 backdrop-blur-md rounded-3xl p-6 sm:p-7 border-2 border-[#D94F76]/30 border-t-4 border-t-[#D94F76] shadow-lg space-y-4">
+          <div className="flex items-center space-x-2.5 border-b border-[#E6D9CE] pb-3">
+            <AlertTriangle className="w-5 h-5 text-[#D94F76]" />
+            <h3 className="text-xl font-serif font-bold text-[#B0305B]">
               Traditional Cautions & Practice Limitations
             </h3>
           </div>
 
           <ul className="space-y-3">
             {ayurvedicPrinciples.traditionalCautions.map((caution, i) => (
-              <li key={i} className="flex items-start space-x-3 text-xs sm:text-sm text-charcoal/80">
-                <span className="w-2 h-2 rounded-full bg-rose-500 shrink-0 mt-1.5" />
+              <li key={i} className="flex items-start space-x-3 text-sm sm:text-base text-[#263B32]">
+                <span className="w-2 h-2 rounded-full bg-[#D94F76] shrink-0 mt-1.5" />
                 <span className="leading-relaxed">{caution}</span>
               </li>
             ))}
-            <li className="flex items-start space-x-3 text-xs sm:text-sm text-charcoal/80">
-              <span className="w-2 h-2 rounded-full bg-rose-500 shrink-0 mt-1.5" />
+            <li className="flex items-start space-x-3 text-sm sm:text-base text-[#263B32]">
+              <span className="w-2 h-2 rounded-full bg-[#D94F76] shrink-0 mt-1.5" />
               <span className="leading-relaxed">
                 <strong>No Unverified Herb Ingestion:</strong> Never self-prescribe Ashwagandha, Shatavari, or herbal churna concoctions during pregnancy or alongside endocrine medication without qualified supervision.
               </span>
@@ -261,71 +312,6 @@ export const WomensAyurvedicLayer: React.FC<WomensAyurvedicLayerProps> = ({
           </ul>
         </div>
 
-      </div>
-
-      {/* RITUCHARYA (SEASONAL NUTRITION GUIDE) */}
-      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-ivory-dark shadow-sm space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-ivory-dark pb-4">
-          <div>
-            <div className="flex items-center space-x-2 text-xs font-bold text-forest uppercase tracking-wider mb-1">
-              <Calendar className="w-4 h-4 text-gold" />
-              <span>Ritucharya (Seasonal Living)</span>
-            </div>
-            <h3 className="text-xl sm:text-2xl font-serif font-bold text-forest-dark">
-              Harmonizing Your Nutrition with the Seasons
-            </h3>
-          </div>
-
-          {/* Season Selector Tabs */}
-          <div className="flex flex-wrap gap-1.5 bg-ivory p-1.5 rounded-2xl border border-ivory-dark">
-            {Object.keys(SEASONAL_GUIDELINES).map((seasonKey) => (
-              <button
-                key={seasonKey}
-                onClick={() => setSelectedSeason(seasonKey as any)}
-                className={`text-xs px-3.5 py-1.5 rounded-xl font-bold transition-all ${
-                  selectedSeason === seasonKey
-                    ? 'bg-forest text-white shadow-sm'
-                    : 'text-charcoal/70 hover:text-forest hover:bg-white'
-                }`}
-              >
-                {SEASONAL_GUIDELINES[seasonKey].name}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Selected Season Details */}
-        <div className="bg-ivory/40 p-6 rounded-2xl border border-ivory-dark space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h4 className="text-lg font-serif font-bold text-forest-dark">
-                {SEASONAL_GUIDELINES[selectedSeason].name} – {SEASONAL_GUIDELINES[selectedSeason].english}
-              </h4>
-              <p className="text-xs text-amber-800 font-semibold mt-0.5">
-                Dosha State: {SEASONAL_GUIDELINES[selectedSeason].dosha}
-              </p>
-            </div>
-            <span className="text-xs font-bold px-3 py-1 rounded-full bg-gold/20 text-forest border border-gold/40">
-              Indian Seasonal Rhythm
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
-            <div className="bg-white p-4 rounded-xl border border-ivory-dark text-xs space-y-1">
-              <strong className="text-forest font-bold block mb-1">Seasonal Living Advice:</strong>
-              <p className="text-charcoal/80 leading-relaxed font-sans">
-                {SEASONAL_GUIDELINES[selectedSeason].advice}
-              </p>
-            </div>
-
-            <div className="bg-white p-4 rounded-xl border border-ivory-dark text-xs space-y-1">
-              <strong className="text-forest font-bold block mb-1">Recommended Seasonal Ahara:</strong>
-              <p className="text-charcoal/80 leading-relaxed font-sans">
-                {SEASONAL_GUIDELINES[selectedSeason].diet}
-              </p>
-            </div>
-          </div>
-        </div>
       </div>
     </div>
   );

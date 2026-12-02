@@ -22,13 +22,17 @@ interface SidebarProps {
   setActiveTab: (tab: string) => void;
   mobileOpen?: boolean;
   setMobileOpen?: (open: boolean) => void;
+  desktopOpen?: boolean;
+  aboutOpen?: boolean;
+  setAboutOpen?: (open: boolean) => void;
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({
   activeTab,
   setActiveTab,
   mobileOpen = false,
-  setMobileOpen
+  setMobileOpen,
+  desktopOpen = true,
 }) => {
   const sections = [
     {
@@ -156,8 +160,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   return (
     <>
-      {/* 1. Desktop Sidebar (Visible on all tabs EXCEPT About Us) */}
-      {activeTab !== 'about' && (
+      {/* 1. Desktop Sidebar (Visible on all tabs EXCEPT About Us when toggled open) */}
+      {activeTab !== 'about' && desktopOpen && (
         <aside className="hidden md:flex w-64 border-r border-ivory-dark min-h-[calc(100vh-4rem)] shadow-ayur shrink-0">
           {sidebarContent}
         </aside>

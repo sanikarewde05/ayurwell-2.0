@@ -59,6 +59,23 @@ export function App() {
     return 'dashboard';
   });
   const [mobileOpen, setMobileOpen] = useState<boolean>(false);
+  const [desktopSidebarOpen, setDesktopSidebarOpen] = useState<boolean>(true);
+  const [aboutSidebarOpen, setAboutSidebarOpen] = useState<boolean>(false);
+
+  const handleSelectTab = (tab: string) => {
+    setActiveTab(tab);
+    setAboutSidebarOpen(false);
+  };
+
+  const handleToggleMenu = () => {
+    if (window.innerWidth < 768) {
+      setMobileOpen((prev) => !prev);
+    } else if (activeTab === 'about') {
+      setAboutSidebarOpen((prev) => !prev);
+    } else {
+      setDesktopSidebarOpen((prev) => !prev);
+    }
+  };
 
   useEffect(() => {
     const handleNavigateTab = (e: any) => {
@@ -188,19 +205,24 @@ export function App() {
       <div className="min-h-screen bg-ivory text-charcoal flex flex-col font-sans">
         <Navbar
           activeTab={activeTab}
-          setActiveTab={setActiveTab}
+          setActiveTab={handleSelectTab}
           setMobileOpen={setMobileOpen}
+          onToggleMenu={handleToggleMenu}
+          isMenuOpen={activeTab === 'about' ? aboutSidebarOpen : desktopSidebarOpen}
         />
 
         <div className="flex flex-1 relative">
           <Sidebar
             activeTab={activeTab}
-            setActiveTab={setActiveTab}
+            setActiveTab={handleSelectTab}
             mobileOpen={mobileOpen}
             setMobileOpen={setMobileOpen}
+            desktopOpen={desktopSidebarOpen}
+            aboutOpen={aboutSidebarOpen}
+            setAboutOpen={setAboutSidebarOpen}
           />
 
-          <main className={`flex-1 overflow-x-hidden ${activeTab === 'about' ? 'bg-[linear-gradient(120deg,#FBF4DC_0%,#FFF9E8_22%,#F8E9C2_45%,#FFFDF4_60%,#F5E4B5_80%,#FAF2D6_100%)] p-0' : 'p-4 sm:p-6 md:p-8 max-w-7xl'}`}>
+          <main className={`flex-1 overflow-x-hidden ${activeTab === 'about' ? 'bg-[linear-gradient(120deg,#FBF4DC_0%,#FFF9E8_22%,#F8E9C2_45%,#FFFDF4_60%,#F5E4B5_80%,#FAF2D6_100%)] p-0' : 'p-4 sm:p-6 md:p-8 max-w-7xl mx-auto w-full'}`}>
             {renderContent()}
           </main>
         </div>

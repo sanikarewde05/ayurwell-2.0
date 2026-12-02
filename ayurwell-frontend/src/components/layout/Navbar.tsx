@@ -12,9 +12,17 @@ interface NavbarProps {
   activeTab: string;
   setActiveTab: (tab: string) => void;
   setMobileOpen?: (open: boolean) => void;
+  onToggleMenu?: () => void;
+  isMenuOpen?: boolean;
 }
 
-export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab, setMobileOpen }) => {
+export const Navbar: React.FC<NavbarProps> = ({
+  activeTab,
+  setActiveTab,
+  setMobileOpen,
+  onToggleMenu,
+  isMenuOpen,
+}) => {
   const dispatch = useDispatch();
   const { user, profile } = useSelector((state: RootState) => state.auth);
   const { result } = useSelector((state: RootState) => state.dosha);
@@ -65,12 +73,15 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab, setMobi
     <header className="bg-white border-b border-ivory-dark sticky top-0 z-30 shadow-sm">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
 
-        {/* Left Branding & Mobile Hamburger */}
+        {/* Left Menu Toggle & Branding */}
         <div className="flex items-center space-x-3">
           <button
-            onClick={() => setMobileOpen?.(true)}
-            className="md:hidden p-2 rounded-xl text-charcoal hover:bg-ivory transition-all"
-            aria-label="Open Mobile Menu"
+            type="button"
+            onClick={() => (onToggleMenu ? onToggleMenu() : setMobileOpen?.(true))}
+            className="p-2 rounded-xl border border-[#EAE5D9] bg-[#FAF7F2] text-forest hover:bg-sage-light/40 hover:border-forest/30 transition-all cursor-pointer shadow-2xs"
+            aria-label="Toggle Module Menu"
+            aria-expanded={isMenuOpen}
+            title="Toggle Module Menu"
           >
             <Menu className="w-5 h-5 text-forest" />
           </button>
