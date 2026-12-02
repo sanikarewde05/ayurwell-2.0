@@ -16,6 +16,7 @@ import {
 import {
   ArrowRight,
   CheckCircle2,
+  ChevronDown,
   Clock,
   Droplets,
   Flame,
@@ -33,7 +34,6 @@ import {
 } from 'lucide-react';
 
 type ActiveModuleTab = 'ASANAS' | 'PRANAYAMA' | 'SURYA';
-type ConditionGroupFilter = 'ALL' | 'METABOLIC_ENDOCRINE' | 'HEART_GUT' | 'WOMENS';
 
 export const YogaModulePage: React.FC = () => {
   const { result: doshaResult } = useSelector((state: RootState) => state.dosha);
@@ -118,7 +118,6 @@ export const YogaModulePage: React.FC = () => {
   const [selectedDiseaseId, setSelectedDiseaseId] = useState<string>(() =>
     matchYogaDiseaseId(profile?.targetDiseaseCondition)
   );
-  const [conditionGroup, setConditionGroup] = useState<ConditionGroupFilter>('ALL');
   const [showAllSafePoses, setShowAllSafePoses] = useState<boolean>(false);
   const [activeTab, setActiveTab] = useState<ActiveModuleTab>('ASANAS');
 
@@ -127,21 +126,6 @@ export const YogaModulePage: React.FC = () => {
       YOGA_DISEASE_OPTIONS.find((d) => d.id === selectedDiseaseId) || YOGA_DISEASE_OPTIONS[0],
     [selectedDiseaseId]
   );
-
-  const visibleDiseaseOptions = useMemo(() => {
-    if (conditionGroup === 'ALL') return YOGA_DISEASE_OPTIONS;
-    if (conditionGroup === 'METABOLIC_ENDOCRINE') {
-      return YOGA_DISEASE_OPTIONS.filter((d) =>
-        ['Constitutional', 'Metabolic', 'Endocrine', 'Hematology'].includes(d.category)
-      );
-    }
-    if (conditionGroup === 'HEART_GUT') {
-      return YOGA_DISEASE_OPTIONS.filter((d) =>
-        ['Cardiovascular', 'Gastrointestinal'].includes(d.category)
-      );
-    }
-    return YOGA_DISEASE_OPTIONS.filter((d) => d.category === "Women's Health");
-  }, [conditionGroup]);
 
   const curatedPoses = useMemo(() => {
     const ordered = getCuratedPosesForDoshaAndDisease(
@@ -432,167 +416,118 @@ export const YogaModulePage: React.FC = () => {
         </div>
       </div>
 
-      {/* 2. ASSESSED DOSHA + ALL SYSTEM DISEASES SELECTION */}
+      {/* 2. COMPACT ASSESSED DOSHA + DISEASE SELECTOR RIBBON */}
       <div
         id="yoga-personalize-section"
-        className="bg-white rounded-3xl border border-[#EAE5D9] p-5 sm:p-6 shadow-xs space-y-5"
+        className="bg-gradient-to-r from-[#FAF6EC] via-white to-[#FAF6EC] rounded-2xl border border-[#E6DCC6] px-5 py-4 shadow-2xs space-y-3"
       >
-        {/* Top Bar: Auto-Detected Prakriti Dosha from Assessment */}
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-gradient-to-r from-[#FAF8F5] via-white to-[#EEF4EE]/60 border border-[#E5DEC9] rounded-2xl p-4 sm:p-5">
-          <div className="flex items-start sm:items-center gap-3.5">
-            <div className="w-11 h-11 rounded-2xl bg-[#EEF4EE] border border-[#CFE0D0] flex items-center justify-center shrink-0">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          {/* Assessed Dosha Summary */}
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-[#EEF4EE] border border-[#CFE0D0] flex items-center justify-center shrink-0">
               {renderDoshaIcon(primaryDosha)}
             </div>
             <div>
               <span className="text-[10px] font-bold uppercase tracking-widest text-[#9E7124] block">
                 From Your Prakriti Assessment
               </span>
-              <h2 className="text-lg font-serif font-bold text-[#143D32]">
-                Primary Dosha: {hasAssessment ? primaryDosha : 'Not Assessed (Tridosha Mode)'}
-                {secondaryDosha && (
-                  <span className="text-sm font-normal text-charcoal-muted ml-2">
-                    (Secondary: {secondaryDosha})
-                  </span>
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="text-base font-serif font-bold text-[#143D32]">
+                  {hasAssessment ? primaryDosha : 'Tridosha Mode'}
+                  {secondaryDosha ? ` + ${secondaryDosha}` : ''}
+                </h2>
+                <span className="inline-flex items-center gap-1 text-[10.5px] font-bold px-2.5 py-0.5 rounded-full bg-[#143D32] text-[#F3C74D]">
+                  <Clock className="w-3 h-3" />
+                  <span>{doshaMeta.durationLabel} • {doshaMeta.label}</span>
+                </span>
+                {!hasAssessment && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      window.dispatchEvent(new CustomEvent('navigate-tab', { detail: 'dosha' }))
+                    }
+                    className="inline-flex items-center gap-1 text-[11px] font-bold text-[#143D32] underline hover:text-[#9E7124] cursor-pointer"
+                  >
+                    <span>Take Assessment</span>
+                    <ArrowRight className="w-3 h-3" />
+                  </button>
                 )}
-              </h2>
-              <p className="text-xs text-charcoal-muted mt-0.5">{doshaMeta.guidance}</p>
+              </div>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-1.5 rounded-xl bg-[#143D32] text-[#F3C74D]">
-              <Clock className="w-3.5 h-3.5" />
-              <span>{doshaMeta.durationLabel} • {doshaMeta.label}</span>
-            </span>
+          {/* Sleek Grouped Disease Dropdown (All 14 System Conditions) */}
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2 shrink-0">
+            <label
+              htmlFor="yoga-disease-select"
+              className="text-[11px] font-bold uppercase tracking-wider text-[#143D32] flex items-center gap-1.5"
+            >
+              <Stethoscope className="w-3.5 h-3.5 text-[#2D734E]" />
+              <span>Health Condition:</span>
+            </label>
 
-            {!hasAssessment && (
-              <button
-                type="button"
-                onClick={() =>
-                  window.dispatchEvent(new CustomEvent('navigate-tab', { detail: 'dosha' }))
-                }
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#DFB45E] hover:bg-[#E9C476] text-[#143D32] text-xs font-bold cursor-pointer shadow-2xs"
-              >
-                <span>Take Prakriti Assessment</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
-            )}
-          </div>
-        </div>
-
-        {/* Disease Selection Header + Group Filter */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pt-1">
-          <div className="flex items-center space-x-2.5">
-            <div className="w-9 h-9 rounded-xl bg-[#EEF4EE] text-[#143D32] flex items-center justify-center shrink-0">
-              <Stethoscope className="w-4 h-4 text-[#2D734E]" />
-            </div>
-            <div>
-              <h3 className="text-base sm:text-lg font-serif font-bold text-[#143D32]">
-                Select Health Condition or Focus
-              </h3>
-              <span className="text-[11px] text-charcoal-muted">
-                All {YOGA_DISEASE_OPTIONS.length} conditions across AyurWell are available below
-              </span>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap gap-1.5 bg-[#FAF8F5] p-1 rounded-2xl border border-[#E6DFCE]">
-            {[
-              { id: 'ALL' as ConditionGroupFilter, label: `All (${YOGA_DISEASE_OPTIONS.length})` },
-              { id: 'METABOLIC_ENDOCRINE' as ConditionGroupFilter, label: 'Metabolic & Endocrine' },
-              { id: 'HEART_GUT' as ConditionGroupFilter, label: 'Heart & Digestive' },
-              { id: 'WOMENS' as ConditionGroupFilter, label: "Women's Health" },
-            ].map((grp) => {
-              const active = conditionGroup === grp.id;
-              return (
-                <button
-                  key={grp.id}
-                  type="button"
-                  onClick={() => setConditionGroup(grp.id)}
-                  className={`px-3 py-1.5 rounded-xl text-[11px] font-bold transition-all cursor-pointer ${
-                    active
-                      ? 'bg-[#143D32] text-[#F3C74D] shadow-2xs'
-                      : 'text-charcoal hover:bg-white'
-                  }`}
-                >
-                  {grp.label}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Disease Cards Selector Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
-          {visibleDiseaseOptions.map((disease) => {
-            const isSelected = selectedDisease.id === disease.id;
-            return (
-              <button
-                key={disease.id}
-                type="button"
-                onClick={() => {
-                  setSelectedDiseaseId(disease.id);
+            <div className="relative min-w-[260px] sm:min-w-[290px]">
+              <select
+                id="yoga-disease-select"
+                value={selectedDisease.id}
+                onChange={(e) => {
+                  setSelectedDiseaseId(e.target.value);
                   setActivePose(null);
                   setPoseTimerRunning(false);
                 }}
-                className={`text-left p-3.5 rounded-2xl border transition-all cursor-pointer flex flex-col justify-between gap-1.5 ${
-                  isSelected
-                    ? 'bg-gradient-to-br from-[#143D32] to-[#1D4E40] text-white border-[#DFB45E]/60 shadow-md ring-2 ring-[#DFB45E]/25'
-                    : 'bg-[#FAF8F5] text-charcoal border-[#EAE5D9] hover:border-[#143D32]/40 hover:bg-white'
-                }`}
+                className="w-full appearance-none bg-white border border-[#DFD2B4] hover:border-[#143D32] focus:border-[#143D32] focus:outline-none rounded-xl pl-3.5 pr-9 py-2.5 text-xs font-bold text-[#143D32] shadow-2xs cursor-pointer"
               >
-                <div className="flex items-center justify-between gap-2">
-                  <span
-                    className={`text-[9.5px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${
-                      isSelected
-                        ? 'bg-[#DFB45E]/20 text-[#F3C74D]'
-                        : 'bg-[#EEF4EE] text-[#143D32]'
-                    }`}
-                  >
-                    {disease.category}
-                  </span>
-                  {isSelected && <CheckCircle2 className="w-3.5 h-3.5 text-[#F3C74D] shrink-0" />}
-                </div>
-                <span
-                  className={`text-xs sm:text-sm font-serif font-bold leading-snug ${
-                    isSelected ? 'text-white' : 'text-[#143D32]'
-                  }`}
-                >
-                  {disease.label}
-                </span>
-                <span
-                  className={`text-[10.5px] line-clamp-1 ${
-                    isSelected ? 'text-[#DCE7DC]' : 'text-charcoal-muted'
-                  }`}
-                >
-                  {disease.clinicalFocus}
-                </span>
-              </button>
-            );
-          })}
+                <optgroup label="Constitutional Wellness">
+                  {YOGA_DISEASE_OPTIONS.filter((d) => d.category === 'Constitutional').map((d) => (
+                    <option key={d.id} value={d.id}>
+                      {d.label}
+                    </option>
+                  ))}
+                </optgroup>
+                <optgroup label="Metabolic, Endocrine & Hematology">
+                  {YOGA_DISEASE_OPTIONS.filter((d) =>
+                    ['Metabolic', 'Endocrine', 'Hematology'].includes(d.category)
+                  ).map((d) => (
+                    <option key={d.id} value={d.id}>
+                      {d.label}
+                    </option>
+                  ))}
+                </optgroup>
+                <optgroup label="Cardiovascular & Digestive">
+                  {YOGA_DISEASE_OPTIONS.filter((d) =>
+                    ['Cardiovascular', 'Gastrointestinal'].includes(d.category)
+                  ).map((d) => (
+                    <option key={d.id} value={d.id}>
+                      {d.label}
+                    </option>
+                  ))}
+                </optgroup>
+                <optgroup label="Women's Health">
+                  {YOGA_DISEASE_OPTIONS.filter((d) => d.category === "Women's Health").map((d) => (
+                    <option key={d.id} value={d.id}>
+                      {d.label}
+                    </option>
+                  ))}
+                </optgroup>
+              </select>
+              <ChevronDown className="w-4 h-4 text-[#143D32] pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" />
+            </div>
+          </div>
         </div>
 
-        {/* Combined Dosha × Disease Clinical Protocol Summary */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-          <div className="bg-[#EEF4EE]/75 border border-[#CFE0D0] rounded-2xl p-4 space-y-1">
-            <span className="text-[10.5px] font-bold uppercase tracking-wider text-[#143D32] flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-[#C89438]" />
-              <span>
-                {primaryDosha}
-                {secondaryDosha ? ` + ${secondaryDosha}` : ''} × {selectedDisease.label} Protocol
-              </span>
+        {/* Compact Protocol & Safety Note Strip */}
+        <div className="pt-2.5 border-t border-[#E6DCC6] grid grid-cols-1 md:grid-cols-2 gap-2.5 text-[11px]">
+          <div className="flex items-start gap-2 text-[#143D32] bg-[#EEF4EE]/70 rounded-xl px-3 py-2 border border-[#D4E4D4]">
+            <Sparkles className="w-3.5 h-3.5 text-[#C89438] shrink-0 mt-0.5" />
+            <span>
+              <strong>{selectedDisease.label}:</strong> {selectedDisease.doshaSynergyNote}
             </span>
-            <p className="text-xs text-charcoal leading-relaxed">
-              {selectedDisease.doshaSynergyNote}
-            </p>
           </div>
-
-          <div className="bg-[#FFF8F5] border border-[#F3DFD6] rounded-2xl p-4 space-y-1">
-            <span className="text-[10.5px] font-bold uppercase tracking-wider text-[#9E3A1E] flex items-center gap-1.5">
-              <ShieldAlert className="w-3.5 h-3.5 text-[#C85A32]" />
-              <span>Safety &amp; Contraindication Filter Active</span>
+          <div className="flex items-start gap-2 text-[#7C2D12] bg-[#FFF8F5] rounded-xl px-3 py-2 border border-[#F3DFD6]">
+            <ShieldAlert className="w-3.5 h-3.5 text-[#C85A32] shrink-0 mt-0.5" />
+            <span>
+              <strong>Safety Filter:</strong> {selectedDisease.avoidNote}
             </span>
-            <p className="text-xs text-[#6B2E1E] leading-relaxed">{selectedDisease.avoidNote}</p>
           </div>
         </div>
       </div>
