@@ -95,7 +95,7 @@ public class DietPlannerService {
         String season = (request.getSeason() != null && !request.getSeason().isBlank()) ? request.getSeason() : "VASANTA";
         String womensHealth = (request.getWomensHealthStage() != null && !request.getWomensHealthStage().isBlank()) ? request.getWomensHealthStage() : "NONE";
         int rawDuration = (request.getDurationDays() != null) ? request.getDurationDays() : 7;
-        int duration = Math.max(1, Math.min(7, rawDuration));
+        int duration = Math.max(1, Math.min(30, rawDuration));
 
         String dietaryPref = (request.getDietaryPreference() != null && !request.getDietaryPreference().isBlank())
                 ? request.getDietaryPreference()
@@ -176,19 +176,18 @@ public class DietPlannerService {
                 .items(new ArrayList<>())
                 .build();
 
-        Map<MealType, String> previousDayPicked = new EnumMap<>(MealType.class);
+        Map<MealType, List<MealItemDTO>> slotSchedules = buildSlotSchedules(
+                duration, disease, request.getSubCondition(), dosha, dietaryPref,
+                includedMeals, allergies, Boolean.TRUE.equals(request.getHasKidneyDisease()), seed);
+
         double totalCostSum = 0.0;
         double totalCalSum = 0.0;
 
         for (int day = 1; day <= duration; day++) {
             String dayLabel = "Day " + day;
-            List<MealItemDTO> dayMeals = generateDayMeals(
-                    day, dayLabel, disease, request.getSubCondition(), dosha, dietaryPref,
-                    cuisine, includedMeals, allergies, Boolean.TRUE.equals(request.getHasKidneyDisease()),
-                    seed, previousDayPicked);
+            List<MealItemDTO> dayMeals = getScheduledDayMeals(slotSchedules, includedMeals, day, dayLabel);
 
             for (MealItemDTO m : dayMeals) {
-                previousDayPicked.put(m.getMealType(), m.getRecipeTitle());
                 totalCostSum += (m.getCostInr() != null ? m.getCostInr() : 30.0);
                 totalCalSum += (m.getCalories() != null ? m.getCalories() : 0.0);
 
@@ -254,7 +253,7 @@ public class DietPlannerService {
         }
 
         int duration = (request.getDurationDays() != null && request.getDurationDays() > 0)
-                ? Math.min(7, request.getDurationDays())
+                ? Math.min(30, request.getDurationDays())
                 : (plan.getDurationDays() != null ? plan.getDurationDays() : 7);
 
         plan.setPlanName(name);
@@ -510,7 +509,7 @@ public class DietPlannerService {
         }
 
         int duration = (req != null && req.getDurationDays() != null)
-                ? Math.max(1, Math.min(7, req.getDurationDays()))
+                ? Math.max(1, Math.min(30, req.getDurationDays()))
                 : (oldPlan.getDurationDays() != null ? oldPlan.getDurationDays() : 7);
 
         List<String> allergies = (req != null && req.getAllergies() != null)
@@ -580,7 +579,7 @@ public class DietPlannerService {
         if (plan.getItems() != null && !plan.getItems().isEmpty()) {
             return;
         }
-        int duration = (plan.getDurationDays() != null && plan.getDurationDays() > 0) ? Math.min(7, plan.getDurationDays()) : 7;
+        int duration = (plan.getDurationDays() != null && plan.getDurationDays() > 0) ? Math.min(30, plan.getDurationDays()) : 7;
         plan.setDurationDays(duration);
         if (plan.getStatus() == null) plan.setStatus("ACTIVE");
         if (plan.getCycleNumber() == null) plan.setCycleNumber(1);
@@ -594,14 +593,13 @@ public class DietPlannerService {
                 ? Arrays.asList(plan.getAllergiesCsv().split(",")) : List.of();
         List<String> includedMeals = List.of("EARLY_MORNING", "BREAKFAST", "LUNCH", "EVENING_SNACK", "DINNER");
 
-        Map<MealType, String> prevPicked = new EnumMap<>(MealType.class);
+        long seed = plan.getId() != null ? plan.getId() : 17L;
+        Map<MealType, List<MealItemDTO>> slotSchedules = buildSlotSchedules(
+                duration, plan.getTargetDisease(), plan.getSubCondition(), dosha,
+                dietaryPref, includedMeals, allergies, false, seed);
         for (int day = 1; day <= duration; day++) {
-            List<MealItemDTO> dayMeals = generateDayMeals(
-                    day, "Day " + day, plan.getTargetDisease(), plan.getSubCondition(),
-                    dosha, dietaryPref, plan.getCuisinePreference(), includedMeals,
-                    allergies, false, plan.getId() != null ? plan.getId() : 17L, prevPicked);
+            List<MealItemDTO> dayMeals = getScheduledDayMeals(slotSchedules, includedMeals, day, "Day " + day);
             for (MealItemDTO m : dayMeals) {
-                prevPicked.put(m.getMealType(), m.getRecipeTitle());
                 plan.getItems().add(MealPlanItem.builder()
                         .mealPlan(plan)
                         .dayIndex(day)
@@ -947,63 +945,90 @@ public class DietPlannerService {
         return Math.max(1300.0, Math.min(2600.0, baseline));
     }
 
-    private List<MealItemDTO> generateDayMeals(int dayIndex, String dayLabel, String disease, String subCondition,
-                                              DoshaType dosha, String dietaryPref, String cuisine,
-                                              List<String> includedMeals, List<String> allergies,
-                                              boolean hasKidneyDisease, long seed, Map<MealType, String> previousDayPicked) {
-        List<MealItemDTO> dayMeals = new ArrayList<>();
-
+    private Map<MealType, List<MealItemDTO>> buildSlotSchedules(int duration, String disease, String subCondition,
+                                                                 DoshaType dosha, String dietaryPref,
+                                                                 List<String> includedMeals, List<String> allergies,
+                                                                 boolean hasKidneyDisease, long seed) {
+        Map<MealType, List<MealItemDTO>> schedules = new EnumMap<>(MealType.class);
         for (MealType slot : CANONICAL_SLOT_ORDER) {
-            if (includedMeals.contains(slot.name())) {
-                dayMeals.add(pickMeal(slot, dayIndex, dayLabel, disease, subCondition, dosha, dietaryPref,
-                        allergies, hasKidneyDisease, seed, previousDayPicked.get(slot)));
+            if (!includedMeals.contains(slot.name())) continue;
+            List<MealItemDTO> pool = getFilteredMealPool(slot, disease, subCondition, dosha, dietaryPref, allergies, hasKidneyDisease);
+            if (pool.isEmpty()) {
+                pool = getMealPoolForSlot(slot);
             }
-        }
 
+            List<MealItemDTO> schedule = new ArrayList<>(duration);
+            String lastPickedTitle = null;
+            int cycleIdx = 0;
+            while (schedule.size() < duration) {
+                List<MealItemDTO> cycleDeck = new ArrayList<>(pool);
+                Collections.shuffle(cycleDeck, new Random(seed + (long) cycleIdx * 1009L + (long) slot.ordinal() * 131L));
+                // Ensure no consecutive-day repeat across cycle boundaries
+                if (lastPickedTitle != null && cycleDeck.size() > 1
+                        && lastPickedTitle.equalsIgnoreCase(cycleDeck.get(0).getRecipeTitle())) {
+                    Collections.swap(cycleDeck, 0, 1);
+                }
+                for (MealItemDTO candidate : cycleDeck) {
+                    if (schedule.size() >= duration) break;
+                    schedule.add(candidate);
+                    lastPickedTitle = candidate.getRecipeTitle();
+                }
+                cycleIdx++;
+            }
+            schedules.put(slot, schedule);
+        }
+        return schedules;
+    }
+
+    private List<MealItemDTO> getScheduledDayMeals(Map<MealType, List<MealItemDTO>> slotSchedules,
+                                                   List<String> includedMeals, int dayIndex, String dayLabel) {
+        List<MealItemDTO> dayMeals = new ArrayList<>();
+        int idx = Math.max(0, dayIndex - 1);
+        for (MealType slot : CANONICAL_SLOT_ORDER) {
+            if (!includedMeals.contains(slot.name())) continue;
+            List<MealItemDTO> schedule = slotSchedules.get(slot);
+            if (schedule == null || schedule.isEmpty()) continue;
+            MealItemDTO template = schedule.get(idx % schedule.size());
+            dayMeals.add(MealItemDTO.builder()
+                    .id((long) (dayIndex * 100 + slot.ordinal()))
+                    .dayIndex(dayIndex)
+                    .dayOfWeek(dayLabel)
+                    .mealType(slot)
+                    .recipeTitle(template.getRecipeTitle())
+                    .recipeDescription(template.getRecipeDescription())
+                    .plannedPortion(template.getPlannedPortion())
+                    .calories(template.getCalories())
+                    .protein(template.getProtein())
+                    .carbs(template.getCarbs())
+                    .fat(template.getFat())
+                    .fiber(template.getFiber())
+                    .ironMg(template.getIronMg())
+                    .calciumMg(template.getCalciumMg())
+                    .vitaminB12Mcg(template.getVitaminB12Mcg())
+                    .vitaminDIu(template.getVitaminDIu())
+                    .folateMcg(template.getFolateMcg())
+                    .costInr(template.getCostInr())
+                    .suitableDosha(template.getSuitableDosha())
+                    .keyIngredients(template.getKeyIngredients())
+                    .whyRecommended(template.getWhyRecommended())
+                    .ayurvedicProperties(template.getAyurvedicProperties())
+                    .consumptionStatus("NOT_TRACKED")
+                    .build());
+        }
         return dayMeals;
     }
 
-    private MealItemDTO pickMeal(MealType slot, int dayIndex, String dayLabel, String disease, String subCondition,
-                                 DoshaType dosha, String dietaryPref, List<String> allergies,
-                                 boolean hasKidneyDisease, long seed, String avoidPreviousTitle) {
-        List<MealItemDTO> pool = getFilteredMealPool(slot, disease, subCondition, dosha, dietaryPref, allergies, hasKidneyDisease);
-        if (pool.isEmpty()) {
-            pool = getMealPoolForSlot(slot);
+    private boolean isDuplicateDishFamily(List<MealItemDTO> rawPool, String candidateTitle) {
+        if (candidateTitle == null) return false;
+        String lower = candidateTitle.toLowerCase();
+        for (MealItemDTO existing : rawPool) {
+            String ex = existing.getRecipeTitle() != null ? existing.getRecipeTitle().toLowerCase() : "";
+            if (ex.equals(lower)) return true;
+            if (lower.contains("moong dal khichdi") && ex.contains("moong dal khichdi")) return true;
+            if (lower.contains("ragi") && lower.contains("porridge") && ex.contains("ragi") && ex.contains("porridge")) return true;
+            if (lower.contains("ccf") && ex.contains("ccf")) return true;
         }
-
-        int offset = (int) (Math.abs(seed + (long) dayIndex * (slot.ordinal() + 2)) % pool.size());
-        MealItemDTO template = pool.get(offset);
-
-        // Avoid repeating yesterday's dish for the same slot when alternatives exist
-        if (avoidPreviousTitle != null && pool.size() > 1 && avoidPreviousTitle.equalsIgnoreCase(template.getRecipeTitle())) {
-            template = pool.get((offset + 1) % pool.size());
-        }
-
-        return MealItemDTO.builder()
-                .id((long) (dayIndex * 100 + slot.ordinal()))
-                .dayIndex(dayIndex)
-                .dayOfWeek(dayLabel)
-                .mealType(slot)
-                .recipeTitle(template.getRecipeTitle())
-                .recipeDescription(template.getRecipeDescription())
-                .plannedPortion(template.getPlannedPortion())
-                .calories(template.getCalories())
-                .protein(template.getProtein())
-                .carbs(template.getCarbs())
-                .fat(template.getFat())
-                .fiber(template.getFiber())
-                .ironMg(template.getIronMg())
-                .calciumMg(template.getCalciumMg())
-                .vitaminB12Mcg(template.getVitaminB12Mcg())
-                .vitaminDIu(template.getVitaminDIu())
-                .folateMcg(template.getFolateMcg())
-                .costInr(template.getCostInr())
-                .suitableDosha(template.getSuitableDosha())
-                .keyIngredients(template.getKeyIngredients())
-                .whyRecommended(template.getWhyRecommended())
-                .ayurvedicProperties(template.getAyurvedicProperties())
-                .consumptionStatus("NOT_TRACKED")
-                .build();
+        return false;
     }
 
     private List<MealItemDTO> getFilteredMealPool(MealType slot, String disease, String subCondition,
@@ -1016,7 +1041,7 @@ public class DietPlannerService {
             List<Recipe> dbRecipes = recipeRepository.findAll();
             for (Recipe r : dbRecipes) {
                 MealType mappedSlot = (r.getMealType() == MealType.MID_MORNING) ? MealType.EARLY_MORNING : r.getMealType();
-                if (mappedSlot == slot && rawPool.stream().noneMatch(m -> m.getRecipeTitle().equalsIgnoreCase(r.getTitle()))) {
+                if (mappedSlot == slot && !isDuplicateDishFamily(rawPool, r.getTitle())) {
                     rawPool.add(MealItemDTO.builder()
                             .mealType(slot)
                             .recipeTitle(r.getTitle())

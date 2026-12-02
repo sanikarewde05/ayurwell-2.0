@@ -905,19 +905,46 @@ export const DiseaseMealPlanner: React.FC<DiseaseMealPlannerProps> = ({
       {/* MIDDLE SECTION: DAY NAVIGATION TABS & 5 MEAL CARDS */}
       {/* ========================================================================= */}
       <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-[#E7E0D3] space-y-6">
-        {/* DAY-WISE NAVIGATION TABS (Day 1 .. Day N) */}
-        <div className="space-y-2">
-          <div className="flex items-center justify-between">
+        {/* DAY-WISE NAVIGATION TABS (Day 1 .. Day N, grouped by Week for Monthly plans) */}
+        <div className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-xs font-bold uppercase tracking-wider text-gray-500">
-              Daily Schedule Navigation ({effectiveDuration} {effectiveDuration === 1 ? 'Day' : 'Days'})
+              Daily Schedule Navigation ({effectiveDuration >= 28 ? `Monthly • ${effectiveDuration} Days` : effectiveDuration === 7 ? 'Weekly • 7 Days' : `${effectiveDuration} ${effectiveDuration === 1 ? 'Day' : 'Days'}`})
             </span>
             <span className="text-[11px] text-gray-500 font-medium">
               Viewing <strong className="text-[#1B4D3E]">Day {selectedDay}</strong> of {effectiveDuration}
             </span>
           </div>
 
+          {effectiveDuration > 7 && (
+            <div className="flex flex-wrap items-center gap-1.5 bg-[#FAF7F2] p-1.5 rounded-2xl border border-[#E7E0D3]">
+              {Array.from({ length: Math.ceil(effectiveDuration / 7) }, (_, wIdx) => {
+                const weekNum = wIdx + 1;
+                const startDay = wIdx * 7 + 1;
+                const endDay = Math.min(effectiveDuration, weekNum * 7);
+                const isActiveWeek = Math.ceil(selectedDay / 7) === weekNum;
+                return (
+                  <button
+                    key={weekNum}
+                    type="button"
+                    onClick={() => setSelectedDay(startDay)}
+                    className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                      isActiveWeek
+                        ? 'bg-[#1B4D3E] text-white shadow-xs'
+                        : 'text-gray-700 hover:bg-white'
+                    }`}
+                  >
+                    Week {weekNum} (Days {startDay}–{endDay})
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
           <div className="flex flex-wrap items-center gap-2 pb-2 border-b border-gray-100">
-            {computedProgress.days.map((dayInfo) => {
+            {computedProgress.days
+              .filter((dayInfo) => effectiveDuration <= 7 || Math.ceil(dayInfo.dayIndex / 7) === Math.ceil(selectedDay / 7))
+              .map((dayInfo) => {
               const isSelected = selectedDay === dayInfo.dayIndex;
               const isCompleted = dayInfo.status === 'COMPLETED';
               const isActiveLifecycle = dayInfo.status === 'ACTIVE';
@@ -1623,20 +1650,25 @@ export const DiseaseMealPlanner: React.FC<DiseaseMealPlannerProps> = ({
             </div>
 
             <div className="space-y-2 bg-[#FAF7F2] p-4 rounded-2xl border border-[#E7E0D3]">
-              <span className="text-xs font-bold text-gray-800 block">Select Duration for New Plan:</span>
+              <span className="text-xs font-bold text-gray-800 block">Choose Weekly / Monthly Schedule:</span>
               <div className="flex flex-wrap gap-1.5">
-                {[1, 2, 3, 4, 5, 6, 7].map((d) => (
+                {[
+                  { days: 7, label: 'Weekly (7 Days)' },
+                  { days: 30, label: 'Monthly (30 Days)' },
+                  { days: 3, label: '3 Days' },
+                  { days: 1, label: '1 Day' },
+                ].map((opt) => (
                   <button
-                    key={d}
+                    key={opt.days}
                     type="button"
-                    onClick={() => setNewPlanDurationChoice(d)}
-                    className={`px-3 py-1 rounded-lg text-xs font-bold cursor-pointer ${
-                      newPlanDurationChoice === d
+                    onClick={() => setNewPlanDurationChoice(opt.days)}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${
+                      newPlanDurationChoice === opt.days
                         ? 'bg-[#1B4D3E] text-white'
                         : 'bg-white text-gray-700 border border-gray-200'
                     }`}
                   >
-                    {d}d
+                    {opt.label}
                   </button>
                 ))}
               </div>
@@ -1680,25 +1712,30 @@ export const DiseaseMealPlanner: React.FC<DiseaseMealPlannerProps> = ({
                 Update Diet Plan
               </h4>
               <p className="text-xs text-gray-600 leading-relaxed">
-                Choose the duration (1–7 days) for your next cycle. Your {conditionName} focus, {userPrakriti} Prakriti, allergies, and preferences will be carried forward automatically.
+                Choose a Weekly (7 Days) or Monthly (30 Days) schedule for your next cycle. Your {conditionName} focus, {userPrakriti} Prakriti, allergies, and preferences will be carried forward automatically.
               </p>
             </div>
 
             <div className="space-y-2 bg-[#FAF7F2] p-4 rounded-2xl border border-[#E7E0D3]">
-              <span className="text-xs font-bold text-gray-800 block">Select New Plan Duration:</span>
+              <span className="text-xs font-bold text-gray-800 block">Select New Plan Schedule:</span>
               <div className="flex flex-wrap gap-2">
-                {[1, 2, 3, 4, 5, 6, 7].map((d) => (
+                {[
+                  { days: 7, label: 'Weekly (7 Days)' },
+                  { days: 30, label: 'Monthly (30 Days)' },
+                  { days: 3, label: '3 Days' },
+                  { days: 1, label: '1 Day' },
+                ].map((opt) => (
                   <button
-                    key={d}
+                    key={opt.days}
                     type="button"
-                    onClick={() => setRenewDurationChoice(d)}
+                    onClick={() => setRenewDurationChoice(opt.days)}
                     className={`px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer ${
-                      renewDurationChoice === d
+                      renewDurationChoice === opt.days
                         ? 'bg-[#1B4D3E] text-white shadow-xs'
                         : 'bg-white text-gray-700 border border-gray-200 hover:border-emerald-400'
                     }`}
                   >
-                    {d} {d === 1 ? 'Day' : 'Days'}
+                    {opt.label}
                   </button>
                 ))}
               </div>

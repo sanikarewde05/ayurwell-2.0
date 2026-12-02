@@ -333,7 +333,7 @@ public class DietPlanDTOs {
     @AllArgsConstructor
     @Builder
     public static class RenewPlanRequest {
-        private Integer durationDays; // 1 to 7
+        private Integer durationDays; // 1 to 30 (7 = Weekly, 30 = Monthly)
         private String targetDisease;
         private String subCondition;
         private String dietaryPreference;

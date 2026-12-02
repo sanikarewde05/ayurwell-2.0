@@ -24,7 +24,8 @@ import {
   Sunset,
   Moon,
   Coffee,
-  UtensilsCrossed
+  UtensilsCrossed,
+  CalendarDays
 } from 'lucide-react';
 
 interface DoshaDietPlanPageProps {
@@ -52,6 +53,11 @@ const getDoshaIcon = (dosha: string | null | undefined) => {
 };
 
 const MEAL_META: Record<string, { label: string; time: string; icon: React.ReactNode }> = {
+  EARLY_MORNING: {
+    label: 'Early Morning',
+    time: '6:30 – 7:00 AM',
+    icon: <Sun className="w-3.5 h-3.5 text-[#F3C74D]" />,
+  },
   BREAKFAST: {
     label: 'Breakfast',
     time: '7:30 – 8:30 AM',
@@ -115,6 +121,9 @@ export const DoshaDietPlanPage: React.FC<DoshaDietPlanPageProps> = ({ setActiveT
     }
   });
   const [customAllergy, setCustomAllergy] = useState<string>('');
+  const [durationDays, setDurationDays] = useState<number>(() =>
+    currentPlan?.durationDays && currentPlan.durationDays >= 28 ? 30 : currentPlan?.durationDays || 7
+  );
   const [activeDayIndex, setActiveDayIndex] = useState<number>(1);
   const [plan, setPlan] = useState<DietPlan | null>(currentPlan || null);
   const [loading, setLoading] = useState<boolean>(false);
@@ -131,14 +140,22 @@ export const DoshaDietPlanPage: React.FC<DoshaDietPlanPageProps> = ({ setActiveT
   useEffect(() => {
     if (currentPlan) {
       setPlan(currentPlan);
+      if (currentPlan.durationDays) {
+        setDurationDays(currentPlan.durationDays);
+      }
     }
   }, [currentPlan]);
 
-  const generateDoshaPlan = async (overrideAllergies?: string[], overrideDiet?: string) => {
+  const generateDoshaPlan = async (
+    overrideAllergies?: string[],
+    overrideDiet?: string,
+    overrideDuration?: number
+  ) => {
     setLoading(true);
     setError(null);
     const allergiesToUse = overrideAllergies ?? selectedAllergies;
     const dietToUse = overrideDiet ?? dietaryPreference;
+    const durationToUse = overrideDuration ?? durationDays;
 
     try {
       const res = await axiosClient.post('/diet/generate', {
@@ -149,11 +166,14 @@ export const DoshaDietPlanPage: React.FC<DoshaDietPlanPageProps> = ({ setActiveT
         season: 'VASANTA',
         dietaryPreference: dietToUse,
         maxDailyBudget: profile?.budgetPerDayInr || 200,
-        durationDays: 7,
+        durationDays: durationToUse,
+        replaceCurrentPlan: true,
+        generationSeed: Date.now(),
       });
       if (res.data) {
         dispatch(setCurrentPlan(res.data));
         setPlan(res.data);
+        setDurationDays(res.data.durationDays || durationToUse);
         setActiveDayIndex(1);
       }
     } catch (err: any) {
@@ -471,35 +491,72 @@ export const DoshaDietPlanPage: React.FC<DoshaDietPlanPageProps> = ({ setActiveT
         </div>
       </div>
 
-      {/* 2. COMPACT EXECUTIVE PREFERENCES & ALLERGY RIBBON */}
+      {/* 2. COMPACT EXECUTIVE PREFERENCES, SCHEDULE & ALLERGY RIBBON */}
       <div className="bg-gradient-to-r from-[#FAF6EC] via-white to-[#FAF6EC] rounded-3xl border border-[#E6DCC6] shadow-sm p-5 space-y-4 print:hidden">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[#143D32] flex items-center space-x-1.5">
-              <Leaf className="w-3.5 h-3.5 text-[#2D734E]" />
-              <span>Diet Style:</span>
-            </span>
-            <div className="flex flex-wrap gap-1.5 bg-[#EFE9DA] p-1 rounded-2xl border border-[#E2D9C5]">
-              {DIET_PREFERENCES.map((pref) => {
-                const active = dietaryPreference === pref;
-                return (
-                  <button
-                    key={pref}
-                    type="button"
-                    onClick={() => {
-                      setDietaryPreference(pref);
-                      generateDoshaPlan(undefined, pref);
-                    }}
-                    className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                      active
-                        ? 'bg-[#143D32] text-[#F3C74D] shadow-sm'
-                        : 'text-charcoal hover:bg-white/80'
-                    }`}
-                  >
-                    {pref}
-                  </button>
-                );
-              })}
+          <div className="flex flex-wrap items-center gap-4">
+            {/* Plan Duration Prompt: Weekly / Monthly */}
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#143D32] flex items-center space-x-1.5">
+                <CalendarDays className="w-3.5 h-3.5 text-[#C89438]" />
+                <span>Plan Duration:</span>
+              </span>
+              <div className="flex items-center gap-1 bg-[#EFE9DA] p-1 rounded-2xl border border-[#E2D9C5]">
+                {[
+                  { days: 7, label: 'Weekly (7 Days)' },
+                  { days: 30, label: 'Monthly (30 Days)' },
+                ].map((opt) => {
+                  const active = durationDays === opt.days;
+                  return (
+                    <button
+                      key={opt.days}
+                      type="button"
+                      disabled={loading}
+                      onClick={() => {
+                        setDurationDays(opt.days);
+                        setActiveDayIndex(1);
+                        generateDoshaPlan(undefined, undefined, opt.days);
+                      }}
+                      className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer disabled:opacity-60 ${
+                        active
+                          ? 'bg-[#143D32] text-[#F3C74D] shadow-sm'
+                          : 'text-charcoal hover:bg-white/80'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#143D32] flex items-center space-x-1.5">
+                <Leaf className="w-3.5 h-3.5 text-[#2D734E]" />
+                <span>Diet Style:</span>
+              </span>
+              <div className="flex flex-wrap gap-1.5 bg-[#EFE9DA] p-1 rounded-2xl border border-[#E2D9C5]">
+                {DIET_PREFERENCES.map((pref) => {
+                  const active = dietaryPreference === pref;
+                  return (
+                    <button
+                      key={pref}
+                      type="button"
+                      onClick={() => {
+                        setDietaryPreference(pref);
+                        generateDoshaPlan(undefined, pref);
+                      }}
+                      className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                        active
+                          ? 'bg-[#143D32] text-[#F3C74D] shadow-sm'
+                          : 'text-charcoal hover:bg-white/80'
+                      }`}
+                    >
+                      {pref}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </div>
 
@@ -591,37 +648,71 @@ export const DoshaDietPlanPage: React.FC<DoshaDietPlanPageProps> = ({ setActiveT
       {plan && (
         <>
           <div className="space-y-6">
-            {/* 7-Day Header & Selector */}
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white rounded-3xl border border-[#EAE5D9] px-6 py-4 shadow-2xs">
-              <div className="flex items-center space-x-3">
-                <div className="w-10 h-10 rounded-2xl bg-[#EEF4EE] flex items-center justify-center text-[#143D32] shrink-0">
-                  <UtensilsCrossed className="w-5 h-5 text-[#C89438]" />
+            {/* Schedule Header & Week/Day Selector */}
+            <div className="bg-white rounded-3xl border border-[#EAE5D9] px-6 py-4 shadow-2xs space-y-3">
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div className="flex items-center space-x-3">
+                  <div className="w-10 h-10 rounded-2xl bg-[#EEF4EE] flex items-center justify-center text-[#143D32] shrink-0">
+                    <UtensilsCrossed className="w-5 h-5 text-[#C89438]" />
+                  </div>
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h2 className="text-xl font-serif font-bold text-[#143D32]">
+                        Day {activeDayIndex} Tasting Schedule
+                      </h2>
+                      <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#EEF4EE] text-[#143D32] border border-[#DCE8DD]">
+                        {daysArray.length >= 28 ? 'Monthly • 30 Days' : `Weekly • ${daysArray.length} Days`}
+                      </span>
+                    </div>
+                    <p className="text-xs text-charcoal-muted">
+                      Unique daily servings calibrated for {formatDosha(primaryDosha)} &amp; {formatDosha(secondaryDosha)}
+                    </p>
+                  </div>
                 </div>
-                <div>
-                  <h2 className="text-xl font-serif font-bold text-[#143D32]">
-                    Day {activeDayIndex} Tasting Schedule
-                  </h2>
-                  <p className="text-xs text-charcoal-muted">
-                    5 handcrafted Ayurvedic servings calibrated for {formatDosha(primaryDosha)} &amp; {formatDosha(secondaryDosha)}
-                  </p>
-                </div>
+
+                {daysArray.length > 7 && (
+                  <div className="flex flex-wrap gap-1.5 bg-[#FAF8F5] p-1 rounded-2xl border border-[#E6DFCE] print:hidden">
+                    {Array.from({ length: Math.ceil(daysArray.length / 7) }, (_, wIdx) => {
+                      const weekNum = wIdx + 1;
+                      const startDay = wIdx * 7 + 1;
+                      const endDay = Math.min(daysArray.length, weekNum * 7);
+                      const activeWeek = Math.ceil(activeDayIndex / 7) === weekNum;
+                      return (
+                        <button
+                          key={weekNum}
+                          type="button"
+                          onClick={() => setActiveDayIndex(startDay)}
+                          className={`px-3 py-1.5 rounded-xl text-[11px] font-bold transition-all cursor-pointer ${
+                            activeWeek
+                              ? 'bg-[#143D32] text-[#F3C74D] shadow-xs'
+                              : 'text-charcoal hover:bg-white'
+                          }`}
+                        >
+                          Week {weekNum} ({startDay}–{endDay})
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
 
               <div className="flex flex-wrap gap-1.5 bg-[#FAF8F5] p-1.5 rounded-2xl border border-[#E6DFCE] print:hidden">
-                {daysArray.map((day) => (
-                  <button
-                    key={day}
-                    type="button"
-                    onClick={() => setActiveDayIndex(day)}
-                    className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                      activeDayIndex === day
-                        ? 'bg-gradient-to-r from-[#143D32] to-[#1B4B3D] text-[#F3C74D] shadow-md ring-2 ring-[#DFB45E]/30'
-                        : 'text-charcoal hover:bg-white hover:text-[#143D32]'
-                    }`}
-                  >
-                    Day {day}
-                  </button>
-                ))}
+                {daysArray
+                  .filter((day) => daysArray.length <= 7 || Math.ceil(day / 7) === Math.ceil(activeDayIndex / 7))
+                  .map((day) => (
+                    <button
+                      key={day}
+                      type="button"
+                      onClick={() => setActiveDayIndex(day)}
+                      className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                        activeDayIndex === day
+                          ? 'bg-gradient-to-r from-[#143D32] to-[#1B4B3D] text-[#F3C74D] shadow-md ring-2 ring-[#DFB45E]/30'
+                          : 'text-charcoal hover:bg-white hover:text-[#143D32]'
+                      }`}
+                    >
+                      Day {day}
+                    </button>
+                  ))}
               </div>
             </div>
 

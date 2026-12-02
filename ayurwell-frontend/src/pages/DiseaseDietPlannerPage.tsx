@@ -440,7 +440,7 @@ export const DiseaseDietPlannerPage: React.FC = () => {
   const hydrateFromPlan = (planData: DietPlan, autoOpenPlanner: boolean) => {
     dispatch(setCurrentPlan(planData));
     setActivePlan(planData);
-    if (planData.durationDays && planData.durationDays >= 1 && planData.durationDays <= 7) {
+    if (planData.durationDays && planData.durationDays >= 1 && planData.durationDays <= 30) {
       setDurationDays(planData.durationDays);
     }
     if (planData.dietaryPreference) {
@@ -1330,31 +1330,41 @@ export const DiseaseDietPlannerPage: React.FC = () => {
                 ))}
               </div>
 
-              {/* TOP SECTION: CLEAN 1–7 DAY DURATION SELECTOR */}
+              {/* TOP SECTION: WEEKLY / MONTHLY DURATION SELECTOR */}
               <div className="bg-white/95 backdrop-blur-xs rounded-2xl border border-emerald-200/80 p-3.5 sm:p-4 space-y-2.5 shadow-2xs">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-bold text-[#1B4D3E] flex items-center gap-1.5">
                     <CalendarDays className="w-4 h-4 text-emerald-700" />
-                    Select Diet Plan Duration:
+                    Choose Plan Schedule (Weekly / Monthly):
                   </span>
                   <span className="text-[11px] font-bold text-emerald-900 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
-                    {durationDays} {durationDays === 1 ? 'Day' : 'Days'} Selected
+                    {durationDays === 30
+                      ? 'Monthly (30 Days)'
+                      : durationDays === 7
+                      ? 'Weekly (7 Days)'
+                      : `${durationDays} ${durationDays === 1 ? 'Day' : 'Days'}`}{' '}
+                    Selected
                   </span>
                 </div>
-                <div className="flex flex-wrap items-center gap-1.5">
-                  {[1, 2, 3, 4, 5, 6, 7].map((days) => (
+                <div className="flex flex-wrap items-center gap-2">
+                  {[
+                    { days: 7, label: 'Weekly (7 Days)' },
+                    { days: 30, label: 'Monthly (30 Days)' },
+                    { days: 3, label: '3 Days' },
+                    { days: 1, label: '1 Day' },
+                  ].map((opt) => (
                     <button
-                      key={days}
+                      key={opt.days}
                       type="button"
                       disabled={loading}
-                      onClick={() => handleDurationSelection(days)}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer disabled:opacity-50 ${
-                        durationDays === days
+                      onClick={() => handleDurationSelection(opt.days)}
+                      className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer disabled:opacity-50 ${
+                        durationDays === opt.days
                           ? 'bg-[#1B4D3E] text-white shadow-xs'
                           : 'bg-[#FAF7F2] text-gray-700 border border-[#E0D9CB] hover:border-emerald-500'
                       }`}
                     >
-                      {days} {days === 1 ? 'Day' : 'Days'}
+                      {opt.label}
                     </button>
                   ))}
                 </div>
