@@ -1609,9 +1609,10 @@ export const DiseaseMealPlanner: React.FC<DiseaseMealPlannerProps> = ({
                         )}
                         <div className="flex flex-wrap items-center gap-1.5 pt-1 text-[11px] font-semibold">
                           <span className="px-2 py-0.5 rounded bg-gray-100 text-gray-900">{opt.calories} kcal</span>
-                          <span className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-900">P: {opt.protein}g</span>
-                          <span className="px-2 py-0.5 rounded bg-amber-50 text-amber-900">C: {opt.carbs}g</span>
-                          <span className="px-2 py-0.5 rounded bg-blue-50 text-blue-900">F: {opt.fat}g</span>
+                          <span className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-900">Protein: {opt.protein}g</span>
+                          <span className="px-2 py-0.5 rounded bg-amber-50 text-amber-900">Carbs: {opt.carbs}g</span>
+                          <span className="px-2 py-0.5 rounded bg-blue-50 text-blue-900">Fat: {opt.fat}g</span>
+                          <span className="px-2 py-0.5 rounded bg-stone-100 text-stone-800">Fibre: {opt.fiber ?? 0}g</span>
                           <span className="px-2 py-0.5 rounded bg-teal-50 text-teal-900">Fib: {opt.fiber}g</span>
                         </div>
                       </div>

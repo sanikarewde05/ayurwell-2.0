@@ -490,15 +490,18 @@ const renderLinewiseMealCard = (meal: MealItem, idx: number) => {
             </span>
           )}
 
-          <div className="flex items-center gap-1.5 text-[10.5px] font-bold">
-            <span className="px-2 py-0.5 rounded-md bg-[#EEF4EE] text-[#15803D]">
-              C {meal.carbs ?? 0}g
+          <div className="flex flex-wrap items-center gap-1.5 text-[10.5px] font-bold">
+            <span className="px-2.5 py-0.5 rounded-md bg-[#EEF4EE] text-[#15803D]">
+              Carbs {meal.carbs ?? 0}g
             </span>
-            <span className="px-2 py-0.5 rounded-md bg-[#FEF6E6] text-[#9E7124]">
-              P {meal.protein}g
+            <span className="px-2.5 py-0.5 rounded-md bg-[#FEF6E6] text-[#9E7124]">
+              Protein {meal.protein}g
             </span>
-            <span className="px-2 py-0.5 rounded-md bg-[#EDF4F0] text-[#2D734E]">
-              F {meal.fat ?? 0}g
+            <span className="px-2.5 py-0.5 rounded-md bg-[#EDF4F0] text-[#2D734E]">
+              Fat {meal.fat ?? 0}g
+            </span>
+            <span className="px-2.5 py-0.5 rounded-md bg-[#FAF6EC] text-[#6B5B3E]">
+              Fibre {meal.fiber ?? 0}g
             </span>
           </div>
         </div>
@@ -1096,9 +1099,10 @@ return (
                       <p className="text-xs text-charcoal-muted line-clamp-2">{opt.description}</p>
                       <div className="flex flex-wrap items-center gap-1.5 pt-1 text-[10.5px] font-bold">
                         <span className="px-2 py-0.5 rounded bg-gray-100 text-gray-800">{Math.round(opt.calories)} kcal</span>
-                        <span className="px-2 py-0.5 rounded bg-[#FEF6E6] text-[#9E7124]">P {opt.protein}g</span>
-                        <span className="px-2 py-0.5 rounded bg-[#EEF4EE] text-[#15803D]">C {opt.carbs}g</span>
-                        <span className="px-2 py-0.5 rounded bg-[#EDF4F0] text-[#2D734E]">F {opt.fat}g</span>
+                        <span className="px-2 py-0.5 rounded bg-[#FEF6E6] text-[#9E7124]">Protein {opt.protein}g</span>
+                        <span className="px-2 py-0.5 rounded bg-[#EEF4EE] text-[#15803D]">Carbs {opt.carbs}g</span>
+                        <span className="px-2 py-0.5 rounded bg-[#EDF4F0] text-[#2D734E]">Fat {opt.fat}g</span>
+                        <span className="px-2 py-0.5 rounded bg-[#FAF6EC] text-[#6B5B3E]">Fibre {opt.fiber ?? 0}g</span>
                       </div>
                     </div>
                   </div>
