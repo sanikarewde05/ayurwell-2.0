@@ -22,6 +22,7 @@ import {
   Flame,
   Wind,
   Droplets,
+  UtensilsCrossed,
 } from 'lucide-react';
 
 interface PrakritiQuizPageProps {
@@ -584,8 +585,9 @@ export const PrakritiQuizPage: React.FC<PrakritiQuizPageProps> = ({ onComplete, 
           </div>
 
           {/* Action CTAs */}
-          <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
             <button
+              type="button"
               onClick={handleRetake}
               className="w-full sm:w-auto px-6 py-3.5 rounded-2xl border border-[#EAE5D9] bg-[#FAF8F5] text-xs font-bold text-[#143D32] hover:bg-[#F3EFE6] transition-all flex items-center justify-center space-x-2 cursor-pointer shadow-xs"
             >
@@ -593,13 +595,31 @@ export const PrakritiQuizPage: React.FC<PrakritiQuizPageProps> = ({ onComplete, 
               <span>Retake Assessment</span>
             </button>
 
-            <button
-              onClick={() => (setActiveTab ? setActiveTab('dashboard') : onComplete?.())}
-              className="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-gradient-to-r from-[#DFB45E] via-[#D4A548] to-[#C89438] hover:from-[#E8C882] hover:via-[#DFB45E] hover:to-[#CF9E3E] text-[#143D32] font-bold text-xs sm:text-sm tracking-wide uppercase transition-all flex items-center justify-center space-x-2 shadow-[0_4px_16px_rgba(202,152,61,0.3)] cursor-pointer"
-            >
-              <span>Explore My Dashboard</span>
-              <ArrowRight className="w-4 h-4 text-[#143D32]" />
-            </button>
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full sm:w-auto">
+              <button
+                type="button"
+                onClick={() => {
+                  if (setActiveTab) {
+                    setActiveTab('dosha-diet');
+                  } else {
+                    window.dispatchEvent(new CustomEvent('navigate-tab', { detail: 'dosha-diet' }));
+                  }
+                }}
+                className="w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-gradient-to-r from-[#143D32] to-[#1B4B3D] hover:from-[#1B4B3D] hover:to-[#245E4D] text-white font-bold text-xs sm:text-sm tracking-wide uppercase transition-all flex items-center justify-center space-x-2 shadow-md hover:shadow-lg cursor-pointer"
+              >
+                <UtensilsCrossed className="w-4 h-4 text-[#F3C74D]" />
+                <span>View Diet Plan</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => (setActiveTab ? setActiveTab('dashboard') : onComplete?.())}
+                className="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-gradient-to-r from-[#DFB45E] via-[#D4A548] to-[#C89438] hover:from-[#E8C882] hover:via-[#DFB45E] hover:to-[#CF9E3E] text-[#143D32] font-bold text-xs sm:text-sm tracking-wide uppercase transition-all flex items-center justify-center space-x-2 shadow-[0_4px_16px_rgba(202,152,61,0.3)] cursor-pointer"
+              >
+                <span>Explore My Dashboard</span>
+                <ArrowRight className="w-4 h-4 text-[#143D32]" />
+              </button>
+            </div>
           </div>
         </div>
       )}

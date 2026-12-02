@@ -1,4 +1,4 @@
-import React, { useMemo, useState, useEffect } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import type { RootState } from '../store';
 import { clearDoshaState } from '../store/slices/doshaSlice';
@@ -11,11 +11,8 @@ import {
   Stethoscope,
   Sparkles,
   UtensilsCrossed,
-  ShieldAlert,
   Leaf,
   Loader2,
-  Plus,
-  X
 } from 'lucide-react';
 
 interface DashboardPageProps {
@@ -60,39 +57,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
   const hasAssessment = Boolean(rawPrakriti);
   const effectivePrakriti = rawPrakriti;
 
-  // Allergies state synced with localStorage and Diet Planner
-  const [selectedAllergies, setSelectedAllergies] = useState<string[]>(() => {
-    try {
-      const saved = localStorage.getItem('ayurwell_user_allergies');
-      return saved ? JSON.parse(saved) : [];
-    } catch {
-      return [];
-    }
-  });
-  const [customAllergy, setCustomAllergy] = useState('');
   const [generatingDiet, setGeneratingDiet] = useState(false);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem('ayurwell_user_allergies', JSON.stringify(selectedAllergies));
-    } catch {
-      // ignore storage errors
-    }
-  }, [selectedAllergies]);
-
-  const toggleAllergy = (allergy: string) => {
-    setSelectedAllergies((prev) =>
-      prev.includes(allergy) ? prev.filter((a) => a !== allergy) : [...prev, allergy]
-    );
-  };
-
-  const handleAddCustomAllergy = () => {
-    const trimmed = customAllergy.trim();
-    if (trimmed && !selectedAllergies.some((a) => a.toLowerCase() === trimmed.toLowerCase())) {
-      setSelectedAllergies((prev) => [...prev, trimmed]);
-      setCustomAllergy('');
-    }
-  };
 
   const handleViewDoshaDietPlan = async () => {
     if (!hasAssessment) {
@@ -100,12 +65,20 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
       return;
     }
 
+    let storedAllergies: string[] = [];
+    try {
+      const saved = localStorage.getItem('ayurwell_user_allergies');
+      storedAllergies = saved ? JSON.parse(saved) : [];
+    } catch {
+      storedAllergies = [];
+    }
+
     setGeneratingDiet(true);
     try {
       const res = await axiosClient.post('/diet/generate', {
         primaryDosha: rawPrakriti,
         secondaryDosha: rawSecondaryPrakriti || undefined,
-        allergies: selectedAllergies,
+        allergies: storedAllergies,
         targetDisease: profile?.targetDiseaseCondition || 'General Digestive Health',
         season: 'VASANTA',
         maxDailyBudget: profile?.budgetPerDayInr || 200,
@@ -527,7 +500,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
       {/* 3. MIDDLE ROW - 50/50 BILATERAL EXECUTIVE WELLNESS SUITE */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
 
-        {/* Card A: Personalized Dosha, Secondary Dosha & Allergy Diet Plan (6 Cols) */}
+        {/* Card A: Personalized Dosha Diet Plan (6 Cols) */}
         <div className="lg:col-span-6 bg-[#FAF8F5] border border-[#EAE5D9] hover:border-[#DFB052]/40 rounded-3xl p-6 sm:p-7 shadow-sm hover:shadow-md transition-all flex flex-col justify-between space-y-5">
 
           {/* Header */}
@@ -538,10 +511,10 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
               </div>
               <div>
                 <h2 className="font-serif font-bold text-lg text-forest leading-tight">
-                  Dosha &amp; Allergy Diet Plan
+                  Personalized Dosha Diet Plan
                 </h2>
                 <span className="text-[11px] text-charcoal-muted font-normal block">
-                  Tailored to Primary Dosha, Secondary Dosha &amp; Allergies
+                  Tailored to Primary Dosha &amp; Secondary Dosha
                 </span>
               </div>
             </div>
@@ -577,85 +550,12 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
             </div>
           </div>
 
-          {/* Food Allergies Consideration */}
-          <div className="space-y-2.5 bg-white/75 border border-[#EAE5D9] rounded-2xl p-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center space-x-1.5">
-                <ShieldAlert className="w-3.5 h-3.5 text-[#C85A32]" />
-                <span className="text-xs font-bold text-charcoal">
-                  Allergies &amp; Food Sensitivities
-                </span>
-              </div>
-              <span className="text-[10px] font-semibold text-charcoal-muted">
-                {selectedAllergies.length > 0 ? `${selectedAllergies.length} excluded` : 'None selected'}
-              </span>
-            </div>
-
-            <div className="flex flex-wrap gap-1.5">
-              {['Dairy/Lactose', 'Gluten', 'Peanuts', 'Tree Nuts', 'Soy', 'Sesame'].map((allergy) => {
-                const isSelected = selectedAllergies.includes(allergy);
-                return (
-                  <button
-                    key={allergy}
-                    type="button"
-                    onClick={() => toggleAllergy(allergy)}
-                    className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-all cursor-pointer ${
-                      isSelected
-                        ? 'bg-[#C85A32] text-white border-[#C85A32] shadow-xs'
-                        : 'bg-[#FAF8F5] text-charcoal border-[#EAE5D9] hover:border-[#1B4B36]/40 hover:bg-white'
-                    }`}
-                  >
-                    {isSelected ? `✓ ${allergy}` : `+ ${allergy}`}
-                  </button>
-                );
-              })}
-
-              {selectedAllergies
-                .filter((a) => !['Dairy/Lactose', 'Gluten', 'Peanuts', 'Tree Nuts', 'Soy', 'Sesame'].includes(a))
-                .map((custom) => (
-                  <button
-                    key={custom}
-                    type="button"
-                    onClick={() => toggleAllergy(custom)}
-                    className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#C85A32] text-white border border-[#C85A32] flex items-center space-x-1 cursor-pointer"
-                  >
-                    <span>{custom}</span>
-                    <X className="w-3 h-3" />
-                  </button>
-                ))}
-            </div>
-
-            <div className="flex items-center gap-2 pt-1">
-              <input
-                type="text"
-                value={customAllergy}
-                onChange={(e) => setCustomAllergy(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') {
-                    e.preventDefault();
-                    handleAddCustomAllergy();
-                  }
-                }}
-                placeholder="Add custom allergy (e.g. Coconut, Nightshades)..."
-                className="flex-1 px-3 py-1.5 text-xs bg-white border border-[#EAE5D9] rounded-xl focus:outline-none focus:border-forest"
-              />
-              <button
-                type="button"
-                onClick={handleAddCustomAllergy}
-                className="px-3 py-1.5 rounded-xl bg-[#EEF4EE] hover:bg-[#E2ECE2] text-forest text-xs font-bold flex items-center space-x-1 transition-colors cursor-pointer"
-              >
-                <Plus className="w-3.5 h-3.5" />
-                <span>Add</span>
-              </button>
-            </div>
-          </div>
-
           {/* Primary CTA: View Diet Plan */}
           <div className="pt-1 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
             <span className="text-[11px] text-charcoal-muted">
               {hasAssessment
-                ? `Filters meals for ${formattedPrakriti}${formattedSecondaryPrakriti ? ` + ${formattedSecondaryPrakriti}` : ''}${selectedAllergies.length > 0 ? ` • Excludes ${selectedAllergies.join(', ')}` : ''}`
-                : 'Complete your Prakriti quiz to generate a Dosha & allergy-safe meal plan.'}
+                ? `Filters meals for ${formattedPrakriti}${formattedSecondaryPrakriti ? ` + ${formattedSecondaryPrakriti}` : ''}`
+                : 'Complete your Prakriti quiz to generate a personalized Dosha meal plan.'}
             </span>
             <button
               type="button"
