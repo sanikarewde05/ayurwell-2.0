@@ -250,15 +250,15 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = ({ setActiveTab }) => {
 
           <div className="max-w-7xl mx-auto space-y-5 relative z-10">
             
-            {/* Top 3-Column Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-10">
+            {/* Top 2-Column Grid */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-16 items-start">
               
               {/* Column 1: PRIME MODULES */}
               <div className="space-y-2.5">
                 <h4 className="font-serif text-xs font-bold text-[#DFB45E] tracking-[0.2em] uppercase">
                   Prime Modules
                 </h4>
-                <ul className="space-y-1.5 text-xs text-[#B8CCC1]">
+                <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5 text-xs text-[#B8CCC1]">
                   <li>
                     <button
                       onClick={() => setActiveTab?.('dosha')}
@@ -334,34 +334,7 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = ({ setActiveTab }) => {
                 </ul>
               </div>
 
-              {/* Column 2: CLASSICAL FOUNDATIONS */}
-              <div className="space-y-2.5">
-                <h4 className="font-serif text-xs font-bold text-[#DFB45E] tracking-[0.2em] uppercase">
-                  Classical Foundations
-                </h4>
-                <ul className="space-y-1.5 text-xs text-[#B8CCC1]">
-                  <li className="hover:text-[#DFB45E] transition-colors cursor-pointer">
-                    Charaka Samhita (Sutra Sthana)
-                  </li>
-                  <li className="hover:text-[#DFB45E] transition-colors cursor-pointer">
-                    Sushruta Samhita (Sharira Sthana)
-                  </li>
-                  <li className="hover:text-[#DFB45E] transition-colors cursor-pointer">
-                    Astanga Hridaya (Dinacharya)
-                  </li>
-                  <li className="hover:text-[#DFB45E] transition-colors cursor-pointer">
-                    CCRAS AyuSoft Diagnostic Scale
-                  </li>
-                  <li className="hover:text-[#DFB45E] transition-colors cursor-pointer">
-                    Pathya-Apathya Food Protocols
-                  </li>
-                  <li className="hover:text-[#DFB45E] transition-colors cursor-pointer">
-                    Ahara Rasa &amp; Agni Equilibrium
-                  </li>
-                </ul>
-              </div>
-
-              {/* Column 3: BRAND & SOCIAL */}
+              {/* Column 2: BRAND & SOCIAL */}
               <div className="space-y-3">
                 <div className="space-y-1.5">
                   <div className="flex items-center space-x-3">
