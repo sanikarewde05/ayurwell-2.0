@@ -24,6 +24,7 @@ export const FOOD_IMAGES: Record<string, string> = {
   'Vegetable Quinoa & Sprouted Moong Poha': '/images/quinoa_moong_poha.jpg',
   'Warm Broken Wheat (Dalia) & Carrot Porridge': '/images/warm_dalia_carrot_porridge.jpg',
   'Herb-Spiced Egg White & Spinach Bhurji with Jowar Toast': '/images/egg_spinach_bhurji_toast.jpg',
+  'Moong & Egg White Omelette with Fresh Coriander & Phulka': '/images/moong_egg_white_omelette.jpg',
   'Cooling Coconut Rice Porridge with Cardamom': '/images/coconut_rice_porridge.jpg',
 
   // === Lunch ===
@@ -40,6 +41,8 @@ export const FOOD_IMAGES: Record<string, string> = {
   'Foxtail Millet (Kangni) Pulao with Roasted Chana Dal & Lauki Raita': '/images/millet_pulao_raita.jpg',
   'Red Rice with Rajma Masala & Steamed French Beans': '/images/red_rice_rajma_beans.jpg',
   'Steamed Fish / Grilled Tofu Curry with Brown Rice & Ridge Gourd': '/images/curry_brown_rice_turai.jpg',
+  'Pepper-Coriander Grilled Chicken with Jowar Roti & Mint Slaw': '/images/grilled_chicken_jowar_roti.jpg',
+  'Coconut-Coriander Freshwater Fish Curry with Steamed Red Rice': '/images/coconut_fish_red_rice.jpg',
   'Mid-Day Pitta-Pacifying Meal': '/images/phulka_dal_karela_thali.jpg',
 
   // === Evening Snacks ===
@@ -55,6 +58,7 @@ export const FOOD_IMAGES: Record<string, string> = {
   'Roasted Chana Sattu Cooler with Roasted Jeera': '/images/sattu_cooler_jeera.jpg',
   'Fresh Guava (Amrood) Slices with Cinnamon & Black Salt': '/images/guava_cinnamon_slices.jpg',
   'Boiled Kala Chana (Black Chickpea) Chaat with Coriander': '/images/kala_chana_chaat.jpg',
+  'Spiced Boiled Egg Whites with Roasted Cumin & Herbs': '/images/spiced_boiled_egg_whites.jpg',
 
   // === Dinner ===
   'Light Bottle Gourd (Lauki) & Moong Soup with 1 Phulka': '/images/lauki_moong_soup.jpg',
@@ -72,6 +76,7 @@ export const FOOD_IMAGES: Record<string, string> = {
   'Red Rice Poha with Steamed Peas & Curry Leaves': '/images/quinoa_moong_poha.jpg',
   'Steamed Brown Rice with Pumpkin Moong Dal & Coriander Rasam': '/images/brown_rice_pumpkin_dal_rasam.jpg',
   'Warm Red Rice Kanji with Steamed Ridge Gourd (Turai)': '/images/red_rice_kanji_turai.jpg',
+  'Warm Ginger-Turmeric Chicken Broth with Steamed Rice': '/images/ginger_chicken_broth_rice.jpg',
 
   // === Raw Ingredients & Hero Visuals ===
   'Warm Cow Milk': '/images/golden_turmeric_milk.jpg',
@@ -110,13 +115,11 @@ const KEYWORD_IMAGE_RULES: Array<[RegExp, string]> = [
   [/pumpkin moong dal|coriander rasam/i, '/images/brown_rice_pumpkin_dal_rasam.jpg'],
   [/red rice kanji|kanji.*turai/i, '/images/red_rice_kanji_turai.jpg'],
   [/thin moong dal soup|soft steamed rice/i, '/images/moong_dal_soup_rice.jpg'],
-  [/ginger-tulsi|tulsi.*walnut/i, '/images/ginger_tulsi_tea_walnuts.jpg'],
-  [/dalia.*carrot|carrot.*porridge/i, '/images/warm_dalia_carrot_porridge.jpg'],
-  [/bajra roti|palak dal/i, '/images/bajra_palak_dal_carrot.jpg'],
-  [/palak.*moong broth|jowar bhakri/i, '/images/palak_moong_broth_jowar_bhakri.jpg'],
-  [/pumpkin moong dal|coriander rasam/i, '/images/brown_rice_pumpkin_dal_rasam.jpg'],
-  [/red rice kanji|kanji.*turai/i, '/images/red_rice_kanji_turai.jpg'],
-  [/thin moong dal soup|soft steamed rice/i, '/images/moong_dal_soup_rice.jpg'],
+  [/boiled egg|egg white.*cumin/i, '/images/spiced_boiled_egg_whites.jpg'],
+  [/egg.*omelette|moong.*omelette/i, '/images/moong_egg_white_omelette.jpg'],
+  [/chicken broth|chicken.*steamed rice/i, '/images/ginger_chicken_broth_rice.jpg'],
+  [/grilled chicken|chicken.*jowar/i, '/images/grilled_chicken_jowar_roti.jpg'],
+  [/coconut.*fish|fish.*red rice/i, '/images/coconut_fish_red_rice.jpg'],
   [/rajma|red rice/i, '/images/red_rice_rajma_beans.jpg'],
   [/pulao|kangni/i, '/images/millet_pulao_raita.jpg'],
   [/paneer|zucchini.*quinoa|tofu.*herb bowl/i, '/images/paneer_zucchini_quinoa_bowl.jpg'],

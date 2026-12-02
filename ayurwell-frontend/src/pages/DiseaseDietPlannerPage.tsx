@@ -410,7 +410,12 @@ export const DiseaseDietPlannerPage: React.FC = () => {
       ? HEALTH_CONDITIONS_DATA[selectedDisease]
       : null;
 
-  // Initialize profile data on mount
+  const [assessedPrakriti, setAssessedPrakriti] = useState<{
+    primaryPrakriti?: string;
+    secondaryPrakriti?: string;
+  } | null>(null);
+
+  // Initialize profile and latest dosha assessment on mount
   useEffect(() => {
     if (!profile) {
       axiosClient
@@ -422,6 +427,22 @@ export const DiseaseDietPlannerPage: React.FC = () => {
         })
         .catch(() => { });
     }
+    axiosClient
+      .get('/dosha/latest')
+      .then((res) => {
+        if (res.data?.primaryPrakriti) {
+          setAssessedPrakriti({
+            primaryPrakriti: res.data.primaryPrakriti,
+            secondaryPrakriti: res.data.secondaryPrakriti,
+          });
+          try {
+            localStorage.setItem('ayurwell_latest_prakriti', JSON.stringify(res.data));
+          } catch {
+            // ignore storage failure
+          }
+        }
+      })
+      .catch(() => { });
   }, [profile, dispatch]);
 
   // Sync profile allergies (leave dietaryPreference unselected by default as requested)
@@ -717,12 +738,13 @@ export const DiseaseDietPlannerPage: React.FC = () => {
 
   const userPrakriti =
     doshaResult?.primaryPrakriti ||
-    (profile?.primaryDosha && profile.primaryDosha !== 'TRIDOSHA' ? profile.primaryDosha : null) ||
+    assessedPrakriti?.primaryPrakriti ||
     localSavedPrakriti?.primaryPrakriti ||
     profile?.primaryDosha ||
     'Tridosha';
   const userSecondaryPrakriti =
     doshaResult?.secondaryPrakriti ||
+    assessedPrakriti?.secondaryPrakriti ||
     localSavedPrakriti?.secondaryPrakriti ||
     null;
   const effectiveBmi =

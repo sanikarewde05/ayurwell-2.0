@@ -64,9 +64,6 @@ public class DietPlannerService {
     }
 
     private DoshaType resolveEffectiveDosha(UserProfile profile, DoshaAssessment latestAssessment) {
-        if (profile != null && profile.getPrimaryDosha() != null && profile.getPrimaryDosha() != DoshaType.TRIDOSHA) {
-            return profile.getPrimaryDosha();
-        }
         if (latestAssessment != null && latestAssessment.getPrimaryPrakriti() != null) {
             return latestAssessment.getPrimaryPrakriti();
         }
@@ -1018,10 +1015,37 @@ public class DietPlannerService {
         return 3; // Tridosha balancer
     }
 
+    private String itemSearchText(MealItemDTO item) {
+        return ((item.getRecipeTitle() != null ? item.getRecipeTitle() : "") + " "
+                + (item.getRecipeDescription() != null ? item.getRecipeDescription() : "") + " "
+                + (item.getKeyIngredients() != null ? String.join(" ", item.getKeyIngredients()) : "")).toLowerCase();
+    }
+
+    private boolean isMeatFishDish(String hay) {
+        return hay.contains("chicken") || hay.contains("fish") || hay.contains("salmon") || hay.contains("mutton");
+    }
+
+    private boolean isEggDish(String hay) {
+        return hay.contains("egg");
+    }
+
+    private int dietaryAffinityRank(MealItemDTO item, String prefLower) {
+        if (prefLower == null) return 0;
+        String hay = itemSearchText(item);
+        if (prefLower.contains("non")) {
+            if (isMeatFishDish(hay)) return 2;
+            if (isEggDish(hay)) return 1;
+        } else if (prefLower.contains("egg")) {
+            if (isEggDish(hay)) return 2;
+        }
+        return 0;
+    }
+
     private Map<MealType, List<MealItemDTO>> buildSlotSchedules(int duration, String disease, String subCondition,
                                                                  DoshaType dosha, DoshaType secondaryDosha, String dietaryPref,
                                                                  List<String> includedMeals, List<String> allergies,
                                                                  boolean hasKidneyDisease, long seed) {
+        String prefLower = dietaryPref != null ? dietaryPref.toLowerCase() : "vegetarian";
         Map<MealType, List<MealItemDTO>> schedules = new EnumMap<>(MealType.class);
         for (MealType slot : CANONICAL_SLOT_ORDER) {
             if (!includedMeals.contains(slot.name())) continue;
@@ -1048,10 +1072,27 @@ public class DietPlannerService {
                 Collections.shuffle(secondaryTier, new Random(seed + (long) cycleIdx * 1009L + (long) slot.ordinal() * 131L + 29L));
                 Collections.shuffle(tridoshaTier, new Random(seed + (long) cycleIdx * 1009L + (long) slot.ordinal() * 131L + 53L));
 
+                if (cycleIdx == 0 && (prefLower.contains("egg") || prefLower.contains("non"))) {
+                    Comparator<MealItemDTO> boost = (a, b) -> Integer.compare(
+                            dietaryAffinityRank(b, prefLower), dietaryAffinityRank(a, prefLower));
+                    primaryTier.sort(boost);
+                    secondaryTier.sort(boost);
+                    tridoshaTier.sort(boost);
+                }
+
                 List<MealItemDTO> cycleDeck = new ArrayList<>(pool.size());
                 cycleDeck.addAll(primaryTier);
                 cycleDeck.addAll(secondaryTier);
                 cycleDeck.addAll(tridoshaTier);
+
+                if (cycleIdx == 0 && (prefLower.contains("egg") || prefLower.contains("non"))
+                        && !tridoshaTier.isEmpty() && dietaryAffinityRank(tridoshaTier.get(0), prefLower) > 0
+                        && (cycleDeck.isEmpty() || dietaryAffinityRank(cycleDeck.get(0), prefLower) == 0)) {
+                    // Ensure Eggetarian/Non-Veg protein dish is visibly surfaced when primaryTier has none
+                    MealItemDTO proteinPick = tridoshaTier.get(0);
+                    cycleDeck.remove(proteinPick);
+                    cycleDeck.add(0, proteinPick);
+                }
 
                 // Ensure no consecutive-day repeat across cycle boundaries
                 if (lastPickedTitle != null && cycleDeck.size() > 1
@@ -1428,6 +1469,17 @@ public class DietPlannerService {
                     .whyRecommended("High biological value protein and B12 boost lean metabolic rate and thyroid enzyme support.")
                     .ayurvedicProperties("Rasa: Madhura | Virya: Ushna | Vipaka: Madhura | Dosha: Kapha-Vata Pacifying")
                     .build());
+
+            list.add(MealItemDTO.builder()
+                    .mealType(MealType.BREAKFAST)
+                    .recipeTitle("Moong & Egg White Omelette with Fresh Coriander & Phulka")
+                    .recipeDescription("Light protein-rich omelette whisked with egg whites, split yellow moong batter, cumin, and fresh coriander alongside 1 soft phulka.")
+                    .plannedPortion("1 omelette (2 egg whites + moong) + 1 phulka")
+                    .calories(255.0).protein(19.0).carbs(26.0).fat(5.5).fiber(4.8).ironMg(2.8).calciumMg(48.0).vitaminB12Mcg(0.6).vitaminDIu(18.0).folateMcg(55.0).costInr(38.0)
+                    .suitableDosha("TRIDOSHA").keyIngredients(List.of("Egg Whites", "Yellow Moong Dal", "Fresh Coriander", "Cumin", "Whole Wheat Atta"))
+                    .whyRecommended("Egg whites paired with cooling moong and fresh coriander deliver clean, easily digested bioavailable protein across all Doshas.")
+                    .ayurvedicProperties("Rasa: Madhura/Kashaya | Virya: Shita/Balanced | Vipaka: Madhura | Dosha: Tridoshic")
+                    .build());
         } else if (slot == MealType.LUNCH) {
             list.add(MealItemDTO.builder()
                     .mealType(MealType.LUNCH)
@@ -1516,6 +1568,28 @@ public class DietPlannerService {
                     .whyRecommended("Bioavailable omega-3, Vitamin B12, and selenium support cardiac health and thyroid hormone conversion.")
                     .ayurvedicProperties("Rasa: Madhura | Virya: Shita/Balanced | Vipaka: Madhura | Dosha: Tridoshic")
                     .build());
+
+            list.add(MealItemDTO.builder()
+                    .mealType(MealType.LUNCH)
+                    .recipeTitle("Pepper-Coriander Grilled Chicken with Jowar Roti & Mint Slaw")
+                    .recipeDescription("Lean herb-grilled chicken slices seasoned with cracked black pepper, turmeric, and fresh coriander paired with jowar rotis and cooling cucumber-mint slaw.")
+                    .plannedPortion("130g grilled chicken + 2 jowar rotis + cucumber-mint slaw")
+                    .calories(395.0).protein(32.0).carbs(40.0).fat(8.0).fiber(7.5).ironMg(2.8).calciumMg(55.0).vitaminB12Mcg(0.6).vitaminDIu(10.0).folateMcg(42.0).costInr(80.0)
+                    .suitableDosha("KAPHA").keyIngredients(List.of("Chicken Breast", "Jowar Flour", "Black Pepper", "Fresh Coriander", "Cucumber-Mint"))
+                    .whyRecommended("High-protein, low-fat poultry gently stimulates Kapha metabolism without heavy saturated fat or sluggishness.")
+                    .ayurvedicProperties("Rasa: Katu/Kashaya | Virya: Ushna | Vipaka: Katu | Dosha: Kapha Pacifying")
+                    .build());
+
+            list.add(MealItemDTO.builder()
+                    .mealType(MealType.LUNCH)
+                    .recipeTitle("Coconut-Coriander Freshwater Fish Curry with Steamed Red Rice")
+                    .recipeDescription("Mild coconut-coriander poached white freshwater fish fillet simmered with curry leaves and served with unpolished red rice.")
+                    .plannedPortion("120g fish curry + 1 cup steamed red rice (150g)")
+                    .calories(410.0).protein(28.0).carbs(46.0).fat(10.5).fiber(4.5).ironMg(2.6).calciumMg(68.0).vitaminB12Mcg(2.2).vitaminDIu(110.0).folateMcg(48.0).costInr(85.0)
+                    .suitableDosha("PITTA").keyIngredients(List.of("Freshwater Fish", "Coconut", "Fresh Coriander", "Curry Leaves", "Red Rice"))
+                    .whyRecommended("Cooling coconut and fresh coriander balance Pitta heat while providing omega-3 fats and Vitamin B12.")
+                    .ayurvedicProperties("Rasa: Madhura | Virya: Shita (Cooling) | Vipaka: Madhura | Dosha: Pitta Pacifying")
+                    .build());
         } else if (slot == MealType.EVENING_SNACK) {
             list.add(MealItemDTO.builder()
                     .mealType(MealType.EVENING_SNACK)
@@ -1592,6 +1666,17 @@ public class DietPlannerService {
                     .suitableDosha("KAPHA").keyIngredients(List.of("Black Chickpeas", "Coriander", "Roasted Jeera", "Lemon"))
                     .whyRecommended("Iron-rich, high-satiety snack that supports hemoglobin and prevents evening glycemic crashes.")
                     .ayurvedicProperties("Rasa: Kashaya | Virya: Shita | Vipaka: Katu | Dosha: Kapha-Pitta Pacifying")
+                    .build());
+
+            list.add(MealItemDTO.builder()
+                    .mealType(MealType.EVENING_SNACK)
+                    .recipeTitle("Spiced Boiled Egg Whites with Roasted Cumin & Herbs")
+                    .recipeDescription("Halved boiled egg whites dusted with roasted jeera powder, rock salt, cracked pepper, and fresh coriander.")
+                    .plannedPortion("3 boiled egg whites")
+                    .calories(115.0).protein(14.0).carbs(2.0).fat(1.5).fiber(0.8).ironMg(0.6).calciumMg(18.0).vitaminB12Mcg(0.5).vitaminDIu(10.0).folateMcg(15.0).costInr(24.0)
+                    .suitableDosha("TRIDOSHA").keyIngredients(List.of("Boiled Egg Whites", "Roasted Jeera", "Fresh Coriander", "Rock Salt"))
+                    .whyRecommended("Pure low-glycemic lean egg protein curbs late-afternoon cravings without heaviness.")
+                    .ayurvedicProperties("Rasa: Madhura | Virya: Balanced | Vipaka: Madhura | Dosha: Tridoshic")
                     .build());
         } else { // DINNER
             list.add(MealItemDTO.builder()
@@ -1679,6 +1764,17 @@ public class DietPlannerService {
                     .suitableDosha("TRIDOSHA").keyIngredients(List.of("Red Rice", "Ridge Gourd (Turai)", "Cumin", "Turmeric", "Rock Salt"))
                     .whyRecommended("Light, cooling, and free from dairy, gluten, nuts, and nightshades for effortless nighttime digestion.")
                     .ayurvedicProperties("Rasa: Madhura/Kashaya | Virya: Shita | Vipaka: Madhura | Dosha: Tridoshic")
+                    .build());
+
+            list.add(MealItemDTO.builder()
+                    .mealType(MealType.DINNER)
+                    .recipeTitle("Warm Ginger-Turmeric Chicken Broth with Steamed Rice")
+                    .recipeDescription("Nourishing golden chicken broth infused with julienned fresh ginger, turmeric, and coriander leaves beside soft steamed rice.")
+                    .plannedPortion("1 bowl broth (240 ml) + 1 small bowl steamed rice")
+                    .calories(285.0).protein(22.0).carbs(36.0).fat(5.5).fiber(1.8).ironMg(2.1).calciumMg(34.0).vitaminB12Mcg(0.5).vitaminDIu(10.0).folateMcg(22.0).costInr(65.0)
+                    .suitableDosha("VATA").keyIngredients(List.of("Chicken", "Fresh Ginger", "Turmeric", "Steamed Rice", "Coriander"))
+                    .whyRecommended("Classical Mamsa Rasa warm poultry broth deeply grounds Vata, restores strength, and digests effortlessly at night.")
+                    .ayurvedicProperties("Rasa: Madhura | Virya: Ushna (Gentle Warm) | Vipaka: Madhura | Dosha: Vata Pacifying")
                     .build());
         }
 
