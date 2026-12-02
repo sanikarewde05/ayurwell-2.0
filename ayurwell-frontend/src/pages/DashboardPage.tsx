@@ -8,8 +8,6 @@ import { axiosClient } from '../api/axiosClient';
 import {
   ArrowRight,
   Bot,
-  CalendarDays,
-  Clock,
   Droplets,
   Flame,
   Stethoscope,
@@ -535,7 +533,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
           </div>
 
           {/* Primary & Secondary Dosha Jewel Tiles */}
-          <div className="relative z-10 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div className="relative z-10 my-auto grid grid-cols-1 sm:grid-cols-2 gap-4">
             {(() => {
               const pNorm = (effectivePrakriti || '').toUpperCase();
               const sNorm = (rawSecondaryPrakriti || '').toUpperCase();
@@ -554,7 +552,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
 
               return (
                 <>
-                  <div className="relative overflow-hidden bg-gradient-to-br from-[#143D32] via-[#194A3C] to-[#103027] border border-[#DFB45E]/40 rounded-2xl p-4 shadow-md text-white">
+                  <div className="relative overflow-hidden bg-gradient-to-br from-[#143D32] via-[#194A3C] to-[#103027] border border-[#DFB45E]/40 rounded-2xl p-5 shadow-md text-white">
                     <div className="absolute right-2 top-2 opacity-15">
                       {renderDoshaIcon(pNorm, true)}
                     </div>
@@ -566,15 +564,15 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
                         {renderDoshaIcon(pNorm, true)}
                       </span>
                     </div>
-                    <span className="text-xl font-serif font-bold text-[#F3C74D] mt-1.5 block tracking-tight">
+                    <span className="text-xl sm:text-2xl font-serif font-bold text-[#F3C74D] mt-2 block tracking-tight">
                       {formattedPrakriti || 'Not Assessed'}
                     </span>
-                    <span className="text-[11px] text-[#DCE7DC]/90 block mt-0.5">
+                    <span className="text-[11px] text-[#DCE7DC]/90 block mt-1">
                       {formattedPrakriti ? elementalAssociation : 'Take quiz to detect'}
                     </span>
                   </div>
 
-                  <div className="relative overflow-hidden bg-gradient-to-br from-white via-[#FFFDF7] to-[#FCF3DE] border border-[#E5D3AC] rounded-2xl p-4 shadow-xs">
+                  <div className="relative overflow-hidden bg-gradient-to-br from-white via-[#FFFDF7] to-[#FCF3DE] border border-[#E5D3AC] rounded-2xl p-5 shadow-xs">
                     <div className="flex items-center justify-between">
                       <span className="text-[10px] uppercase font-bold text-charcoal-muted tracking-widest">
                         Secondary Dosha
@@ -583,57 +581,16 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
                         {renderDoshaIcon(sNorm, false)}
                       </span>
                     </div>
-                    <span className="text-xl font-serif font-bold text-[#9E7124] mt-1.5 block tracking-tight">
+                    <span className="text-xl sm:text-2xl font-serif font-bold text-[#9E7124] mt-2 block tracking-tight">
                       {formattedSecondaryPrakriti || (formattedPrakriti ? 'Balanced' : 'Not Assessed')}
                     </span>
-                    <span className="text-[11px] text-charcoal-muted block mt-0.5">
+                    <span className="text-[11px] text-charcoal-muted block mt-1">
                       {formattedPrakriti ? 'Supporting constitution' : 'Complete assessment'}
                     </span>
                   </div>
                 </>
               );
             })()}
-          </div>
-
-          {/* Dosha Culinary Highlights Strip */}
-          <div className="relative z-10 grid grid-cols-3 gap-2.5 bg-white/85 backdrop-blur-xs border border-[#E5DEC9] rounded-2xl p-3 shadow-2xs">
-            <div className="flex items-center space-x-2 px-1">
-              <div className="w-7 h-7 rounded-lg bg-[#EEF4EE] text-[#143D32] flex items-center justify-center shrink-0">
-                <CalendarDays className="w-3.5 h-3.5 text-[#2D734E]" />
-              </div>
-              <div className="min-w-0">
-                <span className="block text-[9.5px] uppercase font-bold text-charcoal-muted tracking-wider">Cycle</span>
-                <span className="block text-[11px] font-bold text-[#143D32] truncate">7 / 30 Days</span>
-              </div>
-            </div>
-
-            <div className="flex items-center space-x-2 px-1 border-l border-[#EAE5D9]">
-              <div className="w-7 h-7 rounded-lg bg-[#FEF6E6] text-[#9E7124] flex items-center justify-center shrink-0">
-                <Clock className="w-3.5 h-3.5 text-[#C89438]" />
-              </div>
-              <div className="min-w-0">
-                <span className="block text-[9.5px] uppercase font-bold text-charcoal-muted tracking-wider">Daily Slots</span>
-                <span className="block text-[11px] font-bold text-[#143D32] truncate">5 Balanced Meals</span>
-              </div>
-            </div>
-
-            <div className="flex items-center space-x-2 px-1 border-l border-[#EAE5D9]">
-              <div className="w-7 h-7 rounded-lg bg-[#EEF4EE] text-[#143D32] flex items-center justify-center shrink-0">
-                <Sparkles className="w-3.5 h-3.5 text-[#2D734E]" />
-              </div>
-              <div className="min-w-0">
-                <span className="block text-[9.5px] uppercase font-bold text-charcoal-muted tracking-wider">Potency</span>
-                <span className="block text-[11px] font-bold text-[#143D32] truncate">
-                  {(effectivePrakriti || '').toUpperCase().includes('PITTA')
-                    ? 'Cooling Shita'
-                    : (effectivePrakriti || '').toUpperCase().includes('VATA')
-                    ? 'Warm Snigdha'
-                    : (effectivePrakriti || '').toUpperCase().includes('KAPHA')
-                    ? 'Light Ushna'
-                    : 'Dosha Tuned'}
-                </span>
-              </div>
-            </div>
           </div>
 
           {/* Primary CTA: View Diet Plan */}
