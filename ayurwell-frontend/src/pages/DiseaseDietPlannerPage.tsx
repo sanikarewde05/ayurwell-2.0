@@ -420,7 +420,7 @@ export const DiseaseDietPlannerPage: React.FC = () => {
             dispatch(setProfile(res.data));
           }
         })
-        .catch(() => {});
+        .catch(() => { });
     }
   }, [profile, dispatch]);
 
@@ -477,7 +477,7 @@ export const DiseaseDietPlannerPage: React.FC = () => {
           hydrateFromPlan(p, !!isUserGenerated);
         }
       })
-      .catch(() => {});
+      .catch(() => { });
   }, []);
 
   // Run Safety Validation Engine
@@ -708,6 +708,25 @@ export const DiseaseDietPlannerPage: React.FC = () => {
 
   const userPrakriti = profile?.primaryDosha || doshaResult?.primaryPrakriti || 'Tridosha';
   const userSecondaryPrakriti = doshaResult?.secondaryPrakriti || null;
+  const localSavedPrakriti = useMemo(() => {
+    try {
+      const saved = localStorage.getItem('ayurwell_latest_prakriti');
+      return saved ? JSON.parse(saved) : null;
+    } catch {
+      return null;
+    }
+  }, []);
+
+  const userPrakriti =
+    doshaResult?.primaryPrakriti ||
+    (profile?.primaryDosha && profile.primaryDosha !== 'TRIDOSHA' ? profile.primaryDosha : null) ||
+    localSavedPrakriti?.primaryPrakriti ||
+    profile?.primaryDosha ||
+    'Tridosha';
+  const userSecondaryPrakriti =
+    doshaResult?.secondaryPrakriti ||
+    localSavedPrakriti?.secondaryPrakriti ||
+    null;
   const effectiveBmi =
     profile?.weightKg && profile?.heightCm
       ? (profile.weightKg / Math.pow(profile.heightCm / 100, 2)).toFixed(1)
@@ -994,436 +1013,438 @@ export const DiseaseDietPlannerPage: React.FC = () => {
               {/* HERO BANNER: CONDITION TITLE, 3 PILLARS, & ARTWORK */}
               {/* ========================================================================= */}
               <div className="relative overflow-hidden rounded-[32px] bg-gradient-to-r from-[#EBF4E9] via-[#E2EFE0] to-[#E8F3E5] border border-[#D5E5D2] shadow-sm p-6 sm:p-8 md:p-9">
-            {/* Right Side Visual with Glucometer/Bowl Artwork + "Eat Healthy... Live Healthy..." */}
-            <div className="absolute right-0 top-0 bottom-0 w-full lg:w-[48%] pointer-events-none select-none overflow-hidden">
-              <div
-                className="absolute inset-0 bg-cover bg-center opacity-90"
-                style={{
-                  backgroundImage: `url(${diabetesGlucometerBanner})`,
-                  maskImage: 'linear-gradient(to right, transparent 0%, black 25%)',
-                  WebkitMaskImage: 'linear-gradient(to right, transparent 0%, black 25%)',
-                }}
-              />
-              <div className="absolute inset-0 bg-gradient-to-l from-transparent via-[#E2EFE0]/25 to-[#EBF4E9]" />
+                {/* Right Side Visual with Glucometer/Bowl Artwork + "Eat Healthy... Live Healthy..." */}
+                <div className="absolute right-0 top-0 bottom-0 w-full lg:w-[48%] pointer-events-none select-none overflow-hidden">
+                  <div
+                    className="absolute inset-0 bg-cover bg-center opacity-90"
+                    style={{
+                      backgroundImage: `url(${diabetesGlucometerBanner})`,
+                      maskImage: 'linear-gradient(to right, transparent 0%, black 25%)',
+                      WebkitMaskImage: 'linear-gradient(to right, transparent 0%, black 25%)',
+                    }}
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-l from-transparent via-[#E2EFE0]/25 to-[#EBF4E9]" />
 
-              {/* "Eat Healthy... Live Healthy..." Script in top right */}
-              <div className="absolute top-6 right-8 z-20 text-right drop-shadow-xs">
-                <p className="font-serif italic text-2xl md:text-3xl font-bold text-[#2D5A3A]">
-                  Eat Healthy...
-                </p>
-                <p className="font-serif italic text-2xl md:text-3xl font-bold text-[#2D5A3A] flex items-center justify-end gap-1.5 mt-0.5">
-                  <span>Live Healthy...</span>
-                  <Sparkles className="w-4 h-4 text-emerald-600 animate-pulse" />
-                </p>
-              </div>
-            </div>
-
-            {/* Left Content Column */}
-            <div className="relative z-10 max-w-2xl space-y-4">
-              {/* Top Badges Row */}
-              <div className="flex flex-wrap items-center gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setShowDetailedPlan(false);
-                    setSelectedDisease('');
-                  }}
-                  className="inline-flex items-center gap-1.5 bg-white/95 hover:bg-white text-[#1B4D3E] text-xs font-semibold px-4 py-1.5 rounded-full border border-emerald-200/80 shadow-2xs transition-all hover:shadow-xs cursor-pointer"
-                >
-                  <ArrowLeft className="w-3.5 h-3.5" />
-                  <span>Back to Diseases</span>
-                </button>
-
-                <span className="text-xs font-semibold px-3.5 py-1.5 rounded-full bg-[#FDF4EA] text-[#8C5A2B] border border-[#F3E3D0]">
-                  {currentConditionConfig.category} Care
-                </span>
-              </div>
-
-              {/* Condition Title */}
-              <h1 className="text-2xl sm:text-3xl lg:text-[34px] font-serif font-bold text-gray-900 tracking-tight leading-snug">
-                {currentConditionConfig.label}
-              </h1>
-
-              {/* Subtitle */}
-              <p className="text-sm sm:text-base text-emerald-950/85 font-medium">
-                {selectedDisease === 'Diabetes'
-                  ? 'Balance your blood sugar naturally with Ayurvedic nutrition'
-                  : `Balance your ${currentConditionConfig.category.toLowerCase()} health naturally with Ayurvedic nutrition.`}
-              </p>
-
-              {/* 3 Guidance Target Pills */}
-              <div className="flex flex-wrap items-center gap-2 pt-1">
-                {getConditionGuidancePills(selectedDisease).map((pill, pIdx) => {
-                  const PillIcon = pill.icon;
-                  return (
-                    <div
-                      key={pIdx}
-                      className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/95 border border-emerald-200/70 shadow-2xs text-xs font-semibold text-emerald-950"
-                    >
-                      <PillIcon className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                      <span>{pill.label}</span>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-
-          {/* ========================================================================= */}
-          {/* YOUR HEALTH PROFILE SUMMARY CARD (WITH DIET PREFERENCE & ALLERGIES) */}
-          {/* ========================================================================= */}
-          <div className="bg-[#FAF6EE] rounded-[24px] border border-[#EBE3D3] p-5 sm:p-6 space-y-4 shadow-2xs">
-            {/* Top Row: Avatar, Dosha Pill, Title, Stats, and Edit Button */}
-            <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-5">
-              {/* Left Column: Avatar, Dosha Pill, Title, Subtitle */}
-              <div className="flex items-center gap-4">
-                <div className="relative w-12 h-12 rounded-full bg-emerald-100/90 border border-emerald-300/80 flex items-center justify-center text-[#1B4D3E] shrink-0">
-                  <User className="w-6 h-6" />
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600 bg-white rounded-full absolute -bottom-0.5 -right-0.5" />
-                </div>
-
-                <div>
-                  <span className="inline-block text-[10px] font-bold tracking-wider text-amber-800 bg-amber-100/80 border border-amber-200/60 rounded-full px-2.5 py-0.5 mb-0.5 uppercase">
-                    PRAKRITI: {userPrakriti}
-                  </span>
-                  <h3 className="text-lg font-serif font-bold text-gray-900 leading-snug">
-                    Your Health Profile
-                  </h3>
-                  <p className="text-xs text-gray-500">
-                    Personalized insights for your well-being
-                  </p>
-                </div>
-              </div>
-
-              {/* Middle Stats Columns */}
-              <div className="flex flex-wrap items-center gap-4 sm:gap-6 text-xs text-gray-700">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-full bg-white border border-gray-200 flex items-center justify-center text-emerald-700">
-                    <User className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <span className="block text-[10px] text-gray-400 font-medium">Age</span>
-                    <span className="font-bold text-gray-900">{profile?.age ?? 28} yrs</span>
-                  </div>
-                </div>
-
-                <div className="hidden sm:block w-px h-7 bg-gray-200" />
-
-                <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-full bg-white border border-gray-200 flex items-center justify-center text-teal-700">
-                    <Scale className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <span className="block text-[10px] text-gray-400 font-medium">BMI</span>
-                    <span className="font-bold text-gray-900">{effectiveBmi} kg/m²</span>
-                  </div>
-                </div>
-
-                <div className="hidden sm:block w-px h-7 bg-gray-200" />
-
-                <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-full bg-white border border-gray-200 flex items-center justify-center text-rose-700">
-                    <Activity className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <span className="block text-[10px] text-gray-400 font-medium">Activity</span>
-                    <span className="font-bold text-gray-900">{profile?.activityLevel ?? 'Moderately Active'}</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Bottom Row inside Card: Diet Preference & Allergies Bar */}
-            <div className="pt-3 border-t border-[#E8DEC9] flex flex-wrap items-center justify-between gap-3 text-xs">
-              {/* Diet Preference Selectable Pill Dropdown */}
-              <div className="flex items-center gap-2">
-                <span className="text-[11px] font-bold text-gray-600 uppercase tracking-wider flex items-center gap-1 shrink-0">
-                  <Utensils className="w-3.5 h-3.5 text-emerald-700" /> Diet Preference:
-                </span>
-                <div className="relative inline-flex items-center">
-                  <select
-                    value={dietaryPreference}
-                    onChange={(e) => setDietaryPreference(e.target.value)}
-                    className={`appearance-none bg-white hover:bg-emerald-50/60 border border-emerald-300 hover:border-emerald-500 text-xs py-1.5 pl-3.5 pr-8 rounded-full shadow-2xs focus:outline-none focus:ring-2 focus:ring-emerald-500/20 cursor-pointer transition-all ${
-                      dietaryPreference ? 'text-emerald-950 font-bold' : 'text-gray-500 font-medium'
-                    }`}
-                    title="Select Diet Preference"
-                  >
-                    <option value="" disabled>
-                      Your preference
-                    </option>
-                    <option value="Vegetarian">🌱 Vegetarian</option>
-                    <option value="Vegan">🥑 Vegan</option>
-                    <option value="Eggetarian">🍳 Eggetarian</option>
-                    <option value="Non-Vegetarian">🍗 Non-Vegetarian</option>
-                  </select>
-                  <ChevronDown className="w-3.5 h-3.5 text-emerald-700 absolute right-2.5 pointer-events-none" />
-                </div>
-              </div>
-
-              {/* Allergies Pill / Badges with Inline Quick-Add */}
-              <div className="flex items-center gap-2">
-                <span className="text-[11px] font-bold text-gray-600 uppercase tracking-wider flex items-center gap-1 shrink-0">
-                  <ShieldCheck className="w-3.5 h-3.5 text-rose-600" /> Allergies:
-                </span>
-                <div className="flex flex-wrap items-center gap-1.5">
-                  {selectedAllergies.map((allergy, aIdx) => (
-                    <span
-                      key={aIdx}
-                      className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold flex items-center gap-1 shadow-2xs ${
-                        allergy.toLowerCase() === 'none'
-                          ? 'bg-emerald-50 border border-emerald-300 text-emerald-800'
-                          : 'bg-rose-50 border border-rose-200 text-rose-800'
-                      }`}
-                    >
-                      <span>{allergy}</span>
-                      <button
-                        type="button"
-                        onClick={() => setSelectedAllergies(selectedAllergies.filter((a) => a !== allergy))}
-                        className="hover:opacity-75 font-bold ml-0.5 text-xs cursor-pointer"
-                        title={`Remove ${allergy}`}
-                      >
-                        ✕
-                      </button>
-                    </span>
-                  ))}
-
-                  {/* Inline Custom Allergy Text Input when typing */}
-                  {showCustomAllergyInput ? (
-                    <div className="inline-flex items-center gap-1 bg-white border border-rose-300 rounded-full pl-2.5 pr-1 py-0.5 shadow-2xs">
-                      <input
-                        type="text"
-                        value={customAllergyText}
-                        onChange={(e) => setCustomAllergyText(e.target.value)}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter') {
-                            e.preventDefault();
-                            if (customAllergyText.trim()) {
-                              handleAddAllergy(customAllergyText);
-                              setCustomAllergyText('');
-                              setShowCustomAllergyInput(false);
-                            }
-                          } else if (e.key === 'Escape') {
-                            setShowCustomAllergyInput(false);
-                            setCustomAllergyText('');
-                          }
-                        }}
-                        placeholder="Type allergy..."
-                        className="text-[11px] outline-none text-gray-800 w-24 sm:w-28 bg-transparent"
-                        autoFocus
-                      />
-                      <button
-                        type="button"
-                        onClick={() => {
-                          if (customAllergyText.trim()) {
-                            handleAddAllergy(customAllergyText);
-                            setCustomAllergyText('');
-                            setShowCustomAllergyInput(false);
-                          }
-                        }}
-                        className="bg-rose-600 hover:bg-rose-700 text-white rounded-full px-2 py-0.5 text-[10px] font-bold cursor-pointer transition-colors"
-                      >
-                        Add
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setShowCustomAllergyInput(false);
-                          setCustomAllergyText('');
-                        }}
-                        className="text-gray-400 hover:text-gray-600 p-0.5 text-xs cursor-pointer"
-                        title="Cancel"
-                      >
-                        ✕
-                      </button>
-                    </div>
-                  ) : (
-                    <div className="relative inline-flex items-center">
-                      <select
-                        value=""
-                        onChange={(e) => {
-                          const val = e.target.value;
-                          if (val === '__WRITE_OTHER__') {
-                            setShowCustomAllergyInput(true);
-                          } else if (val) {
-                            handleAddAllergy(val);
-                          }
-                        }}
-                        className="appearance-none bg-white hover:bg-gray-50 border border-gray-300 hover:border-gray-400 text-gray-700 font-semibold text-[11px] py-1 pl-2.5 pr-6 rounded-full shadow-2xs focus:outline-none cursor-pointer transition-all"
-                        title="Add an Allergy"
-                      >
-                        <option value="">+ Add Allergy</option>
-                        {!selectedAllergies.some((a) => a.toLowerCase() === 'none') && (
-                          <option value="None">None</option>
-                        )}
-                        <option value="__WRITE_OTHER__">✍ Write other...</option>
-                        {['Dairy', 'Gluten', 'Peanuts', 'Tree Nuts', 'Soy', 'Shellfish', 'Eggs', 'Nightshades']
-                          .filter((a) => !selectedAllergies.includes(a))
-                          .map((a) => (
-                            <option key={a} value={a}>
-                              + {a}
-                            </option>
-                          ))}
-                      </select>
-                      <ChevronDown className="w-3 h-3 text-gray-500 absolute right-2 pointer-events-none" />
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* ========================================================================= */}
-          {/* YOUR PERSONALIZED PLAN CARD WITH AESTHETIC PANORAMIC ARTWORK & ANIMATIONS */}
-          {/* ========================================================================= */}
-          <div className="relative rounded-[28px] border border-[#DCE7D3] shadow-sm hover:shadow-xl hover:border-emerald-300 overflow-hidden group transition-all duration-500 ease-out">
-            {/* Ambient Animated Panoramic Background Image */}
-            <div
-              className="absolute inset-0 bg-cover bg-center sm:bg-right transition-transform duration-1000 ease-out group-hover:scale-[1.04] animate-ambient-zoom"
-              style={{ backgroundImage: `url(${personalizedPlanBanner})` }}
-            />
-
-            {/* Subtle Gradient Scrim ensuring 100% Text Readability */}
-            <div className="absolute inset-0 bg-gradient-to-r from-[#FAF8F5]/96 via-[#FAF8F5]/85 to-[#FAF8F5]/25 sm:from-[#FAF8F5]/95 sm:via-[#FAF8F5]/75 sm:to-transparent pointer-events-none" />
-
-            {/* Ambient Soft Radial Light Glow */}
-            <div className="absolute -left-16 -top-16 w-72 h-72 bg-emerald-200/30 rounded-full blur-3xl pointer-events-none animate-soft-pulse" />
-
-            {/* Foreground Content */}
-            <div className="relative z-10 p-6 sm:p-8 lg:p-9 max-w-xl lg:max-w-2xl flex flex-col justify-between space-y-4">
-              {/* Header with Icon, Tag, and Subtitle */}
-              <div className="space-y-2.5">
-                {/* Shimmering Badge */}
-                <div className="relative inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-emerald-100/90 border border-emerald-300/80 shadow-2xs backdrop-blur-xs text-[11px] font-bold uppercase tracking-wider text-emerald-950 overflow-hidden group/badge">
-                  <span className="absolute inset-0 w-1/2 h-full bg-gradient-to-r from-transparent via-white/70 to-transparent pointer-events-none animate-shimmer-sweep" />
-                  <Sparkles className="w-3.5 h-3.5 text-emerald-700 animate-gentle-float" />
-                  <span className="relative z-10">Clinical Ayurvedic Nutrition Protocol</span>
-                </div>
-
-                <div className="flex items-center gap-3.5">
-                  <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#1B4D3E] to-[#256753] text-white flex items-center justify-center shadow-md shrink-0 group-hover:rotate-3 transition-transform duration-300">
-                    <FileText className="w-6 h-6 text-emerald-200" />
-                  </div>
-                  <div>
-                    <h3 className="text-xl sm:text-2xl font-serif font-bold text-gray-900 tracking-tight group-hover:text-emerald-950 transition-colors">
-                      Your Personalized Plan
-                    </h3>
-                    <p className="text-xs sm:text-sm text-gray-700 font-medium mt-0.5">
-                      Tailored for {currentConditionConfig.label} management based on your Ayurvedic Prakriti and health profile.
+                  {/* "Eat Healthy... Live Healthy..." Script in top right */}
+                  <div className="absolute top-6 right-8 z-20 text-right drop-shadow-xs">
+                    <p className="font-serif italic text-2xl md:text-3xl font-bold text-[#2D5A3A]">
+                      Eat Healthy...
+                    </p>
+                    <p className="font-serif italic text-2xl md:text-3xl font-bold text-[#2D5A3A] flex items-center justify-end gap-1.5 mt-0.5">
+                      <span>Live Healthy...</span>
+                      <Sparkles className="w-4 h-4 text-emerald-600 animate-pulse" />
                     </p>
                   </div>
                 </div>
-              </div>
 
-              {/* Highlights with Interactive Frosted Glass Checkmark Badges */}
-              <div className="flex flex-wrap items-center gap-2.5 pt-1">
-                {getConditionPlanHighlights(selectedDisease).map((highlight, hIdx) => (
-                  <div
-                    key={hIdx}
-                    className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/95 border border-emerald-200/90 shadow-2xs backdrop-blur-xs text-xs font-semibold text-gray-800 hover:-translate-y-1 hover:shadow-sm hover:border-emerald-400 hover:bg-emerald-50/90 transition-all duration-300 cursor-default group/pill"
-                  >
-                    <div className="w-4 h-4 rounded-full bg-emerald-600 group-hover/pill:bg-emerald-700 group-hover/pill:scale-110 flex items-center justify-center text-white shrink-0 transition-transform duration-300">
-                      <Check className="w-2.5 h-2.5 stroke-[3]" />
-                    </div>
-                    <span>{highlight}</span>
-                  </div>
-                ))}
-              </div>
-
-              {/* TOP SECTION: WEEKLY / MONTHLY DURATION SELECTOR */}
-              <div className="bg-white/95 backdrop-blur-xs rounded-2xl border border-emerald-200/80 p-3.5 sm:p-4 space-y-2.5 shadow-2xs">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-bold text-[#1B4D3E] flex items-center gap-1.5">
-                    <CalendarDays className="w-4 h-4 text-emerald-700" />
-                    Choose Plan Schedule (Weekly / Monthly):
-                  </span>
-                  <span className="text-[11px] font-bold text-emerald-900 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
-                    {durationDays === 30
-                      ? 'Monthly (30 Days)'
-                      : durationDays === 7
-                      ? 'Weekly (7 Days)'
-                      : `${durationDays} ${durationDays === 1 ? 'Day' : 'Days'}`}{' '}
-                    Selected
-                  </span>
-                </div>
-                <div className="flex flex-wrap items-center gap-2">
-                  {[
-                    { days: 7, label: 'Weekly (7 Days)' },
-                    { days: 30, label: 'Monthly (30 Days)' },
-                    { days: 3, label: '3 Days' },
-                    { days: 1, label: '1 Day' },
-                  ].map((opt) => (
+                {/* Left Content Column */}
+                <div className="relative z-10 max-w-2xl space-y-4">
+                  {/* Top Badges Row */}
+                  <div className="flex flex-wrap items-center gap-2.5">
                     <button
-                      key={opt.days}
+                      type="button"
+                      onClick={() => {
+                        setShowDetailedPlan(false);
+                        setSelectedDisease('');
+                      }}
+                      className="inline-flex items-center gap-1.5 bg-white/95 hover:bg-white text-[#1B4D3E] text-xs font-semibold px-4 py-1.5 rounded-full border border-emerald-200/80 shadow-2xs transition-all hover:shadow-xs cursor-pointer"
+                    >
+                      <ArrowLeft className="w-3.5 h-3.5" />
+                      <span>Back to Diseases</span>
+                    </button>
+
+                    <span className="text-xs font-semibold px-3.5 py-1.5 rounded-full bg-[#FDF4EA] text-[#8C5A2B] border border-[#F3E3D0]">
+                      {currentConditionConfig.category} Care
+                    </span>
+                  </div>
+
+                  {/* Condition Title */}
+                  <h1 className="text-2xl sm:text-3xl lg:text-[34px] font-serif font-bold text-gray-900 tracking-tight leading-snug">
+                    {currentConditionConfig.label}
+                  </h1>
+
+                  {/* Subtitle */}
+                  <p className="text-sm sm:text-base text-emerald-950/85 font-medium">
+                    {selectedDisease === 'Diabetes'
+                      ? 'Balance your blood sugar naturally with Ayurvedic nutrition'
+                      : `Balance your ${currentConditionConfig.category.toLowerCase()} health naturally with Ayurvedic nutrition.`}
+                  </p>
+
+                  {/* 3 Guidance Target Pills */}
+                  <div className="flex flex-wrap items-center gap-2 pt-1">
+                    {getConditionGuidancePills(selectedDisease).map((pill, pIdx) => {
+                      const PillIcon = pill.icon;
+                      return (
+                        <div
+                          key={pIdx}
+                          className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/95 border border-emerald-200/70 shadow-2xs text-xs font-semibold text-emerald-950"
+                        >
+                          <PillIcon className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                          <span>{pill.label}</span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+
+              {/* ========================================================================= */}
+              {/* YOUR HEALTH PROFILE SUMMARY CARD (WITH DIET PREFERENCE & ALLERGIES) */}
+              {/* ========================================================================= */}
+              <div className="bg-[#FAF6EE] rounded-[24px] border border-[#EBE3D3] p-5 sm:p-6 space-y-4 shadow-2xs">
+                {/* Top Row: Avatar, Dosha Pill, Title, Stats, and Edit Button */}
+                <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-5">
+                  {/* Left Column: Avatar, Dosha Pill, Title, Subtitle */}
+                  <div className="flex items-center gap-4">
+                    <div className="relative w-12 h-12 rounded-full bg-emerald-100/90 border border-emerald-300/80 flex items-center justify-center text-[#1B4D3E] shrink-0">
+                      <User className="w-6 h-6" />
+                      <CheckCircle2 className="w-4 h-4 text-emerald-600 bg-white rounded-full absolute -bottom-0.5 -right-0.5" />
+                    </div>
+
+                    <div>
+                      <span className="inline-block text-[10px] font-bold tracking-wider text-amber-800 bg-amber-100/80 border border-amber-200/60 rounded-full px-2.5 py-0.5 mb-0.5 uppercase">
+                        PRAKRITI: {userPrakriti}
+                      </span>
+                      <h3 className="text-lg font-serif font-bold text-gray-900 leading-snug">
+                        Your Health Profile
+                      </h3>
+                      <p className="text-xs text-gray-500">
+                        Personalized insights for your well-being
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Middle Stats Columns */}
+                  <div className="flex flex-wrap items-center gap-4 sm:gap-6 text-xs text-gray-700">
+                    <div className="flex items-center gap-2.5">
+                      <div className="w-8 h-8 rounded-full bg-white border border-gray-200 flex items-center justify-center text-emerald-700">
+                        <User className="w-4 h-4" />
+                      </div>
+                      <div>
+                        <span className="block text-[10px] text-gray-400 font-medium">Age</span>
+                        <span className="font-bold text-gray-900">{profile?.age ?? 28} yrs</span>
+                      </div>
+                    </div>
+
+                    <div className="hidden sm:block w-px h-7 bg-gray-200" />
+
+                    <div className="flex items-center gap-2.5">
+                      <div className="w-8 h-8 rounded-full bg-white border border-gray-200 flex items-center justify-center text-teal-700">
+                        <Scale className="w-4 h-4" />
+                      </div>
+                      <div>
+                        <span className="block text-[10px] text-gray-400 font-medium">BMI</span>
+                        <span className="font-bold text-gray-900">{effectiveBmi} kg/m²</span>
+                      </div>
+                    </div>
+
+                    <div className="hidden sm:block w-px h-7 bg-gray-200" />
+
+                    <div className="flex items-center gap-2.5">
+                      <div className="w-8 h-8 rounded-full bg-white border border-gray-200 flex items-center justify-center text-rose-700">
+                        <Activity className="w-4 h-4" />
+                      </div>
+                      <div>
+                        <span className="block text-[10px] text-gray-400 font-medium">Activity</span>
+                        <span className="font-bold text-gray-900">{profile?.activityLevel ?? 'Moderately Active'}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Bottom Row inside Card: Diet Preference & Allergies Bar */}
+                <div className="pt-3 border-t border-[#E8DEC9] flex flex-wrap items-center justify-between gap-3 text-xs">
+                  {/* Diet Preference Selectable Pill Dropdown */}
+                  <div className="flex items-center gap-2">
+                    <span className="text-[11px] font-bold text-gray-600 uppercase tracking-wider flex items-center gap-1 shrink-0">
+                      <Utensils className="w-3.5 h-3.5 text-emerald-700" /> Diet Preference:
+                    </span>
+                    <div className="relative inline-flex items-center">
+                      <select
+                        value={dietaryPreference}
+                        onChange={(e) => setDietaryPreference(e.target.value)}
+                        className={`appearance-none bg-white hover:bg-emerald-50/60 border border-emerald-300 hover:border-emerald-500 text-xs py-1.5 pl-3.5 pr-8 rounded-full shadow-2xs focus:outline-none focus:ring-2 focus:ring-emerald-500/20 cursor-pointer transition-all ${dietaryPreference ? 'text-emerald-950 font-bold' : 'text-gray-500 font-medium'
+                          }`}
+                        title="Select Diet Preference"
+                      >
+                        <option value="" disabled>
+                          Your preference
+                        </option>
+                        <option value="Vegetarian">🌱 Vegetarian</option>
+                        <option value="Vegan">🥑 Vegan</option>
+                        <option value="Eggetarian">🍳 Eggetarian</option>
+                        <option value="Non-Vegetarian">🍗 Non-Vegetarian</option>
+                      </select>
+                      <ChevronDown className="w-3.5 h-3.5 text-emerald-700 absolute right-2.5 pointer-events-none" />
+                    </div>
+                  </div>
+
+                  {/* Allergies Pill / Badges with Inline Quick-Add */}
+                  <div className="flex items-center gap-2">
+                    <span className="text-[11px] font-bold text-gray-600 uppercase tracking-wider flex items-center gap-1 shrink-0">
+                      <ShieldCheck className="w-3.5 h-3.5 text-rose-600" /> Allergies:
+                    </span>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {selectedAllergies.map((allergy, aIdx) => (
+                        <span
+                          key={aIdx}
+                          className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold flex items-center gap-1 shadow-2xs ${allergy.toLowerCase() === 'none'
+                              ? 'bg-emerald-50 border border-emerald-300 text-emerald-800'
+                              : 'bg-rose-50 border border-rose-200 text-rose-800'
+                            }`}
+                        >
+                          <span>{allergy}</span>
+                          <button
+                            type="button"
+                            onClick={() => setSelectedAllergies(selectedAllergies.filter((a) => a !== allergy))}
+                            className="hover:opacity-75 font-bold ml-0.5 text-xs cursor-pointer"
+                            title={`Remove ${allergy}`}
+                          >
+                            ✕
+                          </button>
+                        </span>
+                      ))}
+
+                      {/* Inline Custom Allergy Text Input when typing */}
+                      {showCustomAllergyInput ? (
+                        <div className="inline-flex items-center gap-1 bg-white border border-rose-300 rounded-full pl-2.5 pr-1 py-0.5 shadow-2xs">
+                          <input
+                            type="text"
+                            value={customAllergyText}
+                            onChange={(e) => setCustomAllergyText(e.target.value)}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter') {
+                                e.preventDefault();
+                                if (customAllergyText.trim()) {
+                                  handleAddAllergy(customAllergyText);
+                                  setCustomAllergyText('');
+                                  setShowCustomAllergyInput(false);
+                                }
+                              } else if (e.key === 'Escape') {
+                                setShowCustomAllergyInput(false);
+                                setCustomAllergyText('');
+                              }
+                            }}
+                            placeholder="Type allergy..."
+                            className="text-[11px] outline-none text-gray-800 w-24 sm:w-28 bg-transparent"
+                            autoFocus
+                          />
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (customAllergyText.trim()) {
+                                handleAddAllergy(customAllergyText);
+                                setCustomAllergyText('');
+                                setShowCustomAllergyInput(false);
+                              }
+                            }}
+                            className="bg-rose-600 hover:bg-rose-700 text-white rounded-full px-2 py-0.5 text-[10px] font-bold cursor-pointer transition-colors"
+                          >
+                            Add
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setShowCustomAllergyInput(false);
+                              setCustomAllergyText('');
+                            }}
+                            className="text-gray-400 hover:text-gray-600 p-0.5 text-xs cursor-pointer"
+                            title="Cancel"
+                          >
+                            ✕
+                          </button>
+                        </div>
+                      ) : (
+                        <div className="relative inline-flex items-center">
+                          <select
+                            value=""
+                            onChange={(e) => {
+                              const val = e.target.value;
+                              if (val === '__WRITE_OTHER__') {
+                                setShowCustomAllergyInput(true);
+                              } else if (val) {
+                                handleAddAllergy(val);
+                              }
+                            }}
+                            className="appearance-none bg-white hover:bg-gray-50 border border-gray-300 hover:border-gray-400 text-gray-700 font-semibold text-[11px] py-1 pl-2.5 pr-6 rounded-full shadow-2xs focus:outline-none cursor-pointer transition-all"
+                            title="Add an Allergy"
+                          >
+                            <option value="">+ Add Allergy</option>
+                            {!selectedAllergies.some((a) => a.toLowerCase() === 'none') && (
+                              <option value="None">None</option>
+                            )}
+                            <option value="__WRITE_OTHER__">✍ Write other...</option>
+                            {['Dairy', 'Gluten', 'Peanuts', 'Tree Nuts', 'Soy', 'Shellfish', 'Eggs', 'Nightshades']
+                              .filter((a) => !selectedAllergies.includes(a))
+                              .map((a) => (
+                                <option key={a} value={a}>
+                                  + {a}
+                                </option>
+                              ))}
+                          </select>
+                          <ChevronDown className="w-3 h-3 text-gray-500 absolute right-2 pointer-events-none" />
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* ========================================================================= */}
+              {/* YOUR PERSONALIZED PLAN CARD WITH AESTHETIC PANORAMIC ARTWORK & ANIMATIONS */}
+              {/* ========================================================================= */}
+              <div className="relative rounded-[28px] border border-[#DCE7D3] shadow-sm hover:shadow-xl hover:border-emerald-300 overflow-hidden group transition-all duration-500 ease-out">
+                {/* Ambient Animated Panoramic Background Image */}
+                <div
+                  className="absolute inset-0 bg-cover bg-center sm:bg-right transition-transform duration-1000 ease-out group-hover:scale-[1.04] animate-ambient-zoom"
+                  style={{ backgroundImage: `url(${personalizedPlanBanner})` }}
+                />
+
+                {/* Subtle Gradient Scrim ensuring 100% Text Readability */}
+                <div className="absolute inset-0 bg-gradient-to-r from-[#FAF8F5]/96 via-[#FAF8F5]/85 to-[#FAF8F5]/25 sm:from-[#FAF8F5]/95 sm:via-[#FAF8F5]/75 sm:to-transparent pointer-events-none" />
+
+                {/* Ambient Soft Radial Light Glow */}
+                <div className="absolute -left-16 -top-16 w-72 h-72 bg-emerald-200/30 rounded-full blur-3xl pointer-events-none animate-soft-pulse" />
+
+                {/* Foreground Content */}
+                <div className="relative z-10 p-6 sm:p-8 lg:p-9 max-w-xl lg:max-w-2xl flex flex-col justify-between space-y-4">
+                  {/* Header with Icon, Tag, and Subtitle */}
+                  <div className="space-y-2.5">
+                    {/* Shimmering Badge */}
+                    <div className="relative inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-emerald-100/90 border border-emerald-300/80 shadow-2xs backdrop-blur-xs text-[11px] font-bold uppercase tracking-wider text-emerald-950 overflow-hidden group/badge">
+                      <span className="absolute inset-0 w-1/2 h-full bg-gradient-to-r from-transparent via-white/70 to-transparent pointer-events-none animate-shimmer-sweep" />
+                      <Sparkles className="w-3.5 h-3.5 text-emerald-700 animate-gentle-float" />
+                      <span className="relative z-10">Clinical Ayurvedic Nutrition Protocol</span>
+                    </div>
+
+                    <div className="flex items-center gap-3.5">
+                      <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#1B4D3E] to-[#256753] text-white flex items-center justify-center shadow-md shrink-0 group-hover:rotate-3 transition-transform duration-300">
+                        <FileText className="w-6 h-6 text-emerald-200" />
+                      </div>
+                      <div>
+                        <h3 className="text-xl sm:text-2xl font-serif font-bold text-gray-900 tracking-tight group-hover:text-emerald-950 transition-colors">
+                          Your Personalized Plan
+                        </h3>
+                        <p className="text-xs sm:text-sm text-gray-700 font-medium mt-0.5">
+                          Tailored for {currentConditionConfig.label} management based on your Ayurvedic Prakriti and health profile.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Highlights with Interactive Frosted Glass Checkmark Badges */}
+                  <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                    {getConditionPlanHighlights(selectedDisease).map((highlight, hIdx) => (
+                      <div
+                        key={hIdx}
+                        className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/95 border border-emerald-200/90 shadow-2xs backdrop-blur-xs text-xs font-semibold text-gray-800 hover:-translate-y-1 hover:shadow-sm hover:border-emerald-400 hover:bg-emerald-50/90 transition-all duration-300 cursor-default group/pill"
+                      >
+                        <div className="w-4 h-4 rounded-full bg-emerald-600 group-hover/pill:bg-emerald-700 group-hover/pill:scale-110 flex items-center justify-center text-white shrink-0 transition-transform duration-300">
+                          <Check className="w-2.5 h-2.5 stroke-[3]" />
+                        </div>
+                        <span>{highlight}</span>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* TOP SECTION: WEEKLY / MONTHLY DURATION SELECTOR */}
+                  <div className="bg-white/95 backdrop-blur-xs rounded-2xl border border-emerald-200/80 p-3.5 sm:p-4 space-y-2.5 shadow-2xs">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-bold text-[#1B4D3E] flex items-center gap-1.5">
+                        <CalendarDays className="w-4 h-4 text-emerald-700" />
+                        Choose Plan Schedule (Weekly / Monthly):
+                      </span>
+                      <span className="text-[11px] font-bold text-emerald-900 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
+                        {durationDays === 30
+                          ? 'Monthly (30 Days)'
+                          : durationDays === 7
+                            ? 'Weekly (7 Days)'
+                            : `${durationDays} ${durationDays === 1 ? 'Day' : 'Days'}`}{' '}
+                        Selected
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      {[
+                        { days: 7, label: 'Weekly (7 Days)' },
+                        { days: 30, label: 'Monthly (30 Days)' },
+                        { days: 3, label: '3 Days' },
+                        { days: 1, label: '1 Day' },
+                      ].map((opt) => (
+                        <button
+                          key={opt.days}
+                          type="button"
+                          disabled={loading}
+                          onClick={() => handleDurationSelection(opt.days)}
+                          className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer disabled:opacity-50 ${durationDays === opt.days
+                              ? 'bg-[#1B4D3E] text-white shadow-xs'
+                              : 'bg-[#FAF7F2] text-gray-700 border border-[#E0D9CB] hover:border-emerald-500'
+                            }`}
+                        >
+                          {opt.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* CTA Action Button with Animated Light Beam & Interactive Arrow */}
+                  <div className="pt-2 flex flex-wrap items-center gap-3">
+                    <button
                       type="button"
                       disabled={loading}
-                      onClick={() => handleDurationSelection(opt.days)}
-                      className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer disabled:opacity-50 ${
-                        durationDays === opt.days
-                          ? 'bg-[#1B4D3E] text-white shadow-xs'
-                          : 'bg-[#FAF7F2] text-gray-700 border border-[#E0D9CB] hover:border-emerald-500'
-                      }`}
+                      onClick={() => {
+                        const planPrimaryDosha = String(
+                          (activePlan?.ayurvedicConsiderations as Record<string, any> | undefined)?.primaryPrakriti || ''
+                        ).toUpperCase();
+                        const matchedActive =
+                          activePlan &&
+                          activePlan.meals &&
+                          activePlan.meals.length > 0 &&
+                          matchConditionKey(activePlan.targetDisease) === selectedDisease &&
+                          (activePlan.durationDays || 7) === durationDays;
+                        (activePlan.durationDays || 7) === durationDays &&
+                          (!planPrimaryDosha || planPrimaryDosha === userPrakriti.toUpperCase());
+
+                        if (matchedActive) {
+                          setShowDetailedPlan(true);
+                          window.scrollTo({ top: 0, behavior: 'smooth' });
+                          return;
+                        }
+
+                        const hasIncompleteTracked =
+                          activePlan &&
+                          ((activePlan.planProgress?.mealsConsumed || 0) > 0 ||
+                            (activePlan.planProgress?.mealsSkipped || 0) > 0) &&
+                          !activePlan.planProgress?.planCompleted;
+                        if (hasIncompleteTracked && matchConditionKey(activePlan?.targetDisease) !== selectedDisease) {
+                          setPendingDurationSwitch(durationDays);
+                        } else {
+                          handleGeneratePlan(durationDays, true);
+                        }
+                      }}
+                      className="relative group/btn overflow-hidden inline-flex items-center gap-2.5 px-6 py-3 rounded-full bg-gradient-to-r from-[#1B4D3E] via-[#215E4C] to-[#1B4D3E] hover:from-[#143E32] hover:to-[#1B4D3E] text-white text-xs sm:text-sm font-bold shadow-md hover:shadow-xl hover:shadow-emerald-950/20 transition-all duration-300 transform hover:-translate-y-0.5 active:scale-[0.98] cursor-pointer disabled:opacity-60"
                     >
-                      {opt.label}
+                      {/* Subtle continuous light beam across the button */}
+                      <span className="absolute inset-0 w-1/2 h-full bg-gradient-to-r from-transparent via-white/25 to-transparent pointer-events-none animate-shimmer-sweep" />
+
+                      <Sparkles className="w-4 h-4 text-amber-300 group-hover/btn:rotate-45 group-hover/btn:scale-110 transition-transform duration-500 relative z-10" />
+                      <span className="relative z-10">{loading ? 'Preparing Plan...' : 'View Detailed Diet Plan'}</span>
+                      <ArrowRight className="w-4 h-4 group-hover/btn:translate-x-1.5 transition-transform duration-300 relative z-10" />
                     </button>
-                  ))}
+                  </div>
                 </div>
               </div>
 
-              {/* CTA Action Button with Animated Light Beam & Interactive Arrow */}
-              <div className="pt-2 flex flex-wrap items-center gap-3">
-                <button
-                  type="button"
-                  disabled={loading}
-                  onClick={() => {
-                    const matchedActive =
-                      activePlan &&
-                      activePlan.meals &&
-                      activePlan.meals.length > 0 &&
-                      matchConditionKey(activePlan.targetDisease) === selectedDisease &&
-                      (activePlan.durationDays || 7) === durationDays;
-
-                    if (matchedActive) {
-                      setShowDetailedPlan(true);
-                      window.scrollTo({ top: 0, behavior: 'smooth' });
-                      return;
-                    }
-
-                    const hasIncompleteTracked =
-                      activePlan &&
-                      ((activePlan.planProgress?.mealsConsumed || 0) > 0 ||
-                        (activePlan.planProgress?.mealsSkipped || 0) > 0) &&
-                      !activePlan.planProgress?.planCompleted;
-                    if (hasIncompleteTracked && matchConditionKey(activePlan?.targetDisease) !== selectedDisease) {
-                      setPendingDurationSwitch(durationDays);
-                    } else {
-                      handleGeneratePlan(durationDays, true);
-                    }
-                  }}
-                  className="relative group/btn overflow-hidden inline-flex items-center gap-2.5 px-6 py-3 rounded-full bg-gradient-to-r from-[#1B4D3E] via-[#215E4C] to-[#1B4D3E] hover:from-[#143E32] hover:to-[#1B4D3E] text-white text-xs sm:text-sm font-bold shadow-md hover:shadow-xl hover:shadow-emerald-950/20 transition-all duration-300 transform hover:-translate-y-0.5 active:scale-[0.98] cursor-pointer disabled:opacity-60"
-                >
-                  {/* Subtle continuous light beam across the button */}
-                  <span className="absolute inset-0 w-1/2 h-full bg-gradient-to-r from-transparent via-white/25 to-transparent pointer-events-none animate-shimmer-sweep" />
-
-                  <Sparkles className="w-4 h-4 text-amber-300 group-hover/btn:rotate-45 group-hover/btn:scale-110 transition-transform duration-500 relative z-10" />
-                  <span className="relative z-10">{loading ? 'Preparing Plan...' : 'View Detailed Diet Plan'}</span>
-                  <ArrowRight className="w-4 h-4 group-hover/btn:translate-x-1.5 transition-transform duration-300 relative z-10" />
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* ========================================================================= */}
-          {/* CLINICAL SAFETY ALERT BANNER (IF CRITICAL/WARNING ALERTS ACTIVE) */}
-          {/* ========================================================================= */}
-          {safetyReport.alerts.filter((a) => a.id !== 'med-disclaimer').length > 0 && (
-            <DiseaseSafetyAlerts
-              alerts={safetyReport.alerts.filter((a) => a.id !== 'med-disclaimer')}
-              foodsToAvoid={safetyReport.filteredFoodsToAvoid}
-              safeAlternatives={safetyReport.safeAlternativeRecommendations}
-              onOpenReferences={() => setIsReferencesModalOpen(true)}
-            />
-          )}
+              {/* ========================================================================= */}
+              {/* CLINICAL SAFETY ALERT BANNER (IF CRITICAL/WARNING ALERTS ACTIVE) */}
+              {/* ========================================================================= */}
+              {safetyReport.alerts.filter((a) => a.id !== 'med-disclaimer').length > 0 && (
+                <DiseaseSafetyAlerts
+                  alerts={safetyReport.alerts.filter((a) => a.id !== 'med-disclaimer')}
+                  foodsToAvoid={safetyReport.filteredFoodsToAvoid}
+                  safeAlternatives={safetyReport.safeAlternativeRecommendations}
+                  onOpenReferences={() => setIsReferencesModalOpen(true)}
+                />
+              )}
 
             </>
           ) : (
@@ -1455,11 +1476,10 @@ export const DiseaseDietPlannerPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setActiveTab('MEALS')}
-                    className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
-                      activeTab === 'MEALS'
+                    className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${activeTab === 'MEALS'
                         ? 'bg-[#1B4D3E] text-white shadow-2xs'
                         : 'bg-white text-gray-700 hover:bg-gray-100 border border-gray-200'
-                    }`}
+                      }`}
                   >
                     <Utensils className="w-3.5 h-3.5" />
                     <span>Daily Meal Schedule</span>
@@ -1468,11 +1488,10 @@ export const DiseaseDietPlannerPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setActiveTab('AYURVEDA')}
-                    className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
-                      activeTab === 'AYURVEDA'
+                    className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${activeTab === 'AYURVEDA'
                         ? 'bg-[#1B4D3E] text-white shadow-2xs'
                         : 'bg-white text-gray-700 hover:bg-gray-100 border border-gray-200'
-                    }`}
+                      }`}
                   >
                     <Sparkles className="w-3.5 h-3.5" />
                     <span>Foods to Eat & Avoid</span>
