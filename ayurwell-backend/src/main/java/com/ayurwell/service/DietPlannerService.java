@@ -49,6 +49,7 @@ public class DietPlannerService {
     private DoshaType parseDosha(String raw, DoshaType fallback) {
         if (raw == null || raw.isBlank()) return fallback;
         String norm = raw.trim().toUpperCase().replace("-", "_").replace(" ", "_");
+        if ("NONE".equals(norm)) return DoshaType.TRIDOSHA;
         try {
             return DoshaType.valueOf(norm);
         } catch (IllegalArgumentException e) {
@@ -91,7 +92,7 @@ public class DietPlannerService {
         DoshaType dosha = parseDosha(request.getPrimaryDosha(), profileDosha);
         DoshaType fallbackSecondary = (latestAssessment != null && latestAssessment.getSecondaryPrakriti() != null)
                 ? latestAssessment.getSecondaryPrakriti()
-                : (dosha == DoshaType.PITTA ? DoshaType.VATA : dosha == DoshaType.VATA ? DoshaType.PITTA : DoshaType.TRIDOSHA);
+                : DoshaType.TRIDOSHA;
         DoshaType secondaryDosha = parseDosha(request.getSecondaryDosha(), fallbackSecondary);
 
         String disease = (request.getTargetDisease() != null && !request.getTargetDisease().isBlank())
@@ -977,52 +978,44 @@ public class DietPlannerService {
         };
     }
 
-    private boolean balancesSingleDosha(MealItemDTO item, String singleDosha) {
-        String itemDosha = item.getSuitableDosha() != null ? item.getSuitableDosha().toUpperCase() : "TRIDOSHA";
-        String props = item.getAyurvedicProperties() != null ? item.getAyurvedicProperties().toLowerCase() : "";
-        String dLower = singleDosha.toLowerCase();
-
-        if ("TRIDOSHA".equals(itemDosha) || props.contains("tridosh")) {
-            return true;
+    private Set<String> collectUserDoshas(DoshaType primary, DoshaType secondary) {
+        Set<String> set = new LinkedHashSet<>();
+        set.addAll(extractDoshaComponents(primary));
+        if (secondary != null && secondary != DoshaType.TRIDOSHA && secondary != primary) {
+            set.addAll(extractDoshaComponents(secondary));
         }
-        if (itemDosha.contains(singleDosha)) {
-            return true;
-        }
-        return props.contains(dLower + "-")
-                || props.contains("-" + dLower)
-                || props.contains(dLower + " pacifying")
-                || props.contains(dLower + " balancing");
+        return set;
     }
 
     private boolean isStrictDoshaMatch(MealItemDTO item, DoshaType primary, DoshaType secondary) {
-        if (primary == null || primary == DoshaType.TRIDOSHA) return true;
-        List<String> components = extractDoshaComponents(primary);
-        if (components.isEmpty()) return true;
+        Set<String> allowed = collectUserDoshas(primary, secondary);
+        if (allowed.isEmpty()) return true;
 
-        String leadDosha = components.get(0);
-        boolean matchesLead = balancesSingleDosha(item, leadDosha);
-        if (!matchesLead) return false;
-
-        // For dual-dosha types (e.g. VATA_PITTA) or explicit non-Tridosha secondary dosha,
-        // ensure dishes don't exclusively target an unrelated third dosha.
-        String secondComponent = components.size() > 1
-                ? components.get(1)
-                : (secondary != null && secondary != primary && secondary != DoshaType.TRIDOSHA
-                    ? extractDoshaComponents(secondary).stream().findFirst().orElse(null)
-                    : null);
-        if (secondComponent != null) {
-            // Item is strictly great if it balances lead dosha (and preferably tridoshic or also balances secondary)
+        String itemDosha = item.getSuitableDosha() != null ? item.getSuitableDosha().trim().toUpperCase() : "TRIDOSHA";
+        if ("TRIDOSHA".equals(itemDosha)) {
             return true;
         }
-        return true;
+        for (String part : itemDosha.split("[_\\-/\\s]+")) {
+            if (!part.isEmpty() && allowed.contains(part)) {
+                return true;
+            }
+        }
+        return false;
     }
 
-    private boolean isExactPrimarySpecialty(MealItemDTO item, DoshaType primary) {
-        if (primary == null || primary == DoshaType.TRIDOSHA) return false;
-        String itemDosha = item.getSuitableDosha() != null ? item.getSuitableDosha().toUpperCase() : "TRIDOSHA";
-        if ("TRIDOSHA".equals(itemDosha)) return false;
-        List<String> components = extractDoshaComponents(primary);
-        return !components.isEmpty() && itemDosha.contains(components.get(0));
+    private int doshaTierRank(MealItemDTO item, DoshaType primary, DoshaType secondary) {
+        String itemDosha = item.getSuitableDosha() != null ? item.getSuitableDosha().trim().toUpperCase() : "TRIDOSHA";
+        List<String> primaryParts = extractDoshaComponents(primary);
+        if (!primaryParts.isEmpty() && itemDosha.contains(primaryParts.get(0))) {
+            return 1; // Primary Dosha match
+        }
+        if (secondary != null && secondary != DoshaType.TRIDOSHA && secondary != primary) {
+            List<String> secParts = extractDoshaComponents(secondary);
+            if (!secParts.isEmpty() && itemDosha.contains(secParts.get(0))) {
+                return 2; // Secondary Dosha match
+            }
+        }
+        return 3; // Tridosha balancer
     }
 
     private Map<MealType, List<MealItemDTO>> buildSlotSchedules(int duration, String disease, String subCondition,
@@ -1043,20 +1036,22 @@ public class DietPlannerService {
             int cycleIdx = 0;
             while (schedule.size() < duration) {
                 List<MealItemDTO> primaryTier = new ArrayList<>();
-                List<MealItemDTO> harmonicTier = new ArrayList<>();
+                List<MealItemDTO> secondaryTier = new ArrayList<>();
+                List<MealItemDTO> tridoshaTier = new ArrayList<>();
                 for (MealItemDTO candidate : pool) {
-                    if (isExactPrimarySpecialty(candidate, dosha)) {
-                        primaryTier.add(candidate);
-                    } else {
-                        harmonicTier.add(candidate);
-                    }
+                    int rank = doshaTierRank(candidate, dosha, secondaryDosha);
+                    if (rank == 1) primaryTier.add(candidate);
+                    else if (rank == 2) secondaryTier.add(candidate);
+                    else tridoshaTier.add(candidate);
                 }
                 Collections.shuffle(primaryTier, new Random(seed + (long) cycleIdx * 1009L + (long) slot.ordinal() * 131L));
-                Collections.shuffle(harmonicTier, new Random(seed + (long) cycleIdx * 1009L + (long) slot.ordinal() * 131L + 53L));
+                Collections.shuffle(secondaryTier, new Random(seed + (long) cycleIdx * 1009L + (long) slot.ordinal() * 131L + 29L));
+                Collections.shuffle(tridoshaTier, new Random(seed + (long) cycleIdx * 1009L + (long) slot.ordinal() * 131L + 53L));
 
                 List<MealItemDTO> cycleDeck = new ArrayList<>(pool.size());
                 cycleDeck.addAll(primaryTier);
-                cycleDeck.addAll(harmonicTier);
+                cycleDeck.addAll(secondaryTier);
+                cycleDeck.addAll(tridoshaTier);
 
                 // Ensure no consecutive-day repeat across cycle boundaries
                 if (lastPickedTitle != null && cycleDeck.size() > 1
@@ -1235,24 +1230,10 @@ public class DietPlannerService {
 
     private int scoreCandidate(MealItemDTO item, DoshaType primaryDosha, DoshaType secondaryDosha, String diseaseLower) {
         int score = 0;
-        String itemDosha = item.getSuitableDosha() != null ? item.getSuitableDosha().toUpperCase() : "TRIDOSHA";
-        List<String> primaryParts = extractDoshaComponents(primaryDosha);
-        if (!primaryParts.isEmpty()) {
-            String lead = primaryParts.get(0);
-            if (itemDosha.equals(lead)) score += 8;
-            else if (itemDosha.contains(lead)) score += 6;
-            else if (balancesSingleDosha(item, lead)) score += 4;
-            else if ("TRIDOSHA".equals(itemDosha)) score += 3;
-        } else if ("TRIDOSHA".equals(itemDosha)) {
-            score += 4;
-        }
-
-        if (secondaryDosha != null && secondaryDosha != primaryDosha && secondaryDosha != DoshaType.TRIDOSHA) {
-            List<String> secParts = extractDoshaComponents(secondaryDosha);
-            if (!secParts.isEmpty() && balancesSingleDosha(item, secParts.get(0))) {
-                score += 3;
-            }
-        }
+        int rank = doshaTierRank(item, primaryDosha, secondaryDosha);
+        if (rank == 1) score += 8;
+        else if (rank == 2) score += 5;
+        else score += 3;
 
         String rationale = (item.getWhyRecommended() != null ? item.getWhyRecommended() : "").toLowerCase();
         if (!diseaseLower.isEmpty()) {
@@ -1278,7 +1259,7 @@ public class DietPlannerService {
                     .recipeDescription("1 tsp overnight-soaked fenugreek seeds chewed slowly with warm copper-charged water.")
                     .plannedPortion("1 tsp soaked seeds + 1 glass warm water (250 ml)")
                     .calories(45.0).protein(2.5).carbs(6.0).fat(0.8).fiber(3.5).ironMg(1.6).calciumMg(32.0).vitaminB12Mcg(0.0).vitaminDIu(0.0).folateMcg(12.0).costInr(10.0)
-                    .suitableDosha("KAPHA-VATA").keyIngredients(List.of("Methi Seeds", "Lukewarm Water"))
+                    .suitableDosha("KAPHA").keyIngredients(List.of("Methi Seeds", "Lukewarm Water"))
                     .whyRecommended("Soluble galactomannan fiber improves morning insulin sensitivity and gently cleanses Kapha channels.")
                     .ayurvedicProperties("Rasa: Tikta (Bitter) | Virya: Ushna | Vipaka: Katu | Dosha: Kapha-Vata Pacifying")
                     .build());
@@ -1289,7 +1270,7 @@ public class DietPlannerService {
                     .recipeDescription("Overnight soaked seeded black raisins paired with blanched peeled almonds.")
                     .plannedPortion("6 black raisins + 4 peeled almonds (25g)")
                     .calories(95.0).protein(2.8).carbs(18.0).fat(2.5).fiber(2.4).ironMg(2.1).calciumMg(38.0).vitaminB12Mcg(0.0).vitaminDIu(0.0).folateMcg(8.0).costInr(18.0)
-                    .suitableDosha("PITTA-VATA").keyIngredients(List.of("Black Raisins (Draksha)", "Almonds (Vatama)"))
+                    .suitableDosha("PITTA").keyIngredients(List.of("Black Raisins (Draksha)", "Almonds (Vatama)"))
                     .whyRecommended("Classical Draksha rasayana cools gastric acidity, supports iron levels, and calms morning Pitta.")
                     .ayurvedicProperties("Rasa: Madhura (Sweet) | Virya: Shita (Cooling) | Vipaka: Madhura | Dosha: Pitta-Vata Pacifying")
                     .build());
@@ -1311,7 +1292,7 @@ public class DietPlannerService {
                     .recipeDescription("Pure natural tender coconut water stirred with bloomed cooling sweet basil seeds.")
                     .plannedPortion("1 glass (250 ml) + 1 tsp sabja seeds")
                     .calories(65.0).protein(1.2).carbs(12.0).fat(0.4).fiber(3.0).ironMg(0.8).calciumMg(42.0).vitaminB12Mcg(0.0).vitaminDIu(0.0).folateMcg(6.0).costInr(35.0)
-                    .suitableDosha("PITTA-VATA").keyIngredients(List.of("Tender Coconut Water", "Sabja Seeds"))
+                    .suitableDosha("PITTA").keyIngredients(List.of("Tender Coconut Water", "Sabja Seeds"))
                     .whyRecommended("Quenches Pitta acidity, lowers blood pressure naturally with cellular potassium, and hydrates tissues.")
                     .ayurvedicProperties("Rasa: Madhura | Virya: Shita (Cooling) | Vipaka: Madhura | Dosha: Pitta-Vata Pacifying")
                     .build());
@@ -1322,7 +1303,7 @@ public class DietPlannerService {
                     .recipeDescription("Warm carminative infusion of toasted cumin and carom seeds paired with omega-3 walnuts.")
                     .plannedPortion("1 cup herbal water (200 ml) + 2 walnut halves")
                     .calories(75.0).protein(1.8).carbs(4.5).fat(5.8).fiber(1.6).ironMg(1.1).calciumMg(22.0).vitaminB12Mcg(0.0).vitaminDIu(0.0).folateMcg(15.0).costInr(20.0)
-                    .suitableDosha("VATA-KAPHA").keyIngredients(List.of("Cumin Seeds", "Ajwain", "Walnuts"))
+                    .suitableDosha("VATA").keyIngredients(List.of("Cumin Seeds", "Ajwain", "Walnuts"))
                     .whyRecommended("Enkindles Agni gently while walnuts deliver plant omega-3 fats for hormone and thyroid health.")
                     .ayurvedicProperties("Rasa: Katu | Virya: Ushna | Vipaka: Katu | Dosha: Vata-Kapha Pacifying")
                     .build());
@@ -1344,7 +1325,7 @@ public class DietPlannerService {
                     .recipeDescription("Fresh holy basil and crushed ginger steeped in hot water with zinc-rich raw pumpkin seeds.")
                     .plannedPortion("1 cup tea + 1 tbsp pumpkin seeds (15g)")
                     .calories(85.0).protein(4.2).carbs(3.5).fat(6.5).fiber(1.4).ironMg(1.5).calciumMg(20.0).vitaminB12Mcg(0.0).vitaminDIu(0.0).folateMcg(10.0).costInr(22.0)
-                    .suitableDosha("KAPHA-VATA").keyIngredients(List.of("Tulsi Leaves", "Ginger", "Pumpkin Seeds"))
+                    .suitableDosha("KAPHA").keyIngredients(List.of("Tulsi Leaves", "Ginger", "Pumpkin Seeds"))
                     .whyRecommended("Supplies thyroid-supporting zinc and selenium while reducing morning metabolic sluggishness.")
                     .ayurvedicProperties("Rasa: Katu/Tikta | Virya: Ushna | Vipaka: Katu | Dosha: Kapha-Vata Pacifying")
                     .build());
@@ -1366,7 +1347,7 @@ public class DietPlannerService {
                     .recipeDescription("Freshly ground finger millet cooked gently in water/plant milk with cardamom and soaked almonds.")
                     .plannedPortion("1 warm bowl (220g)")
                     .calories(260.0).protein(7.2).carbs(48.0).fat(4.0).fiber(7.5).ironMg(4.8).calciumMg(340.0).vitaminB12Mcg(0.2).vitaminDIu(15.0).folateMcg(22.0).costInr(25.0)
-                    .suitableDosha("VATA-PITTA").keyIngredients(List.of("Ragi Flour", "Soaked Almonds", "Green Cardamom"))
+                    .suitableDosha("VATA").keyIngredients(List.of("Ragi Flour", "Soaked Almonds", "Green Cardamom"))
                     .whyRecommended("Rich in natural calcium and iron to nourish bones and blood without heavy Kapha dampness.")
                     .ayurvedicProperties("Rasa: Madhura/Kashaya | Virya: Shita | Vipaka: Madhura | Dosha: Vata-Pitta Balancing")
                     .build());
@@ -1388,7 +1369,7 @@ public class DietPlannerService {
                     .recipeDescription("Soft steamed cakes of roasted oats and fresh fenugreek leaves served with mild turmeric lentil sambar.")
                     .plannedPortion("3 steamed idlis + 1 katori sambar (150 ml)")
                     .calories(250.0).protein(9.8).carbs(42.0).fat(3.8).fiber(8.4).ironMg(3.8).calciumMg(72.0).vitaminB12Mcg(0.0).vitaminDIu(0.0).folateMcg(48.0).costInr(30.0)
-                    .suitableDosha("KAPHA-VATA").keyIngredients(List.of("Rolled Oats", "Methi Leaves", "Tur Dal", "Bottle Gourd", "Turmeric"))
+                    .suitableDosha("KAPHA").keyIngredients(List.of("Rolled Oats", "Methi Leaves", "Tur Dal", "Bottle Gourd", "Turmeric"))
                     .whyRecommended("Methika (fenugreek) improves insulin sensitivity while soluble oat fiber lowers LDL cholesterol.")
                     .ayurvedicProperties("Rasa: Tikta (Bitter) | Virya: Ushna (Warm) | Vipaka: Katu | Dosha: Kapha-Vata Pacifying")
                     .build());
@@ -1399,7 +1380,7 @@ public class DietPlannerService {
                     .recipeDescription("Flattened red rice tempered with mustard seeds, cumin, green peas, and fresh coriander in light cold-pressed oil.")
                     .plannedPortion("1 generous bowl (200g)")
                     .calories(240.0).protein(6.2).carbs(46.0).fat(3.4).fiber(5.8).ironMg(3.1).calciumMg(38.0).vitaminB12Mcg(0.0).vitaminDIu(0.0).folateMcg(34.0).costInr(24.0)
-                    .suitableDosha("PITTA-VATA").keyIngredients(List.of("Red Rice Flakes", "Green Peas", "Curry Leaves", "Cumin", "Coriander"))
+                    .suitableDosha("PITTA").keyIngredients(List.of("Red Rice Flakes", "Green Peas", "Curry Leaves", "Cumin", "Coriander"))
                     .whyRecommended("Naturally gluten-free, dairy-free, and nut-free morning grain that supports steady energy without aggravating Pitta.")
                     .ayurvedicProperties("Rasa: Madhura/Kashaya | Virya: Shita | Vipaka: Madhura | Dosha: Pitta-Vata Balancing")
                     .build());
@@ -1410,7 +1391,7 @@ public class DietPlannerService {
                     .recipeDescription("Protein-rich chickpea flour flatbread blended with grated cooling bottle gourd and carom seeds.")
                     .plannedPortion("2 medium missi rotis (130g) + green chutney")
                     .calories(270.0).protein(12.2).carbs(38.0).fat(6.0).fiber(7.9).ironMg(3.9).calciumMg(68.0).vitaminB12Mcg(0.0).vitaminDIu(0.0).folateMcg(85.0).costInr(28.0)
-                    .suitableDosha("PITTA-KAPHA").keyIngredients(List.of("Besan (Chickpea Flour)", "Bottle Gourd", "Ajwain", "Coriander"))
+                    .suitableDosha("PITTA").keyIngredients(List.of("Besan (Chickpea Flour)", "Bottle Gourd", "Ajwain", "Coriander"))
                     .whyRecommended("Low glycemic legume-gourd combo cools Pitta acidity and delivers sustained morning satiety.")
                     .ayurvedicProperties("Rasa: Kashaya/Madhura | Virya: Shita | Vipaka: Madhura | Dosha: Pitta-Kapha Pacifying")
                     .build());
@@ -1432,7 +1413,7 @@ public class DietPlannerService {
                     .recipeDescription("Coarse whole wheat cracked grains simmered with grated carrots, cumin, and mild spices.")
                     .plannedPortion("1 warm bowl (220g)")
                     .calories(240.0).protein(8.0).carbs(45.0).fat(3.0).fiber(7.8).ironMg(3.0).calciumMg(40.0).vitaminB12Mcg(0.0).vitaminDIu(0.0).folateMcg(34.0).costInr(22.0)
-                    .suitableDosha("VATA-PITTA").keyIngredients(List.of("Whole Wheat Dalia", "Carrot", "Jeera", "Ginger"))
+                    .suitableDosha("VATA").keyIngredients(List.of("Whole Wheat Dalia", "Carrot", "Jeera", "Ginger"))
                     .whyRecommended("Soothing warm fiber pacifies gastric irritation and prevents sluggish morning digestion.")
                     .ayurvedicProperties("Rasa: Madhura | Virya: Shita | Vipaka: Madhura | Dosha: Vata-Pitta Pacifying")
                     .build());
@@ -1443,7 +1424,7 @@ public class DietPlannerService {
                     .recipeDescription("Fluffy egg whites scrambled with spinach, turmeric, and jeera served alongside crisp jowar flatbread.")
                     .plannedPortion("3 egg whites + 1 jowar bhakri")
                     .calories(275.0).protein(18.5).carbs(28.0).fat(6.5).fiber(5.2).ironMg(3.2).calciumMg(65.0).vitaminB12Mcg(0.9).vitaminDIu(35.0).folateMcg(62.0).costInr(40.0)
-                    .suitableDosha("KAPHA-VATA").keyIngredients(List.of("Eggs", "Spinach", "Jowar Flour", "Turmeric", "Jeera"))
+                    .suitableDosha("KAPHA").keyIngredients(List.of("Eggs", "Spinach", "Jowar Flour", "Turmeric", "Jeera"))
                     .whyRecommended("High biological value protein and B12 boost lean metabolic rate and thyroid enzyme support.")
                     .ayurvedicProperties("Rasa: Madhura | Virya: Ushna | Vipaka: Madhura | Dosha: Kapha-Vata Pacifying")
                     .build());
@@ -1465,7 +1446,7 @@ public class DietPlannerService {
                     .recipeDescription("Gluten-free sorghum flatbread with sprouted moong stew tempered with mustard, curry leaves, and roasted jeera buttermilk.")
                     .plannedPortion("2 jowar bhakris + 1 katori usal (160g) + 1 glass takra")
                     .calories(410.0).protein(17.8).carbs(68.0).fat(6.0).fiber(14.2).ironMg(5.6).calciumMg(110.0).vitaminB12Mcg(0.4).vitaminDIu(5.0).folateMcg(180.0).costInr(42.0)
-                    .suitableDosha("PITTA-KAPHA").keyIngredients(List.of("Jowar Flour", "Sprouted Moong", "Curry Leaves", "Buttermilk (Takra)", "Rock Salt"))
+                    .suitableDosha("PITTA").keyIngredients(List.of("Jowar Flour", "Sprouted Moong", "Curry Leaves", "Buttermilk (Takra)", "Rock Salt"))
                     .whyRecommended("High resistant starch and polyphenols improve insulin sensitivity, hormonal PCOS balance, and lipid clearance.")
                     .ayurvedicProperties("Rasa: Kashaya/Tikta | Virya: Shita | Vipaka: Katu | Dosha: Pitta-Kapha Pacifying")
                     .build());
@@ -1476,7 +1457,7 @@ public class DietPlannerService {
                     .recipeDescription("Two freshly puffed phulkas with cumin-tempered pigeon pea dal and gently sautéed bitter gourd.")
                     .plannedPortion("2 phulkas + 1 katori dal (150g) + 1 katori karela (100g)")
                     .calories(385.0).protein(14.0).carbs(62.0).fat(5.8).fiber(11.0).ironMg(4.9).calciumMg(78.0).vitaminB12Mcg(0.0).vitaminDIu(0.0).folateMcg(115.0).costInr(38.0)
-                    .suitableDosha("KAPHA-PITTA").keyIngredients(List.of("Whole Wheat Atta", "Tur Dal", "Bitter Gourd (Karela)", "Hing"))
+                    .suitableDosha("KAPHA").keyIngredients(List.of("Whole Wheat Atta", "Tur Dal", "Bitter Gourd (Karela)", "Hing"))
                     .whyRecommended("Tikta rasa from Karela regulates post-meal glucose surges and stimulates healthy hepatic bile flow.")
                     .ayurvedicProperties("Rasa: Tikta/Kashaya | Virya: Ushna | Vipaka: Katu | Dosha: Kapha-Pitta Pacifying")
                     .build());
@@ -1520,7 +1501,7 @@ public class DietPlannerService {
                     .recipeDescription("Fiber-rich unpolished red rice paired with slow-simmered kidney bean gravy infused with ginger and hing.")
                     .plannedPortion("1 cup red rice (150g) + 1 bowl rajma (160g) + beans")
                     .calories(430.0).protein(16.8).carbs(70.0).fat(5.5).fiber(15.0).ironMg(5.4).calciumMg(88.0).vitaminB12Mcg(0.0).vitaminDIu(0.0).folateMcg(190.0).costInr(42.0)
-                    .suitableDosha("KAPHA-PITTA").keyIngredients(List.of("Red Rice", "Kidney Beans (Rajma)", "Ginger", "Hing", "French Beans"))
+                    .suitableDosha("KAPHA").keyIngredients(List.of("Red Rice", "Kidney Beans (Rajma)", "Ginger", "Hing", "French Beans"))
                     .whyRecommended("Soluble fiber binds intestinal cholesterol while complex resistant starch keeps insulin steady.")
                     .ayurvedicProperties("Rasa: Madhura/Kashaya | Virya: Shita | Vipaka: Madhura | Dosha: Pitta-Kapha Pacifying")
                     .build());
@@ -1553,7 +1534,7 @@ public class DietPlannerService {
                     .recipeDescription("Puffed lotus seeds dry-roasted with wild turmeric and digestive rock salt.")
                     .plannedPortion("1 medium bowl (30g makhana)")
                     .calories(110.0).protein(3.2).carbs(20.0).fat(1.5).fiber(3.5).ironMg(1.1).calciumMg(60.0).vitaminB12Mcg(0.0).vitaminDIu(0.0).folateMcg(12.0).costInr(22.0)
-                    .suitableDosha("VATA-PITTA").keyIngredients(List.of("Foxnuts (Makhana)", "Turmeric", "Sendha Namak"))
+                    .suitableDosha("VATA").keyIngredients(List.of("Foxnuts (Makhana)", "Turmeric", "Sendha Namak"))
                     .whyRecommended("Ultra-low sodium, heart-protective potassium, and calming lightness for evening hunger control.")
                     .ayurvedicProperties("Rasa: Madhura/Kashaya | Virya: Shita | Vipaka: Madhura | Dosha: Vata-Pitta Pacifying")
                     .build());
@@ -1575,7 +1556,7 @@ public class DietPlannerService {
                     .recipeDescription("Holy basil leaves and crushed ginger simmered in water, paired with omega-3 soaked walnuts.")
                     .plannedPortion("1 cup infusion + 2 walnut halves")
                     .calories(105.0).protein(2.6).carbs(6.0).fat(8.2).fiber(2.1).ironMg(1.0).calciumMg(28.0).vitaminB12Mcg(0.0).vitaminDIu(0.0).folateMcg(18.0).costInr(25.0)
-                    .suitableDosha("KAPHA-VATA").keyIngredients(List.of("Tulsi Leaves", "Fresh Ginger", "Walnuts (Akshota)"))
+                    .suitableDosha("KAPHA").keyIngredients(List.of("Tulsi Leaves", "Fresh Ginger", "Walnuts (Akshota)"))
                     .whyRecommended("Tulsi adaptogens and walnut ALA omega-3 support endocrine, thyroid, and lipid balance.")
                     .ayurvedicProperties("Rasa: Katu/Tikta | Virya: Ushna | Vipaka: Katu | Dosha: Kapha-Vata Pacifying")
                     .build());
@@ -1586,7 +1567,7 @@ public class DietPlannerService {
                     .recipeDescription("Roasted Bengal gram flour whisked in water with toasted cumin powder and fresh lemon.")
                     .plannedPortion("1 tall glass (250 ml)")
                     .calories(135.0).protein(7.2).carbs(21.0).fat(2.0).fiber(4.8).ironMg(2.1).calciumMg(32.0).vitaminB12Mcg(0.0).vitaminDIu(0.0).folateMcg(40.0).costInr(15.0)
-                    .suitableDosha("PITTA-KAPHA").keyIngredients(List.of("Chana Sattu", "Roasted Cumin", "Lemon Juice"))
+                    .suitableDosha("PITTA").keyIngredients(List.of("Chana Sattu", "Roasted Cumin", "Lemon Juice"))
                     .whyRecommended("High-satiety plant protein stabilizes afternoon glucose dips without aggravating Pitta heat.")
                     .ayurvedicProperties("Rasa: Kashaya/Madhura | Virya: Shita | Vipaka: Madhura | Dosha: Pitta-Kapha Pacifying")
                     .build());
@@ -1608,7 +1589,7 @@ public class DietPlannerService {
                     .recipeDescription("Protein-packed boiled black chickpeas seasoned with roasted cumin, fresh coriander, and lemon.")
                     .plannedPortion("1 small bowl (100g)")
                     .calories(150.0).protein(8.4).carbs(24.0).fat(2.2).fiber(6.8).ironMg(3.1).calciumMg(45.0).vitaminB12Mcg(0.0).vitaminDIu(0.0).folateMcg(78.0).costInr(18.0)
-                    .suitableDosha("KAPHA-PITTA").keyIngredients(List.of("Black Chickpeas", "Coriander", "Roasted Jeera", "Lemon"))
+                    .suitableDosha("KAPHA").keyIngredients(List.of("Black Chickpeas", "Coriander", "Roasted Jeera", "Lemon"))
                     .whyRecommended("Iron-rich, high-satiety snack that supports hemoglobin and prevents evening glycemic crashes.")
                     .ayurvedicProperties("Rasa: Kashaya | Virya: Shita | Vipaka: Katu | Dosha: Kapha-Pitta Pacifying")
                     .build());
@@ -1630,7 +1611,7 @@ public class DietPlannerService {
                     .recipeDescription("Broken roasted barley slow-simmered with diced carrots, green peas, and fragrant cumin tadka.")
                     .plannedPortion("1 warm bowl (220g)")
                     .calories(275.0).protein(8.8).carbs(49.0).fat(3.8).fiber(9.5).ironMg(3.2).calciumMg(48.0).vitaminB12Mcg(0.1).vitaminDIu(5.0).folateMcg(38.0).costInr(30.0)
-                    .suitableDosha("KAPHA-PITTA").keyIngredients(List.of("Broken Barley (Jav)", "Carrots", "Green Peas", "A2 Ghee", "Coriander"))
+                    .suitableDosha("KAPHA").keyIngredients(List.of("Broken Barley (Jav)", "Carrots", "Green Peas", "A2 Ghee", "Coriander"))
                     .whyRecommended("Barley gently scrapes excess Kapha/lipids (Lekhana) and supports steady morning fasting blood glucose.")
                     .ayurvedicProperties("Rasa: Kashaya/Madhura | Virya: Shita | Vipaka: Katu | Dosha: Pitta-Kapha Pacifying")
                     .build());
@@ -1652,7 +1633,7 @@ public class DietPlannerService {
                     .recipeDescription("Clear yellow moong broth infused with hing and turmeric served over soft easily digested steamed rice.")
                     .plannedPortion("1 bowl soup (220 ml) + 1 small bowl rice")
                     .calories(240.0).protein(8.0).carbs(43.0).fat(3.5).fiber(4.8).ironMg(2.6).calciumMg(38.0).vitaminB12Mcg(0.1).vitaminDIu(5.0).folateMcg(75.0).costInr(26.0)
-                    .suitableDosha("VATA-PITTA").keyIngredients(List.of("Yellow Moong Dal", "Rice", "Hing", "Turmeric", "A2 Ghee"))
+                    .suitableDosha("VATA").keyIngredients(List.of("Yellow Moong Dal", "Rice", "Hing", "Turmeric", "A2 Ghee"))
                     .whyRecommended("Hing and rock salt calm Apana Vata bloating and promote deep, uninterrupted restorative sleep.")
                     .ayurvedicProperties("Rasa: Madhura/Kashaya | Virya: Shita | Vipaka: Madhura | Dosha: Vata-Pitta Balancing")
                     .build());
@@ -1674,7 +1655,7 @@ public class DietPlannerService {
                     .recipeDescription("Lightly blended spinach and split green gram broth seasoned with roasted jeera, served with sorghum flatbread.")
                     .plannedPortion("1 bowl broth (220 ml) + 1 jowar bhakri")
                     .calories(270.0).protein(12.0).carbs(42.0).fat(3.8).fiber(9.0).ironMg(4.6).calciumMg(95.0).vitaminB12Mcg(0.0).vitaminDIu(0.0).folateMcg(112.0).costInr(30.0)
-                    .suitableDosha("KAPHA-PITTA").keyIngredients(List.of("Spinach (Palak)", "Yellow Moong Dal", "Jowar Flour", "Jeera"))
+                    .suitableDosha("KAPHA").keyIngredients(List.of("Spinach (Palak)", "Yellow Moong Dal", "Jowar Flour", "Jeera"))
                     .whyRecommended("Delivers evening folate, iron, and high-fiber lightness without triggering insulin resistance.")
                     .ayurvedicProperties("Rasa: Kashaya/Tikta | Virya: Shita | Vipaka: Katu | Dosha: Kapha-Pitta Pacifying")
                     .build());
@@ -1685,7 +1666,7 @@ public class DietPlannerService {
                     .recipeDescription("Lightly pan-seared protein cubes with steamed zucchini and cumin-scented fluffy quinoa.")
                     .plannedPortion("1 bowl (220g)")
                     .calories(310.0).protein(16.5).carbs(34.0).fat(9.5).fiber(6.8).ironMg(2.8).calciumMg(180.0).vitaminB12Mcg(0.3).vitaminDIu(0.0).folateMcg(45.0).costInr(55.0)
-                    .suitableDosha("VATA-PITTA").keyIngredients(List.of("Tofu", "Zucchini", "Quinoa", "Jeera", "Coriander"))
+                    .suitableDosha("VATA").keyIngredients(List.of("Tofu", "Zucchini", "Quinoa", "Jeera", "Coriander"))
                     .whyRecommended("High-protein, low-carbohydrate evening option ideal for weight management, PCOS, and stable night glycemia.")
                     .ayurvedicProperties("Rasa: Madhura/Kashaya | Virya: Shita | Vipaka: Madhura | Dosha: Vata-Pitta Balancing")
                     .build());

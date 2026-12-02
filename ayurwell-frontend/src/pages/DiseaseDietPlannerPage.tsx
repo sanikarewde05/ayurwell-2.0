@@ -511,7 +511,7 @@ export const DiseaseDietPlannerPage: React.FC = () => {
         targetCalories: targetCalories,
         allergies: selectedAllergies,
         primaryDosha: userPrakriti,
-        secondaryDosha: userSecondaryPrakriti || undefined,
+        secondaryDosha: userSecondaryPrakriti || 'NONE',
         replaceCurrentPlan: replaceCurrent,
         generationSeed: Date.now(),
       };

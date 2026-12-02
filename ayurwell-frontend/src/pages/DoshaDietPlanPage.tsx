@@ -100,28 +100,36 @@ export const DoshaDietPlanPage: React.FC<DoshaDietPlanPageProps> = ({ setActiveT
     }
   }, []);
 
-  const primaryDosha =
   const detectedPrimaryDosha =
     doshaResult?.primaryPrakriti ||
     (profile?.primaryDosha && profile.primaryDosha !== 'TRIDOSHA' ? profile.primaryDosha : null) ||
     localSavedPrakriti?.primaryPrakriti ||
     profile?.primaryDosha ||
-    localSavedPrakriti?.primaryPrakriti ||
     'TRIDOSHA';
 
-  const secondaryDosha =
   const detectedSecondaryDosha =
     doshaResult?.secondaryPrakriti ||
     localSavedPrakriti?.secondaryPrakriti ||
     null;
 
-  const [selectedDosha, setSelectedDosha] = useState<string>(detectedPrimaryDosha);
-  const primaryDosha = selectedDosha || detectedPrimaryDosha;
-  const secondaryDosha = primaryDosha === detectedPrimaryDosha ? detectedSecondaryDosha : null;
+  const [selectedPrimaryDosha, setSelectedPrimaryDosha] = useState<string>(detectedPrimaryDosha);
+  const [selectedSecondaryDosha, setSelectedSecondaryDosha] = useState<string>(
+    detectedSecondaryDosha || 'NONE'
+  );
 
   useEffect(() => {
-    setSelectedDosha(detectedPrimaryDosha);
-  }, [detectedPrimaryDosha]);
+    setSelectedPrimaryDosha(detectedPrimaryDosha);
+    setSelectedSecondaryDosha(detectedSecondaryDosha || 'NONE');
+  }, [detectedPrimaryDosha, detectedSecondaryDosha]);
+
+  const primaryDosha = selectedPrimaryDosha || detectedPrimaryDosha;
+  const secondaryDosha =
+    selectedSecondaryDosha &&
+    selectedSecondaryDosha !== 'NONE' &&
+    selectedSecondaryDosha !== 'TRIDOSHA' &&
+    selectedSecondaryDosha.toUpperCase() !== primaryDosha.toUpperCase()
+      ? selectedSecondaryDosha
+      : null;
 
   const [dietaryPreference, setDietaryPreference] = useState<string>(profile?.dietaryPreference || 'Vegetarian');
   const [selectedAllergies, setSelectedAllergies] = useState<string[]>(() => {
@@ -161,23 +169,29 @@ export const DoshaDietPlanPage: React.FC<DoshaDietPlanPageProps> = ({ setActiveT
   const generateDoshaPlan = async (
     overrideAllergies?: string[],
     overrideDiet?: string,
-    overrideDuration?: number
     overrideDuration?: number,
-    overrideDosha?: string
+    overridePrimaryDosha?: string,
+    overrideSecondaryDosha?: string
   ) => {
     setLoading(true);
     setError(null);
     const allergiesToUse = overrideAllergies ?? selectedAllergies;
     const dietToUse = overrideDiet ?? dietaryPreference;
     const durationToUse = overrideDuration ?? durationDays;
-    const doshaToUse = overrideDosha ?? primaryDosha;
+    const primaryToUse = overridePrimaryDosha ?? primaryDosha;
+    const rawSec = overrideSecondaryDosha ?? selectedSecondaryDosha;
+    const secondaryToUse =
+      rawSec &&
+      rawSec !== 'NONE' &&
+      rawSec !== 'TRIDOSHA' &&
+      rawSec.toUpperCase() !== primaryToUse.toUpperCase()
+        ? rawSec
+        : 'NONE';
 
     try {
       const res = await axiosClient.post('/diet/generate', {
-        primaryDosha,
-        secondaryDosha: secondaryDosha || undefined,
-        primaryDosha: doshaToUse,
-        secondaryDosha: doshaToUse === detectedPrimaryDosha ? secondaryDosha || undefined : undefined,
+        primaryDosha: primaryToUse,
+        secondaryDosha: secondaryToUse,
         allergies: allergiesToUse,
         targetDisease: profile?.targetDiseaseCondition || 'General Digestive Health',
         season: 'VASANTA',
@@ -201,14 +215,18 @@ export const DoshaDietPlanPage: React.FC<DoshaDietPlanPageProps> = ({ setActiveT
   };
 
   useEffect(() => {
-    if (!currentPlan) {
-      generateDoshaPlan();
-      const planDosha = (currentPlan?.ayurvedicConsiderations as Record<string, any> | undefined)?.primaryPrakriti;
-      if (!currentPlan || (planDosha && String(planDosha).toUpperCase() !== detectedPrimaryDosha.toUpperCase())) {
-        generateDoshaPlan(undefined, undefined, undefined, detectedPrimaryDosha);
-      }
-    }, []);
-}, [detectedPrimaryDosha]);
+    const considerationsMap = currentPlan?.ayurvedicConsiderations as Record<string, any> | undefined;
+    const planPrimary = String(considerationsMap?.primaryPrakriti || '').toUpperCase();
+    const planSecondary = String(considerationsMap?.secondaryPrakriti || 'NONE').toUpperCase();
+    const expectedSecondary = (detectedSecondaryDosha || 'NONE').toUpperCase();
+    if (
+      !currentPlan ||
+      planPrimary !== detectedPrimaryDosha.toUpperCase() ||
+      planSecondary !== expectedSecondary
+    ) {
+      generateDoshaPlan(undefined, undefined, undefined, detectedPrimaryDosha, expectedSecondary);
+    }
+  }, [detectedPrimaryDosha, detectedSecondaryDosha]);
 
 const toggleAllergy = (allergy: string) => {
   setSelectedAllergies((prev) =>
@@ -448,7 +466,8 @@ return (
           <h1 className="text-3xl sm:text-4xl lg:text-[40px] font-serif font-bold text-white leading-[1.12] tracking-tight drop-shadow-sm">
             Curated for{' '}
             <span className="text-[#E8C576]">
-              {formatDosha(primaryDosha)} &amp; {formatDosha(secondaryDosha)}
+              {formatDosha(primaryDosha)}
+              {secondaryDosha ? ` & ${formatDosha(secondaryDosha)}` : ''}
             </span>
           </h1>
           <p className="text-xs sm:text-sm text-[#DCE7DC] font-normal tracking-wide">
@@ -489,7 +508,7 @@ return (
               <div>
                 <span className="block text-[10px] text-[#B8CCC1] leading-tight">Secondary</span>
                 <span className="text-xs sm:text-sm font-serif font-bold text-white leading-tight">
-                  {formatDosha(secondaryDosha)}
+                  {secondaryDosha ? formatDosha(secondaryDosha) : 'None'}
                 </span>
               </div>
             </div>
@@ -515,11 +534,11 @@ return (
     <div className="bg-gradient-to-r from-[#FAF6EC] via-white to-[#FAF6EC] rounded-3xl border border-[#E6DCC6] shadow-sm p-5 space-y-4 print:hidden">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-4">
-          {/* User Dosha Focus */}
+          {/* User Primary & Secondary Dosha Focus */}
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-[11px] font-bold uppercase tracking-wider text-[#143D32] flex items-center space-x-1.5">
               {getDoshaIcon(primaryDosha)}
-              <span>Your Dosha:</span>
+              <span>Primary Dosha:</span>
             </span>
             <div className="flex items-center gap-1 bg-[#EFE9DA] p-1 rounded-2xl border border-[#E2D9C5]">
               {(['VATA', 'PITTA', 'KAPHA', 'TRIDOSHA'] as const).map((d) => {
@@ -530,8 +549,10 @@ return (
                     type="button"
                     disabled={loading}
                     onClick={() => {
-                      setSelectedDosha(d);
-                      generateDoshaPlan(undefined, undefined, undefined, d);
+                      const nextSec = selectedSecondaryDosha === d || d === 'TRIDOSHA' ? 'NONE' : selectedSecondaryDosha;
+                      setSelectedPrimaryDosha(d);
+                      setSelectedSecondaryDosha(nextSec);
+                      generateDoshaPlan(undefined, undefined, undefined, d, nextSec);
                     }}
                     className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer disabled:opacity-60 ${active
                         ? 'bg-[#143D32] text-[#F3C74D] shadow-sm'
@@ -544,6 +565,40 @@ return (
               })}
             </div>
           </div>
+
+          {!primaryDosha.toUpperCase().startsWith('TRIDOSHA') && (
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#143D32]">
+                Secondary:
+              </span>
+              <div className="flex items-center gap-1 bg-[#EFE9DA] p-1 rounded-2xl border border-[#E2D9C5]">
+                {(['NONE', 'VATA', 'PITTA', 'KAPHA'] as const)
+                  .filter((d) => d === 'NONE' || !primaryDosha.toUpperCase().startsWith(d))
+                  .map((secOpt) => {
+                    const active =
+                      (secOpt === 'NONE' && !secondaryDosha) ||
+                      (secOpt !== 'NONE' && Boolean(secondaryDosha?.toUpperCase().startsWith(secOpt)));
+                    return (
+                      <button
+                        key={secOpt}
+                        type="button"
+                        disabled={loading}
+                        onClick={() => {
+                          setSelectedSecondaryDosha(secOpt);
+                          generateDoshaPlan(undefined, undefined, undefined, primaryDosha, secOpt);
+                        }}
+                        className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer disabled:opacity-60 ${active
+                            ? 'bg-[#143D32] text-[#F3C74D] shadow-sm'
+                            : 'text-charcoal hover:bg-white/80'
+                          }`}
+                      >
+                        {secOpt === 'NONE' ? 'None' : formatDosha(secOpt)}
+                      </button>
+                    );
+                  })}
+              </div>
+            </div>
+          )}
 
           {/* Plan Duration Prompt: Weekly / Monthly */}
           <div className="flex flex-wrap items-center gap-2">
@@ -712,7 +767,8 @@ return (
                     </span>
                   </div>
                   <p className="text-xs text-charcoal-muted">
-                    Unique daily servings calibrated for {formatDosha(primaryDosha)} &amp; {formatDosha(secondaryDosha)}
+                    Unique daily servings calibrated for {formatDosha(primaryDosha)}
+                    {secondaryDosha ? ` & ${formatDosha(secondaryDosha)}` : ''}
                   </p>
                 </div>
               </div>
