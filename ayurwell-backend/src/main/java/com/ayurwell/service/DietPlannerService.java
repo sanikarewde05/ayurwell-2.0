@@ -1853,17 +1853,36 @@ public class DietPlannerService {
 
     private List<String> getClinicalAndAyurvedicTips(String disease, DoshaType primaryDosha, DoshaType secondaryDosha, List<String> allergies) {
         List<String> tips = new ArrayList<>();
-        if (secondaryDosha != null && secondaryDosha != primaryDosha && secondaryDosha != DoshaType.TRIDOSHA) {
-            tips.add("Dual-Dosha Guidance (" + primaryDosha.name() + " primary + " + secondaryDosha.name() + " secondary): Prioritize meals balancing " + primaryDosha.name() + " first while keeping " + secondaryDosha.name() + " gently supported.");
+        DoshaType primary = primaryDosha != null ? primaryDosha : DoshaType.TRIDOSHA;
+        boolean hasSecondary = secondaryDosha != null && secondaryDosha != primary && secondaryDosha != DoshaType.TRIDOSHA;
+
+        if (hasSecondary) {
+            tips.add("Dual-Dosha Guidance (" + primary.name() + " primary + " + secondaryDosha.name() + " secondary): Balance " + primary.name() + " first while gently supporting " + secondaryDosha.name() + ".");
         } else {
-            tips.add("Constitutional Focus (" + primaryDosha.name() + "): Prioritize warm, freshly prepared Pathya meals aligned with your dominant Prakriti.");
+            tips.add("Constitutional Focus (" + primary.name() + "): Follow freshly cooked Pathya meals calibrated to calm " + primary.name() + " Dosha.");
         }
+
+        if (primary == DoshaType.PITTA) {
+            tips.add("Favor naturally cooling (Shita Virya) foods with Madhura, Tikta, and Kashaya tastes such as A2 ghee, cucumber, coconut water, fennel, and coriander.");
+            tips.add("Eat lunch at peak digestive fire (12:00 PM – 1:30 PM) and never skip meals, as fasting triggers sharp Pitta heat and acidity.");
+            tips.add("Sip room-temperature or cool mint, rose, or coriander-fennel infusions; avoid iced drinks directly before or after meals.");
+        } else if (primary == DoshaType.VATA) {
+            tips.add("Favor warm, moist, grounding (Ushna & Snigdha) meals seasoned with ginger, cumin, ajwain, and a teaspoon of A2 ghee or sesame oil.");
+            tips.add("Maintain strictly regular meal timings every day without skipping breakfast or dinner to stabilize irregular Vata Agni.");
+            tips.add("Sip warm water or ginger-tulsi infusion throughout the day to prevent dryness, bloating, and energy dips.");
+        } else if (primary == DoshaType.KAPHA) {
+            tips.add("Favor light, warm, dry, and gently spiced (Katu, Tikta, Kashaya) meals featuring millets, barley, moong dal, ginger, turmeric, and black pepper.");
+            tips.add("Make lunch your primary meal, keep dinner light before 7:30 PM, and allow a full 4-hour gap between meals.");
+            tips.add("Sip warm ginger-honey water in the morning and avoid daytime napping (Diva Swapna) to keep Kapha metabolism active.");
+        } else {
+            tips.add("Consume warm, freshly cooked seasonal meals around 12:00 PM – 1:30 PM when Jatharagni (digestive fire) is strongest.");
+            tips.add("Include all six Ayurvedic tastes in moderation with cooling or warming spices matched to the current season.");
+            tips.add("Avoid iced drinks immediately before or after meals and maintain a clean 3 to 4-hour digestive window.");
+        }
+
         if (allergies != null && !allergies.isEmpty()) {
-            tips.add("Allergy Protection Active: Meals containing " + String.join(", ", allergies) + " have been filtered out of your schedule.");
+            tips.add("Allergy Protection Active: Meals containing " + String.join(", ", allergies) + " are excluded from your plan.");
         }
-        tips.add("Consume your primary meal between 12:00 PM and 1:30 PM when Jatharagni (digestive fire) is at its peak.");
-        tips.add("Avoid iced or refrigerated drinks immediately before, during, or after meals as cold liquids extinguish Agni.");
-        tips.add("Allow a clean 3 to 4-hour window between meals to allow complete digestion of Ahara Rasa before introducing new food.");
 
         if ("Diabetes".equalsIgnoreCase(disease)) {
             tips.add("Favor foods with Kashaya (Astringent) and Tikta (Bitter) tastes such as Barley, Methi, and Karela to regulate glycemic index.");
@@ -1889,41 +1908,49 @@ public class DietPlannerService {
 
     private List<String> getFoodsToLimit(String disease, DoshaType primaryDosha, DoshaType secondaryDosha, List<String> allergies) {
         List<String> limits = new ArrayList<>();
+        DoshaType primary = primaryDosha != null ? primaryDosha : DoshaType.TRIDOSHA;
+        boolean hasSecondary = secondaryDosha != null && secondaryDosha != primary && secondaryDosha != DoshaType.TRIDOSHA;
+
         if (allergies != null && !allergies.isEmpty()) {
             limits.add("Declared Allergens (Strictly Excluded): " + String.join(", ", allergies) + " and hidden derivatives.");
         }
-        if (secondaryDosha != null && secondaryDosha != primaryDosha && secondaryDosha != DoshaType.TRIDOSHA) {
-            limits.add("Foods aggravating either " + primaryDosha.name() + " (primary) or " + secondaryDosha.name() + " (secondary) Dosha.");
+        if (hasSecondary) {
+            limits.add("Foods aggravating either " + primary.name() + " (primary) or " + secondaryDosha.name() + " (secondary) Dosha.");
         }
+
+        if (primary == DoshaType.PITTA) {
+            limits.add("Excessively spicy, pungent, and hot foods (red chili powder, green chilies, mustard oil, raw garlic, and vinegar).");
+            limits.add("Sour fermented foods at night (sour curd/yogurt, aged pickles, tamarind, and sour citrus drinks).");
+            limits.add("Deep-fried greasy snacks, strong black coffee, carbonated sodas, and heavy late-night meals.");
+        } else if (primary == DoshaType.VATA) {
+            limits.add("Cold, iced drinks, smoothies, raw salads, and refrigerated leftovers that aggravate Vata dryness and coldness.");
+            limits.add("Dry, crunchy, light foods (popcorn, crackers, puffed snacks, dry oats) and raw bitter greens.");
+            limits.add("Unspiced gas-forming beans or crucifers (rajma, raw cabbage, cauliflower) and skipping regular meals.");
+        } else if (primary == DoshaType.KAPHA) {
+            limits.add("Heavy, cold, mucus-forming dairy (ice cream, cold milkshakes, excess paneer, and night-time curd).");
+            limits.add("Deep-fried snacks, refined sugar sweets, bakery pastries, and excessive salted nuts or oils.");
+            limits.add("Large servings of refined wheat or polished white rice, bananas at night, and cold beverages.");
+        } else {
+            limits.add("Ultra-processed packaged snacks containing trans-fats, artificial preservatives, and refined sugar.");
+            limits.add("Incompatible food pairings (Viruddha Ahara) such as milk with sour fruits or salty meals.");
+            limits.add("Stale or refrigerated leftovers stored beyond 24 hours that weaken Agni and create Ama.");
+        }
+
         if ("Diabetes".equalsIgnoreCase(disease)) {
             limits.add("Refined flours (Maida), white bread, and bakery biscuits with hidden sugars.");
             limits.add("Excessive consumption of deep-fried sweets (Jalebi, Gulab Jamun) and sweetened beverages.");
-            limits.add("Over-polished white rice in large single servings without fiber accompaniment.");
-            limits.add("Sweetened preserved fruit juices and high-fructose corn syrups.");
         } else if ("GERD / Acid Reflux".equalsIgnoreCase(disease) || "GERD".equalsIgnoreCase(disease)) {
             limits.add("Deep-fried oily snacks (Pakoras, Samosas) that delay gastric emptying.");
-            limits.add("Excessive pungent hot green chillies, raw red chilli powder, and black pepper.");
-            limits.add("Sour night-time fermented curd (yogurt) and aged vinegary pickles.");
             limits.add("Strong black coffee, carbonated sodas, and eating heavy meals late at night.");
         } else if ("Hypertension".equalsIgnoreCase(disease)) {
             limits.add("Commercial pickles (Achar) and papads with high salt and preservative content.");
             limits.add("Canned, cured, or heavily salted processed foods and savory snack mixes.");
-            limits.add("Excessive sodium chloride table salt sprinkled on fresh fruits or salads.");
-            limits.add("Excessive caffeine and artificial energy stimulant drinks.");
         } else if ("PCOS".equalsIgnoreCase(disease)) {
             limits.add("Refined white carbohydrates, pastries, and trans-fat containing bakery margarine.");
-            limits.add("Dairy products sourced from non-organic herds with synthetic growth hormones.");
             limits.add("Excessive artificial sweeteners and high-sugar confectionery.");
-            limits.add("Stale reheated takeaways lacking vital Prana energy.");
         } else if ("Anemia / Iron Deficiency".equalsIgnoreCase(disease)) {
             limits.add("Tea and coffee consumed concurrently with iron-rich pulses or spinach.");
-            limits.add("Excessive unprocessed bran that binds dietary minerals in the digestive tract.");
             limits.add("Calcium-fortified drinks taken at the exact same meal as therapeutic iron foods.");
-        } else {
-            limits.add("Ultra-processed packaged snacks containing artificial trans-fats and chemical flavor enhancers.");
-            limits.add("Incompatible food pairings (Viruddha Ahara) such as milk combined with sour fruits or salt.");
-            limits.add("Refrigerated leftover foods stored longer than 24 hours that generate Ama toxins.");
-            limits.add("Excessive refined white sugar and deep-fried hydrogenated oils.");
         }
         return limits;
     }
@@ -1941,7 +1968,9 @@ public class DietPlannerService {
                 dosha == DoshaType.VATA ? List.of("Madhura (Sweet)", "Amla (Sour)", "Lavana (Salty)") :
                 List.of("Katu (Pungent)", "Tikta (Bitter)", "Kashaya (Astringent)"));
 
-        map.put("recommendedVirya", dosha == DoshaType.PITTA ? "Shita (Cooling Potency)" : "Ushna (Gentle Heating Potency)");
+        map.put("recommendedVirya", dosha == DoshaType.PITTA ? "Shita (Cooling Potency)" :
+                dosha == DoshaType.KAPHA ? "Ushna & Ruksha (Warm & Light)" :
+                dosha == DoshaType.VATA ? "Ushna & Snigdha (Warm & Nourishing)" : "Sama Virya (Balanced Potency)");
         map.put("optimalMealTimes", Map.of(
                 "Breakfast", "7:30 AM - 8:30 AM",
                 "MidMorning", "10:30 AM - 11:00 AM",

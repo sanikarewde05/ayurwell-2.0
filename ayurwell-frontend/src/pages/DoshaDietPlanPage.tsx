@@ -435,10 +435,96 @@ const daySummary = useMemo(() => {
   };
 }, [dayMeals]);
 
+const getDoshaGuidance = (
+  primaryDosha: string,
+  secondaryDosha: string | null,
+  allergies: string[]
+) => {
+  const primary = (primaryDosha || 'TRIDOSHA').toUpperCase();
+  const secondary =
+    secondaryDosha && secondaryDosha.toUpperCase() !== primary && secondaryDosha.toUpperCase() !== 'TRIDOSHA'
+      ? secondaryDosha.toUpperCase()
+      : null;
+
+  const headerTip = secondary
+    ? `Dual-Dosha Guidance (${primary} primary + ${secondary} secondary): Balance ${primary} first while gently supporting ${secondary}.`
+    : `Constitutional Focus (${primary}): Follow freshly prepared Pathya meals calibrated for ${primary} Dosha.`;
+
+  if (primary === 'PITTA') {
+    return {
+      virya: 'Shita (Cooling Potency)',
+      tips: [
+        headerTip,
+        'Favor cooling (Shita Virya) foods with Madhura, Tikta & Kashaya tastes like A2 ghee, cucumber, coconut water, fennel, and coriander.',
+        'Eat lunch at peak Agni (12:00 – 1:30 PM) and avoid skipping meals or sipping iced drinks that disturb digestion.',
+      ],
+      limits: [
+        ...(allergies.length > 0 ? [`Declared Allergens Excluded: ${allergies.join(', ')}.`] : []),
+        ...(secondary ? [`Foods aggravating either ${primary} (primary) or ${secondary} (secondary) Dosha.`] : []),
+        'Excessively hot, spicy, pungent chilies (red/green chilies, mustard oil, raw garlic, and vinegar).',
+        'Sour fermented curd (yogurt) at night, aged pickles, deep-fried snacks, and strong black coffee.',
+      ].slice(0, 3),
+    };
+  }
+
+  if (primary === 'VATA') {
+    return {
+      virya: 'Ushna & Snigdha (Warm & Nourishing)',
+      tips: [
+        headerTip,
+        'Favor warm, moist, grounding meals seasoned with ginger, cumin, ajwain, and A2 ghee or cold-pressed sesame oil.',
+        'Eat at strictly regular daily timings without skipping meals, and sip warm ginger-cumin water between meals.',
+      ],
+      limits: [
+        ...(allergies.length > 0 ? [`Declared Allergens Excluded: ${allergies.join(', ')}.`] : []),
+        ...(secondary ? [`Foods aggravating either ${primary} (primary) or ${secondary} (secondary) Dosha.`] : []),
+        'Cold iced beverages, raw salads, smoothies, and refrigerated leftovers that aggravate Vata dryness.',
+        'Dry, crunchy, light snacks (popcorn, crackers, puffed cereals) and skipping regular mealtimes.',
+      ].slice(0, 3),
+    };
+  }
+
+  if (primary === 'KAPHA') {
+    return {
+      virya: 'Ushna & Ruksha (Warm & Light)',
+      tips: [
+        headerTip,
+        'Favor light, warm, gently spiced (Katu, Tikta, Kashaya) meals using millets, barley, moong dal, ginger, and black pepper.',
+        'Keep dinner light before 7:30 PM, sip warm ginger water, and avoid daytime napping (Diva Swapna) to keep metabolism active.',
+      ],
+      limits: [
+        ...(allergies.length > 0 ? [`Declared Allergens Excluded: ${allergies.join(', ')}.`] : []),
+        ...(secondary ? [`Foods aggravating either ${primary} (primary) or ${secondary} (secondary) Dosha.`] : []),
+        'Heavy, cold, mucus-forming dairy (ice cream, cold milkshakes, excess paneer, and night-time curd).',
+        'Deep-fried snacks, refined sugar sweets, bakery pastries, and oversized servings of wheat or white rice.',
+      ].slice(0, 3),
+    };
+  }
+
+  return {
+    virya: 'Sama Virya (Balanced Potency)',
+    tips: [
+      headerTip,
+      'Consume freshly cooked seasonal meals around 12:00 – 1:30 PM when digestive fire (Jatharagni) is strongest.',
+      'Avoid iced drinks around meals and maintain a clean 3 to 4-hour gap for complete digestion.',
+    ],
+    limits: [
+      ...(allergies.length > 0 ? [`Declared Allergens Excluded: ${allergies.join(', ')}.`] : []),
+      'Ultra-processed packaged snacks, trans-fats, refined sugar, and carbonated sodas.',
+      'Incompatible pairings (Viruddha Ahara) and refrigerated leftovers stored longer than 24 hours.',
+    ].slice(0, 3),
+  };
+};
+
 const daysArray = useMemo(() => {
   const count = plan?.durationDays || 7;
   return Array.from({ length: count }, (_, i) => i + 1);
 }, [plan?.durationDays]);
+
+const doshaGuidance = useMemo(
+  () => getDoshaGuidance(primaryDosha, secondaryDosha, selectedAllergies),
+  [primaryDosha, secondaryDosha, selectedAllergies]
+);
 
 const considerations = (plan?.ayurvedicConsiderations || {}) as Record<string, any>;
 
@@ -1046,16 +1132,17 @@ return (
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-bold uppercase tracking-wider text-[#F3C74D] print:text-[#143D32] flex items-center gap-1.5">
                   <Sparkles className="w-3.5 h-3.5 print:text-[#C89438]" />
-                  <span>Key Tips ({formatDosha(primaryDosha)})</span>
-                </span>
-                {considerations.recommendedVirya && (
-                  <span className="text-[10.5px] font-semibold px-2.5 py-0.5 rounded-full bg-white/10 print:bg-[#EEF4EE] text-[#DCE7DC] print:text-[#143D32] print:border print:border-[#143D32]/25">
-                    {considerations.recommendedVirya}
+                  <span>
+                    Key Tips ({formatDosha(primaryDosha)}
+                    {secondaryDosha ? ` & ${formatDosha(secondaryDosha)}` : ''})
                   </span>
-                )}
+                </span>
+                <span className="text-[10.5px] font-semibold px-2.5 py-0.5 rounded-full bg-white/10 print:bg-[#EEF4EE] text-[#DCE7DC] print:text-[#143D32] print:border print:border-[#143D32]/25">
+                  {doshaGuidance.virya || considerations.recommendedVirya}
+                </span>
               </div>
               <ul className="space-y-1.5 text-xs print:text-[10.5px] text-[#E8F0EC] print:text-charcoal">
-                {(plan.dietaryTips || []).slice(0, 3).map((tip, i) => (
+                {doshaGuidance.tips.slice(0, 3).map((tip, i) => (
                   <li key={i} className="flex items-start gap-2">
                     <CheckCircle2 className="w-3.5 h-3.5 text-[#F3C74D] print:text-[#2D734E] shrink-0 mt-0.5" />
                     <span className="leading-snug">{tip}</span>
@@ -1067,10 +1154,13 @@ return (
             <div className="bg-[#FFF9F6] rounded-2xl print:rounded-xl border border-[#F0D6CA] px-5 py-4 print:px-3.5 print:py-3 flex flex-col justify-center space-y-2.5 print:space-y-1.5">
               <span className="text-xs font-bold uppercase tracking-wider text-[#9E3A1E] flex items-center gap-1.5">
                 <ShieldAlert className="w-3.5 h-3.5 text-[#C85A32]" />
-                <span>Foods to Limit</span>
+                <span>
+                  Foods to Limit ({formatDosha(primaryDosha)}
+                  {secondaryDosha ? ` & ${formatDosha(secondaryDosha)}` : ''})
+                </span>
               </span>
               <ul className="space-y-1.5 text-xs print:text-[10.5px] text-charcoal">
-                {(plan.foodsToLimit || []).slice(0, 3).map((item, i) => (
+                {doshaGuidance.limits.slice(0, 3).map((item, i) => (
                   <li key={i} className="flex items-start gap-2">
                     <AlertTriangle className="w-3.5 h-3.5 text-[#C85A32] shrink-0 mt-0.5" />
                     <span className="leading-snug">{item}</span>
