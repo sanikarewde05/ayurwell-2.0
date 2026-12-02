@@ -762,78 +762,45 @@ return (
           </div>
         </div>
 
-        {/* 4. AYURVEDIC GUIDANCE (DARK EMERALD SANCTUARY) & ALLERGEN SHIELD */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-2">
-          <div className="bg-gradient-to-br from-[#143D32] via-[#113329] to-[#0B211A] rounded-[1.75rem] border border-[#DFB45E]/35 shadow-xl p-6 sm:p-7 text-white space-y-5 relative overflow-hidden">
-            <div className="absolute -bottom-16 -right-16 w-56 h-56 bg-[#DFB45E]/10 rounded-full blur-2xl pointer-events-none" />
-
-            <div className="flex items-center justify-between pb-3.5 border-b border-white/15 relative z-10">
-              <div className="flex items-center space-x-2.5">
-                <div className="w-9 h-9 rounded-full bg-[#DFB45E]/20 border border-[#DFB45E]/40 flex items-center justify-center">
-                  <Sparkles className="w-4 h-4 text-[#F3C74D]" />
-                </div>
-                <h3 className="text-lg font-serif font-bold text-[#F3C74D]">
-                  Dual-Dosha Ayurvedic Rituals
-                </h3>
-              </div>
-              <span className="text-[10px] font-bold uppercase tracking-widest text-[#B8CCC1]">
-                Pathya Guide
-              </span>
-            </div>
-
-            {considerations.dominantElements && (
-              <div className="bg-black/25 backdrop-blur-sm rounded-2xl p-4 border border-white/10 text-xs space-y-1.5 relative z-10 text-[#DCE7DC]">
-                <div>
-                  <strong className="text-[#F3C74D]">Dominant Elements:</strong> {considerations.dominantElements}
-                </div>
+          {/* 4. COMPACT KEY GUIDELINES & FOODS TO LIMIT */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-1">
+            <div className="bg-[#143D32] rounded-2xl border border-[#DFB45E]/30 px-5 py-4 text-white flex flex-col justify-center space-y-2.5">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold uppercase tracking-wider text-[#F3C74D] flex items-center gap-1.5">
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>Key Tips ({formatDosha(primaryDosha)})</span>
+                </span>
                 {considerations.recommendedVirya && (
-                  <div>
-                    <strong className="text-[#F3C74D]">Recommended Virya:</strong> {considerations.recommendedVirya}
-                  </div>
-                )}
-                {Array.isArray(considerations.recommendedRasas) && (
-                  <div>
-                    <strong className="text-[#F3C74D]">Recommended Rasas:</strong> {considerations.recommendedRasas.join(', ')}
-                  </div>
+                  <span className="text-[10.5px] font-semibold px-2.5 py-0.5 rounded-full bg-white/10 text-[#DCE7DC]">
+                    {considerations.recommendedVirya}
+                  </span>
                 )}
               </div>
-            )}
-
-            <ul className="space-y-2.5 text-xs text-[#E8F0EC] relative z-10">
-              {(plan.dietaryTips || []).map((tip, i) => (
-                <li key={i} className="flex items-start space-x-2.5">
-                  <CheckCircle2 className="w-4 h-4 text-[#F3C74D] shrink-0 mt-0.5" />
-                  <span className="leading-relaxed">{tip}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="bg-gradient-to-br from-[#FFF9F6] to-[#FAF4EE] rounded-[1.75rem] border border-[#F0D6CA] shadow-sm p-6 sm:p-7 space-y-5">
-            <div className="flex items-center justify-between pb-3.5 border-b border-[#F0D6CA]">
-              <div className="flex items-center space-x-2.5">
-                <div className="w-9 h-9 rounded-full bg-[#FCECE6] border border-[#F2C3B1] flex items-center justify-center text-[#C85A32]">
-                  <ShieldAlert className="w-4 h-4" />
-                </div>
-                <h3 className="text-lg font-serif font-bold text-[#9E3A1E]">
-                  Allergens &amp; Foods to Limit
-                </h3>
-              </div>
-              <span className="text-[10px] font-bold uppercase tracking-widest text-[#C85A32]">
-                Apathya Shield
-              </span>
+              <ul className="space-y-1.5 text-xs text-[#E8F0EC]">
+                {(plan.dietaryTips || []).slice(0, 3).map((tip, i) => (
+                  <li key={i} className="flex items-start gap-2">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-[#F3C74D] shrink-0 mt-0.5" />
+                    <span className="leading-snug">{tip}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
 
-            <ul className="space-y-3 text-xs text-charcoal">
-              {(plan.foodsToLimit || []).map((item, i) => (
-                <li key={i} className="flex items-start space-x-2.5 bg-white/85 rounded-2xl p-3.5 border border-[#F2E2DA]">
-                  <AlertTriangle className="w-4 h-4 text-[#C85A32] shrink-0 mt-0.5" />
-                  <span className="leading-relaxed">{item}</span>
-                </li>
-              ))}
-            </ul>
+            <div className="bg-[#FFF9F6] rounded-2xl border border-[#F0D6CA] px-5 py-4 flex flex-col justify-center space-y-2.5">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#9E3A1E] flex items-center gap-1.5">
+                <ShieldAlert className="w-3.5 h-3.5 text-[#C85A32]" />
+                <span>Foods to Limit</span>
+              </span>
+              <ul className="space-y-1.5 text-xs text-charcoal">
+                {(plan.foodsToLimit || []).slice(0, 3).map((item, i) => (
+                  <li key={i} className="flex items-start gap-2">
+                    <AlertTriangle className="w-3.5 h-3.5 text-[#C85A32] shrink-0 mt-0.5" />
+                    <span className="leading-snug">{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
-        </div>
       </>
     )}
   </div>
