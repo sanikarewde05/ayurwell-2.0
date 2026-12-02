@@ -52,9 +52,6 @@ const getCurrentYearMonth = () => {
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
 };
 
-const getCurrentMonthLabel = () =>
-  new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
-
 const formatDosha = (val: string | null | undefined) => {
   if (!val) return 'Balanced';
   return String(val)
@@ -421,8 +418,6 @@ const daysArray = useMemo(() => {
   const count = plan?.durationDays || 7;
   return Array.from({ length: count }, (_, i) => i + 1);
 }, [plan?.durationDays]);
-
-const considerations = (plan?.ayurvedicConsiderations || {}) as Record<string, any>;
 
 const renderLinewiseMealCard = (meal: MealItem, idx: number) => {
   const foodImg = getFoodImage(meal.recipeTitle);
@@ -890,21 +885,9 @@ return (
                   <UtensilsCrossed className="w-5 h-5 text-[#C89438]" />
                 </div>
                 <div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="text-xl font-serif font-bold text-[#143D32]">
-                      Day {activeDayIndex} Tasting Schedule
-                    </h2>
-                    <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#EEF4EE] text-[#143D32] border border-[#DCE8DD]">
-                      {daysArray.length >= 28 ? 'Monthly • 30 Days' : `Weekly • ${daysArray.length} Days`}
-                    </span>
-                    <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#FEF6E6] text-[#9E7124] border border-[#F2E0BA]">
-                      {getCurrentMonthLabel()} • Auto-Refreshes Monthly
-                    </span>
-                  </div>
-                  <p className="text-xs text-charcoal-muted">
-                    Unique daily servings calibrated for {formatDosha(primaryDosha)}
-                    {secondaryDosha ? ` & ${formatDosha(secondaryDosha)}` : ''}
-                  </p>
+                  <h2 className="text-xl font-serif font-bold text-[#143D32]">
+                    Day {activeDayIndex} Diet Plan
+                  </h2>
                 </div>
               </div>
 
@@ -957,86 +940,6 @@ return (
             {dayMeals.map((meal, idx) => renderLinewiseMealCard(meal, idx))}
           </div>
         </div>
-
-          {/* 4. REFINED CONCISE PATHYA & APATHYA CARDS */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-2 items-stretch">
-            {/* Left: Dark Emerald Sanctuary — Daily Pathya Tips */}
-            <div className="relative overflow-hidden bg-gradient-to-br from-[#143D32] via-[#113329] to-[#0B211A] rounded-3xl border border-[#DFB45E]/40 shadow-[0_12px_32px_rgba(20,61,50,0.14)] p-6 text-white flex flex-col">
-              <div className="absolute -top-12 -right-12 w-44 h-44 bg-[#DFB45E]/10 rounded-full blur-2xl pointer-events-none" />
-
-              <div className="flex items-center justify-between gap-3 pb-3.5 border-b border-white/15 relative z-10">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-full bg-[#DFB45E]/20 border border-[#DFB45E]/50 flex items-center justify-center shrink-0">
-                    <Sparkles className="w-4 h-4 text-[#F3C74D]" />
-                  </div>
-                  <div>
-                    <h3 className="text-base font-serif font-bold text-[#F3C74D] leading-tight">
-                      Daily Pathya Essentials
-                    </h3>
-                    <span className="text-[10px] uppercase tracking-widest text-[#B8CCC1] font-semibold">
-                      {formatDosha(primaryDosha)}
-                      {secondaryDosha ? ` & ${formatDosha(secondaryDosha)}` : ''} Focus
-                    </span>
-                  </div>
-                </div>
-
-                {considerations.recommendedVirya && (
-                  <span className="px-3 py-1 rounded-full bg-[#1D4E40] border border-[#DFB45E]/35 text-[10.5px] font-semibold text-[#F3D78A] shrink-0">
-                    {considerations.recommendedVirya}
-                  </span>
-                )}
-              </div>
-
-              <ul className="space-y-2.5 pt-4 text-xs text-[#E8F0EC] relative z-10">
-                {(plan.dietaryTips || []).slice(0, 3).map((tip, i) => (
-                  <li
-                    key={i}
-                    className="flex items-start gap-2.5 bg-white/[0.06] border border-white/[0.08] rounded-xl px-3.5 py-2.5 backdrop-blur-2xs"
-                  >
-                    <CheckCircle2 className="w-4 h-4 text-[#F3C74D] shrink-0 mt-0.5" />
-                    <span className="leading-relaxed">{tip}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* Right: Warm Ivory Card — Foods to Limit */}
-            <div className="relative overflow-hidden bg-gradient-to-br from-white via-[#FFFDF9] to-[#FDF5EF] rounded-3xl border border-[#EBD4C8] shadow-[0_10px_28px_rgba(158,58,30,0.06)] p-6 flex flex-col">
-              <div className="absolute -bottom-12 -right-12 w-40 h-40 bg-[#C85A32]/5 rounded-full blur-2xl pointer-events-none" />
-
-              <div className="flex items-center justify-between gap-3 pb-3.5 border-b border-[#F2DFD5] relative z-10">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-full bg-[#FCECE6] border border-[#F2C3B1] flex items-center justify-center text-[#C85A32] shrink-0">
-                    <ShieldAlert className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <h3 className="text-base font-serif font-bold text-[#8E3219] leading-tight">
-                      Foods to Limit
-                    </h3>
-                    <span className="text-[10px] uppercase tracking-widest text-[#C85A32] font-semibold">
-                      Apathya Shield
-                    </span>
-                  </div>
-                </div>
-
-                <span className="px-3 py-1 rounded-full bg-[#FCECE6] border border-[#F2C3B1] text-[10.5px] font-semibold text-[#9E3A1E] shrink-0">
-                  {selectedAllergies.length > 0 ? 'Allergy Guard On' : 'Keep in Moderation'}
-                </span>
-              </div>
-
-              <ul className="space-y-2.5 pt-4 text-xs text-charcoal relative z-10">
-                {(plan.foodsToLimit || []).slice(0, 3).map((item, i) => (
-                  <li
-                    key={i}
-                    className="flex items-start gap-2.5 bg-white rounded-xl px-3.5 py-2.5 border border-[#F3E2D9] shadow-2xs"
-                  >
-                    <AlertTriangle className="w-4 h-4 text-[#C85A32] shrink-0 mt-0.5" />
-                    <span className="leading-relaxed">{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
       </>
     )}
 
