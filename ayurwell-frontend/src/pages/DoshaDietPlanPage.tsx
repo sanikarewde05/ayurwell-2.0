@@ -277,7 +277,7 @@ const renderLinewiseMealCard = (meal: MealItem, idx: number) => {
         }`}
     >
       {/* Compact Left Food Photo Frame */}
-      <div className="relative w-full sm:w-56 md:w-64 h-40 sm:h-auto sm:min-h-[150px] shrink-0 overflow-hidden bg-[#143D32]/10">
+      <div className="relative w-full sm:w-56 md:w-64 h-44 sm:h-48 shrink-0 overflow-hidden bg-[#143D32]/10">
         <img
           src={foodImg}
           alt={meal.recipeTitle}
