@@ -908,9 +908,14 @@ export const DiseaseMealPlanner: React.FC<DiseaseMealPlannerProps> = ({
         {/* DAY-WISE NAVIGATION TABS (Day 1 .. Day N, grouped by Week for Monthly plans) */}
         <div className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-gray-500">
-              Daily Schedule Navigation ({effectiveDuration >= 28 ? `Monthly • ${effectiveDuration} Days` : effectiveDuration === 7 ? 'Weekly • 7 Days' : `${effectiveDuration} ${effectiveDuration === 1 ? 'Day' : 'Days'}`})
-            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs font-bold uppercase tracking-wider text-gray-500">
+                Daily Schedule Navigation ({effectiveDuration >= 28 ? `Monthly • ${effectiveDuration} Days` : effectiveDuration === 7 ? 'Weekly • 7 Days' : `${effectiveDuration} ${effectiveDuration === 1 ? 'Day' : 'Days'}`})
+              </span>
+              <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
+                Auto-Refreshes Monthly
+              </span>
+            </div>
             <span className="text-[11px] text-gray-500 font-medium">
               Viewing <strong className="text-[#1B4D3E]">Day {selectedDay}</strong> of {effectiveDuration}
             </span>

@@ -35,6 +35,24 @@ interface DoshaDietPlanPageProps {
 const COMMON_ALLERGIES = ['Dairy/Lactose', 'Gluten', 'Peanuts', 'Tree Nuts', 'Soy', 'Sesame'];
 const DIET_PREFERENCES = ['Vegetarian', 'Vegan', 'Eggetarian', 'Non-Vegetarian'];
 
+const getCurrentRituSeason = () => {
+  const m = new Date().getMonth() + 1;
+  if (m <= 2) return 'SHISHIRA';
+  if (m <= 4) return 'VASANTA';
+  if (m <= 6) return 'GRISHMA';
+  if (m <= 8) return 'VARSHA';
+  if (m <= 10) return 'SHARAD';
+  return 'HEMANTA';
+};
+
+const getCurrentYearMonth = () => {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+};
+
+const getCurrentMonthLabel = () =>
+  new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+
 const formatDosha = (val: string | null | undefined) => {
   if (!val) return 'Balanced';
   return String(val)
@@ -199,7 +217,7 @@ export const DoshaDietPlanPage: React.FC<DoshaDietPlanPageProps> = ({ setActiveT
         secondaryDosha: secondaryDosha || 'NONE',
         allergies: allergiesToUse,
         targetDisease: profile?.targetDiseaseCondition || 'General Digestive Health',
-        season: 'VASANTA',
+        season: getCurrentRituSeason(),
         dietaryPreference: dietToUse,
         maxDailyBudget: profile?.budgetPerDayInr || 200,
         durationDays: durationToUse,
@@ -220,17 +238,48 @@ export const DoshaDietPlanPage: React.FC<DoshaDietPlanPageProps> = ({ setActiveT
   };
 
   useEffect(() => {
-    const considerationsMap = currentPlan?.ayurvedicConsiderations as Record<string, any> | undefined;
-    const planPrimary = String(considerationsMap?.primaryPrakriti || '').toUpperCase();
-    const planSecondary = String(considerationsMap?.secondaryPrakriti || 'NONE').toUpperCase();
-    const expectedSecondary = (secondaryDosha || 'NONE').toUpperCase();
-    if (
-      !currentPlan ||
-      planPrimary !== primaryDosha.toUpperCase() ||
-      planSecondary !== expectedSecondary
-    ) {
+    const syncOrGenerateMonthlyPlan = async () => {
+      const currentMonthKey = getCurrentYearMonth();
+      const expectedSecondary = (secondaryDosha || 'NONE').toUpperCase();
+
+      const matchesPlan = (candidate: DietPlan | null | undefined) => {
+        if (!candidate || !candidate.meals || candidate.meals.length === 0) return false;
+        const considerationsMap = candidate.ayurvedicConsiderations as Record<string, any> | undefined;
+        const planPrimary = String(considerationsMap?.primaryPrakriti || '').toUpperCase();
+        const planSecondary = String(considerationsMap?.secondaryPrakriti || 'NONE').toUpperCase();
+        const planMonth = String(candidate.createdAt || '').slice(0, 7);
+        const isCurrentMonth = !planMonth || planMonth === currentMonthKey;
+        return (
+          isCurrentMonth &&
+          planPrimary === primaryDosha.toUpperCase() &&
+          planSecondary === expectedSecondary
+        );
+      };
+
+      if (matchesPlan(currentPlan)) {
+        return;
+      }
+
+      if (!currentPlan) {
+        try {
+          const latestRes = await axiosClient.get('/diet/latest');
+          if (latestRes.data && matchesPlan(latestRes.data)) {
+            dispatch(setCurrentPlan(latestRes.data));
+            setPlan(latestRes.data);
+            if (latestRes.data.durationDays) {
+              setDurationDays(latestRes.data.durationDays);
+            }
+            return;
+          }
+        } catch {
+          // proceed to generate fresh plan
+        }
+      }
+
       generateDoshaPlan();
-    }
+    };
+
+    syncOrGenerateMonthlyPlan();
   }, [primaryDosha, secondaryDosha]);
 
 const toggleAllergy = (allergy: string) => {
@@ -703,6 +752,9 @@ return (
                     </h2>
                     <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#EEF4EE] text-[#143D32] border border-[#DCE8DD]">
                       {daysArray.length >= 28 ? 'Monthly • 30 Days' : `Weekly • ${daysArray.length} Days`}
+                    </span>
+                    <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#FEF6E6] text-[#9E7124] border border-[#F2E0BA]">
+                      {getCurrentMonthLabel()} • Auto-Refreshes Monthly
                     </span>
                   </div>
                   <p className="text-xs text-charcoal-muted">

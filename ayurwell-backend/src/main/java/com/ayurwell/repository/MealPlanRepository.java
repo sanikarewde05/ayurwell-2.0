@@ -10,4 +10,5 @@ public interface MealPlanRepository extends JpaRepository<MealPlan, Long> {
     Optional<MealPlan> findFirstByUserIdOrderByCreatedAtDesc(Long userId);
     Optional<MealPlan> findFirstByUserIdAndStatusOrderByCreatedAtDesc(Long userId, String status);
     List<MealPlan> findByUserIdAndStatus(Long userId, String status);
+    List<MealPlan> findByStatus(String status);
 }

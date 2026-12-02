@@ -7,10 +7,13 @@ import com.ayurwell.enums.MealType;
 import com.ayurwell.enums.RituSeason;
 import com.ayurwell.repository.*;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
@@ -96,7 +99,9 @@ public class DietPlannerService {
                 ? request.getTargetDisease()
                 : (profile != null && profile.getTargetDiseaseCondition() != null ? profile.getTargetDiseaseCondition() : "General Digestive Health");
 
-        String season = (request.getSeason() != null && !request.getSeason().isBlank()) ? request.getSeason() : "VASANTA";
+        String season = (request.getSeason() != null && !request.getSeason().isBlank())
+                ? request.getSeason()
+                : computeCurrentRituSeason(LocalDate.now());
         String womensHealth = (request.getWomensHealthStage() != null && !request.getWomensHealthStage().isBlank()) ? request.getWomensHealthStage() : "NONE";
         int rawDuration = (request.getDurationDays() != null) ? request.getDurationDays() : 7;
         int duration = Math.max(1, Math.min(30, rawDuration));
@@ -152,15 +157,17 @@ public class DietPlannerService {
             }
         }
 
+        long monthFactor = YearMonth.now().getYear() * 100L + YearMonth.now().getMonthValue();
         long seed = (request.getGenerationSeed() != null)
                 ? request.getGenerationSeed()
-                : (System.currentTimeMillis() / 100L + nextCycle * 7L);
+                : (monthFactor * 97L + nextCycle * 31L + System.currentTimeMillis() / 100L);
 
         String doshaLabel = (secondaryDosha != null && secondaryDosha != dosha && secondaryDosha != DoshaType.TRIDOSHA)
                 ? (dosha + "-" + secondaryDosha)
                 : dosha.name();
         String allergySuffix = !allergies.isEmpty() ? " (Allergy-Safe)" : "";
-        String planTitle = disease + " & " + doshaLabel + " " + duration + "-Day Personalized Diet" + allergySuffix;
+        String monthLabel = LocalDate.now().format(DateTimeFormatter.ofPattern("MMMM yyyy", Locale.ENGLISH));
+        String planTitle = disease + " & " + doshaLabel + " " + duration + "-Day Personalized Diet" + allergySuffix + " • " + monthLabel;
         String allergiesCsv = String.join(",", allergies);
 
         MealPlan plan = MealPlan.builder()
@@ -342,6 +349,66 @@ public class DietPlannerService {
         return true;
     }
 
+    private String computeCurrentRituSeason(LocalDate date) {
+        return switch (date.getMonth()) {
+            case JANUARY, FEBRUARY -> "SHISHIRA";
+            case MARCH, APRIL -> "VASANTA";
+            case MAY, JUNE -> "GRISHMA";
+            case JULY, AUGUST -> "VARSHA";
+            case SEPTEMBER, OCTOBER -> "SHARAD";
+            case NOVEMBER, DECEMBER -> "HEMANTA";
+        };
+    }
+
+    private boolean shouldAutoRefreshForNewMonth(MealPlan plan) {
+        if (plan == null || plan.getCreatedAt() == null) return false;
+        YearMonth planMonth = YearMonth.from(plan.getCreatedAt());
+        YearMonth currentMonth = YearMonth.now();
+        if (planMonth.isBefore(currentMonth)) {
+            return true;
+        }
+        return plan.getDurationDays() != null
+                && plan.getDurationDays() >= 28
+                && ChronoUnit.DAYS.between(plan.getCreatedAt().toLocalDate(), LocalDate.now()) >= plan.getDurationDays();
+    }
+
+    private DietPlanResponse rolloverPlanForNewMonth(Long userId, MealPlan previousPlan) {
+        List<String> allergies = (previousPlan.getAllergiesCsv() != null && !previousPlan.getAllergiesCsv().isBlank())
+                ? Arrays.asList(previousPlan.getAllergiesCsv().split(","))
+                : List.of();
+        int nextCycleNum = (previousPlan.getCycleNumber() != null ? previousPlan.getCycleNumber() : 1) + 1;
+        long monthSeed = (YearMonth.now().getYear() * 1000L + YearMonth.now().getMonthValue() * 97L) + nextCycleNum * 31L;
+
+        DietPlanGenerateRequest refreshReq = DietPlanGenerateRequest.builder()
+                .targetDisease(previousPlan.getTargetDisease())
+                .subCondition(previousPlan.getSubCondition())
+                .season(computeCurrentRituSeason(LocalDate.now()))
+                .womensHealthStage(previousPlan.getWomensHealthStage())
+                .durationDays(previousPlan.getDurationDays() != null ? previousPlan.getDurationDays() : 30)
+                .dietaryPreference(previousPlan.getDietaryPreference())
+                .cuisinePreference(previousPlan.getCuisinePreference())
+                .targetCalories(previousPlan.getTargetCalories())
+                .allergies(allergies)
+                .replaceCurrentPlan(true)
+                .generationSeed(monthSeed)
+                .build();
+        return generatePersonalizedPlan(userId, refreshReq);
+    }
+
+    /**
+     * Automatically refreshes active diet plans on the 1st of every month at 00:05.
+     */
+    @Scheduled(cron = "0 5 0 1 * *")
+    @Transactional
+    public void refreshActivePlansMonthly() {
+        List<MealPlan> activePlans = mealPlanRepository.findByStatus("ACTIVE");
+        for (MealPlan plan : activePlans) {
+            if (plan.getUser() != null && shouldAutoRefreshForNewMonth(plan)) {
+                rolloverPlanForNewMonth(plan.getUser().getId(), plan);
+            }
+        }
+    }
+
     @Transactional
     public DietPlanResponse getLatestPlan(Long userId) {
         MealPlan plan = mealPlanRepository.findFirstByUserIdAndStatusOrderByCreatedAtDesc(userId, "ACTIVE")
@@ -349,6 +416,9 @@ public class DietPlannerService {
                 .or(() -> mealPlanRepository.findFirstByUserIdOrderByCreatedAtDesc(userId))
                 .orElse(null);
         if (plan == null) return null;
+        if ("ACTIVE".equalsIgnoreCase(plan.getStatus()) && shouldAutoRefreshForNewMonth(plan)) {
+            return rolloverPlanForNewMonth(userId, plan);
+        }
         ensureLegacyPlanHasItems(plan);
         return toPlanResponse(plan, null);
     }
