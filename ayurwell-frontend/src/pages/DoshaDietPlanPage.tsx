@@ -209,19 +209,6 @@ export const DoshaDietPlanPage: React.FC<DoshaDietPlanPageProps> = ({ setActiveT
     return plan.meals.filter((m) => m.dayIndex === activeDayIndex || (!m.dayIndex && activeDayIndex === 1));
   }, [plan, activeDayIndex]);
 
-  const morningMeals = useMemo(
-    () => dayMeals.filter((m) => m.mealType === 'BREAKFAST' || m.mealType === 'MID_MORNING'),
-    [dayMeals]
-  );
-  const lunchMeal = useMemo(
-    () => dayMeals.find((m) => m.mealType === 'LUNCH') || null,
-    [dayMeals]
-  );
-  const eveningMeals = useMemo(
-    () => dayMeals.filter((m) => m.mealType === 'EVENING_SNACK' || m.mealType === 'DINNER'),
-    [dayMeals]
-  );
-
   const daysArray = useMemo(() => {
     const count = plan?.durationDays || 7;
     return Array.from({ length: count }, (_, i) => i + 1);
@@ -229,7 +216,7 @@ export const DoshaDietPlanPage: React.FC<DoshaDietPlanPageProps> = ({ setActiveT
 
   const considerations = (plan?.ayurvedicConsiderations || {}) as Record<string, any>;
 
-  const renderStandardMealCard = (meal: MealItem, idx: number) => {
+  const renderLinewiseMealCard = (meal: MealItem, idx: number) => {
     const foodImg = getFoodImage(meal.recipeTitle);
     const meta = MEAL_META[meal.mealType] || {
       label: meal.mealType,
@@ -238,59 +225,64 @@ export const DoshaDietPlanPage: React.FC<DoshaDietPlanPageProps> = ({ setActiveT
       icon: <Sparkles className="w-3.5 h-3.5 text-[#F3C74D]" />,
     };
     const ayurTags = parseAyurvedicTags(meal.ayurvedicProperties);
+    const isLunch = meal.mealType === 'LUNCH';
 
     return (
       <div
         key={`${meal.id || idx}-${meal.mealType}`}
-        className="group bg-white border border-[#E6DFCE] hover:border-[#DFB052] rounded-[1.75rem] overflow-hidden shadow-[0_4px_20px_rgba(20,61,50,0.05)] hover:shadow-[0_18px_40px_rgba(20,61,50,0.12)] transition-all duration-300 flex flex-col justify-between"
+        className={`group bg-white rounded-[1.75rem] overflow-hidden transition-all duration-300 flex flex-col lg:flex-row ${
+          isLunch
+            ? 'border border-[#DFB45E]/70 shadow-[0_10px_32px_rgba(20,61,50,0.09)] hover:shadow-[0_18px_42px_rgba(20,61,50,0.14)]'
+            : 'border border-[#E6DFCE] hover:border-[#DFB052] shadow-[0_4px_20px_rgba(20,61,50,0.05)] hover:shadow-[0_14px_34px_rgba(20,61,50,0.11)]'
+        }`}
       >
-        <div>
-          {/* Dish Photo Frame */}
-          <div className="relative w-full h-56 sm:h-60 overflow-hidden bg-[#143D32]/10">
-            <img
-              src={foodImg}
-              alt={meal.recipeTitle}
-              onError={(e) => {
-                (e.currentTarget as HTMLImageElement).src = '/images/moong_dal_khichdi.jpg';
-              }}
-              className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#0A1F18]/90 via-[#0A1F18]/20 to-black/20 pointer-events-none" />
+        {/* Left Food Photo Frame */}
+        <div className="relative w-full lg:w-[40%] xl:w-[38%] min-h-[230px] lg:min-h-[270px] shrink-0 overflow-hidden bg-[#143D32]/10">
+          <img
+            src={foodImg}
+            alt={meal.recipeTitle}
+            onError={(e) => {
+              (e.currentTarget as HTMLImageElement).src = '/images/moong_dal_khichdi.jpg';
+            }}
+            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0A1F18]/90 via-[#0A1F18]/20 to-black/20 pointer-events-none" />
 
-            {/* Top Floating Badges */}
-            <div className="absolute top-4 left-4 right-4 flex items-center justify-between gap-2">
-              <span className="inline-flex items-center space-x-1.5 px-3.5 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#0F2C22]/90 backdrop-blur-md text-white border border-[#DFB45E]/40 shadow-md">
-                {meta.icon}
-                <span>{meta.label}</span>
+          {/* Top Floating Badges */}
+          <div className="absolute top-4 left-4 right-4 flex items-center justify-between gap-2">
+            <span className="inline-flex items-center space-x-1.5 px-3.5 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#0F2C22]/95 backdrop-blur-md text-white border border-[#DFB45E]/45 shadow-md">
+              {meta.icon}
+              <span>{meta.label}</span>
+            </span>
+
+            {selectedAllergies.length > 0 && (
+              <span className="inline-flex items-center space-x-1 text-[10px] font-bold px-3 py-1 rounded-full bg-emerald-600/95 backdrop-blur-md text-white shadow-sm">
+                <CheckCircle2 className="w-3 h-3" />
+                <span>Allergy-Safe</span>
               </span>
-
-              {selectedAllergies.length > 0 && (
-                <span className="inline-flex items-center space-x-1 text-[10px] font-bold px-3 py-1 rounded-full bg-emerald-600/95 backdrop-blur-md text-white shadow-sm">
-                  <CheckCircle2 className="w-3 h-3" />
-                  <span>Allergy-Safe</span>
-                </span>
-              )}
-            </div>
-
-            {/* Bottom Photo Bar */}
-            <div className="absolute bottom-3.5 left-4 right-4 flex items-end justify-between text-white">
-              <div>
-                <span className="block text-[10px] uppercase tracking-widest text-[#F3C74D] font-bold">
-                  {meta.course}
-                </span>
-                <div className="flex items-center space-x-1.5 text-xs font-medium text-white/95 mt-0.5">
-                  <Clock className="w-3.5 h-3.5 text-[#F3C74D]" />
-                  <span>{meta.time}</span>
-                </div>
-              </div>
-              <span className="px-3.5 py-1 rounded-full bg-black/55 backdrop-blur-md border border-[#DFB45E]/40 text-xs font-bold text-[#F3C74D]">
-                {Math.round(meal.calories)} kcal
-              </span>
-            </div>
+            )}
           </div>
 
-          {/* Culinary Card Body */}
-          <div className="p-6 space-y-4">
+          {/* Bottom Photo Bar */}
+          <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between text-white">
+            <div>
+              <span className="block text-[10px] uppercase tracking-widest text-[#F3C74D] font-bold">
+                {meta.course}
+              </span>
+              <div className="flex items-center space-x-1.5 text-xs font-medium text-white/95 mt-0.5">
+                <Clock className="w-3.5 h-3.5 text-[#F3C74D]" />
+                <span>{meta.time}</span>
+              </div>
+            </div>
+            <span className="px-3.5 py-1 rounded-full bg-black/55 backdrop-blur-md border border-[#DFB45E]/40 text-xs font-bold text-[#F3C74D]">
+              {Math.round(meal.calories)} kcal
+            </span>
+          </div>
+        </div>
+
+        {/* Right Culinary & Ayurvedic Details */}
+        <div className="flex-1 p-6 sm:p-7 flex flex-col justify-between space-y-4 bg-gradient-to-br from-white via-[#FCFBF8] to-[#F8F3E8]">
+          <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               {meal.suitableDosha && (
                 <span className="inline-flex items-center space-x-1.5 text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-[#EEF4EE] text-[#143D32] border border-[#143D32]/15">
@@ -301,32 +293,33 @@ export const DoshaDietPlanPage: React.FC<DoshaDietPlanPageProps> = ({ setActiveT
 
               <div className="flex items-center gap-1.5 text-[11px] font-bold">
                 <span className="px-2.5 py-0.5 rounded-lg bg-[#EEF4EE] text-[#15803D]">
-                  C {meal.carbs ?? 0}g
+                  Carbs {meal.carbs ?? 0}g
                 </span>
                 <span className="px-2.5 py-0.5 rounded-lg bg-[#FEF6E6] text-[#9E7124]">
-                  P {meal.protein}g
+                  Prot {meal.protein}g
                 </span>
                 <span className="px-2.5 py-0.5 rounded-lg bg-[#EDF4F0] text-[#2D734E]">
-                  F {meal.fat ?? 0}g
+                  Fat {meal.fat ?? 0}g
                 </span>
               </div>
             </div>
 
             <div>
-              <h3 className="text-xl font-serif font-bold text-[#143D32] leading-snug group-hover:text-[#1F5A4A] transition-colors">
+              <h3 className="text-xl sm:text-2xl font-serif font-bold text-[#143D32] leading-snug group-hover:text-[#1F5A4A] transition-colors">
                 {meal.recipeTitle}
               </h3>
-              <p className="text-xs sm:text-[13px] text-charcoal-muted leading-relaxed mt-1.5">
+              <p className="text-xs sm:text-sm text-charcoal-muted leading-relaxed mt-1.5">
                 {meal.recipeDescription}
               </p>
             </div>
 
             {meal.keyIngredients && meal.keyIngredients.length > 0 && (
-              <div className="flex flex-wrap gap-1.5">
+              <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                <span className="text-[11px] font-bold text-[#143D32] mr-1">Ingredients:</span>
                 {meal.keyIngredients.map((ing) => (
                   <span
                     key={ing}
-                    className="text-[11px] font-medium bg-[#FAF7F0] px-2.5 py-1 rounded-full border border-[#E6DFCE] text-charcoal"
+                    className="text-[11px] font-medium bg-white px-3 py-1 rounded-full border border-[#E6DFCE] text-charcoal shadow-2xs"
                   >
                     {ing}
                   </span>
@@ -334,31 +327,31 @@ export const DoshaDietPlanPage: React.FC<DoshaDietPlanPageProps> = ({ setActiveT
               </div>
             )}
           </div>
-        </div>
 
-        {/* Parsed Rasa & Clinical Footer */}
-        {(ayurTags.length > 0 || meal.whyRecommended) && (
-          <div className="mx-6 mb-6 bg-gradient-to-br from-[#FAF6EC] to-[#F4EFE2] border border-[#E6DCC6] rounded-2xl p-4 space-y-2.5">
-            {ayurTags.length > 0 && (
-              <div className="flex flex-wrap gap-1.5">
-                {ayurTags.map((tag) => (
-                  <span
-                    key={`${tag.label}-${tag.value}`}
-                    className="inline-flex items-center space-x-1 text-[10.5px] bg-white/90 px-2.5 py-1 rounded-lg border border-[#E6DCC6] text-[#143D32]"
-                  >
-                    <span className="font-bold text-[#9E7124]">{tag.label}:</span>
-                    <span className="font-semibold">{tag.value}</span>
-                  </span>
-                ))}
-              </div>
-            )}
-            {meal.whyRecommended && (
-              <p className="text-[11.5px] text-charcoal-muted italic leading-relaxed">
-                “{meal.whyRecommended}”
-              </p>
-            )}
-          </div>
-        )}
+          {/* Parsed Rasa & Clinical Footer */}
+          {(ayurTags.length > 0 || meal.whyRecommended) && (
+            <div className="bg-[#FAF5E9] border border-[#E6DCC6] rounded-2xl p-4 space-y-2">
+              {ayurTags.length > 0 && (
+                <div className="flex flex-wrap gap-1.5">
+                  {ayurTags.map((tag) => (
+                    <span
+                      key={`${tag.label}-${tag.value}`}
+                      className="inline-flex items-center space-x-1 text-[10.5px] bg-white px-2.5 py-1 rounded-lg border border-[#E6DCC6] text-[#143D32]"
+                    >
+                      <span className="font-bold text-[#9E7124]">{tag.label}:</span>
+                      <span className="font-semibold">{tag.value}</span>
+                    </span>
+                  ))}
+                </div>
+              )}
+              {meal.whyRecommended && (
+                <p className="text-xs text-charcoal-muted italic leading-relaxed">
+                  “{meal.whyRecommended}”
+                </p>
+              )}
+            </div>
+          )}
+        </div>
       </div>
     );
   };
@@ -686,137 +679,10 @@ export const DoshaDietPlanPage: React.FC<DoshaDietPlanPageProps> = ({ setActiveT
               </div>
             </div>
 
-            {/* Course 1: Morning Rituals (2-Column) */}
-            {morningMeals.length > 0 && (
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                {morningMeals.map((meal, idx) => renderStandardMealCard(meal, idx))}
-              </div>
-            )}
-
-            {/* Course 2: Centerpiece Feature Dish — Lunch (Full-Width Horizontal Split) */}
-            {lunchMeal && (
-              <div className="group bg-white border border-[#DFB45E]/60 hover:border-[#DFB052] rounded-[2rem] overflow-hidden shadow-[0_10px_36px_rgba(20,61,50,0.09)] hover:shadow-[0_20px_48px_rgba(20,61,50,0.14)] transition-all duration-300 flex flex-col lg:flex-row">
-                {/* Large Culinary Photography Left Half */}
-                <div className="relative w-full lg:w-[46%] min-h-[270px] lg:min-h-[340px] shrink-0 overflow-hidden bg-[#143D32]/10">
-                  <img
-                    src={getFoodImage(lunchMeal.recipeTitle)}
-                    alt={lunchMeal.recipeTitle}
-                    onError={(e) => {
-                      (e.currentTarget as HTMLImageElement).src = '/images/moong_dal_khichdi.jpg';
-                    }}
-                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#0A1F18]/90 via-[#0A1F18]/20 to-black/20 pointer-events-none" />
-
-                  <div className="absolute top-4 left-4 right-4 flex items-center justify-between">
-                    <span className="inline-flex items-center space-x-1.5 px-3.5 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#143D32]/95 backdrop-blur-md text-[#F3C74D] border border-[#DFB45E]/50 shadow-lg">
-                      <Flame className="w-3.5 h-3.5 text-[#F3C74D]" />
-                      <span>Signature Main Course • Lunch</span>
-                    </span>
-
-                    {selectedAllergies.length > 0 && (
-                      <span className="inline-flex items-center space-x-1 text-[10px] font-bold px-3 py-1 rounded-full bg-emerald-600/95 backdrop-blur-md text-white shadow-sm">
-                        <CheckCircle2 className="w-3 h-3" />
-                        <span>Allergy-Safe</span>
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="absolute bottom-4 left-5 right-5 flex items-end justify-between text-white">
-                    <div>
-                      <span className="block text-[10px] uppercase tracking-widest text-[#F3C74D] font-bold">
-                        Peak Digestive Jatharagni
-                      </span>
-                      <div className="flex items-center space-x-1.5 text-xs font-medium text-white mt-0.5">
-                        <Clock className="w-3.5 h-3.5 text-[#F3C74D]" />
-                        <span>12:30 – 1:30 PM</span>
-                      </div>
-                    </div>
-                    <span className="px-4 py-1.5 rounded-full bg-black/55 backdrop-blur-md border border-[#DFB45E]/40 text-xs font-bold text-[#F3C74D]">
-                      {Math.round(lunchMeal.calories)} kcal
-                    </span>
-                  </div>
-                </div>
-
-                {/* Gourmet Menu Editorial Right Half */}
-                <div className="flex-1 p-6 sm:p-8 flex flex-col justify-between space-y-5 bg-gradient-to-br from-white via-[#FCFBF8] to-[#F8F3E8]">
-                  <div className="space-y-3.5">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      {lunchMeal.suitableDosha && (
-                        <span className="inline-flex items-center space-x-1.5 text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-[#EEF4EE] text-[#143D32] border border-[#143D32]/15">
-                          <Leaf className="w-3 h-3 text-[#2D734E]" />
-                          <span>{lunchMeal.suitableDosha} Suitable</span>
-                        </span>
-                      )}
-
-                      <div className="flex items-center gap-1.5 text-[11px] font-bold">
-                        <span className="px-2.5 py-0.5 rounded-lg bg-[#EEF4EE] text-[#15803D]">
-                          Carbs {lunchMeal.carbs ?? 0}g
-                        </span>
-                        <span className="px-2.5 py-0.5 rounded-lg bg-[#FEF6E6] text-[#9E7124]">
-                          Prot {lunchMeal.protein}g
-                        </span>
-                        <span className="px-2.5 py-0.5 rounded-lg bg-[#EDF4F0] text-[#2D734E]">
-                          Fat {lunchMeal.fat ?? 0}g
-                        </span>
-                      </div>
-                    </div>
-
-                    <div>
-                      <h3 className="text-2xl sm:text-[26px] font-serif font-bold text-[#143D32] leading-tight">
-                        {lunchMeal.recipeTitle}
-                      </h3>
-                      <p className="text-xs sm:text-sm text-charcoal-muted leading-relaxed mt-2">
-                        {lunchMeal.recipeDescription}
-                      </p>
-                    </div>
-
-                    {lunchMeal.keyIngredients && lunchMeal.keyIngredients.length > 0 && (
-                      <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                        <span className="text-[11px] font-bold text-[#143D32] mr-1">Ingredients:</span>
-                        {lunchMeal.keyIngredients.map((ing) => (
-                          <span
-                            key={ing}
-                            className="text-[11px] font-medium bg-white px-3 py-1 rounded-full border border-[#E6DFCE] text-charcoal shadow-2xs"
-                          >
-                            {ing}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Golden Hairline & Full Pathya Insight */}
-                  <div className="bg-[#FAF5E9] border border-[#E6DCC6] rounded-2xl p-4 space-y-2.5">
-                    {lunchMeal.ayurvedicProperties && (
-                      <div className="flex flex-wrap gap-1.5">
-                        {parseAyurvedicTags(lunchMeal.ayurvedicProperties).map((tag) => (
-                          <span
-                            key={`${tag.label}-${tag.value}`}
-                            className="inline-flex items-center space-x-1 text-[11px] bg-white px-2.5 py-1 rounded-lg border border-[#E6DCC6] text-[#143D32]"
-                          >
-                            <span className="font-bold text-[#9E7124]">{tag.label}:</span>
-                            <span className="font-semibold">{tag.value}</span>
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                    {lunchMeal.whyRecommended && (
-                      <p className="text-xs text-charcoal-muted italic leading-relaxed">
-                        “{lunchMeal.whyRecommended}”
-                      </p>
-                    )}
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* Course 3: Evening & Twilight Rituals (2-Column) */}
-            {eveningMeals.length > 0 && (
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                {eveningMeals.map((meal, idx) => renderStandardMealCard(meal, idx))}
-              </div>
-            )}
+            {/* Linewise Full-Width Meal Showcase */}
+            <div className="flex flex-col space-y-5">
+              {dayMeals.map((meal, idx) => renderLinewiseMealCard(meal, idx))}
+            </div>
           </div>
 
           {/* 4. AYURVEDIC GUIDANCE (DARK EMERALD SANCTUARY) & ALLERGEN SHIELD */}
