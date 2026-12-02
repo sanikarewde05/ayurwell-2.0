@@ -647,7 +647,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
       </div>
 
       {/* Floating AI Assistant Action Pill */}
-      <div className="fixed bottom-6 right-6 z-40">
+      <div className="fixed bottom-6 right-6 z-40 print:hidden">
         <button
           onClick={() => setActiveTab('ai-assistant')}
           className="bg-forest hover:bg-forest-light text-white px-5 py-3 rounded-full shadow-2xl flex items-center space-x-2.5 transform hover:scale-105 transition-all group border-2 border-gold/40 cursor-pointer"
@@ -656,7 +656,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
             <Bot className="w-5 h-5 text-gold group-hover:rotate-12 transition-transform" />
             <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-gold animate-ping" />
           </div>
-          <span className="text-xs font-bold tracking-wide">Ask AI Assistant</span>
+          <span className="text-xs font-bold tracking-wide">Ask AyurWell</span>
         </button>
       </div>
 
