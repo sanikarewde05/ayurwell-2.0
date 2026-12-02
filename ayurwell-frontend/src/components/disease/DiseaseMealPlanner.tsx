@@ -1193,7 +1193,7 @@ export const DiseaseMealPlanner: React.FC<DiseaseMealPlannerProps> = ({
                         </button>
                       )}
 
-                      {/* Swap Button */}
+                      {/* Swap & View Recipe Buttons */}
                       <button
                         type="button"
                         onClick={() => handleOpenSwap(meal)}
@@ -1202,6 +1202,15 @@ export const DiseaseMealPlanner: React.FC<DiseaseMealPlannerProps> = ({
                       >
                         <RefreshCw className="w-3 h-3" />
                         <span>Swap</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleViewRecipe(meal.recipeTitle)}
+                        className="text-xs bg-[#1B4D3E] hover:bg-[#143E32] text-white px-3 py-1.5 rounded-xl flex items-center gap-1 font-semibold transition-all cursor-pointer shadow-2xs"
+                        title="Open full recipe details"
+                      >
+                        <BookOpen className="w-3 h-3" />
+                        <span>View Recipe</span>
                       </button>
                     </div>
                   </div>

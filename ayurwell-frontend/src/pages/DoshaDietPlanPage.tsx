@@ -2,9 +2,10 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import type { RootState } from '../store';
 import { setCurrentPlan } from '../store/slices/dietSlice';
+import { setSearchQuery } from '../store/slices/recipeSlice';
 import { axiosClient } from '../api/axiosClient';
 import { getFoodImage } from '../utils/foodImages';
-import type { DietPlan, MealItem } from '../types';
+import type { DietPlan, MealItem, SwapOption } from '../types';
 import {
   ArrowLeft,
   Leaf,
@@ -25,7 +26,8 @@ import {
   Moon,
   Coffee,
   UtensilsCrossed,
-  CalendarDays
+  CalendarDays,
+  BookOpen
 } from 'lucide-react';
 
 interface DoshaDietPlanPageProps {
@@ -182,6 +184,11 @@ export const DoshaDietPlanPage: React.FC<DoshaDietPlanPageProps> = ({ setActiveT
   const [plan, setPlan] = useState<DietPlan | null>(currentPlan || null);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
+  const [swapTargetMeal, setSwapTargetMeal] = useState<MealItem | null>(null);
+  const [swapOptions, setSwapOptions] = useState<SwapOption[]>([]);
+  const [loadingSwapOptions, setLoadingSwapOptions] = useState<boolean>(false);
+  const [swapping, setSwapping] = useState<boolean>(false);
+  const [recipeModalMeal, setRecipeModalMeal] = useState<MealItem | null>(null);
 
   useEffect(() => {
     try {
@@ -296,6 +303,115 @@ const handleAddCustomAllergy = () => {
   }
 };
 
+const handleOpenSwap = async (meal: MealItem) => {
+  setSwapTargetMeal(meal);
+  setLoadingSwapOptions(true);
+  setSwapOptions([]);
+  try {
+    const pNorm = primaryDosha.toUpperCase();
+    const sNorm = secondaryDosha ? secondaryDosha.toUpperCase() : '';
+    const combo = sNorm ? `${pNorm}_${sNorm}` : pNorm;
+    const validDoshaMap: Record<string, string> = {
+      VATA_PITTA: 'VATA_PITTA',
+      PITTA_VATA: 'VATA_PITTA',
+      PITTA_KAPHA: 'PITTA_KAPHA',
+      KAPHA_PITTA: 'PITTA_KAPHA',
+      VATA_KAPHA: 'VATA_KAPHA',
+      KAPHA_VATA: 'VATA_KAPHA',
+      VATA: 'VATA',
+      PITTA: 'PITTA',
+      KAPHA: 'KAPHA',
+      TRIDOSHA: 'TRIDOSHA',
+    };
+    const swapDosha = validDoshaMap[combo] || validDoshaMap[pNorm] || 'TRIDOSHA';
+
+    const res = await axiosClient.get<SwapOption[]>('/diet/swap-options', {
+      params: {
+        mealType: meal.mealType,
+        disease: profile?.targetDiseaseCondition || 'General Digestive Health',
+        dosha: swapDosha,
+        dietaryPref: dietaryPreference || 'Vegetarian',
+        allergies: selectedAllergies.filter((a) => a.toLowerCase() !== 'none').join(','),
+        excludeTitle: meal.recipeTitle,
+      },
+    });
+    if (Array.isArray(res.data)) {
+      setSwapOptions(res.data);
+    }
+  } catch (err) {
+    console.warn('Swap options fetch failed:', err);
+  } finally {
+    setLoadingSwapOptions(false);
+  }
+};
+
+const handleSelectSwapOption = async (opt: SwapOption) => {
+  if (!plan || !swapTargetMeal) return;
+  setSwapping(true);
+  try {
+    const res = await axiosClient.post<DietPlan>(`/diet/plans/${plan.id}/swap`, {
+      mealItemId: swapTargetMeal.id,
+      dayIndex: swapTargetMeal.dayIndex || activeDayIndex,
+      mealType: swapTargetMeal.mealType,
+      newTitle: opt.title,
+      newDescription: opt.description,
+      plannedPortion: opt.plannedPortion || '1 standard serving',
+      calories: opt.calories,
+      protein: opt.protein,
+      carbs: opt.carbs,
+      fat: opt.fat,
+      fiber: opt.fiber,
+      ironMg: opt.ironMg,
+      calciumMg: opt.calciumMg,
+      vitaminB12Mcg: opt.vitaminB12Mcg,
+      costInr: opt.costInr,
+      suitableDosha: opt.suitableDosha,
+      keyIngredients: opt.keyIngredients,
+      whyRecommended: opt.whyRecommended,
+      ayurvedicProperties: opt.ayurvedicProperties,
+    });
+    if (res.data) {
+      dispatch(setCurrentPlan(res.data));
+      setPlan(res.data);
+    }
+    setSwapTargetMeal(null);
+  } catch {
+    const updatedMeals = plan.meals.map((m) =>
+      m.id === swapTargetMeal.id
+        ? {
+            ...m,
+            recipeTitle: opt.title,
+            recipeDescription: opt.description,
+            plannedPortion: opt.plannedPortion || m.plannedPortion,
+            calories: opt.calories,
+            protein: opt.protein,
+            carbs: opt.carbs,
+            fat: opt.fat,
+            fiber: opt.fiber,
+            suitableDosha: opt.suitableDosha,
+            keyIngredients: opt.keyIngredients,
+            whyRecommended: opt.whyRecommended,
+            ayurvedicProperties: opt.ayurvedicProperties,
+          }
+        : m
+    );
+    const updated = { ...plan, meals: updatedMeals };
+    dispatch(setCurrentPlan(updated));
+    setPlan(updated);
+    setSwapTargetMeal(null);
+  } finally {
+    setSwapping(false);
+  }
+};
+
+const handleOpenInRecipeExplorer = (recipeTitle: string) => {
+  dispatch(setSearchQuery(recipeTitle));
+  sessionStorage.setItem('ayurwell_recipe_search', recipeTitle);
+  setRecipeModalMeal(null);
+  setActiveTab('recipes');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+};
+
 const dayMeals: MealItem[] = useMemo(() => {
   if (!plan?.meals) return [];
   return plan.meals.filter((m) => m.dayIndex === activeDayIndex || (!m.dayIndex && activeDayIndex === 1));
@@ -396,19 +512,44 @@ const renderLinewiseMealCard = (meal: MealItem, idx: number) => {
           </p>
         </div>
 
-        {meal.keyIngredients && meal.keyIngredients.length > 0 && (
-          <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-            <span className="text-[10.5px] font-bold text-[#143D32] mr-0.5">Ingredients:</span>
-            {meal.keyIngredients.map((ing) => (
-              <span
-                key={ing}
-                className="text-[10.5px] font-medium bg-white px-2.5 py-0.5 rounded-full border border-[#E6DFCE] text-charcoal"
-              >
-                {ing}
-              </span>
-            ))}
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+            {meal.keyIngredients && meal.keyIngredients.length > 0 && (
+              <>
+                <span className="text-[10.5px] font-bold text-[#143D32] mr-0.5">Ingredients:</span>
+                {meal.keyIngredients.map((ing) => (
+                  <span
+                    key={ing}
+                    className="text-[10.5px] font-medium bg-white px-2.5 py-0.5 rounded-full border border-[#E6DFCE] text-charcoal"
+                  >
+                    {ing}
+                  </span>
+                ))}
+              </>
+            )}
           </div>
-        )}
+
+          <div className="flex items-center gap-2 shrink-0 ml-auto print:hidden">
+            <button
+              type="button"
+              onClick={() => handleOpenSwap(meal)}
+              className="px-3 py-1.5 rounded-xl border border-[#143D32]/25 bg-white hover:bg-[#EEF4EE] text-[#143D32] text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs"
+              title="Swap this dish for another compatible option"
+            >
+              <RefreshCw className="w-3.5 h-3.5 text-[#2D734E]" />
+              <span>Swap</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setRecipeModalMeal(meal)}
+              className="px-3.5 py-1.5 rounded-xl bg-[#143D32] hover:bg-[#1B4B3D] text-[#F3C74D] text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-xs"
+              title="View full recipe & nutrition details"
+            >
+              <BookOpen className="w-3.5 h-3.5" />
+              <span>View Recipe</span>
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   );
@@ -894,6 +1035,220 @@ return (
             </div>
           </div>
       </>
+    )}
+
+    {/* SWAP DISH MODAL */}
+    {swapTargetMeal && (
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 backdrop-blur-xs p-4 animate-in fade-in print:hidden">
+        <div className="bg-white rounded-3xl p-6 sm:p-7 max-w-2xl w-full shadow-2xl border border-[#E6DFCE] space-y-4 max-h-[88vh] flex flex-col">
+          <div className="flex items-center justify-between border-b border-[#EAE2D0] pb-3 shrink-0">
+            <div>
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#2D734E]">
+                Day {swapTargetMeal.dayIndex || activeDayIndex} • {MEAL_META[swapTargetMeal.mealType]?.label || swapTargetMeal.mealType} Replacement
+              </span>
+              <h4 className="text-lg font-serif font-bold text-[#143D32]">
+                Swap &ldquo;{swapTargetMeal.recipeTitle}&rdquo;
+              </h4>
+            </div>
+            <button
+              type="button"
+              onClick={() => setSwapTargetMeal(null)}
+              className="w-8 h-8 rounded-full bg-[#FAF6EC] hover:bg-[#EFE9DA] flex items-center justify-center text-[#143D32] font-bold cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+
+          <p className="text-xs text-charcoal-muted shrink-0">
+            Alternatives calibrated strictly for <strong>{formatDosha(primaryDosha)}{secondaryDosha ? ` & ${formatDosha(secondaryDosha)}` : ''}</strong>, <strong>{dietaryPreference}</strong>{selectedAllergies.length > 0 ? `, excluding ${selectedAllergies.join(', ')}` : ''}.
+          </p>
+
+          <div className="space-y-3 overflow-y-auto pr-1 flex-1">
+            {loadingSwapOptions ? (
+              <div className="py-10 text-center text-xs text-charcoal-muted animate-pulse">
+                Finding compatible Ayurvedic alternatives...
+              </div>
+            ) : swapOptions.length === 0 ? (
+              <div className="py-8 text-center text-xs text-charcoal-muted">
+                No additional alternatives match your active filters.
+              </div>
+            ) : (
+              swapOptions.map((opt) => (
+                <div
+                  key={opt.id}
+                  className="p-4 rounded-2xl border border-[#E6DFCE] hover:border-[#143D32] hover:bg-[#FAF8F4] transition-all flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
+                >
+                  <div className="flex items-start gap-3 min-w-0 flex-1">
+                    <img
+                      src={getFoodImage(opt.title)}
+                      alt={opt.title}
+                      className="w-16 h-16 rounded-xl object-cover shrink-0 border border-[#E6DFCE]"
+                    />
+                    <div className="space-y-1 min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-serif font-bold text-[#143D32] text-sm">{opt.title}</span>
+                        {opt.suitableDosha && (
+                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EEF4EE] text-[#143D32]">
+                            {opt.suitableDosha}
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-xs text-charcoal-muted line-clamp-2">{opt.description}</p>
+                      <div className="flex flex-wrap items-center gap-1.5 pt-1 text-[10.5px] font-bold">
+                        <span className="px-2 py-0.5 rounded bg-gray-100 text-gray-800">{Math.round(opt.calories)} kcal</span>
+                        <span className="px-2 py-0.5 rounded bg-[#FEF6E6] text-[#9E7124]">P {opt.protein}g</span>
+                        <span className="px-2 py-0.5 rounded bg-[#EEF4EE] text-[#15803D]">C {opt.carbs}g</span>
+                        <span className="px-2 py-0.5 rounded bg-[#EDF4F0] text-[#2D734E]">F {opt.fat}g</span>
+                      </div>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={swapping}
+                    onClick={() => handleSelectSwapOption(opt)}
+                    className="px-4 py-2 rounded-xl bg-[#143D32] hover:bg-[#1B4B3D] text-[#F3C74D] text-xs font-bold shrink-0 cursor-pointer disabled:opacity-50"
+                  >
+                    {swapping ? 'Swapping...' : 'Select'}
+                  </button>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+      </div>
+    )}
+
+    {/* VIEW RECIPE MODAL */}
+    {recipeModalMeal && (
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 backdrop-blur-xs p-4 animate-in fade-in print:hidden">
+        <div className="bg-white rounded-3xl max-w-xl w-full shadow-2xl border border-[#E6DFCE] overflow-hidden max-h-[90vh] flex flex-col">
+          <div className="relative h-56 w-full shrink-0 overflow-hidden bg-[#143D32]">
+            <img
+              src={getFoodImage(recipeModalMeal.recipeTitle)}
+              alt={recipeModalMeal.recipeTitle}
+              className="w-full h-full object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#0B221B]/85 via-transparent to-black/25" />
+            <button
+              type="button"
+              onClick={() => setRecipeModalMeal(null)}
+              className="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/50 hover:bg-black/75 text-white flex items-center justify-center cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+            <div className="absolute bottom-3 left-4 right-4 flex items-end justify-between gap-2 text-white">
+              <div>
+                <div className="flex items-center gap-2 mb-1">
+                  <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#143D32]/90 border border-[#DFB45E]/40 text-[#F3C74D]">
+                    {MEAL_META[recipeModalMeal.mealType]?.label || recipeModalMeal.mealType}
+                  </span>
+                  {recipeModalMeal.suitableDosha && (
+                    <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-white/20 backdrop-blur-xs text-white">
+                      {recipeModalMeal.suitableDosha} Suitable
+                    </span>
+                  )}
+                </div>
+                <h4 className="text-lg sm:text-xl font-serif font-bold leading-snug">
+                  {recipeModalMeal.recipeTitle}
+                </h4>
+              </div>
+              <span className="px-3 py-1 rounded-full bg-black/60 border border-[#DFB45E]/40 text-xs font-bold text-[#F3C74D] shrink-0">
+                {Math.round(recipeModalMeal.calories)} kcal
+              </span>
+            </div>
+          </div>
+
+          <div className="p-6 space-y-4 overflow-y-auto flex-1">
+            <p className="text-xs sm:text-sm text-charcoal leading-relaxed">
+              {recipeModalMeal.recipeDescription}
+            </p>
+
+            {recipeModalMeal.plannedPortion && (
+              <div className="bg-[#FAF6EC] border border-[#E6DCC6] rounded-2xl px-4 py-2.5 text-xs text-[#143D32]">
+                <strong>Recommended Portion:</strong> {recipeModalMeal.plannedPortion}
+              </div>
+            )}
+
+            <div className="grid grid-cols-4 gap-2 text-center">
+              <div className="bg-[#EEF4EE] rounded-xl p-2.5">
+                <span className="block text-[10px] font-bold text-[#15803D] uppercase">Carbs</span>
+                <span className="text-sm font-bold text-[#143D32]">{recipeModalMeal.carbs ?? 0}g</span>
+              </div>
+              <div className="bg-[#FEF6E6] rounded-xl p-2.5">
+                <span className="block text-[10px] font-bold text-[#9E7124] uppercase">Protein</span>
+                <span className="text-sm font-bold text-[#143D32]">{recipeModalMeal.protein}g</span>
+              </div>
+              <div className="bg-[#EDF4F0] rounded-xl p-2.5">
+                <span className="block text-[10px] font-bold text-[#2D734E] uppercase">Fat</span>
+                <span className="text-sm font-bold text-[#143D32]">{recipeModalMeal.fat ?? 0}g</span>
+              </div>
+              <div className="bg-[#FAF6EC] rounded-xl p-2.5">
+                <span className="block text-[10px] font-bold text-gray-600 uppercase">Fiber</span>
+                <span className="text-sm font-bold text-[#143D32]">{recipeModalMeal.fiber ?? 0}g</span>
+              </div>
+            </div>
+
+            {recipeModalMeal.keyIngredients && recipeModalMeal.keyIngredients.length > 0 && (
+              <div className="space-y-1.5">
+                <span className="text-xs font-bold text-[#143D32] block">Key Ingredients</span>
+                <div className="flex flex-wrap gap-1.5">
+                  {recipeModalMeal.keyIngredients.map((ing) => (
+                    <span
+                      key={ing}
+                      className="text-xs font-medium bg-[#FAF8F4] px-3 py-1 rounded-full border border-[#E6DFCE] text-charcoal"
+                    >
+                      {ing}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {recipeModalMeal.whyRecommended && (
+              <div className="bg-[#EEF4EE]/70 border border-[#DCE8DD] rounded-2xl p-3.5 text-xs text-[#143D32] leading-relaxed">
+                <strong>Why This Suits You:</strong> {recipeModalMeal.whyRecommended}
+              </div>
+            )}
+
+            {recipeModalMeal.ayurvedicProperties && (
+              <p className="text-[11px] font-medium text-charcoal-muted">
+                {recipeModalMeal.ayurvedicProperties}
+              </p>
+            )}
+          </div>
+
+          <div className="px-6 py-4 bg-[#FAF8F4] border-t border-[#EAE2D0] flex items-center justify-between gap-3 shrink-0">
+            <button
+              type="button"
+              onClick={() => handleOpenInRecipeExplorer(recipeModalMeal.recipeTitle)}
+              className="px-4 py-2 rounded-xl border border-[#143D32]/25 bg-white hover:bg-[#EEF4EE] text-[#143D32] text-xs font-bold cursor-pointer"
+            >
+              Browse in Recipe Hub
+            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  const m = recipeModalMeal;
+                  setRecipeModalMeal(null);
+                  handleOpenSwap(m);
+                }}
+                className="px-4 py-2 rounded-xl border border-[#143D32]/25 text-[#143D32] hover:bg-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+              >
+                <RefreshCw className="w-3.5 h-3.5" />
+                <span>Swap Dish</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setRecipeModalMeal(null)}
+                className="px-4 py-2 rounded-xl bg-[#143D32] text-[#F3C74D] text-xs font-bold cursor-pointer"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
     )}
   </div>
 );
