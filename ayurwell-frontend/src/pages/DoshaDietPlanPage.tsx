@@ -389,19 +389,71 @@ export const DoshaDietPlanPage: React.FC<DoshaDietPlanPageProps> = ({ setActiveT
       </div>
 
       {/* 1. LUXURY BOTANICAL WAVE & SUNLIT CULINARY HERO BANNER */}
-      <div className="relative overflow-hidden rounded-[2rem] bg-[#163827] text-white shadow-2xl border border-[#DFB45E]/40 min-h-[250px] sm:min-h-[270px] flex items-center">
-        {/* Background Artwork matching reference: Emerald botanical wave + gold curve + sunlit food spread */}
-        <img
-          src="/images/dosha_diet_hero.jpg"
-          alt="Ayurvedic Culinary Wellness Spread"
-          className="hidden md:block absolute inset-0 w-full h-full object-cover object-right pointer-events-none select-none"
-        />
+      <div className="relative overflow-hidden rounded-[2rem] bg-[#163827] text-white shadow-2xl border border-[#DFB45E]/40 min-h-[270px] sm:min-h-[295px] flex items-center">
+        {/* Right-Side Uncropped Sunlit Culinary Spread */}
+        <div className="hidden md:block absolute top-0 right-0 bottom-0 w-[56%] overflow-hidden bg-[#F7F1E3]">
+          <img
+            src="/images/dosha_diet_hero.jpg"
+            alt="Ayurvedic Culinary Wellness Spread"
+            className="w-full h-full object-cover object-[center_54%] pointer-events-none select-none"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#163827]/25 via-transparent to-transparent pointer-events-none" />
+        </div>
 
-        {/* Subtle protective left scrim on mobile / compact screens */}
+        {/* Crisp Vector Botanical Emerald Wave + Brushed Gold S-Curve Divider */}
+        <svg
+          viewBox="0 0 1200 320"
+          preserveAspectRatio="none"
+          className="hidden md:block absolute inset-0 w-full h-full pointer-events-none select-none z-[5]"
+        >
+          <defs>
+            <linearGradient id="emeraldWaveGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#143726" />
+              <stop offset="60%" stopColor="#183F2C" />
+              <stop offset="100%" stopColor="#123021" />
+            </linearGradient>
+            <linearGradient id="goldCurveStroke" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#EBD08A" />
+              <stop offset="50%" stopColor="#C89D48" />
+              <stop offset="100%" stopColor="#DFB45E" />
+            </linearGradient>
+          </defs>
+
+          {/* Deep Emerald Left Shape */}
+          <path
+            d="M 0 0 L 585 0 C 535 75, 645 145, 625 225 C 612 275, 648 302, 678 320 L 0 320 Z"
+            fill="url(#emeraldWaveGrad)"
+          />
+
+          {/* Subtle Botanical Leaf Shadows on Left Wave */}
+          <g fill="#0E281B" opacity="0.45">
+            <path d="M 30 0 C 60 35, 95 45, 130 30 C 100 5, 65 0, 30 0 Z" />
+            <path d="M 0 40 C 45 55, 75 85, 70 125 C 35 105, 10 75, 0 40 Z" />
+            <path d="M 45 270 C 85 245, 125 255, 150 295 C 110 310, 75 300, 45 270 Z" />
+          </g>
+
+          {/* Delicate Soft Wave Accent Inside Emerald */}
+          <path
+            d="M 460 320 C 520 245, 575 185, 625 225 C 612 275, 648 302, 678 320 Z"
+            fill="#1D4B34"
+            opacity="0.45"
+          />
+
+          {/* Brushed Matte-Gold S-Curve Border */}
+          <path
+            d="M 585 0 C 535 75, 645 145, 625 225 C 612 275, 648 302, 678 320"
+            fill="none"
+            stroke="url(#goldCurveStroke)"
+            strokeWidth="4.5"
+            strokeLinecap="round"
+          />
+        </svg>
+
+        {/* Mobile Fallback Gradient */}
         <div className="md:hidden absolute inset-0 bg-gradient-to-br from-[#163827] via-[#1B422F] to-[#112C1F] pointer-events-none" />
 
         {/* Left Content Frame aligned within the emerald botanical zone */}
-        <div className="relative z-10 w-full md:max-w-[56%] p-6 sm:p-8 lg:px-10 lg:py-8 space-y-4">
+        <div className="relative z-10 w-full md:max-w-[50%] p-6 sm:p-8 lg:px-10 lg:py-8 space-y-4">
           {/* Top Golden Leaf Pill */}
           <div className="inline-flex items-center space-x-2.5 bg-[#122E20]/80 backdrop-blur-sm px-3.5 py-1.5 rounded-full border border-[#DFB45E]/60 shadow-sm">
             <span className="w-5 h-5 rounded-full bg-[#DFB45E]/20 border border-[#DFB45E]/60 flex items-center justify-center">
