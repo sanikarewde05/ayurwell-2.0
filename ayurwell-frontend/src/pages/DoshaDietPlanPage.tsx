@@ -414,6 +414,27 @@ const dayMeals: MealItem[] = useMemo(() => {
   return plan.meals.filter((m) => m.dayIndex === activeDayIndex || (!m.dayIndex && activeDayIndex === 1));
 }, [plan, activeDayIndex]);
 
+const daySummary = useMemo(() => {
+  const totals = dayMeals.reduce(
+    (acc, m) => {
+      acc.calories += m.calories || 0;
+      acc.carbs += m.carbs || 0;
+      acc.protein += m.protein || 0;
+      acc.fat += m.fat || 0;
+      acc.fiber += m.fiber || 0;
+      return acc;
+    },
+    { calories: 0, carbs: 0, protein: 0, fat: 0, fiber: 0 }
+  );
+  return {
+    calories: Math.round(totals.calories),
+    carbs: Math.round(totals.carbs * 10) / 10,
+    protein: Math.round(totals.protein * 10) / 10,
+    fat: Math.round(totals.fat * 10) / 10,
+    fiber: Math.round(totals.fiber * 10) / 10,
+  };
+}, [dayMeals]);
+
 const daysArray = useMemo(() => {
   const count = plan?.durationDays || 7;
   return Array.from({ length: count }, (_, i) => i + 1);
@@ -431,13 +452,13 @@ const renderLinewiseMealCard = (meal: MealItem, idx: number) => {
   return (
     <div
       key={`${meal.id || idx}-${meal.mealType}`}
-      className={`group bg-white rounded-2xl overflow-hidden transition-all duration-300 flex flex-col sm:flex-row ${isLunch
+      className={`group bg-white rounded-2xl overflow-hidden transition-all duration-300 flex flex-col sm:flex-row print:flex-row print:rounded-xl print:shadow-none print:border print:border-[#D5CEBC] print-avoid-break ${isLunch
           ? 'border border-[#DFB45E]/70 shadow-[0_6px_22px_rgba(20,61,50,0.08)] hover:shadow-[0_12px_28px_rgba(20,61,50,0.12)]'
           : 'border border-[#E6DFCE] hover:border-[#DFB052] shadow-xs hover:shadow-md'
         }`}
     >
       {/* Compact Left Food Photo Frame */}
-      <div className="relative w-full sm:w-56 md:w-64 h-44 sm:h-48 shrink-0 overflow-hidden bg-[#143D32]/10">
+      <div className="relative w-full sm:w-56 md:w-64 h-44 sm:h-48 print:w-32 print:h-28 shrink-0 overflow-hidden bg-[#143D32]/10 print:bg-[#FAF7F0] print:border-r print:border-[#E6DFCE]">
         <img
           src={foodImg}
           alt={meal.recipeTitle}
@@ -446,10 +467,10 @@ const renderLinewiseMealCard = (meal: MealItem, idx: number) => {
           }}
           className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0A1F18]/85 via-transparent to-black/25 pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#0A1F18]/85 via-transparent to-black/25 pointer-events-none print:hidden" />
 
         {/* Top Meal Slot Pill */}
-        <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-1.5">
+        <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-1.5 print:hidden">
           <span className="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#0F2C22]/90 backdrop-blur-md text-white border border-[#DFB45E]/40 shadow-sm">
             {meta.icon}
             <span>{meta.label}</span>
@@ -464,7 +485,7 @@ const renderLinewiseMealCard = (meal: MealItem, idx: number) => {
         </div>
 
         {/* Bottom Time & Calories */}
-        <div className="absolute bottom-2.5 left-3 right-3 flex items-center justify-between text-white">
+        <div className="absolute bottom-2.5 left-3 right-3 flex items-center justify-between text-white print:hidden">
           <div className="flex items-center space-x-1 text-[11px] font-medium text-white/95">
             <Clock className="w-3 h-3 text-[#F3C74D]" />
             <span>{meta.time}</span>
@@ -476,41 +497,53 @@ const renderLinewiseMealCard = (meal: MealItem, idx: number) => {
       </div>
 
       {/* Clean Compact Right Culinary Content */}
-      <div className="flex-1 p-4 sm:p-5 flex flex-col justify-center space-y-2.5 bg-gradient-to-br from-white to-[#FAF7F0]">
+      <div className="flex-1 p-4 sm:p-5 print:p-3 flex flex-col justify-center space-y-2.5 print:space-y-1.5 bg-gradient-to-br from-white to-[#FAF7F0] print:bg-white print:bg-none">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          {meal.suitableDosha && (
-            <span className="inline-flex items-center space-x-1 text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#EEF4EE] text-[#143D32] border border-[#143D32]/15">
-              <Leaf className="w-2.5 h-2.5 text-[#2D734E]" />
-              <span>{meal.suitableDosha} Suitable</span>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="hidden print:inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-[#143D32] text-white border border-[#143D32]">
+              <span>{meta.label}</span>
+              <span>•</span>
+              <span>{meta.time}</span>
             </span>
-          )}
 
-          <div className="flex flex-wrap items-center gap-1.5 text-[10.5px] font-bold">
-            <span className="px-2.5 py-0.5 rounded-md bg-[#EEF4EE] text-[#15803D]">
+            <span className="hidden print:inline-flex items-center text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#FEF6E6] text-[#9E7124] border border-[#DFB45E]/60">
+              {Math.round(meal.calories)} kcal
+            </span>
+
+            {meal.suitableDosha && (
+              <span className="inline-flex items-center space-x-1 text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#EEF4EE] text-[#143D32] border border-[#143D32]/15 print:border-[#143D32]/30">
+                <Leaf className="w-2.5 h-2.5 text-[#2D734E]" />
+                <span>{meal.suitableDosha} Suitable</span>
+              </span>
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5 text-[10.5px] font-bold print:text-[10px]">
+            <span className="px-2.5 py-0.5 rounded-md bg-[#EEF4EE] text-[#15803D] print:border print:border-[#C5DEC9]">
               Carbs {meal.carbs ?? 0}g
             </span>
-            <span className="px-2.5 py-0.5 rounded-md bg-[#FEF6E6] text-[#9E7124]">
+            <span className="px-2.5 py-0.5 rounded-md bg-[#FEF6E6] text-[#9E7124] print:border print:border-[#ECD6AA]">
               Protein {meal.protein}g
             </span>
-            <span className="px-2.5 py-0.5 rounded-md bg-[#EDF4F0] text-[#2D734E]">
+            <span className="px-2.5 py-0.5 rounded-md bg-[#EDF4F0] text-[#2D734E] print:border print:border-[#C8DFD1]">
               Fat {meal.fat ?? 0}g
             </span>
-            <span className="px-2.5 py-0.5 rounded-md bg-[#FAF6EC] text-[#6B5B3E]">
+            <span className="px-2.5 py-0.5 rounded-md bg-[#FAF6EC] text-[#6B5B3E] print:border print:border-[#DFD5BC]">
               Fibre {meal.fiber ?? 0}g
             </span>
           </div>
         </div>
 
         <div>
-          <h3 className="text-base sm:text-lg font-serif font-bold text-[#143D32] leading-snug">
+          <h3 className="text-base sm:text-lg print:text-sm font-serif font-bold text-[#143D32] leading-snug">
             {meal.recipeTitle}
           </h3>
-          <p className="text-xs text-charcoal-muted leading-relaxed mt-0.5 line-clamp-1">
+          <p className="text-xs print:text-[11px] text-charcoal-muted leading-relaxed mt-0.5 line-clamp-1 print:line-clamp-none">
             {meal.recipeDescription}
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-1 print:pt-0.5">
           <div className="flex flex-wrap items-center gap-1.5 min-w-0">
             {meal.keyIngredients && meal.keyIngredients.length > 0 && (
               <>
@@ -518,7 +551,7 @@ const renderLinewiseMealCard = (meal: MealItem, idx: number) => {
                 {meal.keyIngredients.map((ing) => (
                   <span
                     key={ing}
-                    className="text-[10.5px] font-medium bg-white px-2.5 py-0.5 rounded-full border border-[#E6DFCE] text-charcoal"
+                    className="text-[10.5px] print:text-[10px] font-medium bg-white px-2.5 print:px-2 py-0.5 rounded-full border border-[#E6DFCE] text-charcoal"
                   >
                     {ing}
                   </span>
@@ -554,7 +587,7 @@ const renderLinewiseMealCard = (meal: MealItem, idx: number) => {
 };
 
 return (
-  <div className="space-y-8 pb-20 print:p-0">
+  <div className="space-y-8 pb-20 print:p-0 print:pb-0 print:space-y-3">
     {/* Top Action Bar */}
     <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
       <button
@@ -578,8 +611,55 @@ return (
       )}
     </div>
 
+    {/* PRINT-ONLY CLINICAL LETTERHEAD BANNER */}
+    <div className="hidden print:block rounded-2xl border-2 border-[#143D32] bg-[#FAF8F5] p-4 text-[#143D32] print-avoid-break">
+      <div className="flex items-start justify-between gap-4 border-b border-[#D8CEBA] pb-3">
+        <div>
+          <span className="text-[10px] font-bold uppercase tracking-widest text-[#9E7124] block">
+            AyurWell • Personalized Ayurvedic Nutrition Chart
+          </span>
+          <h1 className="text-2xl font-serif font-bold text-[#143D32] mt-0.5">
+            Curated for {formatDosha(primaryDosha)}
+            {secondaryDosha ? ` & ${formatDosha(secondaryDosha)}` : ''}
+          </h1>
+          <p className="text-[11px] text-[#5C6561] mt-0.5">
+            Nourish your body with balanced Pathya Ahara meals tailored to your Prakriti.
+          </p>
+        </div>
+        <div className="text-right shrink-0 space-y-1">
+          <span className="inline-block px-2.5 py-1 rounded-md border border-[#143D32] bg-[#EEF4EE] text-[10px] font-bold uppercase tracking-wider text-[#143D32]">
+            {durationDays >= 28 ? 'Monthly Plan (30 Days)' : 'Weekly Plan (7 Days)'}
+          </span>
+          <span className="block text-[10px] text-[#5C6561] font-medium">
+            {new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' })} • Printed {new Date().toLocaleDateString()}
+          </span>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-4 gap-2 pt-3 text-[11px]">
+        <div className="bg-white border border-[#E0D9C5] rounded-lg px-2.5 py-1.5">
+          <span className="block text-[9px] font-bold uppercase tracking-wider text-[#5C6561]">Primary Dosha</span>
+          <span className="font-serif font-bold text-[#143D32]">{formatDosha(primaryDosha)}</span>
+        </div>
+        <div className="bg-white border border-[#E0D9C5] rounded-lg px-2.5 py-1.5">
+          <span className="block text-[9px] font-bold uppercase tracking-wider text-[#5C6561]">Secondary Dosha</span>
+          <span className="font-serif font-bold text-[#9E7124]">{secondaryDosha ? formatDosha(secondaryDosha) : 'Balanced'}</span>
+        </div>
+        <div className="bg-white border border-[#E0D9C5] rounded-lg px-2.5 py-1.5">
+          <span className="block text-[9px] font-bold uppercase tracking-wider text-[#5C6561]">Diet Style</span>
+          <span className="font-serif font-bold text-[#143D32]">{dietaryPreference}</span>
+        </div>
+        <div className="bg-white border border-[#E0D9C5] rounded-lg px-2.5 py-1.5">
+          <span className="block text-[9px] font-bold uppercase tracking-wider text-[#5C6561]">Allergy Guard</span>
+          <span className="font-serif font-bold text-[#143D32] truncate block">
+            {selectedAllergies.length > 0 ? selectedAllergies.join(', ') : 'None Selected'}
+          </span>
+        </div>
+      </div>
+    </div>
+
     {/* 1. LUXURY BOTANICAL WAVE & SUNLIT CULINARY HERO BANNER */}
-    <div className="relative overflow-hidden rounded-[2rem] bg-[#163827] text-white shadow-2xl border border-[#DFB45E]/40 min-h-[270px] sm:min-h-[295px] flex items-center">
+    <div className="print:hidden relative overflow-hidden rounded-[2rem] bg-[#163827] text-white shadow-2xl border border-[#DFB45E]/40 min-h-[270px] sm:min-h-[295px] flex items-center">
       {/* Right-Side Uncropped Sunlit Culinary Spread */}
       <div className="hidden md:block absolute top-0 right-0 bottom-0 w-[56%] overflow-hidden bg-[#F7F1E3]">
         <img
@@ -876,19 +956,37 @@ return (
     {/* 3. EDITORIAL 2-1-2 CULINARY SHOWCASE */}
     {plan && (
       <>
-        <div className="space-y-6">
+        <div className="space-y-6 print:space-y-2.5">
           {/* Schedule Header & Week/Day Selector */}
-          <div className="bg-white rounded-3xl border border-[#EAE5D9] px-6 py-4 shadow-2xs space-y-3">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="bg-white rounded-3xl print:rounded-xl border border-[#EAE5D9] print:border-[#143D32]/30 px-6 py-4 print:px-4 print:py-2.5 shadow-2xs print:shadow-none space-y-3 print:space-y-0">
+            <div className="flex flex-col md:flex-row print:flex-row md:items-center print:items-center justify-between gap-4">
               <div className="flex items-center space-x-3">
-                <div className="w-10 h-10 rounded-2xl bg-[#EEF4EE] flex items-center justify-center text-[#143D32] shrink-0">
-                  <UtensilsCrossed className="w-5 h-5 text-[#C89438]" />
+                <div className="w-10 h-10 print:w-8 print:h-8 rounded-2xl print:rounded-xl bg-[#EEF4EE] flex items-center justify-center text-[#143D32] shrink-0 border border-[#143D32]/15">
+                  <UtensilsCrossed className="w-5 h-5 print:w-4 print:h-4 text-[#C89438]" />
                 </div>
                 <div>
-                  <h2 className="text-xl font-serif font-bold text-[#143D32]">
+                  <h2 className="text-xl print:text-lg font-serif font-bold text-[#143D32]">
                     Day {activeDayIndex} Diet Plan
                   </h2>
                 </div>
+              </div>
+
+              <div className="hidden print:flex items-center gap-2 text-[10.5px] font-bold text-[#143D32]">
+                <span className="px-2 py-0.5 rounded bg-[#FEF6E6] text-[#9E7124] border border-[#ECD6AA]">
+                  Total: {daySummary.calories} kcal
+                </span>
+                <span className="px-2 py-0.5 rounded bg-[#EEF4EE] border border-[#C5DEC9]">
+                  Carbs {daySummary.carbs}g
+                </span>
+                <span className="px-2 py-0.5 rounded bg-[#FEF6E6] border border-[#ECD6AA]">
+                  Protein {daySummary.protein}g
+                </span>
+                <span className="px-2 py-0.5 rounded bg-[#EDF4F0] border border-[#C8DFD1]">
+                  Fat {daySummary.fat}g
+                </span>
+                <span className="px-2 py-0.5 rounded bg-[#FAF6EC] border border-[#DFD5BC]">
+                  Fibre {daySummary.fiber}g
+                </span>
               </div>
 
               {daysArray.length > 7 && (
@@ -936,8 +1034,13 @@ return (
           </div>
 
           {/* Linewise Full-Width Meal Showcase */}
-          <div className="flex flex-col space-y-5">
+          <div className="flex flex-col space-y-5 print:space-y-2.5">
             {dayMeals.map((meal, idx) => renderLinewiseMealCard(meal, idx))}
+          </div>
+
+          <div className="hidden print:flex items-center justify-between text-[9.5px] text-[#5C6561] border-t border-[#D6D0C0] pt-2 mt-2">
+            <span>AyurWell • Personalized Dosha Nutrition Plan</span>
+            <span>Auto-refreshes monthly • Day {activeDayIndex} of {daysArray.length}</span>
           </div>
         </div>
       </>

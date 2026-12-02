@@ -70,7 +70,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   };
 
   return (
-    <header className="bg-white border-b border-ivory-dark sticky top-0 z-30 shadow-sm">
+    <header className="bg-white border-b border-ivory-dark sticky top-0 z-30 shadow-sm print:hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
 
         {/* Left Menu Toggle & Branding */}

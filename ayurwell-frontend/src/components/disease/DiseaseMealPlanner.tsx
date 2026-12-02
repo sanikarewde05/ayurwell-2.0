@@ -756,11 +756,38 @@ export const DiseaseMealPlanner: React.FC<DiseaseMealPlannerProps> = ({
   };
 
   return (
-    <div className="space-y-7">
+    <div className="space-y-7 print:space-y-3">
+      {/* PRINT-ONLY CLINICAL HEADER */}
+      <div className="hidden print:block rounded-2xl border-2 border-[#1B4D3E] bg-[#FAF8F5] p-4 text-[#1B4D3E] print-avoid-break">
+        <div className="flex items-start justify-between gap-4 border-b border-[#D8CEBA] pb-2.5">
+          <div>
+            <span className="text-[10px] font-bold uppercase tracking-widest text-amber-800 block">
+              AyurWell • Therapeutic Diet Plan
+            </span>
+            <h2 className="text-xl font-serif font-bold text-[#1B4D3E] mt-0.5">
+              {conditionName}{subConditionLabel ? ` — ${subConditionLabel}` : ''}
+            </h2>
+          </div>
+          <div className="text-right text-[10px] text-gray-600 shrink-0">
+            <span className="inline-block px-2.5 py-1 rounded-md border border-[#1B4D3E] bg-emerald-50 font-bold text-[#1B4D3E] uppercase">
+              Day {selectedDay} of {effectiveDuration}
+            </span>
+            <span className="block mt-1">Printed {new Date().toLocaleDateString()}</span>
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-3 pt-2 text-[11px] text-gray-800">
+          <span><strong>Prakriti:</strong> {userPrakriti || 'Balanced'}</span>
+          <span>•</span>
+          <span><strong>Diet Style:</strong> {dietaryPreference}</span>
+          <span>•</span>
+          <span><strong>Excludes:</strong> {allergies.length > 0 ? allergies.join(', ') : 'None'}</span>
+        </div>
+      </div>
+
       {/* ========================================================================= */}
       {/* TOP SECTION: PERSONALIZED DIET PLAN + 1–7 DAY DURATION SELECTOR */}
       {/* ========================================================================= */}
-      <div className="relative overflow-hidden rounded-[28px] border border-[#DCE7D3] shadow-sm hover:shadow-xl hover:border-emerald-300 transition-all duration-500 ease-out group">
+      <div className="print:hidden relative overflow-hidden rounded-[28px] border border-[#DCE7D3] shadow-sm hover:shadow-xl hover:border-emerald-300 transition-all duration-500 ease-out group">
         {/* Ambient Animated Ayurvedic Nutrition Background Image */}
         <div
           className="absolute inset-0 bg-cover bg-center transition-transform duration-1000 ease-out group-hover:scale-[1.04] animate-ambient-zoom"
@@ -869,7 +896,7 @@ export const DiseaseMealPlanner: React.FC<DiseaseMealPlannerProps> = ({
       {/* PLAN COMPLETION & RENEWAL BANNER (WHEN FINAL DAY COMPLETED) */}
       {/* ========================================================================= */}
       {computedProgress.planCompleted && (
-        <div className="bg-gradient-to-r from-[#1B4D3E] via-[#215E4C] to-[#1B4D3E] text-white rounded-3xl p-6 sm:p-8 shadow-lg border border-emerald-700 flex flex-col md:flex-row items-start md:items-center justify-between gap-5 animate-in fade-in duration-500">
+        <div className="print:hidden bg-gradient-to-r from-[#1B4D3E] via-[#215E4C] to-[#1B4D3E] text-white rounded-3xl p-6 sm:p-8 shadow-lg border border-emerald-700 flex flex-col md:flex-row items-start md:items-center justify-between gap-5 animate-in fade-in duration-500">
           <div className="flex items-start gap-4">
             <div className="w-14 h-14 rounded-2xl bg-emerald-400/20 border border-emerald-300/40 flex items-center justify-center shrink-0">
               <Award className="w-8 h-8 text-amber-300" />
@@ -904,9 +931,9 @@ export const DiseaseMealPlanner: React.FC<DiseaseMealPlannerProps> = ({
       {/* ========================================================================= */}
       {/* MIDDLE SECTION: DAY NAVIGATION TABS & 5 MEAL CARDS */}
       {/* ========================================================================= */}
-      <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-[#E7E0D3] space-y-6">
+      <div className="bg-white rounded-3xl print:rounded-none p-6 sm:p-8 print:p-0 shadow-sm print:shadow-none border border-[#E7E0D3] print:border-0 space-y-6 print:space-y-3">
         {/* DAY-WISE NAVIGATION TABS (Day 1 .. Day N, grouped by Week for Monthly plans) */}
-        <div className="space-y-3">
+        <div className="space-y-3 print:hidden">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-xs font-bold uppercase tracking-wider text-gray-500">
@@ -1008,7 +1035,7 @@ export const DiseaseMealPlanner: React.FC<DiseaseMealPlannerProps> = ({
             Personalizing your {effectiveDuration}-day Ayurvedic nutrition schedule...
           </div>
         ) : (
-          <div className="space-y-5">
+          <div className="space-y-5 print:space-y-2.5">
             {dayMeals.map((meal, idx) => {
               const meta = SLOT_METADATA[meal.mealType] || {
                 slotName: meal.mealType,
@@ -1026,7 +1053,7 @@ export const DiseaseMealPlanner: React.FC<DiseaseMealPlannerProps> = ({
               return (
                 <div
                   key={meal.id || `${selectedDay}-${meal.mealType}-${idx}`}
-                  className={`rounded-3xl border transition-all p-5 sm:p-6 bg-white shadow-2xs space-y-4 ${
+                  className={`rounded-3xl print:rounded-xl border transition-all p-5 sm:p-6 print:p-3 bg-white shadow-2xs print:shadow-none space-y-4 print:space-y-2 print-avoid-break ${
                     consumed
                       ? 'border-emerald-300 bg-emerald-50/15 hover:border-emerald-400'
                       : skipped
@@ -1128,7 +1155,7 @@ export const DiseaseMealPlanner: React.FC<DiseaseMealPlannerProps> = ({
                                   setEditingTimeKey(timeKey);
                                   setTempTimeInput(displayTimeWindow);
                                 }}
-                                className="text-gray-400 hover:text-emerald-700 text-[10px] ml-1 underline cursor-pointer"
+                                className="print:hidden text-gray-400 hover:text-emerald-700 text-[10px] ml-1 underline cursor-pointer"
                                 title="Edit planned schedule"
                               >
                                 ✎ edit
@@ -1216,11 +1243,11 @@ export const DiseaseMealPlanner: React.FC<DiseaseMealPlannerProps> = ({
                   </div>
 
                   {/* MEAL IMAGE & RECIPE DETAILS ROW */}
-                  <div className="flex flex-col sm:flex-row items-start gap-4 sm:gap-5 pt-1">
+                  <div className="flex flex-col sm:flex-row print:flex-row items-start gap-4 sm:gap-5 print:gap-3 pt-1 print:pt-0">
                     {/* Food Image */}
                     <div
                       onClick={() => handleViewRecipe(meal.recipeTitle)}
-                      className="relative w-full sm:w-40 h-44 sm:h-32 rounded-2xl overflow-hidden shrink-0 group/img cursor-pointer border border-[#E7E0D3] shadow-xs bg-[#FAF7F2]"
+                      className="relative w-full sm:w-40 h-44 sm:h-32 print:w-28 print:h-24 rounded-2xl print:rounded-xl overflow-hidden shrink-0 group/img cursor-pointer border border-[#E7E0D3] shadow-xs print:shadow-none bg-[#FAF7F2]"
                       title="Click to view recipe in Ayurvedic Recipe Hub"
                     >
                       <img
@@ -1229,8 +1256,8 @@ export const DiseaseMealPlanner: React.FC<DiseaseMealPlannerProps> = ({
                         className="w-full h-full object-cover group-hover/img:scale-108 transition-transform duration-500"
                         loading="lazy"
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-60 group-hover/img:opacity-40 transition-opacity pointer-events-none" />
-                      <div className="absolute bottom-2 left-2 right-2 flex items-center justify-between text-white text-[10px] font-bold pointer-events-none">
+                      <div className="print:hidden absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-60 group-hover/img:opacity-40 transition-opacity pointer-events-none" />
+                      <div className="print:hidden absolute bottom-2 left-2 right-2 flex items-center justify-between text-white text-[10px] font-bold pointer-events-none">
                         <span className="bg-[#1B4D3E]/90 backdrop-blur-xs px-2 py-0.5 rounded-md flex items-center gap-1 shadow-xs border border-white/20">
                           <BookOpen className="w-2.5 h-2.5" /> Recipe
                         </span>
@@ -1271,7 +1298,7 @@ export const DiseaseMealPlanner: React.FC<DiseaseMealPlannerProps> = ({
                           ))}
                         </div>
 
-                        <div className="flex flex-wrap items-center gap-2 ml-auto">
+                        <div className="flex flex-wrap items-center gap-2 ml-auto print:hidden">
                           <button
                             type="button"
                             onClick={() => {
@@ -1503,23 +1530,25 @@ export const DiseaseMealPlanner: React.FC<DiseaseMealPlannerProps> = ({
       {/* ========================================================================= */}
       {/* BOTTOM SECTION: DAILY NUTRITIONAL SUMMARY (PLANNED VS CONSUMED) */}
       {/* ========================================================================= */}
-      <DailyNutritionProgressDashboard
-        summary={selectedDayDashboardSummary}
-        loading={updatingItemId !== null}
-        dayLabel={`Day ${selectedDay}`}
-        plannedDayMacros={{
-          calories: currentDayProgress?.plannedCalories || 0,
-          protein: currentDayProgress?.plannedProtein || 0,
-          carbs: currentDayProgress?.plannedCarbs || 0,
-          fat: currentDayProgress?.plannedFat || 0,
-          fiber: currentDayProgress?.plannedFiber || 0,
-        }}
-      />
+      <div className="print:hidden">
+        <DailyNutritionProgressDashboard
+          summary={selectedDayDashboardSummary}
+          loading={updatingItemId !== null}
+          dayLabel={`Day ${selectedDay}`}
+          plannedDayMacros={{
+            calories: currentDayProgress?.plannedCalories || 0,
+            protein: currentDayProgress?.plannedProtein || 0,
+            carbs: currentDayProgress?.plannedCarbs || 0,
+            fat: currentDayProgress?.plannedFat || 0,
+            fiber: currentDayProgress?.plannedFiber || 0,
+          }}
+        />
+      </div>
 
       {/* ========================================================================= */}
       {/* BOTTOM SECTION: 3. GET NEW DIET PLAN ACTION */}
       {/* ========================================================================= */}
-      <div className="bg-[#FAF7F2] rounded-3xl border border-[#E7E0D3] p-6 sm:p-7 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div className="print:hidden bg-[#FAF7F2] rounded-3xl border border-[#E7E0D3] p-6 sm:p-7 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="space-y-1">
           <h4 className="text-base sm:text-lg font-serif font-bold text-gray-900">
             Want a Fresh Personalized Meal Plan?
@@ -1547,7 +1576,7 @@ export const DiseaseMealPlanner: React.FC<DiseaseMealPlannerProps> = ({
       {/* SWAP DISH MODAL (NUTRITION + DOSHA + ALLERGY CALIBRATED) */}
       {/* ========================================================================= */}
       {swapTargetMeal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 backdrop-blur-xs p-4 animate-in fade-in">
+        <div className="print:hidden fixed inset-0 z-50 flex items-center justify-center bg-black/55 backdrop-blur-xs p-4 animate-in fade-in">
           <div className="bg-white rounded-3xl p-6 sm:p-7 max-w-2xl w-full shadow-2xl border border-[#E7E0D3] space-y-5 max-h-[88vh] flex flex-col">
             <div className="flex items-center justify-between border-b border-gray-100 pb-3 shrink-0">
               <div>
@@ -1717,7 +1746,7 @@ export const DiseaseMealPlanner: React.FC<DiseaseMealPlannerProps> = ({
       {/* UPDATE / RENEW COMPLETED DIET PLAN MODAL */}
       {/* ========================================================================= */}
       {showRenewModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 backdrop-blur-xs p-4 animate-in fade-in">
+        <div className="print:hidden fixed inset-0 z-50 flex items-center justify-center bg-black/55 backdrop-blur-xs p-4 animate-in fade-in">
           <div className="bg-white rounded-3xl p-6 sm:p-7 max-w-md w-full shadow-2xl border border-[#E7E0D3] space-y-5">
             <div className="space-y-1">
               <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-800">

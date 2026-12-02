@@ -12,7 +12,7 @@ export const BotanicalBackground: React.FC = () => {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none select-none fixed inset-0 overflow-hidden z-0"
+      className="pointer-events-none select-none fixed inset-0 overflow-hidden z-0 print:hidden"
     >
       {/* ========================================================================= */}
       {/* 1. TOP RIGHT CORNER: WATERCOLOR BOTANICAL BRANCH HANGING DOWN */}

@@ -162,14 +162,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
     <>
       {/* 1. Desktop Sidebar (Visible on all tabs EXCEPT About Us when toggled open) */}
       {activeTab !== 'about' && desktopOpen && (
-        <aside className="hidden md:flex w-64 border-r border-ivory-dark min-h-[calc(100vh-4rem)] shadow-ayur shrink-0">
+        <aside className="hidden md:flex print:hidden w-64 border-r border-ivory-dark min-h-[calc(100vh-4rem)] shadow-ayur shrink-0">
           {sidebarContent}
         </aside>
       )}
 
       {/* 2. Mobile Drawer Backdrop & Drawer (Standard Mobile) */}
       {mobileOpen && (
-        <div className="md:hidden fixed inset-0 z-50 flex">
+        <div className="md:hidden fixed inset-0 z-50 flex print:hidden">
           <div
             className="fixed inset-0 bg-black/40 backdrop-blur-sm transition-opacity"
             onClick={() => setMobileOpen?.(false)}
