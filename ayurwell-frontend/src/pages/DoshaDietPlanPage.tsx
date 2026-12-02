@@ -762,40 +762,80 @@ return (
           </div>
         </div>
 
-          {/* 4. COMPACT KEY GUIDELINES & FOODS TO LIMIT */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-1">
-            <div className="bg-[#143D32] rounded-2xl border border-[#DFB45E]/30 px-5 py-4 text-white flex flex-col justify-center space-y-2.5">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold uppercase tracking-wider text-[#F3C74D] flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5" />
-                  <span>Key Tips ({formatDosha(primaryDosha)})</span>
-                </span>
+          {/* 4. REFINED CONCISE PATHYA & APATHYA CARDS */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-2 items-stretch">
+            {/* Left: Dark Emerald Sanctuary — Daily Pathya Tips */}
+            <div className="relative overflow-hidden bg-gradient-to-br from-[#143D32] via-[#113329] to-[#0B211A] rounded-3xl border border-[#DFB45E]/40 shadow-[0_12px_32px_rgba(20,61,50,0.14)] p-6 text-white flex flex-col">
+              <div className="absolute -top-12 -right-12 w-44 h-44 bg-[#DFB45E]/10 rounded-full blur-2xl pointer-events-none" />
+
+              <div className="flex items-center justify-between gap-3 pb-3.5 border-b border-white/15 relative z-10">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-full bg-[#DFB45E]/20 border border-[#DFB45E]/50 flex items-center justify-center shrink-0">
+                    <Sparkles className="w-4 h-4 text-[#F3C74D]" />
+                  </div>
+                  <div>
+                    <h3 className="text-base font-serif font-bold text-[#F3C74D] leading-tight">
+                      Daily Pathya Essentials
+                    </h3>
+                    <span className="text-[10px] uppercase tracking-widest text-[#B8CCC1] font-semibold">
+                      {formatDosha(primaryDosha)}
+                      {secondaryDosha ? ` & ${formatDosha(secondaryDosha)}` : ''} Focus
+                    </span>
+                  </div>
+                </div>
+
                 {considerations.recommendedVirya && (
-                  <span className="text-[10.5px] font-semibold px-2.5 py-0.5 rounded-full bg-white/10 text-[#DCE7DC]">
+                  <span className="px-3 py-1 rounded-full bg-[#1D4E40] border border-[#DFB45E]/35 text-[10.5px] font-semibold text-[#F3D78A] shrink-0">
                     {considerations.recommendedVirya}
                   </span>
                 )}
               </div>
-              <ul className="space-y-1.5 text-xs text-[#E8F0EC]">
+
+              <ul className="space-y-2.5 pt-4 text-xs text-[#E8F0EC] relative z-10">
                 {(plan.dietaryTips || []).slice(0, 3).map((tip, i) => (
-                  <li key={i} className="flex items-start gap-2">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-[#F3C74D] shrink-0 mt-0.5" />
-                    <span className="leading-snug">{tip}</span>
+                  <li
+                    key={i}
+                    className="flex items-start gap-2.5 bg-white/[0.06] border border-white/[0.08] rounded-xl px-3.5 py-2.5 backdrop-blur-2xs"
+                  >
+                    <CheckCircle2 className="w-4 h-4 text-[#F3C74D] shrink-0 mt-0.5" />
+                    <span className="leading-relaxed">{tip}</span>
                   </li>
                 ))}
               </ul>
             </div>
 
-            <div className="bg-[#FFF9F6] rounded-2xl border border-[#F0D6CA] px-5 py-4 flex flex-col justify-center space-y-2.5">
-              <span className="text-xs font-bold uppercase tracking-wider text-[#9E3A1E] flex items-center gap-1.5">
-                <ShieldAlert className="w-3.5 h-3.5 text-[#C85A32]" />
-                <span>Foods to Limit</span>
-              </span>
-              <ul className="space-y-1.5 text-xs text-charcoal">
+            {/* Right: Warm Ivory Card — Foods to Limit */}
+            <div className="relative overflow-hidden bg-gradient-to-br from-white via-[#FFFDF9] to-[#FDF5EF] rounded-3xl border border-[#EBD4C8] shadow-[0_10px_28px_rgba(158,58,30,0.06)] p-6 flex flex-col">
+              <div className="absolute -bottom-12 -right-12 w-40 h-40 bg-[#C85A32]/5 rounded-full blur-2xl pointer-events-none" />
+
+              <div className="flex items-center justify-between gap-3 pb-3.5 border-b border-[#F2DFD5] relative z-10">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-full bg-[#FCECE6] border border-[#F2C3B1] flex items-center justify-center text-[#C85A32] shrink-0">
+                    <ShieldAlert className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <h3 className="text-base font-serif font-bold text-[#8E3219] leading-tight">
+                      Foods to Limit
+                    </h3>
+                    <span className="text-[10px] uppercase tracking-widest text-[#C85A32] font-semibold">
+                      Apathya Shield
+                    </span>
+                  </div>
+                </div>
+
+                <span className="px-3 py-1 rounded-full bg-[#FCECE6] border border-[#F2C3B1] text-[10.5px] font-semibold text-[#9E3A1E] shrink-0">
+                  {selectedAllergies.length > 0 ? 'Allergy Guard On' : 'Keep in Moderation'}
+                </span>
+              </div>
+
+              <ul className="space-y-2.5 pt-4 text-xs text-charcoal relative z-10">
                 {(plan.foodsToLimit || []).slice(0, 3).map((item, i) => (
-                  <li key={i} className="flex items-start gap-2">
-                    <AlertTriangle className="w-3.5 h-3.5 text-[#C85A32] shrink-0 mt-0.5" />
-                    <span className="leading-snug">{item}</span>
+                  <li
+                    key={i}
+                    className="flex items-start gap-2.5 bg-white rounded-xl px-3.5 py-2.5 border border-[#F3E2D9] shadow-2xs"
+                  >
+                    <AlertTriangle className="w-4 h-4 text-[#C85A32] shrink-0 mt-0.5" />
+                    <span className="leading-relaxed">{item}</span>
                   </li>
                 ))}
               </ul>
