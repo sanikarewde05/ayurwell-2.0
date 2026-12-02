@@ -28,6 +28,8 @@ export interface UserProfile {
   digestiveFireAgni: string;
   targetDiseaseCondition: string;
   dietaryPreference?: string;
+  allergies?: string[];
+  medicalConditions?: string[];
   profileCompleted?: boolean;
 }
 
@@ -46,9 +48,10 @@ export interface DoshaAssessmentResult {
 export interface MealItem {
   id: number;
   dayIndex?: number;
-  mealType: 'BREAKFAST' | 'MID_MORNING' | 'LUNCH' | 'EVENING_SNACK' | 'DINNER' | string;
+  mealType: 'EARLY_MORNING' | 'BREAKFAST' | 'MID_MORNING' | 'LUNCH' | 'EVENING_SNACK' | 'DINNER' | string;
   recipeTitle: string;
   recipeDescription: string;
+  plannedPortion?: string;
   dayOfWeek: string;
   calories: number;
   protein: number;
@@ -65,17 +68,70 @@ export interface MealItem {
   keyIngredients?: string[];
   whyRecommended?: string;
   ayurvedicProperties?: string;
+  consumptionStatus?: 'NOT_TRACKED' | 'ATE_FULL_MEAL' | 'ATE_PARTIAL_MEAL' | 'ATE_DIFFERENT_FOOD' | 'SKIPPED_MEAL' | 'CONSUMED' | string;
+  actualFoodTitle?: string;
+  actualFoodDescription?: string;
+  consumptionPercentage?: number;
+  quantityConsumed?: string;
+  consumedAtTime?: string;
+  actualCalories?: number;
+  actualProtein?: number;
+  actualCarbs?: number;
+  actualFat?: number;
+  actualFiber?: number;
+  statusUpdatedAt?: string;
+}
+
+export interface DayProgress {
+  dayIndex: number;
+  dayLabel: string;
+  status: 'COMPLETED' | 'ACTIVE' | 'UPCOMING' | string;
+  totalMeals: number;
+  mealsConsumed: number;
+  mealsSkipped: number;
+  mealsPending: number;
+  plannedCalories: number;
+  plannedProtein: number;
+  plannedCarbs: number;
+  plannedFat: number;
+  plannedFiber: number;
+  consumedCalories: number;
+  consumedProtein: number;
+  consumedCarbs: number;
+  consumedFat: number;
+  consumedFiber: number;
+}
+
+export interface PlanProgress {
+  totalDays: number;
+  completedDays: number;
+  remainingDays: number;
+  activeDayIndex: number;
+  totalMeals: number;
+  mealsConsumed: number;
+  mealsSkipped: number;
+  mealsPending: number;
+  overallProgressPct: number;
+  trackedCompletionPct: number;
+  planCompleted: boolean;
+  days: DayProgress[];
 }
 
 export interface DietPlan {
   id: number;
   planName: string;
   targetDisease: string;
+  subCondition?: string;
   season: string;
   womensHealthStage: string;
   durationDays?: number;
   dietaryPreference?: string;
   cuisinePreference?: string;
+  allergies?: string[];
+  targetCalories?: number;
+  status?: 'ACTIVE' | 'COMPLETED' | 'ARCHIVED' | string;
+  cycleNumber?: number;
+  completedAt?: string;
   totalDailyBudgetInr: number;
   totalDailyCalories: number;
   dailyAverageProtein?: number;
@@ -89,10 +145,32 @@ export interface DietPlan {
   dailyAverageFolate?: number;
   ayurvedicNutritionScore: number;
   meals: MealItem[];
+  planProgress?: PlanProgress;
   dietaryTips: string[];
   foodsToLimit?: string[];
   ayurvedicConsiderations?: Record<string, any>;
   createdAt?: string;
+}
+
+export interface SwapOption {
+  id: number;
+  title: string;
+  description: string;
+  plannedPortion?: string;
+  mealType: string;
+  calories: number;
+  protein: number;
+  carbs: number;
+  fat: number;
+  fiber: number;
+  ironMg?: number;
+  calciumMg?: number;
+  vitaminB12Mcg?: number;
+  costInr: number;
+  suitableDosha?: string;
+  keyIngredients?: string[];
+  whyRecommended?: string;
+  ayurvedicProperties?: string;
 }
 
 export interface ViruddhaConflict {

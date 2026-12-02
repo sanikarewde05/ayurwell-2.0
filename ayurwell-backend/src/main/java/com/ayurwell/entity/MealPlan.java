@@ -25,20 +25,44 @@ public class MealPlan {
 
     private String planName;
     private String targetDisease;
+    private String subCondition;
     private String season;
     private String womensHealthStage;
+    private Integer durationDays;
+    private String dietaryPreference;
+    private String cuisinePreference;
+
+    @Column(length = 500)
+    private String allergiesCsv;
+
+    private Double targetCalories;
     private Double totalDailyBudgetInr;
     private Double totalDailyCalories;
     private Integer ayurvedicNutritionScore; // 0 - 100
 
+    @Column(length = 32)
+    private String status; // ACTIVE, COMPLETED, ARCHIVED
+
+    private Integer cycleNumber;
+    private LocalDateTime completedAt;
     private LocalDateTime createdAt;
 
     @OneToMany(mappedBy = "mealPlan", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("dayIndex ASC, id ASC")
     @Builder.Default
     private List<MealPlanItem> items = new ArrayList<>();
 
     @PrePersist
     protected void onCreate() {
         this.createdAt = LocalDateTime.now();
+        if (this.status == null) {
+            this.status = "ACTIVE";
+        }
+        if (this.cycleNumber == null) {
+            this.cycleNumber = 1;
+        }
+        if (this.durationDays == null || this.durationDays <= 0) {
+            this.durationDays = 7;
+        }
     }
 }

@@ -6,6 +6,7 @@ import com.ayurwell.enums.MealType;
 import com.ayurwell.enums.RituSeason;
 import com.ayurwell.repository.*;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
@@ -26,6 +27,7 @@ public class DataInitializer implements CommandLineRunner {
     private final DoshaAssessmentRepository doshaAssessmentRepository;
     private final MealPlanRepository mealPlanRepository;
     private final PasswordEncoder passwordEncoder;
+    private final JdbcTemplate jdbcTemplate;
 
     public DataInitializer(UserRepository userRepository,
                            UserProfileRepository userProfileRepository,
@@ -37,7 +39,8 @@ public class DataInitializer implements CommandLineRunner {
                            ReminderRepository reminderRepository,
                            DoshaAssessmentRepository doshaAssessmentRepository,
                            MealPlanRepository mealPlanRepository,
-                           PasswordEncoder passwordEncoder) {
+                           PasswordEncoder passwordEncoder,
+                           JdbcTemplate jdbcTemplate) {
         this.userRepository = userRepository;
         this.userProfileRepository = userProfileRepository;
         this.foodItemRepository = foodItemRepository;
@@ -49,10 +52,13 @@ public class DataInitializer implements CommandLineRunner {
         this.doshaAssessmentRepository = doshaAssessmentRepository;
         this.mealPlanRepository = mealPlanRepository;
         this.passwordEncoder = passwordEncoder;
+        this.jdbcTemplate = jdbcTemplate;
     }
 
     @Override
     public void run(String... args) throws Exception {
+        relaxLegacyMealTypeCheckConstraints();
+
         if (foodItemRepository.count() == 0) {
             seedFoodItems();
             seedViruddhaCombinations();
@@ -63,6 +69,26 @@ public class DataInitializer implements CommandLineRunner {
 
         if (!userRepository.existsByEmail("demo@ayurwell.com")) {
             seedDemoUser();
+        }
+    }
+
+    private void relaxLegacyMealTypeCheckConstraints() {
+        try {
+            List<String> constraints = jdbcTemplate.queryForList(
+                    "SELECT CONSTRAINT_NAME FROM INFORMATION_SCHEMA.TABLE_CONSTRAINTS " +
+                    "WHERE UPPER(TABLE_NAME) IN ('MEAL_PLAN_ITEMS', 'RECIPES') AND CONSTRAINT_TYPE = 'CHECK'",
+                    String.class
+            );
+            for (String cname : constraints) {
+                try {
+                    jdbcTemplate.execute("ALTER TABLE MEAL_PLAN_ITEMS DROP CONSTRAINT IF EXISTS \"" + cname + "\"");
+                } catch (Exception ignored) {}
+                try {
+                    jdbcTemplate.execute("ALTER TABLE RECIPES DROP CONSTRAINT IF EXISTS \"" + cname + "\"");
+                } catch (Exception ignored) {}
+            }
+        } catch (Exception ignored) {
+            // Non-H2 or already clean
         }
     }
 

@@ -84,8 +84,48 @@ public class DietPlannerController {
             @RequestParam MealType mealType,
             @RequestParam(required = false, defaultValue = "General Digestive Health") String disease,
             @RequestParam(required = false, defaultValue = "TRIDOSHA") DoshaType dosha,
-            @RequestParam(required = false, defaultValue = "Vegetarian") String dietaryPref) {
-        return ResponseEntity.ok(dietPlannerService.getSwapOptions(mealType, disease, dosha, dietaryPref));
+            @RequestParam(required = false, defaultValue = "Vegetarian") String dietaryPref,
+            @RequestParam(required = false) List<String> allergies,
+            @RequestParam(required = false) String excludeTitle) {
+        return ResponseEntity.ok(dietPlannerService.getSwapOptions(
+                mealType, disease, dosha, dietaryPref, allergies, excludeTitle));
+    }
+
+    @PostMapping("/plans/{planId}/swap")
+    public ResponseEntity<DietPlanResponse> swapMealInPlan(
+            @AuthenticationPrincipal User user,
+            @PathVariable Long planId,
+            @RequestBody SwapMealRequest request) {
+        Long userId = resolveUserId(user);
+        if (userId == null) {
+            return ResponseEntity.status(401).build();
+        }
+        return ResponseEntity.ok(dietPlannerService.swapMealItem(userId, planId, request));
+    }
+
+    @PostMapping("/plans/{planId}/meals/{mealItemId}/status")
+    public ResponseEntity<DietPlanResponse> updateMealStatus(
+            @AuthenticationPrincipal User user,
+            @PathVariable Long planId,
+            @PathVariable Long mealItemId,
+            @RequestBody MealStatusUpdateRequest request) {
+        Long userId = resolveUserId(user);
+        if (userId == null) {
+            return ResponseEntity.status(401).build();
+        }
+        return ResponseEntity.ok(dietPlannerService.updateMealItemStatus(userId, planId, mealItemId, request));
+    }
+
+    @PostMapping("/plans/{planId}/renew")
+    public ResponseEntity<DietPlanResponse> renewDietPlan(
+            @AuthenticationPrincipal User user,
+            @PathVariable Long planId,
+            @RequestBody(required = false) RenewPlanRequest request) {
+        Long userId = resolveUserId(user);
+        if (userId == null) {
+            return ResponseEntity.status(401).build();
+        }
+        return ResponseEntity.ok(dietPlannerService.renewPlan(userId, planId, request));
     }
 
     @GetMapping("/latest")

@@ -14,6 +14,7 @@ import { SplashScreen } from './components/SplashScreen';
 import { OnboardingScreen } from './components/OnboardingScreen';
 import { Navbar } from './components/layout/Navbar';
 import { Sidebar } from './components/layout/Sidebar';
+import { BotanicalBackground } from './components/common/BotanicalBackground';
 
 import { AuthPage } from './pages/AuthPage';
 import { AboutUsPage } from './pages/AboutUsPage';
@@ -202,7 +203,10 @@ export function App() {
   return (
     <ThemeProvider theme={muiTheme}>
       <CssBaseline />
-      <div className="min-h-screen bg-ivory text-charcoal flex flex-col font-sans">
+      <div className="min-h-screen bg-ivory text-charcoal flex flex-col font-sans relative overflow-x-hidden">
+        {/* Tranquil Botanical Leaves & Landscape Waves Background */}
+        <BotanicalBackground />
+
         <Navbar
           activeTab={activeTab}
           setActiveTab={handleSelectTab}
@@ -211,7 +215,7 @@ export function App() {
           isMenuOpen={activeTab === 'about' ? aboutSidebarOpen : desktopSidebarOpen}
         />
 
-        <div className="flex flex-1 relative">
+        <div className="flex flex-1 relative z-10">
           <Sidebar
             activeTab={activeTab}
             setActiveTab={handleSelectTab}

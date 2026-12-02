@@ -1,177 +1,145 @@
 // High-resolution curated Food & Ayurvedic Herb Image Mapping with authentic local assets
 
 export const FOOD_IMAGES: Record<string, string> = {
-  // Authentic Local Recipe Assets
+  // === Early Morning & Beverages ===
+  'Soaked Methi (Fenugreek) Seeds & Warm Water': '/images/methi_herbal_water.jpg',
+  'Jeera-Ajwain Digestive Warm Elixir with 2 Soaked Walnuts': '/images/methi_herbal_water.jpg',
+  'Soaked Black Raisins (Munakka) & 4 Peeled Almonds': '/images/soaked_munakka_almonds.jpg',
+  'Soaked Black Raisins (Munakka) & 4 Soaked Almonds': '/images/soaked_munakka_almonds.jpg',
+  'Soaked Black Raisins (Munakka)': '/images/soaked_munakka_almonds.jpg',
+  'Fresh Amla (Indian Gooseberry) & Mint Detox Infusion': '/images/amla_mint_detox.jpg',
+  'Tender Coconut Water with Soaked Sabja (Sweet Basil) Seeds': '/images/coconut_water_sabja.jpg',
+  'Pomegranate (Dadima) Pearls with Roasted Cumin': '/images/pomegranate_cumin.jpg',
+  'Tulsi-Ginger Morning Herbal Infusion with Pumpkin Seeds': '/images/ccf_digestive_tea.jpg',
+  'Ushapan (Morning Warm Water)': '/images/methi_herbal_water.jpg',
+
+  // === Breakfast ===
+  'Steamed Barley (Jav) Vegetable Upma': '/images/barley_vegetable_upma.jpg',
+  'Calcium-Rich Warm Ragi (Finger Millet) Porridge': '/images/warm_ragi_porridge.jpg',
+  'Calcium-Rich Warm Ragi Porridge': '/images/warm_ragi_porridge.jpg',
+  'Yellow Moong Dal & Spinach Cheela with Mint Chutney': '/images/moong_dal_cheela.jpg',
+  'Sprouted Moong & Vegetable Cheela with Mint Chutney': '/images/moong_dal_cheela.jpg',
+  'Steamed Methi & Oats Idli with Vegetable Sambar': '/images/methi_oats_idli.jpg',
+  'Besan & Bottle Gourd (Lauki) Missi Roti with Coriander Dip': '/images/besan_lauki_missi_roti.jpg',
+  'Vegetable Quinoa & Sprouted Moong Poha': '/images/quinoa_moong_poha.jpg',
+  'Warm Broken Wheat (Dalia) & Carrot Porridge': '/images/barley_vegetable_upma.jpg',
+  'Herb-Spiced Egg White & Spinach Bhurji with Jowar Toast': '/images/egg_spinach_bhurji_toast.jpg',
+  'Cooling Coconut Rice Porridge with Cardamom': '/images/coconut_rice_porridge.jpg',
+
+  // === Lunch ===
   'Tridoshic Moong Dal Khichdi': '/images/moong_dal_khichdi.jpg',
   'Tridoshic Moong Dal Khichdi with Steamed Lauki & Cow Ghee': '/images/moong_dal_khichdi.jpg',
   'Tridoshic Moong Dal Khichdi with Steamed Zucchini': '/images/moong_dal_khichdi.jpg',
   'Tridoshic Moong Dal Khichdi with Palak & Desi Ghee': '/images/moong_dal_khichdi.jpg',
-  'Steamed Barley (Jav) Vegetable Upma': '/images/barley_vegetable_upma.jpg',
-  'Barley (Jav) & Vegetable Dalia with Desi Cow Ghee': '/images/barley_vegetable_upma.jpg',
-  'Soaked Black Raisins (Munakka) & 4 Soaked Almonds': '/images/soaked_munakka_almonds.jpg',
-  'Soaked Black Raisins (Munakka)': '/images/soaked_munakka_almonds.jpg',
+  'Jowar (Sorghum) Bhakri with Sprouted Moong Usal & Takra': '/images/jowar_bhakri_moong_usal.jpg',
+  'Spiced Yellow Moong Dal with Jowar (Sorghum) Roti': '/images/jowar_bhakri_moong_usal.jpg',
+  'Whole Wheat Phulkas with Tur Dal, Karela Poriyal & Cucumber': '/images/phulka_dal_karela_thali.jpg',
+  'Whole Wheat Phulkas with Tur Dal, Karela Poriyal & Steamed Rice': '/images/phulka_dal_karela_thali.jpg',
+  'Bajra Roti with Palak Dal Tadka & Steamed Carrot Salad': '/images/phulka_dal_karela_thali.jpg',
+  'Bajra Roti with Palak Dal Tadka & Fresh Curd': '/images/phulka_dal_karela_thali.jpg',
+  'Foxtail Millet (Kangni) Pulao with Roasted Chana Dal & Lauki Raita': '/images/millet_pulao_raita.jpg',
+  'Red Rice with Rajma Masala & Steamed French Beans': '/images/red_rice_rajma_beans.jpg',
+  'Steamed Fish / Grilled Tofu Curry with Brown Rice & Ridge Gourd': '/images/curry_brown_rice_turai.jpg',
+  'Mid-Day Pitta-Pacifying Meal': '/images/phulka_dal_karela_thali.jpg',
+
+  // === Evening Snacks ===
   'CCF Digestive Elixir (Cumin, Coriander, Fennel) with Roasted Chana': '/images/ccf_digestive_tea.jpg',
   'CCF Digestive Elixir': '/images/ccf_digestive_tea.jpg',
   'CCF Cooling Digestive Tea (Coriander, Cumin, Fennel)': '/images/ccf_digestive_tea.jpg',
   'CCF Tea (Cumin, Coriander, Fennel)': '/images/ccf_digestive_tea.jpg',
+  'Evening Herbal CCF Tea': '/images/ccf_digestive_tea.jpg',
+  'Roasted Phool Makhana (Foxnuts) with Turmeric & Pink Salt': '/images/roasted_phool_makhana.jpg',
+  'Roasted Spiced Makhana with Tulsi Ginger Brew': '/images/roasted_phool_makhana.jpg',
+  'Sprouted Moong & Pomegranate Salad with Lemon Zest': '/images/sprouted_moong_pomegranate_salad.jpg',
+  'Ginger-Tulsi Herbal Tea with 2 Soaked Walnuts': '/images/methi_herbal_water.jpg',
+  'Roasted Chana Sattu Cooler with Roasted Jeera': '/images/sattu_cooler_jeera.jpg',
+  'Fresh Guava (Amrood) Slices with Cinnamon & Black Salt': '/images/guava_cinnamon_slices.jpg',
+  'Boiled Kala Chana (Black Chickpea) Chaat with Coriander': '/images/kala_chana_chaat.jpg',
+
+  // === Dinner ===
   'Light Bottle Gourd (Lauki) & Moong Soup with 1 Phulka': '/images/lauki_moong_soup.jpg',
   'Light Bottle Gourd (Lauki) & Yellow Moong Soup': '/images/lauki_moong_soup.jpg',
   'Steamed Lauki (Bottle Gourd) Curry with Phulka': '/images/lauki_moong_soup.jpg',
   'Steamed Lauki Curry with Yellow Moong & Phulka': '/images/lauki_moong_soup.jpg',
-  'Calcium-Rich Warm Ragi Porridge': '/images/warm_ragi_porridge.jpg',
-  'Calcium-Rich Warm Ragi (Finger Millet) Porridge': '/images/warm_ragi_porridge.jpg',
-  'Roasted Phool Makhana (Foxnuts) with Turmeric & Pink Salt': '/images/roasted_phool_makhana.jpg',
-  'Roasted Spiced Makhana with Tulsi Ginger Brew': '/images/roasted_phool_makhana.jpg',
-  'Yellow Moong Dal & Spinach Cheela with Mint Chutney': '/images/moong_dal_cheela.jpg',
-  'Jowar (Sorghum) Bhakri with Sprouted Moong Usal & Takra': '/images/jowar_bhakri_moong_usal.jpg',
-  'Spiced Yellow Moong Dal with Jowar (Sorghum) Roti': '/images/jowar_bhakri_moong_usal.jpg',
-  'Warm Spiced A2 Golden Turmeric Milk with Soaked Walnuts': '/images/golden_turmeric_milk.jpg',
-  'Fresh Amla (Indian Gooseberry) & Mint Detox Infusion': '/images/amla_mint_detox.jpg',
-  'Cooling Coconut Rice Porridge with Cardamom': '/images/coconut_rice_porridge.jpg',
-  'Steamed Methi & Oats Idli with Vegetable Sambar': '/images/methi_oats_idli.jpg',
-  'Tender Coconut Water with Soaked Sabja (Sweet Basil) Seeds': '/images/coconut_sabja_cooler.jpg',
-  'Pomegranate (Dadima) Pearls with Roasted Cumin': 'https://images.unsplash.com/photo-1615485290382-441e4d049cb5?auto=format&fit=crop&w=600&q=80',
-  'Whole Wheat Phulkas with Tur Dal, Karela Poriyal & Steamed Rice': '/images/lauki_moong_soup.jpg',
-  'Bajra Roti with Palak Dal Tadka & Fresh Curd': '/images/jowar_bhakri_moong_usal.jpg',
-  'Sprouted Moong & Pomegranate Salad with Lemon Zest': '/images/amla_mint_detox.jpg',
-  'Ginger-Tulsi Herbal Tea with 2 Soaked Walnuts': '/images/ccf_digestive_tea.jpg',
+  'Barley (Jav) & Vegetable Dalia with Desi Cow Ghee': '/images/barley_vegetable_upma.jpg',
+  'Warm Vegetable Stew with Small Portion Steamed Basmati': '/images/curry_brown_rice_turai.jpg',
   'Thin Moong Dal Soup with Soft Steamed Rice & Ghee': '/images/moong_dal_khichdi.jpg',
-  'Light Broken Wheat (Dalia) Vegetable Soup': '/images/barley_vegetable_upma.jpg',
-  'Warm Vegetable Stew with Small Portion Steamed Basmati': '/images/lauki_moong_soup.jpg',
-  'Red Rice Poha with Steamed Peas & Curry Leaves': '/images/barley_vegetable_upma.jpg',
-  'Steamed Brown Rice with Pumpkin Moong Dal & Coriander Rasam': '/images/moong_dal_khichdi.jpg',
-  'Warm Red Rice Kanji with Steamed Ridge Gourd (Turai)': '/images/lauki_moong_soup.jpg',
+  'Steamed Ridge Gourd (Turai) & Moong Curry with 1 Ragi Roti': '/images/turai_curry_ragi_roti.jpg',
+  'Clear Palak & Moong Broth with 1 Jowar Bhakri': '/images/lauki_moong_soup.jpg',
+  'Grilled Paneer / Tofu & Zucchini Herb Bowl with Jeera Quinoa': '/images/paneer_zucchini_quinoa_bowl.jpg',
+  'Light Broken Wheat (Dalia) Vegetable Soup': '/images/lauki_moong_soup.jpg',
+  'Warm Spiced A2 Golden Turmeric Milk with Soaked Walnuts': '/images/golden_turmeric_milk.jpg',
+  'Red Rice Poha with Steamed Peas & Curry Leaves': '/images/quinoa_moong_poha.jpg',
+  'Steamed Brown Rice with Pumpkin Moong Dal & Coriander Rasam': '/images/curry_brown_rice_turai.jpg',
+  'Warm Red Rice Kanji with Steamed Ridge Gourd (Turai)': '/images/turai_curry_ragi_roti.jpg',
 
-  // Raw Ingredients & Ingredients
-  'Warm Cow Milk': 'https://images.unsplash.com/photo-1550583724-b2692b85b150?auto=format&fit=crop&w=600&q=80',
-  'A2 Cow Ghee': 'https://images.unsplash.com/photo-1589985270826-4b7bb135bc9d?auto=format&fit=crop&w=600&q=80',
-  'Fresh Spinach (Palak)': 'https://images.unsplash.com/photo-1576045057995-568f588f82fb?auto=format&fit=crop&w=600&q=80',
+  // === Raw Ingredients & Hero Visuals ===
+  'Warm Cow Milk': '/images/golden_turmeric_milk.jpg',
+  'A2 Cow Ghee': '/images/moong_dal_khichdi.jpg',
+  'Fresh Spinach (Palak)': '/images/moong_dal_cheela.jpg',
   'Yellow Moong Dal': '/images/moong_dal_khichdi.jpg',
   'Finger Millet (Ragi)': '/images/warm_ragi_porridge.jpg',
   'Barley (Jav)': '/images/barley_vegetable_upma.jpg',
-  'Pomegranate': 'https://images.unsplash.com/photo-1615485290382-441e4d049cb5?auto=format&fit=crop&w=600&q=80',
+  'Pomegranate': '/images/pomegranate_cumin.jpg',
   'Soaked Black Raisins': '/images/soaked_munakka_almonds.jpg',
-  'White Sesame Seeds': 'https://images.unsplash.com/photo-1608797178974-15b35a6405b0?auto=format&fit=crop&w=600&q=80',
   'Amla (Indian Gooseberry)': '/images/amla_mint_detox.jpg',
   'Bottle Gourd (Lauki)': '/images/lauki_moong_soup.jpg',
-  'Bitter Gourd (Karela)': 'https://images.unsplash.com/photo-1592417817098-8f3d6eb19655?auto=format&fit=crop&w=600&q=80',
-  'Whole Wheat Phulka': '/images/lauki_moong_soup.jpg',
+  'Whole Wheat Phulka': '/images/phulka_dal_karela_thali.jpg',
   'Almonds (Soaked)': '/images/soaked_munakka_almonds.jpg',
-  'Fresh Curd (Dahi)': 'https://images.unsplash.com/photo-1488477181946-6428a0291777?auto=format&fit=crop&w=600&q=80',
-  'Beetroot': 'https://images.unsplash.com/photo-1593105544559-ecb03bf262fb?auto=format&fit=crop&w=600&q=80',
-  'Dates (Khajur)': 'https://images.unsplash.com/photo-1596560548464-f010549b84d7?auto=format&fit=crop&w=600&q=80',
-  'Jaggery (Gur)': 'https://images.unsplash.com/photo-1608797178974-15b35a6405b0?auto=format&fit=crop&w=600&q=80',
-
-  // Hero & Category Visuals
   'ayurveda_hero': '/ayurveda_hero.jpg',
-  'herbs_banner': 'https://images.unsplash.com/photo-1515377905703-c4788e51af15?auto=format&fit=crop&w=1000&q=80',
   'cereal': '/images/barley_vegetable_upma.jpg',
   'pulse': '/images/moong_dal_khichdi.jpg',
   'veg': '/images/lauki_moong_soup.jpg',
   'dairy': '/images/golden_turmeric_milk.jpg',
-  'fruit': '/images/amla_mint_detox.jpg',
-  'default_food': '/images/moong_dal_khichdi.jpg'
+  'fruit': '/images/pomegranate_cumin.jpg',
+  'default_food': '/images/phulka_dal_karela_thali.jpg',
 };
+
+const KEYWORD_IMAGE_RULES: Array<[RegExp, string]> = [
+  // Specific multi-word dish matches first so partial keywords never hijack them
+  [/sprouted moong.*pomegranate|pomegranate salad/i, '/images/sprouted_moong_pomegranate_salad.jpg'],
+  [/kala chana|black chickpea|chana chaat/i, '/images/kala_chana_chaat.jpg'],
+  [/sattu|chaas|buttermilk|takra\b/i, '/images/sattu_cooler_jeera.jpg'],
+  [/guava|amrood/i, '/images/guava_cinnamon_slices.jpg'],
+  [/tender coconut|coconut water|sabja/i, '/images/coconut_water_sabja.jpg'],
+  [/pomegranate|dadima/i, '/images/pomegranate_cumin.jpg'],
+  [/rajma|red rice/i, '/images/red_rice_rajma_beans.jpg'],
+  [/pulao|kangni/i, '/images/millet_pulao_raita.jpg'],
+  [/paneer|zucchini.*quinoa|tofu.*herb bowl/i, '/images/paneer_zucchini_quinoa_bowl.jpg'],
+  [/fish|brown rice|vegetable stew/i, '/images/curry_brown_rice_turai.jpg'],
+  [/turai|ridge gourd|ragi roti|ragi phulka/i, '/images/turai_curry_ragi_roti.jpg'],
+  [/missi roti|besan.*lauki|besan.*roti/i, '/images/besan_lauki_missi_roti.jpg'],
+  [/egg|bhurji/i, '/images/egg_spinach_bhurji_toast.jpg'],
+  [/poha|quinoa/i, '/images/quinoa_moong_poha.jpg'],
+  [/idli|sambar/i, '/images/methi_oats_idli.jpg'],
+  [/karela|tur dal|palak dal|bajra roti|wheat phulka|wheat roti|thali|horse gram|masoor dal|chana dal/i, '/images/phulka_dal_karela_thali.jpg'],
+  [/methi.*water|fenugreek.*water|jeera-ajwain|walnut.*water|ushapan|tulsi.*walnut/i, '/images/methi_herbal_water.jpg'],
+  [/golden milk|turmeric milk|haldi/i, '/images/golden_turmeric_milk.jpg'],
+  [/munakka|raisin|almond/i, '/images/soaked_munakka_almonds.jpg'],
+  [/amla|gooseberry|mint detox/i, '/images/amla_mint_detox.jpg'],
+  [/ccf|fennel tea|herbal tea|licorice|mulethi|tulsi|ginger/i, '/images/ccf_digestive_tea.jpg'],
+  [/makhana|foxnut/i, '/images/roasted_phool_makhana.jpg'],
+  [/cheela|chilla/i, '/images/moong_dal_cheela.jpg'],
+  [/jowar|bhakri|usal|sorghum/i, '/images/jowar_bhakri_moong_usal.jpg'],
+  [/coconut rice|kheer/i, '/images/coconut_rice_porridge.jpg'],
+  [/ragi|finger millet|oats porridge/i, '/images/warm_ragi_porridge.jpg'],
+  [/barley|upma|jav\b|dalia/i, '/images/barley_vegetable_upma.jpg'],
+  [/lauki|bottle gourd|moong soup|broth/i, '/images/lauki_moong_soup.jpg'],
+  [/khichdi/i, '/images/moong_dal_khichdi.jpg'],
+  [/moong|dal|lentil/i, '/images/moong_dal_khichdi.jpg'],
+  [/roti|phulka|chapati/i, '/images/phulka_dal_karela_thali.jpg'],
+  [/porridge/i, '/images/warm_ragi_porridge.jpg'],
+];
 
 export function getFoodImage(name: string): string {
   if (!name) return FOOD_IMAGES['default_food'];
-  if (FOOD_IMAGES[name]) return FOOD_IMAGES[name];
+  const trimmed = name.trim();
+  if (FOOD_IMAGES[trimmed]) return FOOD_IMAGES[trimmed];
 
-  const lower = name.toLowerCase();
-
-  // 1. Khichdi (always authentic Moong Dal Khichdi)
-  if (lower.includes('khichdi')) {
-    return '/images/moong_dal_khichdi.jpg';
-  }
-
-  // 2. Upma & Barley & Dalia
-  if (lower.includes('barley') || lower.includes('upma') || lower.includes('jav') || lower.includes('dalia')) {
-    return '/images/barley_vegetable_upma.jpg';
-  }
-
-  // 3. Raisins / Munakka & Soaked Almonds
-  if (lower.includes('munakka') || lower.includes('raisin') || (lower.includes('almond') && lower.includes('soak'))) {
-    return '/images/soaked_munakka_almonds.jpg';
-  }
-
-  // 4. CCF Elixir / Herbal Tea
-  if (lower.includes('ccf') || lower.includes('elixir') || (lower.includes('cumin') && lower.includes('fennel'))) {
-    return '/images/ccf_digestive_tea.jpg';
-  }
-
-  // 5. Lauki / Bottle Gourd & Soups
-  if (lower.includes('lauki') || lower.includes('bottle gourd') || (lower.includes('soup') && lower.includes('moong'))) {
-    return '/images/lauki_moong_soup.jpg';
-  }
-
-  // 6. Ragi / Finger Millet Porridge
-  if (lower.includes('ragi') || lower.includes('finger millet') || lower.includes('millet porridge')) {
-    return '/images/warm_ragi_porridge.jpg';
-  }
-
-  // 7. Makhana / Foxnuts
-  if (lower.includes('makhana') || lower.includes('foxnut')) {
-    return '/images/roasted_phool_makhana.jpg';
-  }
-
-  // 8. Cheela / Crepe
-  if (lower.includes('cheela') || lower.includes('chilla')) {
-    return '/images/moong_dal_cheela.jpg';
-  }
-
-  // 9. Jowar / Bhakri / Usal
-  if (lower.includes('jowar') || lower.includes('bhakri') || lower.includes('usal') || lower.includes('sorghum') || lower.includes('takra')) {
-    return '/images/jowar_bhakri_moong_usal.jpg';
-  }
-
-  // 10. Golden Turmeric Milk
-  if (lower.includes('turmeric milk') || lower.includes('haldi') || lower.includes('golden milk') || (lower.includes('milk') && lower.includes('walnut'))) {
-    return '/images/golden_turmeric_milk.jpg';
-  }
-
-  // 11. Amla / Gooseberry / Mint Detox
-  if (lower.includes('amla') || lower.includes('gooseberry')) {
-    return '/images/amla_mint_detox.jpg';
-  }
-
-  // 12. Coconut Rice Porridge / Kheer
-  if (lower.includes('coconut rice') || lower.includes('kheer')) {
-    return '/images/coconut_rice_porridge.jpg';
-  }
-
-  // 13. Idli & Sambar
-  if (lower.includes('idli') || lower.includes('sambar')) {
-    return '/images/methi_oats_idli.jpg';
-  }
-
-  // 14. Tender Coconut Water
-  if (lower.includes('coconut water') || lower.includes('sabja')) {
-    return '/images/coconut_sabja_cooler.jpg';
-  }
-
-  // 15. Pomegranate / Dadima
-  if (lower.includes('pomegranate') || lower.includes('dadima')) {
-    return 'https://images.unsplash.com/photo-1615485290382-441e4d049cb5?auto=format&fit=crop&w=600&q=80';
-  }
-
-  // 16. General Herbal Teas
-  if (lower.includes('tea') || lower.includes('brew') || lower.includes('tulsi')) {
-    return '/images/ccf_digestive_tea.jpg';
-  }
-
-  // 17. General Moong / Lentils / Dal
-  if (lower.includes('moong') || lower.includes('dal') || lower.includes('lentil')) {
-    return '/images/moong_dal_khichdi.jpg';
-  }
-
-  // 18. Roti / Phulka
-  if (lower.includes('roti') || lower.includes('phulka') || lower.includes('chapati')) {
-    return '/images/lauki_moong_soup.jpg';
-  }
-
-  // 19. General Porridge
-  if (lower.includes('porridge')) {
-    return '/images/warm_ragi_porridge.jpg';
+  for (const [pattern, imgPath] of KEYWORD_IMAGE_RULES) {
+    if (pattern.test(trimmed)) {
+      return imgPath;
+    }
   }
 
   return FOOD_IMAGES['default_food'];

@@ -36,7 +36,7 @@ public class SecurityConfig {
                 .requestMatchers(
                     "/", "/favicon.ico", "/api/v1/auth/**", "/error", "/h2-console/**", "/swagger-ui/**", "/v3/api-docs/**",
                     "/api/v1/dosha/**", "/api/v1/diet/**", "/api/v1/recipes/**", "/api/v1/viruddha/**", "/api/v1/dataset/**", "/api/v1/ml/**",
-                    "/api/v1/womens-health/**", "/api/v1/users/**", "/api/v1/analytics/**"
+                    "/api/v1/womens-health/**", "/api/v1/users/**", "/api/v1/analytics/**", "/api/v1/food-tracking/**"
                 ).permitAll()
                 .anyRequest().authenticated()
             )
