@@ -51,50 +51,29 @@ const getDoshaIcon = (dosha: string | null | undefined) => {
   return <Sparkles className="w-4 h-4 text-[#F3C74D]" />;
 };
 
-const parseAyurvedicTags = (raw?: string): { label: string; value: string }[] => {
-  if (!raw) return [];
-  return raw
-    .split('|')
-    .map((part) => part.trim())
-    .filter(Boolean)
-    .map((part) => {
-      const idx = part.indexOf(':');
-      if (idx === -1) return { label: 'Note', value: part };
-      return {
-        label: part.slice(0, idx).trim(),
-        value: part.slice(idx + 1).trim(),
-      };
-    });
-};
-
-const MEAL_META: Record<string, { label: string; course: string; time: string; icon: React.ReactNode }> = {
+const MEAL_META: Record<string, { label: string; time: string; icon: React.ReactNode }> = {
   BREAKFAST: {
     label: 'Breakfast',
-    course: 'Morning Awakening',
     time: '7:30 – 8:30 AM',
     icon: <Sun className="w-3.5 h-3.5 text-[#F3C74D]" />,
   },
   MID_MORNING: {
     label: 'Mid-Morning',
-    course: 'Light Rasayana',
     time: '10:30 – 11:00 AM',
     icon: <Coffee className="w-3.5 h-3.5 text-[#F3C74D]" />,
   },
   LUNCH: {
     label: 'Lunch',
-    course: 'Signature Peak-Agni Main',
     time: '12:30 – 1:30 PM',
     icon: <Flame className="w-3.5 h-3.5 text-[#F3C74D]" />,
   },
   EVENING_SNACK: {
     label: 'Evening Snack',
-    course: 'Prana Refreshment',
     time: '4:30 – 5:00 PM',
     icon: <Sunset className="w-3.5 h-3.5 text-[#F3C74D]" />,
   },
   DINNER: {
     label: 'Dinner',
-    course: 'Twilight Restoration',
     time: '7:00 – 8:00 PM',
     icon: <Moon className="w-3.5 h-3.5 text-[#F3C74D]" />,
   },
@@ -220,135 +199,102 @@ export const DoshaDietPlanPage: React.FC<DoshaDietPlanPageProps> = ({ setActiveT
     const foodImg = getFoodImage(meal.recipeTitle);
     const meta = MEAL_META[meal.mealType] || {
       label: meal.mealType,
-      course: 'Daily Dish',
-      time: 'Daily Ritual',
+      time: 'Daily',
       icon: <Sparkles className="w-3.5 h-3.5 text-[#F3C74D]" />,
     };
-    const ayurTags = parseAyurvedicTags(meal.ayurvedicProperties);
     const isLunch = meal.mealType === 'LUNCH';
 
     return (
       <div
         key={`${meal.id || idx}-${meal.mealType}`}
-        className={`group bg-white rounded-[1.75rem] overflow-hidden transition-all duration-300 flex flex-col lg:flex-row ${
+        className={`group bg-white rounded-2xl overflow-hidden transition-all duration-300 flex flex-col sm:flex-row ${
           isLunch
-            ? 'border border-[#DFB45E]/70 shadow-[0_10px_32px_rgba(20,61,50,0.09)] hover:shadow-[0_18px_42px_rgba(20,61,50,0.14)]'
-            : 'border border-[#E6DFCE] hover:border-[#DFB052] shadow-[0_4px_20px_rgba(20,61,50,0.05)] hover:shadow-[0_14px_34px_rgba(20,61,50,0.11)]'
+            ? 'border border-[#DFB45E]/70 shadow-[0_6px_22px_rgba(20,61,50,0.08)] hover:shadow-[0_12px_28px_rgba(20,61,50,0.12)]'
+            : 'border border-[#E6DFCE] hover:border-[#DFB052] shadow-xs hover:shadow-md'
         }`}
       >
-        {/* Left Food Photo Frame */}
-        <div className="relative w-full lg:w-[40%] xl:w-[38%] min-h-[230px] lg:min-h-[270px] shrink-0 overflow-hidden bg-[#143D32]/10">
+        {/* Compact Left Food Photo Frame */}
+        <div className="relative w-full sm:w-56 md:w-64 h-40 sm:h-auto sm:min-h-[150px] shrink-0 overflow-hidden bg-[#143D32]/10">
           <img
             src={foodImg}
             alt={meal.recipeTitle}
             onError={(e) => {
               (e.currentTarget as HTMLImageElement).src = '/images/moong_dal_khichdi.jpg';
             }}
-            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0A1F18]/90 via-[#0A1F18]/20 to-black/20 pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0A1F18]/85 via-transparent to-black/25 pointer-events-none" />
 
-          {/* Top Floating Badges */}
-          <div className="absolute top-4 left-4 right-4 flex items-center justify-between gap-2">
-            <span className="inline-flex items-center space-x-1.5 px-3.5 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#0F2C22]/95 backdrop-blur-md text-white border border-[#DFB45E]/45 shadow-md">
+          {/* Top Meal Slot Pill */}
+          <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-1.5">
+            <span className="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#0F2C22]/90 backdrop-blur-md text-white border border-[#DFB45E]/40 shadow-sm">
               {meta.icon}
               <span>{meta.label}</span>
             </span>
 
             {selectedAllergies.length > 0 && (
-              <span className="inline-flex items-center space-x-1 text-[10px] font-bold px-3 py-1 rounded-full bg-emerald-600/95 backdrop-blur-md text-white shadow-sm">
-                <CheckCircle2 className="w-3 h-3" />
-                <span>Allergy-Safe</span>
+              <span className="inline-flex items-center space-x-1 text-[9.5px] font-bold px-2 py-0.5 rounded-full bg-emerald-600/95 text-white shadow-sm">
+                <CheckCircle2 className="w-2.5 h-2.5" />
+                <span>Safe</span>
               </span>
             )}
           </div>
 
-          {/* Bottom Photo Bar */}
-          <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between text-white">
-            <div>
-              <span className="block text-[10px] uppercase tracking-widest text-[#F3C74D] font-bold">
-                {meta.course}
-              </span>
-              <div className="flex items-center space-x-1.5 text-xs font-medium text-white/95 mt-0.5">
-                <Clock className="w-3.5 h-3.5 text-[#F3C74D]" />
-                <span>{meta.time}</span>
-              </div>
+          {/* Bottom Time & Calories */}
+          <div className="absolute bottom-2.5 left-3 right-3 flex items-center justify-between text-white">
+            <div className="flex items-center space-x-1 text-[11px] font-medium text-white/95">
+              <Clock className="w-3 h-3 text-[#F3C74D]" />
+              <span>{meta.time}</span>
             </div>
-            <span className="px-3.5 py-1 rounded-full bg-black/55 backdrop-blur-md border border-[#DFB45E]/40 text-xs font-bold text-[#F3C74D]">
+            <span className="px-2.5 py-0.5 rounded-full bg-black/60 backdrop-blur-md border border-[#DFB45E]/40 text-[11px] font-bold text-[#F3C74D]">
               {Math.round(meal.calories)} kcal
             </span>
           </div>
         </div>
 
-        {/* Right Culinary & Ayurvedic Details */}
-        <div className="flex-1 p-6 sm:p-7 flex flex-col justify-between space-y-4 bg-gradient-to-br from-white via-[#FCFBF8] to-[#F8F3E8]">
-          <div className="space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              {meal.suitableDosha && (
-                <span className="inline-flex items-center space-x-1.5 text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-[#EEF4EE] text-[#143D32] border border-[#143D32]/15">
-                  <Leaf className="w-3 h-3 text-[#2D734E]" />
-                  <span>{meal.suitableDosha} Suitable</span>
-                </span>
-              )}
-
-              <div className="flex items-center gap-1.5 text-[11px] font-bold">
-                <span className="px-2.5 py-0.5 rounded-lg bg-[#EEF4EE] text-[#15803D]">
-                  Carbs {meal.carbs ?? 0}g
-                </span>
-                <span className="px-2.5 py-0.5 rounded-lg bg-[#FEF6E6] text-[#9E7124]">
-                  Prot {meal.protein}g
-                </span>
-                <span className="px-2.5 py-0.5 rounded-lg bg-[#EDF4F0] text-[#2D734E]">
-                  Fat {meal.fat ?? 0}g
-                </span>
-              </div>
-            </div>
-
-            <div>
-              <h3 className="text-xl sm:text-2xl font-serif font-bold text-[#143D32] leading-snug group-hover:text-[#1F5A4A] transition-colors">
-                {meal.recipeTitle}
-              </h3>
-              <p className="text-xs sm:text-sm text-charcoal-muted leading-relaxed mt-1.5">
-                {meal.recipeDescription}
-              </p>
-            </div>
-
-            {meal.keyIngredients && meal.keyIngredients.length > 0 && (
-              <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-                <span className="text-[11px] font-bold text-[#143D32] mr-1">Ingredients:</span>
-                {meal.keyIngredients.map((ing) => (
-                  <span
-                    key={ing}
-                    className="text-[11px] font-medium bg-white px-3 py-1 rounded-full border border-[#E6DFCE] text-charcoal shadow-2xs"
-                  >
-                    {ing}
-                  </span>
-                ))}
-              </div>
+        {/* Clean Compact Right Culinary Content */}
+        <div className="flex-1 p-4 sm:p-5 flex flex-col justify-center space-y-2.5 bg-gradient-to-br from-white to-[#FAF7F0]">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            {meal.suitableDosha && (
+              <span className="inline-flex items-center space-x-1 text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#EEF4EE] text-[#143D32] border border-[#143D32]/15">
+                <Leaf className="w-2.5 h-2.5 text-[#2D734E]" />
+                <span>{meal.suitableDosha} Suitable</span>
+              </span>
             )}
+
+            <div className="flex items-center gap-1.5 text-[10.5px] font-bold">
+              <span className="px-2 py-0.5 rounded-md bg-[#EEF4EE] text-[#15803D]">
+                C {meal.carbs ?? 0}g
+              </span>
+              <span className="px-2 py-0.5 rounded-md bg-[#FEF6E6] text-[#9E7124]">
+                P {meal.protein}g
+              </span>
+              <span className="px-2 py-0.5 rounded-md bg-[#EDF4F0] text-[#2D734E]">
+                F {meal.fat ?? 0}g
+              </span>
+            </div>
           </div>
 
-          {/* Parsed Rasa & Clinical Footer */}
-          {(ayurTags.length > 0 || meal.whyRecommended) && (
-            <div className="bg-[#FAF5E9] border border-[#E6DCC6] rounded-2xl p-4 space-y-2">
-              {ayurTags.length > 0 && (
-                <div className="flex flex-wrap gap-1.5">
-                  {ayurTags.map((tag) => (
-                    <span
-                      key={`${tag.label}-${tag.value}`}
-                      className="inline-flex items-center space-x-1 text-[10.5px] bg-white px-2.5 py-1 rounded-lg border border-[#E6DCC6] text-[#143D32]"
-                    >
-                      <span className="font-bold text-[#9E7124]">{tag.label}:</span>
-                      <span className="font-semibold">{tag.value}</span>
-                    </span>
-                  ))}
-                </div>
-              )}
-              {meal.whyRecommended && (
-                <p className="text-xs text-charcoal-muted italic leading-relaxed">
-                  “{meal.whyRecommended}”
-                </p>
-              )}
+          <div>
+            <h3 className="text-base sm:text-lg font-serif font-bold text-[#143D32] leading-snug">
+              {meal.recipeTitle}
+            </h3>
+            <p className="text-xs text-charcoal-muted leading-relaxed mt-0.5 line-clamp-1">
+              {meal.recipeDescription}
+            </p>
+          </div>
+
+          {meal.keyIngredients && meal.keyIngredients.length > 0 && (
+            <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+              <span className="text-[10.5px] font-bold text-[#143D32] mr-0.5">Ingredients:</span>
+              {meal.keyIngredients.map((ing) => (
+                <span
+                  key={ing}
+                  className="text-[10.5px] font-medium bg-white px-2.5 py-0.5 rounded-full border border-[#E6DFCE] text-charcoal"
+                >
+                  {ing}
+                </span>
+              ))}
             </div>
           )}
         </div>
