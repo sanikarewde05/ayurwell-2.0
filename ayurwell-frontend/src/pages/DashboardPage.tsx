@@ -8,11 +8,16 @@ import { axiosClient } from '../api/axiosClient';
 import {
   ArrowRight,
   Bot,
+  CalendarDays,
+  Clock,
+  Droplets,
+  Flame,
   Stethoscope,
   Sparkles,
   UtensilsCrossed,
   Leaf,
   Loader2,
+  Wind,
 } from 'lucide-react';
 
 interface DashboardPageProps {
@@ -501,67 +506,151 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
 
         {/* Card A: Personalized Dosha Diet Plan (6 Cols) */}
-        <div className="lg:col-span-6 bg-[#FAF8F5] border border-[#EAE5D9] hover:border-[#DFB052]/40 rounded-3xl p-6 sm:p-7 shadow-sm hover:shadow-md transition-all flex flex-col justify-between space-y-5">
+        <div className="lg:col-span-6 relative overflow-hidden bg-gradient-to-br from-[#FFFDF8] via-[#FAF5EA] to-[#EFF5EF] border border-[#DFD2B4] hover:border-[#C89438]/60 rounded-3xl p-6 sm:p-7 shadow-md hover:shadow-xl transition-all duration-300 flex flex-col justify-between space-y-5 group">
+
+          {/* Subtle Decorative Botanical Glow & Top Gold Accent */}
+          <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#143D32] via-[#DFB45E] to-[#143D32] opacity-85" />
+          <div className="absolute -right-14 -top-14 w-56 h-56 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-[#DFB45E]/20 via-[#87A96B]/10 to-transparent rounded-full pointer-events-none" />
+          <div className="absolute -left-10 -bottom-12 w-44 h-44 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-[#143D32]/10 via-transparent to-transparent rounded-full pointer-events-none" />
 
           {/* Header */}
-          <div className="flex items-center justify-between pb-4 border-b border-[#EAE5D9]">
-            <div className="flex items-center space-x-2.5">
-              <div className="w-9 h-9 rounded-full bg-[#EEF4EE] flex items-center justify-center text-forest shrink-0">
-                <Leaf className="w-4 h-4" />
+          <div className="relative z-10 flex items-center justify-between pb-4 border-b border-[#E5DEC9]">
+            <div className="flex items-center space-x-3">
+              <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#143D32] to-[#235D4B] flex items-center justify-center text-[#F3C74D] shrink-0 shadow-md ring-2 ring-[#DFB45E]/30 group-hover:scale-105 transition-transform">
+                <Leaf className="w-5 h-5" />
               </div>
               <div>
-                <h2 className="font-serif font-bold text-lg text-forest leading-tight">
+                <h2 className="font-serif font-bold text-lg sm:text-xl text-[#143D32] leading-tight">
                   Personalized Dosha Diet Plan
                 </h2>
-                <span className="text-[11px] text-charcoal-muted font-normal block">
+                <span className="text-[11px] text-charcoal-muted font-medium block mt-0.5">
                   Tailored to Primary Dosha &amp; Secondary Dosha
                 </span>
               </div>
             </div>
-            <span className="text-[10px] font-bold tracking-wider uppercase px-2.5 py-1 rounded-full bg-[#EEF4EE] text-forest border border-[#1B4B36]/15 shrink-0">
-              Pathya Ahara
+            <span className="inline-flex items-center space-x-1.5 text-[10px] font-bold tracking-widest uppercase px-3 py-1 rounded-full bg-[#143D32] text-[#F3C74D] border border-[#DFB45E]/40 shadow-xs shrink-0">
+              <Sparkles className="w-3 h-3" />
+              <span>Pathya Ahara</span>
             </span>
           </div>
 
-          {/* Primary & Secondary Dosha Basis */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="bg-white/90 border border-[#EAE5D9] rounded-2xl p-3.5 shadow-2xs">
-              <span className="block text-[10px] uppercase font-bold text-charcoal-muted tracking-wider">
-                Primary Dosha
-              </span>
-              <span className="text-base font-serif font-bold text-forest mt-0.5 block">
-                {formattedPrakriti || 'Not Assessed'}
-              </span>
-              <span className="text-[11px] text-charcoal-muted block mt-0.5">
-                {formattedPrakriti ? elementalAssociation : 'Take quiz to detect'}
-              </span>
+          {/* Primary & Secondary Dosha Jewel Tiles */}
+          <div className="relative z-10 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            {(() => {
+              const pNorm = (effectivePrakriti || '').toUpperCase();
+              const sNorm = (rawSecondaryPrakriti || '').toUpperCase();
+              const renderDoshaIcon = (norm: string, primaryTile: boolean) => {
+                if (norm.includes('PITTA')) {
+                  return <Flame className={`w-4 h-4 ${primaryTile ? 'text-[#F3C74D]' : 'text-[#C85A32]'}`} />;
+                }
+                if (norm.includes('VATA')) {
+                  return <Wind className={`w-4 h-4 ${primaryTile ? 'text-[#A7D7C5]' : 'text-[#2563EB]'}`} />;
+                }
+                if (norm.includes('KAPHA')) {
+                  return <Droplets className={`w-4 h-4 ${primaryTile ? 'text-[#9ED2E6]' : 'text-[#15803D]'}`} />;
+                }
+                return <Sparkles className={`w-4 h-4 ${primaryTile ? 'text-[#F3C74D]' : 'text-[#9E7124]'}`} />;
+              };
+
+              return (
+                <>
+                  <div className="relative overflow-hidden bg-gradient-to-br from-[#143D32] via-[#194A3C] to-[#103027] border border-[#DFB45E]/40 rounded-2xl p-4 shadow-md text-white">
+                    <div className="absolute right-2 top-2 opacity-15">
+                      {renderDoshaIcon(pNorm, true)}
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] uppercase font-bold text-[#DCE7DC] tracking-widest">
+                        Primary Dosha
+                      </span>
+                      <span className="w-7 h-7 rounded-xl bg-white/10 border border-[#DFB45E]/30 flex items-center justify-center">
+                        {renderDoshaIcon(pNorm, true)}
+                      </span>
+                    </div>
+                    <span className="text-xl font-serif font-bold text-[#F3C74D] mt-1.5 block tracking-tight">
+                      {formattedPrakriti || 'Not Assessed'}
+                    </span>
+                    <span className="text-[11px] text-[#DCE7DC]/90 block mt-0.5">
+                      {formattedPrakriti ? elementalAssociation : 'Take quiz to detect'}
+                    </span>
+                  </div>
+
+                  <div className="relative overflow-hidden bg-gradient-to-br from-white via-[#FFFDF7] to-[#FCF3DE] border border-[#E5D3AC] rounded-2xl p-4 shadow-xs">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] uppercase font-bold text-charcoal-muted tracking-widest">
+                        Secondary Dosha
+                      </span>
+                      <span className="w-7 h-7 rounded-xl bg-[#FAF2DF] border border-[#E5D3AC] flex items-center justify-center">
+                        {renderDoshaIcon(sNorm, false)}
+                      </span>
+                    </div>
+                    <span className="text-xl font-serif font-bold text-[#9E7124] mt-1.5 block tracking-tight">
+                      {formattedSecondaryPrakriti || (formattedPrakriti ? 'Balanced' : 'Not Assessed')}
+                    </span>
+                    <span className="text-[11px] text-charcoal-muted block mt-0.5">
+                      {formattedPrakriti ? 'Supporting constitution' : 'Complete assessment'}
+                    </span>
+                  </div>
+                </>
+              );
+            })()}
+          </div>
+
+          {/* Dosha Culinary Highlights Strip */}
+          <div className="relative z-10 grid grid-cols-3 gap-2.5 bg-white/85 backdrop-blur-xs border border-[#E5DEC9] rounded-2xl p-3 shadow-2xs">
+            <div className="flex items-center space-x-2 px-1">
+              <div className="w-7 h-7 rounded-lg bg-[#EEF4EE] text-[#143D32] flex items-center justify-center shrink-0">
+                <CalendarDays className="w-3.5 h-3.5 text-[#2D734E]" />
+              </div>
+              <div className="min-w-0">
+                <span className="block text-[9.5px] uppercase font-bold text-charcoal-muted tracking-wider">Cycle</span>
+                <span className="block text-[11px] font-bold text-[#143D32] truncate">7 / 30 Days</span>
+              </div>
             </div>
 
-            <div className="bg-white/90 border border-[#EAE5D9] rounded-2xl p-3.5 shadow-2xs">
-              <span className="block text-[10px] uppercase font-bold text-charcoal-muted tracking-wider">
-                Secondary Dosha
-              </span>
-              <span className="text-base font-serif font-bold text-[#9E7124] mt-0.5 block">
-                {formattedSecondaryPrakriti || (formattedPrakriti ? 'Balanced' : 'Not Assessed')}
-              </span>
-              <span className="text-[11px] text-charcoal-muted block mt-0.5">
-                {formattedPrakriti ? 'Supporting constitution' : 'Complete assessment'}
-              </span>
+            <div className="flex items-center space-x-2 px-1 border-l border-[#EAE5D9]">
+              <div className="w-7 h-7 rounded-lg bg-[#FEF6E6] text-[#9E7124] flex items-center justify-center shrink-0">
+                <Clock className="w-3.5 h-3.5 text-[#C89438]" />
+              </div>
+              <div className="min-w-0">
+                <span className="block text-[9.5px] uppercase font-bold text-charcoal-muted tracking-wider">Daily Slots</span>
+                <span className="block text-[11px] font-bold text-[#143D32] truncate">5 Balanced Meals</span>
+              </div>
+            </div>
+
+            <div className="flex items-center space-x-2 px-1 border-l border-[#EAE5D9]">
+              <div className="w-7 h-7 rounded-lg bg-[#EEF4EE] text-[#143D32] flex items-center justify-center shrink-0">
+                <Sparkles className="w-3.5 h-3.5 text-[#2D734E]" />
+              </div>
+              <div className="min-w-0">
+                <span className="block text-[9.5px] uppercase font-bold text-charcoal-muted tracking-wider">Potency</span>
+                <span className="block text-[11px] font-bold text-[#143D32] truncate">
+                  {(effectivePrakriti || '').toUpperCase().includes('PITTA')
+                    ? 'Cooling Shita'
+                    : (effectivePrakriti || '').toUpperCase().includes('VATA')
+                    ? 'Warm Snigdha'
+                    : (effectivePrakriti || '').toUpperCase().includes('KAPHA')
+                    ? 'Light Ushna'
+                    : 'Dosha Tuned'}
+                </span>
+              </div>
             </div>
           </div>
 
           {/* Primary CTA: View Diet Plan */}
-          <div className="pt-1 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-            <span className="text-[11px] text-charcoal-muted">
-              {hasAssessment
-                ? `Filters meals for ${formattedPrakriti}${formattedSecondaryPrakriti ? ` + ${formattedSecondaryPrakriti}` : ''}`
-                : 'Complete your Prakriti quiz to generate a personalized Dosha meal plan.'}
+          <div className="relative z-10 pt-1 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+            <span className="inline-flex items-center space-x-1.5 text-[11px] font-semibold text-[#143D32] bg-[#EEF4EE]/90 border border-[#D4E4D4] px-3 py-1.5 rounded-full">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#2D734E] shrink-0" />
+              <span>
+                {hasAssessment
+                  ? `Filters meals for ${formattedPrakriti}${formattedSecondaryPrakriti ? ` + ${formattedSecondaryPrakriti}` : ''}`
+                  : 'Take your Prakriti quiz to unlock personalized meals'}
+              </span>
             </span>
             <button
               type="button"
               onClick={handleViewDoshaDietPlan}
               disabled={generatingDiet}
-              className="px-6 py-3 rounded-full bg-gradient-to-r from-[#143D32] to-[#1B4B3D] hover:from-[#1B4B3D] hover:to-[#245E4D] text-white font-bold text-xs sm:text-sm transition-all shadow-md hover:shadow-lg flex items-center justify-center space-x-2 shrink-0 cursor-pointer disabled:opacity-60"
+              className="px-6 py-3 rounded-full bg-gradient-to-r from-[#143D32] via-[#1C5142] to-[#143D32] hover:from-[#1B4B3D] hover:to-[#245E4D] text-white font-bold text-xs sm:text-sm transition-all shadow-md hover:shadow-xl hover:-translate-y-0.5 active:translate-y-0 border border-[#DFB45E]/40 flex items-center justify-center space-x-2 shrink-0 cursor-pointer disabled:opacity-60"
             >
               {generatingDiet ? (
                 <>
