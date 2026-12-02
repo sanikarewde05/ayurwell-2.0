@@ -6,16 +6,16 @@ export const YogaModulePage: React.FC = () => {
 
   return (
     <div className="max-w-6xl mx-auto py-2 sm:py-4 space-y-6">
-      {/* HERO BANNER — COMPACT & BALANCED TO MOCKUP PROPORTIONS */}
-      <div className="relative overflow-hidden rounded-[22px] bg-[#0B2A1B] text-white shadow-[0_18px_42px_rgba(9,32,21,0.24)] border border-[#DFB45E]/25 min-h-[255px] sm:min-h-[280px] lg:min-h-[300px] flex items-center">
+      {/* HERO BANNER — COMPACT & EXACT ARTWORK MATCH */}
+      <div className="relative overflow-hidden rounded-[22px] bg-[#112919] text-white shadow-[0_18px_42px_rgba(9,32,21,0.24)] border border-[#DFB45E]/25 min-h-[255px] sm:min-h-[280px] lg:min-h-[300px] flex items-center">
         {/* Background Blended Sunlit Forest & Meditating Yogi Illustration */}
-        <div className="absolute inset-0">
+        <div className="absolute inset-0 bg-[#112919] flex justify-end">
           <img
             src="/images/ayurvedic_yoga_banner.jpg"
             alt="Serene yogi meditating with glowing golden lotus aura"
-            className="w-full h-full object-cover object-[72%_40%] sm:object-[right_42%] pointer-events-none select-none"
+            className="h-full w-full object-cover sm:object-contain object-right pointer-events-none select-none"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#0A2719] via-[#0B2A1B]/85 md:from-[#0B2A1B]/70 md:via-[#0B2A1B]/25 to-transparent pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#112919]/90 via-[#112919]/45 md:from-transparent md:via-transparent to-transparent pointer-events-none" />
         </div>
 
         {/* Left Editorial Content */}
