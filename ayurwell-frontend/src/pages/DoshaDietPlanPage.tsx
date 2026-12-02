@@ -440,6 +440,8 @@ const daysArray = useMemo(() => {
   return Array.from({ length: count }, (_, i) => i + 1);
 }, [plan?.durationDays]);
 
+const considerations = (plan?.ayurvedicConsiderations || {}) as Record<string, any>;
+
 const renderLinewiseMealCard = (meal: MealItem, idx: number) => {
   const foodImg = getFoodImage(meal.recipeTitle);
   const meta = MEAL_META[meal.mealType] || {
@@ -1036,6 +1038,46 @@ return (
           {/* Linewise Full-Width Meal Showcase */}
           <div className="flex flex-col space-y-5 print:space-y-2.5">
             {dayMeals.map((meal, idx) => renderLinewiseMealCard(meal, idx))}
+          </div>
+
+          {/* 4. COMPACT KEY TIPS & FOODS TO LIMIT */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-1 print:grid-cols-2 print:gap-3 print:pt-1 print-avoid-break">
+            <div className="bg-[#143D32] print:bg-[#FAF8F5] rounded-2xl print:rounded-xl border border-[#DFB45E]/30 print:border-[#143D32]/30 px-5 py-4 print:px-3.5 print:py-3 text-white print:text-[#143D32] flex flex-col justify-center space-y-2.5 print:space-y-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-bold uppercase tracking-wider text-[#F3C74D] print:text-[#143D32] flex items-center gap-1.5">
+                  <Sparkles className="w-3.5 h-3.5 print:text-[#C89438]" />
+                  <span>Key Tips ({formatDosha(primaryDosha)})</span>
+                </span>
+                {considerations.recommendedVirya && (
+                  <span className="text-[10.5px] font-semibold px-2.5 py-0.5 rounded-full bg-white/10 print:bg-[#EEF4EE] text-[#DCE7DC] print:text-[#143D32] print:border print:border-[#143D32]/25">
+                    {considerations.recommendedVirya}
+                  </span>
+                )}
+              </div>
+              <ul className="space-y-1.5 text-xs print:text-[10.5px] text-[#E8F0EC] print:text-charcoal">
+                {(plan.dietaryTips || []).slice(0, 3).map((tip, i) => (
+                  <li key={i} className="flex items-start gap-2">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-[#F3C74D] print:text-[#2D734E] shrink-0 mt-0.5" />
+                    <span className="leading-snug">{tip}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="bg-[#FFF9F6] rounded-2xl print:rounded-xl border border-[#F0D6CA] px-5 py-4 print:px-3.5 print:py-3 flex flex-col justify-center space-y-2.5 print:space-y-1.5">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#9E3A1E] flex items-center gap-1.5">
+                <ShieldAlert className="w-3.5 h-3.5 text-[#C85A32]" />
+                <span>Foods to Limit</span>
+              </span>
+              <ul className="space-y-1.5 text-xs print:text-[10.5px] text-charcoal">
+                {(plan.foodsToLimit || []).slice(0, 3).map((item, i) => (
+                  <li key={i} className="flex items-start gap-2">
+                    <AlertTriangle className="w-3.5 h-3.5 text-[#C85A32] shrink-0 mt-0.5" />
+                    <span className="leading-snug">{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
 
           <div className="hidden print:flex items-center justify-between text-[9.5px] text-[#5C6561] border-t border-[#D6D0C0] pt-2 mt-2">
