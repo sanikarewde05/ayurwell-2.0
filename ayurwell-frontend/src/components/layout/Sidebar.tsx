@@ -5,6 +5,7 @@ import {
   Sparkles,
   UtensilsCrossed,
   HeartHandshake,
+  Flower2,
   ShieldAlert,
   BookOpen,
   SunMoon,
@@ -43,6 +44,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         { id: 'dosha', label: 'Dosha Assessment (Prakriti)', icon: Sparkles },
         { id: 'disease-diet', label: 'Disease Diet Planner', icon: UtensilsCrossed },
         { id: 'womens-health', label: "Women's Health Module", icon: HeartHandshake, highlight: true },
+        { id: 'yoga', label: 'Yoga Module', icon: Flower2, highlight: true },
       ]
     },
     {

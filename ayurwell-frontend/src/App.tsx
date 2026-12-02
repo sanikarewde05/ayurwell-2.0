@@ -23,6 +23,7 @@ import { PrakritiQuizPage } from './pages/PrakritiQuizPage';
 import { DoshaDietPlanPage } from './pages/DoshaDietPlanPage';
 import { DiseaseDietPlannerPage } from './pages/DiseaseDietPlannerPage';
 import { WomensHealthPage } from './pages/WomensHealthPage';
+import { YogaModulePage } from './pages/YogaModulePage';
 import { ViruddhaCheckerPage } from './pages/ViruddhaCheckerPage';
 import { SeasonalRitucharyaPage } from './pages/SeasonalRitucharyaPage';
 import { RecipeExplorerPage } from './pages/RecipeExplorerPage';
@@ -177,6 +178,12 @@ export function App() {
         return (
           <ErrorBoundary fallbackTitle="Women's Health Module">
             <WomensHealthPage />
+          </ErrorBoundary>
+        );
+      case 'yoga':
+        return (
+          <ErrorBoundary fallbackTitle="Yoga Module">
+            <YogaModulePage />
           </ErrorBoundary>
         );
       case 'viruddha':
