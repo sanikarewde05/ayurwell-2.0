@@ -301,7 +301,7 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = ({ setActiveTab }) => {
                       className="hover:text-[#DFB45E] transition-colors flex items-center space-x-1.5 cursor-pointer text-left"
                     >
                       <span>•</span>
-                      <span>Women's Health Module</span>
+                      <span>Women's Health</span>
                     </button>
                   </li>
                   <li>
@@ -311,15 +311,6 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = ({ setActiveTab }) => {
                     >
                       <span>•</span>
                       <span>Seasonal Ritucharya</span>
-                    </button>
-                  </li>
-                  <li>
-                    <button
-                      onClick={() => setActiveTab?.('risk')}
-                      className="hover:text-[#DFB45E] transition-colors flex items-center space-x-1.5 cursor-pointer text-left"
-                    >
-                      <span>•</span>
-                      <span>ML Nutrient Risk</span>
                     </button>
                   </li>
                   <li>

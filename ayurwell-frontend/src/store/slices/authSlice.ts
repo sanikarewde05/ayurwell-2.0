@@ -72,6 +72,9 @@ const authSlice = createSlice({
       state.isAuthenticated = false;
       localStorage.removeItem('ayurwell_jwt');
       localStorage.removeItem('ayurwell_user');
+      localStorage.removeItem('ayurwell_latest_prakriti');
+      localStorage.removeItem('ayurwell_retake_active');
+      localStorage.removeItem('ayurwell_user_allergies');
     },
     setLoading: (state, action: PayloadAction<boolean>) => {
       state.loading = action.payload;

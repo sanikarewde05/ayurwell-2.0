@@ -4,54 +4,144 @@ import type { RootState } from '../store';
 import { axiosClient } from '../api/axiosClient';
 import {
   YOGA_DISEASE_OPTIONS,
-  PRANAYAMA_LIST,
-  SURYA_STEPS,
-  DOSHA_PRACTICE_PROFILES,
   matchYogaDiseaseId,
-  getCuratedPosesForDoshaAndDisease,
+  getSevenDayYogaPlan,
+  getPersonalizedWarmUp,
+  getYogaVideoEmbedUrl,
+  getYogaVideoWatchUrl,
   type DoshaKey,
-  type YogaPose,
   type PranayamaTechnique,
+  type YogaDayPlan,
+  type YogaPose,
 } from '../data/yogaTherapeuticData';
 import {
   ArrowRight,
   CheckCircle2,
   ChevronDown,
-  Clock,
   Droplets,
   Flame,
-  Flower2,
-  Pause,
   Play,
-  RotateCcw,
   ShieldAlert,
   Sparkles,
   Stethoscope,
-  Sun,
-  Timer,
   Wind,
   X,
 } from 'lucide-react';
 
-type ActiveModuleTab = 'ASANAS' | 'PRANAYAMA' | 'SURYA';
+interface ActiveYogaVideo {
+  id: string;
+  title: string;
+  subtitle: string;
+  steps: string[];
+  breathCue?: string;
+  caution?: string;
+}
+
+interface ActiveYogaBenefit {
+  title: string;
+  subtitle: string;
+  category: string;
+  imageUrl: string;
+  benefits: string[];
+  doshas?: DoshaKey[];
+}
+
+const BenefitButton: React.FC<{ onClick: () => void; title: string }> = ({
+  onClick,
+  title,
+}) => (
+  <button
+    type="button"
+    onClick={onClick}
+    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-[#D8CBAF] bg-[#FAF6EC] hover:bg-[#F3EBD8] text-[#143D32] text-[11px] font-semibold transition-colors cursor-pointer"
+    title={`View benefits of ${title}`}
+  >
+    <Sparkles className="w-3 h-3 text-[#C89438]" />
+    <span>Benefit</span>
+  </button>
+);
+
+const PracticeCallouts: React.FC<{ breathCue?: string; caution?: string }> = ({
+  breathCue,
+  caution,
+}) => {
+  if (!breathCue && !caution) return null;
+  return (
+    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+      {breathCue && (
+        <div className="flex items-start gap-2.5 rounded-xl bg-[#EAF4EE] border border-[#C6DFCF] px-3.5 py-2.5">
+          <span className="w-6 h-6 rounded-lg bg-[#143D32] text-[#F3C74D] flex items-center justify-center shrink-0 mt-0.5">
+            <Wind className="w-3.5 h-3.5" />
+          </span>
+          <div className="min-w-0">
+            <span className="block text-[10px] font-bold uppercase tracking-wider text-[#143D32]">
+              Breath Cue
+            </span>
+            <p className="text-[11px] sm:text-xs text-[#1D473A] leading-snug mt-0.5">
+              {breathCue}
+            </p>
+          </div>
+        </div>
+      )}
+      {caution && (
+        <div className="flex items-start gap-2.5 rounded-xl bg-[#FDF4EB] border border-[#EDD3BC] px-3.5 py-2.5">
+          <span className="w-6 h-6 rounded-lg bg-[#9E3E22] text-white flex items-center justify-center shrink-0 mt-0.5">
+            <ShieldAlert className="w-3.5 h-3.5" />
+          </span>
+          <div className="min-w-0">
+            <span className="block text-[10px] font-bold uppercase tracking-wider text-[#8E3219]">
+              Mindful Note
+            </span>
+            <p className="text-[11px] sm:text-xs text-[#7D2E18] leading-snug mt-0.5">
+              {caution}
+            </p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+const ViewVideoButton: React.FC<{ onClick: () => void; title: string }> = ({
+  onClick,
+  title,
+}) => (
+  <button
+    type="button"
+    onClick={onClick}
+    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#143D32] hover:bg-[#1B4B3D] text-[#F3C74D] text-[11px] font-semibold transition-colors cursor-pointer"
+    title={`Play ${title} guided video`}
+  >
+    <Play className="w-3 h-3 fill-current" />
+    <span>View Video</span>
+  </button>
+);
 
 export const YogaModulePage: React.FC = () => {
   const { result: doshaResult } = useSelector((state: RootState) => state.dosha);
   const { profile } = useSelector((state: RootState) => state.auth);
 
-  const [modalMode, setModalMode] = useState<'LEARN' | null>(null);
+  const [activeVideo, setActiveVideo] = useState<ActiveYogaVideo | null>(null);
+  const [activeBenefit, setActiveBenefit] = useState<ActiveYogaBenefit | null>(null);
+  const [previewPhoto, setPreviewPhoto] = useState<{
+    title: string;
+    subtitle: string;
+    imageUrl: string;
+    fallbackImageUrl?: string;
+  } | null>(null);
 
   const isRetakeActive = Boolean(localStorage.getItem('ayurwell_retake_active') === 'true');
+  const shouldHideAssessment = isRetakeActive || profile?.profileCompleted === false;
 
   const localSavedPrakriti = useMemo(() => {
-    if (isRetakeActive) return null;
+    if (shouldHideAssessment) return null;
     try {
       const saved = localStorage.getItem('ayurwell_latest_prakriti');
       return saved ? JSON.parse(saved) : null;
     } catch {
       return null;
     }
-  }, [isRetakeActive]);
+  }, [shouldHideAssessment]);
 
   const [assessedPrakriti, setAssessedPrakriti] = useState<{
     primaryPrakriti?: string;
@@ -60,7 +150,7 @@ export const YogaModulePage: React.FC = () => {
 
   // Take user Dosha automatically from Prakriti Assessment (/dosha/latest)
   useEffect(() => {
-    if (isRetakeActive) return;
+    if (shouldHideAssessment) return;
     axiosClient
       .get('/dosha/latest')
       .then((res) => {
@@ -79,15 +169,15 @@ export const YogaModulePage: React.FC = () => {
       .catch(() => {
         // fallback cleanly to Redux/localStorage state
       });
-  }, [isRetakeActive]);
+  }, [shouldHideAssessment]);
 
-  const rawPrimaryDosha = isRetakeActive
+  const rawPrimaryDosha = shouldHideAssessment
     ? null
     : doshaResult?.primaryPrakriti ||
-      assessedPrakriti?.primaryPrakriti ||
-      localSavedPrakriti?.primaryPrakriti ||
-      profile?.primaryDosha ||
-      null;
+    assessedPrakriti?.primaryPrakriti ||
+    localSavedPrakriti?.primaryPrakriti ||
+    profile?.primaryDosha ||
+    null;
 
   const hasAssessment = Boolean(rawPrimaryDosha);
 
@@ -100,7 +190,7 @@ export const YogaModulePage: React.FC = () => {
   }, [rawPrimaryDosha]);
 
   const secondaryDosha: string | null = useMemo(() => {
-    if (isRetakeActive) return null;
+    if (shouldHideAssessment) return null;
     const raw =
       doshaResult?.secondaryPrakriti ||
       assessedPrakriti?.secondaryPrakriti ||
@@ -110,16 +200,14 @@ export const YogaModulePage: React.FC = () => {
     const upper = String(raw).toUpperCase();
     if (upper === primaryDosha || upper === 'TRIDOSHA' || upper === 'NONE') return null;
     return upper;
-  }, [isRetakeActive, doshaResult, assessedPrakriti, localSavedPrakriti, primaryDosha]);
+  }, [shouldHideAssessment, doshaResult, assessedPrakriti, localSavedPrakriti, primaryDosha]);
 
-  const doshaMeta = DOSHA_PRACTICE_PROFILES[primaryDosha];
-
-  // Disease selection (all system diseases included)
+  // Disease selection (all system diseases included) & Warm Up + 7-day plan selector
   const [selectedDiseaseId, setSelectedDiseaseId] = useState<string>(() =>
     matchYogaDiseaseId(profile?.targetDiseaseCondition)
   );
-  const [showAllSafePoses, setShowAllSafePoses] = useState<boolean>(false);
-  const [activeTab, setActiveTab] = useState<ActiveModuleTab>('ASANAS');
+  // 0 = Warm Up (before Monday), 1..7 = Day 1..Day 7
+  const [selectedDayNumber, setSelectedDayNumber] = useState<number>(0);
 
   const selectedDisease = useMemo(
     () =>
@@ -127,22 +215,260 @@ export const YogaModulePage: React.FC = () => {
     [selectedDiseaseId]
   );
 
-  const curatedPoses = useMemo(() => {
-    const ordered = getCuratedPosesForDoshaAndDisease(
-      primaryDosha,
-      secondaryDosha,
-      selectedDisease.id
+  const warmUpPlan = useMemo(
+    () => getPersonalizedWarmUp(primaryDosha, selectedDisease.id),
+    [primaryDosha, selectedDisease.id]
+  );
+
+  const sevenDayPlan = useMemo(
+    () => getSevenDayYogaPlan(primaryDosha, secondaryDosha, selectedDisease.id),
+    [primaryDosha, secondaryDosha, selectedDisease.id]
+  );
+
+  const activeDayPlan = useMemo(
+    () => sevenDayPlan.find((d) => d.dayNumber === selectedDayNumber) || sevenDayPlan[0],
+    [sevenDayPlan, selectedDayNumber]
+  );
+  const activeDayPranayamas = activeDayPlan.pranayamas ?? [activeDayPlan.pranayama];
+  const activeDayClosingPoses = activeDayPlan.closingPoses ?? [];
+
+  const getDayItemIds = (day: YogaDayPlan) =>
+    day.sequence
+      ? day.sequence.map((step) => (step.kind === 'pose' ? step.pose.id : step.pranayama.id))
+      : [
+          ...day.poses.map((p) => p.id),
+          ...(day.pranayamas ?? [day.pranayama]).map((b) => b.id),
+          ...(day.closingPoses ?? []).map((p) => p.id),
+        ];
+
+  const renderAsanaRow = (pose: YogaPose, displayIndex: number) => {
+    const rowKey = `${activeDayPlan.dayNumber}_${pose.id}`;
+    const isDone = isLineCompleted(activeDayPlan.dayNumber, pose.id);
+    const matchesDosha =
+      pose.doshas.includes(primaryDosha) ||
+      (secondaryDosha ? pose.doshas.includes(secondaryDosha as DoshaKey) : false);
+
+    return (
+      <div
+        key={rowKey}
+        className={`px-5 py-4.5 min-h-[116px] flex flex-col justify-center transition-colors ${
+          isDone ? 'bg-[#F4FAF5]' : 'hover:bg-[#FCFBF8]'
+        }`}
+      >
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
+          <div className="flex items-start sm:items-center gap-3.5 min-w-0">
+            <span
+              className={`w-8 h-8 rounded-full text-xs font-bold flex items-center justify-center shrink-0 ${
+                isDone ? 'bg-emerald-600 text-white' : 'bg-[#143D32] text-[#F3C74D]'
+              }`}
+            >
+              {String(displayIndex + 1).padStart(2, '0')}
+            </span>
+
+            <button
+              type="button"
+              onClick={() =>
+                setPreviewPhoto({
+                  title: pose.sanskritName,
+                  subtitle: pose.englishName,
+                  imageUrl: pose.imageUrl,
+                  fallbackImageUrl: pose.fallbackImageUrl,
+                })
+              }
+              className="relative w-28 h-20 sm:w-32 sm:h-24 rounded-xl overflow-hidden border border-[#E6DCC6] shadow-2xs shrink-0 cursor-pointer group focus:outline-none"
+              title={`View ${pose.sanskritName} photo`}
+            >
+              <img
+                src={pose.imageUrl}
+                alt={`${pose.sanskritName} (${pose.englishName})`}
+                onError={(e) => {
+                  if (
+                    pose.fallbackImageUrl &&
+                    !e.currentTarget.src.endsWith(pose.fallbackImageUrl)
+                  ) {
+                    e.currentTarget.src = pose.fallbackImageUrl;
+                  }
+                }}
+                className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300"
+              />
+            </button>
+
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="font-serif font-bold text-base text-[#143D32]">
+                  {pose.sanskritName}
+                </span>
+                <span className="text-xs sm:text-sm text-charcoal-muted">
+                  — {pose.englishName}
+                </span>
+                <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-[#EEF4EE] text-[#143D32]">
+                  {pose.category}
+                </span>
+                {matchesDosha && (
+                  <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-[#FEF6E6] text-[#9E7124] border border-[#EBDDBB]">
+                    {primaryDosha} Match
+                  </span>
+                )}
+              </div>
+              <p className="text-xs sm:text-[13px] text-charcoal mt-1 leading-relaxed">
+                {pose.targetBenefits[0]}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 pl-10 sm:pl-0 shrink-0">
+            <BenefitButton
+              title={pose.sanskritName}
+              onClick={() =>
+                setActiveBenefit({
+                  title: pose.sanskritName,
+                  subtitle: pose.englishName,
+                  category: pose.category,
+                  imageUrl: pose.imageUrl,
+                  benefits: pose.targetBenefits,
+                  doshas: pose.doshas,
+                })
+              }
+            />
+            <ViewVideoButton
+              title={pose.sanskritName}
+              onClick={() =>
+                setActiveVideo({
+                  id: pose.id,
+                  title: pose.sanskritName,
+                  subtitle: pose.englishName,
+                  steps: pose.steps,
+                  breathCue: pose.breathCue,
+                  caution: pose.caution,
+                })
+              }
+            />
+            <button
+              type="button"
+              onClick={() => toggleLineCompleted(activeDayPlan.dayNumber, pose.id)}
+              className={`p-1.5 rounded-lg border transition-colors cursor-pointer ${
+                isDone
+                  ? 'bg-emerald-600 text-white border-emerald-600'
+                  : 'bg-white text-charcoal-muted border-[#EAE5D9] hover:border-emerald-500 hover:text-emerald-700'
+              }`}
+              title={isDone ? 'Completed' : 'Mark as completed'}
+            >
+              <CheckCircle2 className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      </div>
     );
-    if (showAllSafePoses) return ordered;
-    const matched = ordered.filter((p) => p.conditions.includes(selectedDisease.id));
-    return matched.length > 0 ? matched : ordered;
-  }, [primaryDosha, secondaryDosha, selectedDisease.id, showAllSafePoses]);
+  };
 
-  // Daily Asana Completion Tracker
+  const renderPranayamaRow = (pranayama: PranayamaTechnique, displayIndex: number) => {
+    const rowKey = `${activeDayPlan.dayNumber}_${pranayama.id}`;
+    const isDone = isLineCompleted(activeDayPlan.dayNumber, pranayama.id);
+    return (
+      <div
+        key={rowKey}
+        className={`px-5 py-4.5 min-h-[116px] flex flex-col justify-center transition-colors ${
+          isDone ? 'bg-[#F4FAF5]' : 'bg-[#F7FBF8]/70 hover:bg-[#F2F8F4]'
+        }`}
+      >
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
+          <div className="flex items-start sm:items-center gap-3.5 min-w-0">
+            <span
+              className={`w-8 h-8 rounded-full text-xs font-bold flex items-center justify-center shrink-0 ${
+                isDone ? 'bg-emerald-600 text-white' : 'bg-[#2D734E] text-white'
+              }`}
+            >
+              {String(displayIndex + 1).padStart(2, '0')}
+            </span>
+
+            <button
+              type="button"
+              onClick={() =>
+                setPreviewPhoto({
+                  title: pranayama.sanskritName,
+                  subtitle: pranayama.englishName,
+                  imageUrl: pranayama.imageUrl,
+                })
+              }
+              className="relative w-28 h-20 sm:w-32 sm:h-24 rounded-xl overflow-hidden border border-[#CFE0D0] shadow-2xs shrink-0 cursor-pointer group focus:outline-none"
+              title={`View ${pranayama.sanskritName} photo`}
+            >
+              <img
+                src={pranayama.imageUrl}
+                alt={`${pranayama.sanskritName} (${pranayama.englishName})`}
+                className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300"
+              />
+            </button>
+
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="font-serif font-bold text-base text-[#143D32]">
+                  {pranayama.sanskritName}
+                </span>
+                <span className="text-xs sm:text-sm text-charcoal-muted">
+                  — {pranayama.englishName}
+                </span>
+                <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-[#143D32] text-[#F3C74D]">
+                  Pranayama
+                </span>
+              </div>
+              <p className="text-xs sm:text-[13px] text-charcoal mt-1 leading-relaxed">
+                {pranayama.bestFor[0]}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 pl-10 sm:pl-0 shrink-0">
+            <span className="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-[#EEF4EE] text-[#143D32] border border-[#CFE0D0]">
+              {pranayama.recommendedCycles} Cycles ({pranayama.inhaleSec}-{pranayama.holdSec}-
+              {pranayama.exhaleSec}s)
+            </span>
+            <BenefitButton
+              title={pranayama.sanskritName}
+              onClick={() =>
+                setActiveBenefit({
+                  title: pranayama.sanskritName,
+                  subtitle: pranayama.englishName,
+                  category: pranayama.doshaTag,
+                  imageUrl: pranayama.imageUrl,
+                  benefits: pranayama.bestFor,
+                })
+              }
+            />
+            <ViewVideoButton
+              title={pranayama.sanskritName}
+              onClick={() =>
+                setActiveVideo({
+                  id: pranayama.id,
+                  title: pranayama.sanskritName,
+                  subtitle: pranayama.englishName,
+                  steps: [pranayama.instructions],
+                  breathCue: `${pranayama.recommendedCycles} Cycles (${pranayama.inhaleSec}-${pranayama.holdSec}-${pranayama.exhaleSec}s)`,
+                  caution: pranayama.bestFor[0],
+                })
+              }
+            />
+            <button
+              type="button"
+              onClick={() => toggleLineCompleted(activeDayPlan.dayNumber, pranayama.id)}
+              className={`p-1.5 rounded-lg border transition-colors cursor-pointer ${
+                isDone
+                  ? 'bg-emerald-600 text-white border-emerald-600'
+                  : 'bg-white text-charcoal-muted border-[#EAE5D9] hover:border-emerald-500 hover:text-emerald-700'
+              }`}
+              title={isDone ? 'Completed' : 'Mark as completed'}
+            >
+              <CheckCircle2 className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
   const todayKey = useMemo(() => new Date().toISOString().slice(0, 10), []);
-  const storageKey = `ayurwell_yoga_completed_${todayKey}`;
-
-  const [completedPoseIds, setCompletedPoseIds] = useState<string[]>(() => {
+  const storageKey = `ayurwell_yoga_7day_completed_${todayKey}`;
+  const [completedLineIds, setCompletedLineIds] = useState<string[]>(() => {
     try {
       const saved = localStorage.getItem(storageKey);
       return saved ? JSON.parse(saved) : [];
@@ -153,101 +479,23 @@ export const YogaModulePage: React.FC = () => {
 
   useEffect(() => {
     try {
-      localStorage.setItem(storageKey, JSON.stringify(completedPoseIds));
+      localStorage.setItem(storageKey, JSON.stringify(completedLineIds));
     } catch {
       // ignore storage errors
     }
-  }, [completedPoseIds, storageKey]);
+  }, [completedLineIds, storageKey]);
 
-  const toggleCompleted = (poseId: string) => {
-    setCompletedPoseIds((prev) =>
-      prev.includes(poseId) ? prev.filter((id) => id !== poseId) : [...prev, poseId]
+  const toggleLineCompleted = (dayNumber: number, itemId: string) => {
+    const compositeKey = `${selectedDisease.id}_d${dayNumber}_${itemId}`;
+    setCompletedLineIds((prev) =>
+      prev.includes(compositeKey)
+        ? prev.filter((item) => item !== compositeKey)
+        : [...prev, compositeKey]
     );
   };
 
-  // Pose Hold Timer
-  const [activePose, setActivePose] = useState<YogaPose | null>(null);
-  const [poseSecondsLeft, setPoseSecondsLeft] = useState<number>(60);
-  const [poseTimerRunning, setPoseTimerRunning] = useState<boolean>(false);
-
-  useEffect(() => {
-    if (!poseTimerRunning || !activePose) return;
-    const timer = window.setInterval(() => {
-      setPoseSecondsLeft((prev) => {
-        if (prev <= 1) {
-          setPoseTimerRunning(false);
-          setCompletedPoseIds((done) =>
-            done.includes(activePose.id) ? done : [...done, activePose.id]
-          );
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-    return () => window.clearInterval(timer);
-  }, [poseTimerRunning, activePose]);
-
-  // Guided Pranayama Coach
-  const [selectedPranayama, setSelectedPranayama] = useState<PranayamaTechnique>(() => {
-    const rec = PRANAYAMA_LIST.find((p) => p.id === selectedDisease.recommendedPranayamaId);
-    if (rec) return rec;
-    if (primaryDosha === 'PITTA') return PRANAYAMA_LIST[1];
-    if (primaryDosha === 'KAPHA') return PRANAYAMA_LIST[3];
-    return PRANAYAMA_LIST[0];
-  });
-  const [breathRunning, setBreathRunning] = useState<boolean>(false);
-  const [breathPhase, setBreathPhase] = useState<'INHALE' | 'HOLD' | 'EXHALE'>('INHALE');
-  const [phaseSecondsLeft, setPhaseSecondsLeft] = useState<number>(selectedPranayama.inhaleSec);
-  const [cyclesCompleted, setCyclesCompleted] = useState<number>(0);
-
-  const selectTechnique = (tech: PranayamaTechnique) => {
-    setSelectedPranayama(tech);
-    setBreathRunning(false);
-    setBreathPhase('INHALE');
-    setPhaseSecondsLeft(tech.inhaleSec);
-    setCyclesCompleted(0);
-  };
-
-  useEffect(() => {
-    const meta = YOGA_DISEASE_OPTIONS.find((d) => d.id === selectedDiseaseId);
-    if (!meta) return;
-    const preferredBreathId =
-      selectedDiseaseId === 'General Dosha Balance' && primaryDosha === 'PITTA'
-        ? 'shitali'
-        : selectedDiseaseId === 'General Dosha Balance' && primaryDosha === 'KAPHA'
-        ? 'ujjayi'
-        : meta.recommendedPranayamaId;
-    const tech = PRANAYAMA_LIST.find((p) => p.id === preferredBreathId);
-    if (tech) {
-      selectTechnique(tech);
-    }
-  }, [selectedDiseaseId, primaryDosha]);
-
-  useEffect(() => {
-    if (!breathRunning) return;
-    const timer = window.setInterval(() => {
-      setPhaseSecondsLeft((prev) => {
-        if (prev > 1) return prev - 1;
-
-        if (breathPhase === 'INHALE') {
-          if (selectedPranayama.holdSec > 0) {
-            setBreathPhase('HOLD');
-            return selectedPranayama.holdSec;
-          }
-          setBreathPhase('EXHALE');
-          return selectedPranayama.exhaleSec;
-        }
-        if (breathPhase === 'HOLD') {
-          setBreathPhase('EXHALE');
-          return selectedPranayama.exhaleSec;
-        }
-        setBreathPhase('INHALE');
-        setCyclesCompleted((c) => c + 1);
-        return selectedPranayama.inhaleSec;
-      });
-    }, 1000);
-    return () => window.clearInterval(timer);
-  }, [breathRunning, breathPhase, selectedPranayama]);
+  const isLineCompleted = (dayNumber: number, itemId: string) =>
+    completedLineIds.includes(`${selectedDisease.id}_d${dayNumber}_${itemId}`);
 
   const renderDoshaIcon = (dosha: DoshaKey) => {
     if (dosha === 'PITTA') return <Flame className="w-4 h-4 text-[#C85A32]" />;
@@ -401,17 +649,6 @@ export const YogaModulePage: React.FC = () => {
               <span>Start Your Practice</span>
               <ArrowRight className="w-4 h-4 stroke-[2.2]" />
             </button>
-
-            <button
-              type="button"
-              onClick={() => setModalMode('LEARN')}
-              className="px-5 py-2.5 rounded-full border border-[#D4AF5E]/60 bg-[#0D2E1F]/65 hover:bg-[#143D2B] text-[#F2EBDC] font-semibold text-xs sm:text-sm inline-flex items-center gap-2 transition-all cursor-pointer"
-            >
-              <span className="w-5 h-5 rounded-full bg-[#E3C167] text-[#0D2E1F] flex items-center justify-center shrink-0">
-                <Play className="w-2.5 h-2.5 fill-current ml-0.5" />
-              </span>
-              <span>Learn More</span>
-            </button>
           </div>
         </div>
       </div>
@@ -425,7 +662,7 @@ export const YogaModulePage: React.FC = () => {
           {/* Assessed Dosha Summary */}
           <div className="flex flex-wrap items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-[#EEF4EE] border border-[#CFE0D0] flex items-center justify-center shrink-0">
-              {renderDoshaIcon(primaryDosha)}
+              {renderDoshaIcon(hasAssessment ? primaryDosha : 'TRIDOSHA')}
             </div>
             <div>
               <span className="text-[10px] font-bold uppercase tracking-widest text-[#9E7124] block">
@@ -433,13 +670,10 @@ export const YogaModulePage: React.FC = () => {
               </span>
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="text-base font-serif font-bold text-[#143D32]">
-                  {hasAssessment ? primaryDosha : 'Tridosha Mode'}
-                  {secondaryDosha ? ` + ${secondaryDosha}` : ''}
+                  {hasAssessment
+                    ? `${primaryDosha}${secondaryDosha ? ` + ${secondaryDosha}` : ''}`
+                    : '--'}
                 </h2>
-                <span className="inline-flex items-center gap-1 text-[10.5px] font-bold px-2.5 py-0.5 rounded-full bg-[#143D32] text-[#F3C74D]">
-                  <Clock className="w-3 h-3" />
-                  <span>{doshaMeta.durationLabel} • {doshaMeta.label}</span>
-                </span>
                 {!hasAssessment && (
                   <button
                     type="button"
@@ -470,11 +704,7 @@ export const YogaModulePage: React.FC = () => {
               <select
                 id="yoga-disease-select"
                 value={selectedDisease.id}
-                onChange={(e) => {
-                  setSelectedDiseaseId(e.target.value);
-                  setActivePose(null);
-                  setPoseTimerRunning(false);
-                }}
+                onChange={(e) => setSelectedDiseaseId(e.target.value)}
                 className="w-full appearance-none bg-white border border-[#DFD2B4] hover:border-[#143D32] focus:border-[#143D32] focus:outline-none rounded-xl pl-3.5 pr-9 py-2.5 text-xs font-bold text-[#143D32] shadow-2xs cursor-pointer"
               >
                 <optgroup label="Constitutional Wellness">
@@ -514,442 +744,522 @@ export const YogaModulePage: React.FC = () => {
             </div>
           </div>
         </div>
-
-        {/* Compact Protocol & Safety Note Strip */}
-        <div className="pt-2.5 border-t border-[#E6DCC6] grid grid-cols-1 md:grid-cols-2 gap-2.5 text-[11px]">
-          <div className="flex items-start gap-2 text-[#143D32] bg-[#EEF4EE]/70 rounded-xl px-3 py-2 border border-[#D4E4D4]">
-            <Sparkles className="w-3.5 h-3.5 text-[#C89438] shrink-0 mt-0.5" />
-            <span>
-              <strong>{selectedDisease.label}:</strong> {selectedDisease.doshaSynergyNote}
-            </span>
-          </div>
-          <div className="flex items-start gap-2 text-[#7C2D12] bg-[#FFF8F5] rounded-xl px-3 py-2 border border-[#F3DFD6]">
-            <ShieldAlert className="w-3.5 h-3.5 text-[#C85A32] shrink-0 mt-0.5" />
-            <span>
-              <strong>Safety Filter:</strong> {selectedDisease.avoidNote}
-            </span>
-          </div>
-        </div>
       </div>
 
-      {/* 3. PRACTICE TABS */}
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-white rounded-2xl p-2 border border-[#EAE5D9] shadow-2xs">
-        <div className="flex flex-wrap items-center gap-1.5">
-          {[
-            { id: 'ASANAS' as ActiveModuleTab, label: 'Dosha & Disease Asanas', icon: Flower2 },
-            { id: 'PRANAYAMA' as ActiveModuleTab, label: 'Guided Pranayama Timer', icon: Wind },
-            { id: 'SURYA' as ActiveModuleTab, label: 'Surya Namaskar (12 Steps)', icon: Sun },
-          ].map((tab) => {
-            const Icon = tab.icon;
-            const active = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setActiveTab(tab.id)}
-                className={`px-4 py-2.5 rounded-xl text-xs font-bold flex items-center space-x-2 transition-all cursor-pointer ${
-                  active
-                    ? 'bg-[#143D32] text-[#F3C74D] shadow-sm'
-                    : 'text-charcoal hover:bg-[#FAF8F5] hover:text-[#143D32]'
-                }`}
-              >
-                <Icon className="w-3.5 h-3.5" />
-                <span>{tab.label}</span>
-              </button>
-            );
-          })}
+      {/* 3. WARM UP (BEFORE MONDAY) + 7-DAY LINEWISE PERSONALIZED YOGA PLAN */}
+      <div className="bg-white rounded-2xl border border-[#E6DCC6] shadow-2xs overflow-hidden">
+        {/* Warm Up + 7-Day Switcher Strip */}
+        <div className="px-4 py-3 bg-[#FAF8F5] border-b border-[#EAE5D9] space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 className="font-serif font-bold text-base text-[#143D32]">
+                {selectedDayNumber === 0
+                  ? `Pre-Session Joint & Body Warm Up • ${hasAssessment ? primaryDosha : 'Tridosha'}${secondaryDosha ? ` + ${secondaryDosha}` : ''} • ${selectedDisease.label}`
+                  : `7-Day Linewise Yoga Plan • ${hasAssessment ? primaryDosha : 'Tridosha'}${secondaryDosha ? ` + ${secondaryDosha}` : ''} • ${selectedDisease.label}`}
+              </h3>
+            </div>
+            <span className="text-[11px] font-bold px-3 py-1 rounded-full bg-[#143D32] text-[#F3C74D] shrink-0">
+              {selectedDayNumber === 0 ? (
+                <>
+                  {warmUpPlan.length} Warm Ups •{' '}
+                  {warmUpPlan.filter((item) => isLineCompleted(0, item.id)).length}/
+                  {warmUpPlan.length} Done
+                </>
+              ) : (
+                (() => {
+                  const dayIds = getDayItemIds(activeDayPlan);
+                  const doneCount = dayIds.filter((id) =>
+                    isLineCompleted(activeDayPlan.dayNumber, id)
+                  ).length;
+                  return (
+                    <>
+                      {dayIds.length} Steps • {doneCount}/{dayIds.length} Done
+                    </>
+                  );
+                })()
+              )}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-1.5">
+            {/* Warm Up Tab Before Monday */}
+            {(() => {
+              const isWarmUpActive = selectedDayNumber === 0;
+              const warmDone = warmUpPlan.filter((w) => isLineCompleted(0, w.id)).length;
+              const allWarmDone = warmDone === warmUpPlan.length;
+              return (
+                <button
+                  type="button"
+                  onClick={() => setSelectedDayNumber(0)}
+                  className={`px-2 py-2 rounded-xl border text-center transition-all cursor-pointer ${isWarmUpActive
+                    ? 'bg-[#143D32] border-[#143D32] text-[#F3C74D] shadow-xs'
+                    : 'bg-[#FFFDF7] border-[#DFD2B4] text-[#9E7124] hover:bg-[#FEF6E6]'
+                    }`}
+                >
+                  <span className="block text-[11px] font-bold leading-tight">
+                    Warm Up
+                  </span>
+                  <span
+                    className={`block text-[10px] leading-tight mt-0.5 ${isWarmUpActive ? 'text-[#DCE6DF]' : 'text-[#9E7124]/80'
+                      }`}
+                  >
+                    Prep{allWarmDone ? ' ✓' : ''}
+                  </span>
+                </button>
+              );
+            })()}
+
+            {sevenDayPlan.map((day) => {
+              const isSelected = selectedDayNumber === day.dayNumber;
+              const allIds = getDayItemIds(day);
+              const doneCount = allIds.filter((id) => isLineCompleted(day.dayNumber, id)).length;
+              const allDone = doneCount === allIds.length;
+              return (
+                <button
+                  key={day.dayNumber}
+                  type="button"
+                  onClick={() => setSelectedDayNumber(day.dayNumber)}
+                  className={`px-2 py-2 rounded-xl border text-center transition-all cursor-pointer ${isSelected
+                    ? 'bg-[#143D32] border-[#143D32] text-[#F3C74D] shadow-xs'
+                    : 'bg-white border-[#EAE5D9] text-[#143D32] hover:bg-[#EEF4EE]/60'
+                    }`}
+                >
+                  <span className="block text-[11px] font-bold leading-tight">
+                    {day.shortLabel}
+                  </span>
+                  <span
+                    className={`block text-[10px] leading-tight mt-0.5 ${isSelected ? 'text-[#DCE6DF]' : 'text-charcoal-muted'
+                      }`}
+                  >
+                    {day.dayName.slice(0, 3)}
+                    {allDone ? ' ✓' : ''}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        {activeTab === 'ASANAS' && (
-          <div className="flex items-center gap-2 px-2">
-            <span className="text-[11px] font-semibold text-charcoal-muted">
-              Showing {curatedPoses.length} safe poses ({completedPoseIds.length} practiced today)
-            </span>
-            <button
-              type="button"
-              onClick={() => setShowAllSafePoses((v) => !v)}
-              className="px-3 py-1 rounded-full text-[11px] font-bold border border-[#DFD5BC] bg-[#FAF8F5] hover:bg-[#EEF4EE] text-[#143D32] transition-colors cursor-pointer"
-            >
-              {showAllSafePoses ? 'Show Matched Only' : 'Show All Safe Poses'}
-            </button>
-          </div>
+        {/* Sequential Line-by-Line List: Warm Up OR Selected Day */}
+        {selectedDayNumber === 0 ? (
+          <>
+            <div className="divide-y divide-[#F0EAE0]">
+              {warmUpPlan.map((item, index) => {
+                const rowKey = `0_${item.id}`;
+                const isDone = isLineCompleted(0, item.id);
+
+                return (
+                  <div
+                    key={rowKey}
+                    className={`px-5 py-4.5 min-h-[116px] flex flex-col justify-center transition-colors ${isDone ? 'bg-[#F4FAF5]' : 'hover:bg-[#FCFBF8]'
+                      }`}
+                  >
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
+                      <div className="flex items-start sm:items-center gap-3.5 min-w-0">
+                        <span
+                          className={`w-8 h-8 rounded-full text-xs font-bold flex items-center justify-center shrink-0 ${isDone
+                            ? 'bg-emerald-600 text-white'
+                            : 'bg-[#143D32] text-[#F3C74D]'
+                            }`}
+                        >
+                          {String(index + 1).padStart(2, '0')}
+                        </span>
+
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setPreviewPhoto({
+                              title: item.sanskritName,
+                              subtitle: `${item.area} — ${item.englishName}`,
+                              imageUrl: item.imageUrl,
+                            })
+                          }
+                          className="relative w-28 h-20 sm:w-32 sm:h-24 rounded-xl overflow-hidden border border-[#E6DCC6] shadow-2xs shrink-0 cursor-pointer group focus:outline-none"
+                          title={`View ${item.sanskritName} photo`}
+                        >
+                          <img
+                            src={item.imageUrl}
+                            alt={`${item.sanskritName} (${item.englishName})`}
+                            className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300"
+                          />
+                        </button>
+
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-[#FEF6E6] text-[#9E7124] border border-[#EBDDBB]">
+                              {item.area}
+                            </span>
+                            <span className="font-serif font-bold text-base text-[#143D32]">
+                              {item.sanskritName}
+                            </span>
+                            <span className="text-xs sm:text-sm text-charcoal-muted">
+                              — {item.englishName}
+                            </span>
+                          </div>
+                          <p className="text-xs sm:text-[13px] text-charcoal mt-1 leading-relaxed">
+                            {item.benefit}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-2 pl-10 sm:pl-0 shrink-0">
+                        <span className="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-[#FAF6EC] text-[#9E7124] border border-[#EBDDBB]">
+                          {item.durationLabel}
+                        </span>
+                        <BenefitButton
+                          title={item.sanskritName}
+                          onClick={() =>
+                            setActiveBenefit({
+                              title: item.sanskritName,
+                              subtitle: item.englishName,
+                              category: item.area,
+                              imageUrl: item.imageUrl,
+                              benefits: item.benefits,
+                            })
+                          }
+                        />
+                        <ViewVideoButton
+                          title={item.sanskritName}
+                          onClick={() =>
+                            setActiveVideo({
+                              id: item.id,
+                              title: item.sanskritName,
+                              subtitle: `${item.area} — ${item.englishName}`,
+                              steps: item.steps,
+                              breathCue: item.breathCue,
+                              caution: item.caution,
+                            })
+                          }
+                        />
+                        <button
+                          type="button"
+                          onClick={() => toggleLineCompleted(0, item.id)}
+                          className={`p-1.5 rounded-lg border transition-colors cursor-pointer ${isDone
+                            ? 'bg-emerald-600 text-white border-emerald-600'
+                            : 'bg-white text-charcoal-muted border-[#EAE5D9] hover:border-emerald-500 hover:text-emerald-700'
+                            }`}
+                          title={isDone ? 'Completed' : 'Mark as completed'}
+                        >
+                          <CheckCircle2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="px-5 py-2.5 bg-[#FAF8F5] border-t border-[#EAE5D9] text-[11px] text-charcoal flex flex-wrap items-center justify-between gap-2">
+              <span>
+                <strong className="text-[#143D32]">Warm-Up Complete?</strong> Always finish Neck, Shoulder &amp; Arm, Waist &amp; Spine, Hip &amp; Leg, and Full Body prep before starting Monday.
+              </span>
+              <button
+                type="button"
+                onClick={() => setSelectedDayNumber(1)}
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#143D32] hover:bg-[#1B4B3D] text-[#F3C74D] font-bold text-[11px] cursor-pointer"
+              >
+                <span>Start Day 1 (Mon)</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="divide-y divide-[#F0EAE0]">
+              {activeDayPlan.sequence ? (
+                activeDayPlan.sequence.map((step, index) =>
+                  step.kind === 'pose'
+                    ? renderAsanaRow(step.pose, index)
+                    : renderPranayamaRow(step.pranayama, index)
+                )
+              ) : (
+                <>
+                  {activeDayPlan.poses.map((pose, index) => renderAsanaRow(pose, index))}
+                  {activeDayPranayamas.map((pranayama, pIndex) =>
+                    renderPranayamaRow(pranayama, activeDayPlan.poses.length + pIndex)
+                  )}
+                  {activeDayClosingPoses.map((pose, cIndex) =>
+                    renderAsanaRow(
+                      pose,
+                      activeDayPlan.poses.length + activeDayPranayamas.length + cIndex
+                    )
+                  )}
+                </>
+              )}
+            </div>
+
+            {/* Compact Daily Surya & Condition Pacing Footer */}
+            <div className="px-5 py-2.5 bg-[#FAF8F5] border-t border-[#EAE5D9] text-[11px] text-charcoal flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
+              <span>
+                <strong className="text-[#143D32]">{activeDayPlan.shortLabel} Surya Pacing:</strong>{' '}
+                {activeDayPlan.suryaGuidance}
+              </span>
+              <span className="text-charcoal-muted shrink-0">
+                <strong className="text-[#143D32]">{selectedDisease.label}:</strong>{' '}
+                {selectedDisease.suryaNote}
+              </span>
+            </div>
+          </>
         )}
       </div>
 
-      {/* 4A. TAB 1 — ASANAS & HOLD TIMER */}
-      {activeTab === 'ASANAS' && (
-        <div className="space-y-6">
-          {activePose && (
-            <div className="bg-gradient-to-r from-[#143D32] via-[#1B4B3D] to-[#143D32] text-white rounded-2xl p-5 border border-[#DFB45E]/40 shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div className="space-y-1">
-                <span className="text-[10px] font-bold uppercase tracking-widest text-[#F3C74D]">
-                  Active Pose Timer
-                </span>
-                <h3 className="text-lg font-serif font-bold">
-                  {activePose.sanskritName} ({activePose.englishName})
-                </h3>
-                <p className="text-xs text-[#DCE7DC]">{activePose.breathCue}</p>
-              </div>
-
-              <div className="flex items-center gap-3 shrink-0">
-                <div className="px-4 py-2 rounded-xl bg-black/30 border border-[#DFB45E]/40 font-mono text-2xl font-bold text-[#F3C74D]">
-                  {Math.floor(poseSecondsLeft / 60)}:{String(poseSecondsLeft % 60).padStart(2, '0')}
+      {/* PHOTO LIGHTBOX MODAL */}
+      {
+        previewPhoto && (
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 backdrop-blur-xs p-4"
+            onClick={() => setPreviewPhoto(null)}
+          >
+            <div
+              className="bg-white rounded-3xl max-w-lg w-full overflow-hidden border border-[#E5DEC9] shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="px-5 py-3.5 bg-[#FAF8F5] border-b border-[#EAE5D9] flex items-center justify-between">
+                <div>
+                  <h3 className="font-serif font-bold text-base text-[#143D32]">
+                    {previewPhoto.title}
+                  </h3>
+                  <p className="text-xs text-charcoal-muted">{previewPhoto.subtitle}</p>
                 </div>
                 <button
                   type="button"
-                  onClick={() => setPoseTimerRunning((r) => !r)}
-                  className="px-4 py-2.5 rounded-xl bg-[#DFB45E] hover:bg-[#E9C476] text-[#143D32] font-bold text-xs flex items-center gap-1.5 cursor-pointer"
+                  onClick={() => setPreviewPhoto(null)}
+                  className="w-8 h-8 rounded-full bg-white hover:bg-[#EFE9DA] border border-[#EAE5D9] flex items-center justify-center text-[#143D32] cursor-pointer"
+                  aria-label="Close photo preview"
                 >
-                  {poseTimerRunning ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
-                  <span>{poseTimerRunning ? 'Pause' : 'Start'}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setPoseTimerRunning(false);
-                    setPoseSecondsLeft(activePose.durationSeconds);
-                  }}
-                  className="p-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white cursor-pointer"
-                  title="Reset pose timer"
-                >
-                  <RotateCcw className="w-4 h-4" />
+                  <X className="w-4 h-4" />
                 </button>
               </div>
+              <img
+                src={previewPhoto.imageUrl}
+                alt={`${previewPhoto.title} (${previewPhoto.subtitle})`}
+                onError={(e) => {
+                  if (
+                    previewPhoto.fallbackImageUrl &&
+                    !e.currentTarget.src.endsWith(previewPhoto.fallbackImageUrl)
+                  ) {
+                    e.currentTarget.src = previewPhoto.fallbackImageUrl;
+                  }
+                }}
+                className="w-full max-h-[65vh] object-contain bg-[#FAF8F5]"
+              />
             </div>
-          )}
+          </div>
+        )
+      }
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            {curatedPoses.map((pose) => {
-              const isDone = completedPoseIds.includes(pose.id);
-              const isCurrentTimer = activePose?.id === pose.id;
-              const matchesCondition = pose.conditions.includes(selectedDisease.id);
-              const matchesDosha =
-                pose.doshas.includes(primaryDosha) ||
-                (secondaryDosha ? pose.doshas.includes(secondaryDosha as DoshaKey) : false);
-
-              return (
-                <div
-                  key={pose.id}
-                  className={`bg-white rounded-3xl border p-6 shadow-xs hover:shadow-md transition-all flex flex-col justify-between space-y-4 ${
-                    isDone
-                      ? 'border-emerald-400 bg-gradient-to-br from-white to-[#F2F9F4]'
-                      : matchesCondition && matchesDosha
-                      ? 'border-[#DFB45E]/70 hover:border-[#C89438]'
-                      : 'border-[#EAE5D9] hover:border-[#DFB45E]/70'
-                  }`}
-                >
-                  <div className="space-y-3">
-                    <div className="flex items-start justify-between gap-3">
-                      <div>
-                        <div className="flex flex-wrap items-center gap-1.5 mb-1.5">
-                          {matchesCondition && (
-                            <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#143D32] text-[#F3C74D]">
-                              {matchesDosha ? `Ideal • ${primaryDosha}` : selectedDisease.label}
-                            </span>
-                          )}
-                          <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#EEF4EE] text-[#143D32] border border-[#D4E4D4]">
-                            {pose.category}
-                          </span>
-                          <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#FEF6E6] text-[#9E7124] border border-[#ECD6AA]">
-                            {pose.durationSeconds}s Hold • {pose.level}
-                          </span>
-                        </div>
-                        <h3 className="text-lg font-serif font-bold text-[#143D32]">
-                          {pose.sanskritName}
-                        </h3>
-                        <span className="text-xs font-medium text-charcoal-muted">
-                          {pose.englishName}
-                        </span>
-                      </div>
-
-                      <button
-                        type="button"
-                        onClick={() => toggleCompleted(pose.id)}
-                        className={`p-2 rounded-xl border transition-all cursor-pointer shrink-0 ${
-                          isDone
-                            ? 'bg-emerald-600 text-white border-emerald-600'
-                            : 'bg-[#FAF8F5] text-charcoal-muted border-[#EAE5D9] hover:border-emerald-500 hover:text-emerald-700'
-                        }`}
-                        title={isDone ? 'Completed today' : 'Mark pose as practiced'}
-                      >
-                        <CheckCircle2 className="w-4 h-4" />
-                      </button>
-                    </div>
-
-                    <div className="bg-[#FAF8F5] rounded-2xl p-3.5 border border-[#EAE5D9] space-y-1.5">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#143D32] block">
-                        Therapeutic Benefits
+      {/* GUIDED VIDEO TUTORIAL MODAL */}
+      {
+        activeVideo && (() => {
+          const embedUrl = getYogaVideoEmbedUrl(activeVideo.id);
+          const watchUrl = getYogaVideoWatchUrl(
+            activeVideo.id,
+            `${activeVideo.title} ${activeVideo.subtitle} yoga tutorial`
+          );
+          return (
+            <div
+              className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4"
+              onClick={() => setActiveVideo(null)}
+            >
+              <div
+                className="bg-white rounded-3xl max-w-3xl w-full overflow-hidden border border-[#E5DEC9] shadow-2xl"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="px-5 py-4 bg-gradient-to-r from-[#143D32] to-[#1A4B3E] text-white flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#F3C74D]/20 border border-[#F3C74D]/40 text-[#F3C74D] text-[10px] font-bold uppercase tracking-wider">
+                        <Play className="w-2.5 h-2.5 fill-current" />
+                        Guided Practice
                       </span>
-                      <ul className="text-xs text-charcoal space-y-1">
-                        {pose.targetBenefits.map((b, i) => (
-                          <li key={i} className="flex items-start gap-1.5">
-                            <Sparkles className="w-3 h-3 text-[#C89438] shrink-0 mt-0.5" />
-                            <span>{b}</span>
-                          </li>
-                        ))}
-                      </ul>
                     </div>
-
-                    <ol className="text-xs text-charcoal-muted space-y-1 list-decimal list-inside">
-                      {pose.steps.map((s, idx) => (
-                        <li key={idx} className="leading-relaxed">
-                          {s}
-                        </li>
-                      ))}
-                    </ol>
+                    <h3 className="font-serif font-bold text-base sm:text-lg text-white truncate mt-1">
+                      {activeVideo.title}
+                    </h3>
+                    <p className="text-xs text-[#D7E4DC] truncate">
+                      {activeVideo.subtitle}
+                    </p>
                   </div>
-
-                  <div className="pt-3 border-t border-[#EAE5D9] space-y-3">
-                    <div className="flex items-start gap-1.5 text-[11px] text-[#8E3219] bg-[#FFF8F5] border border-[#F3DFD6] rounded-xl px-3 py-2">
-                      <ShieldAlert className="w-3.5 h-3.5 text-[#C85A32] shrink-0 mt-0.5" />
-                      <span>{pose.caution}</span>
-                    </div>
-
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex flex-wrap gap-1">
-                        {pose.doshas.map((d) => (
-                          <span
-                            key={d}
-                            className={`text-[10px] font-bold px-2 py-0.5 rounded border ${
-                              d === primaryDosha || d === secondaryDosha
-                                ? 'bg-[#EEF4EE] border-[#2D734E]/40 text-[#143D32]'
-                                : 'bg-white border-[#E6DFCE] text-charcoal-muted'
-                            }`}
-                          >
-                            {d}
-                          </span>
-                        ))}
-                      </div>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setActivePose(pose);
-                          setPoseSecondsLeft(pose.durationSeconds);
-                          setPoseTimerRunning(true);
-                        }}
-                        className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
-                          isCurrentTimer
-                            ? 'bg-[#C89438] text-[#143D32]'
-                            : 'bg-[#143D32] hover:bg-[#1B4B3D] text-[#F3C74D]'
-                        }`}
-                      >
-                        <Timer className="w-3.5 h-3.5" />
-                        <span>{isCurrentTimer ? 'Timer Active' : 'Start Pose Timer'}</span>
-                      </button>
-                    </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <a
+                      href={watchUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F3C74D] hover:bg-[#F7D56E] text-[#143D32] text-[11px] font-bold shadow-xs transition-colors"
+                    >
+                      <span>Watch on YouTube</span>
+                      <ArrowRight className="w-3 h-3" />
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => setActiveVideo(null)}
+                      className="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 flex items-center justify-center text-white cursor-pointer transition-colors"
+                      aria-label="Close video player"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
                   </div>
                 </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
 
-      {/* 4B. TAB 2 — INTERACTIVE GUIDED PRANAYAMA COACH */}
-      {activeTab === 'PRANAYAMA' && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <div className="lg:col-span-5 space-y-3">
-            {PRANAYAMA_LIST.map((tech) => {
-              const selected = selectedPranayama.id === tech.id;
-              const isRecommended = selectedDisease.recommendedPranayamaId === tech.id;
-              return (
-                <button
-                  key={tech.id}
-                  type="button"
-                  onClick={() => selectTechnique(tech)}
-                  className={`w-full text-left p-5 rounded-2xl border transition-all cursor-pointer ${
-                    selected
-                      ? 'bg-[#143D32] text-white border-[#DFB45E]/60 shadow-lg'
-                      : 'bg-white text-charcoal border-[#EAE5D9] hover:border-[#143D32]/40'
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-2 mb-1">
-                    <div className="flex items-center gap-1.5">
-                      <span
-                        className={`text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${
-                          selected
-                            ? 'bg-[#DFB45E]/20 text-[#F3C74D] border border-[#DFB45E]/40'
-                            : 'bg-[#EEF4EE] text-[#143D32]'
-                        }`}
-                      >
-                        {tech.doshaTag}
-                      </span>
-                      {isRecommended && (
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">
-                          Recommended
-                        </span>
-                      )}
-                    </div>
-                    <span className={`text-[11px] font-mono ${selected ? 'text-[#DCE7DC]' : 'text-charcoal-muted'}`}>
-                      {tech.inhaleSec}-{tech.holdSec}-{tech.exhaleSec}s
+                {embedUrl && (
+                  <div className="relative w-full aspect-video bg-black">
+                    <iframe
+                      key={activeVideo.id}
+                      src={embedUrl}
+                      title={`${activeVideo.title} guided yoga video`}
+                      className="w-full h-full border-0"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                      allowFullScreen
+                    />
+                  </div>
+                )}
+
+                <div className="p-4 sm:p-5 bg-gradient-to-b from-[#FAF7EF] to-[#F4EFE2] border-t border-[#E6DCC6] space-y-3.5 max-h-[34vh] overflow-y-auto">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 font-bold text-[#143D32] uppercase tracking-wider text-[11px]">
+                      <Sparkles className="w-3.5 h-3.5 text-[#C89438]" />
+                      Follow Step-by-Step
+                    </span>
+                    <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#143D32]/10 text-[#143D32] border border-[#143D32]/15">
+                      {activeVideo.steps.length} {activeVideo.steps.length === 1 ? 'Step' : 'Steps'}
                     </span>
                   </div>
-                  <h3 className={`text-base font-serif font-bold ${selected ? 'text-[#F3C74D]' : 'text-[#143D32]'}`}>
-                    {tech.sanskritName}
-                  </h3>
-                  <p className={`text-xs mt-0.5 ${selected ? 'text-[#E8F0EC]' : 'text-charcoal-muted'}`}>
-                    {tech.englishName}
-                  </p>
-                </button>
-              );
-            })}
-          </div>
 
-          <div className="lg:col-span-7 bg-gradient-to-br from-[#FAF8F5] via-white to-[#EEF4EE]/60 border border-[#E0D9C5] rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EAE5D9] pb-4">
-              <div>
-                <span className="text-[10px] uppercase tracking-widest font-bold text-[#9E7124]">
-                  Guided Breath for {selectedDisease.label}
-                </span>
-                <h2 className="text-2xl font-serif font-bold text-[#143D32]">
-                  {selectedPranayama.sanskritName} — {selectedPranayama.englishName}
-                </h2>
+                  <ol className="space-y-2">
+                    {activeVideo.steps.map((step, idx) => (
+                      <li
+                        key={idx}
+                        className="flex items-start gap-3 bg-white/95 rounded-xl border border-[#E6DCC6] px-3.5 py-2.5 shadow-2xs"
+                      >
+                        <span className="w-6 h-6 rounded-full bg-[#143D32] text-[#F3C74D] text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">
+                          {String(idx + 1).padStart(2, '0')}
+                        </span>
+                        <span className="text-xs sm:text-[13px] text-charcoal leading-relaxed">
+                          {step}
+                        </span>
+                      </li>
+                    ))}
+                  </ol>
+
+                  <PracticeCallouts
+                    breathCue={activeVideo.breathCue}
+                    caution={activeVideo.caution}
+                  />
+                </div>
               </div>
-              <span className="px-3 py-1 rounded-full bg-[#143D32] text-[#F3C74D] text-xs font-bold">
-                Cycles: {cyclesCompleted} / {selectedPranayama.recommendedCycles}
-              </span>
+            </div>
+          );
+        })()
+      }
+
+      {/* THERAPEUTIC BENEFIT MODAL */}
+      {activeBenefit && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 backdrop-blur-xs p-4"
+          onClick={() => setActiveBenefit(null)}
+        >
+          <div
+            className="bg-white rounded-3xl max-w-2xl w-full overflow-hidden border border-[#DFD2B8] shadow-[0_24px_60px_rgba(12,38,28,0.45)]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Unified Luxury Emerald Header with Framed Photo */}
+            <div className="relative overflow-hidden px-6 py-5 bg-gradient-to-br from-[#0F2A1E] via-[#143D32] to-[#1D5241] text-white">
+              <div className="pointer-events-none absolute -top-10 -right-10 w-44 h-44 rounded-full bg-[#F3C74D]/15 blur-2xl" />
+              <div className="relative z-10 flex flex-col sm:flex-row sm:items-center gap-4">
+                <img
+                  src={activeBenefit.imageUrl}
+                  alt={activeBenefit.title}
+                  className="w-full sm:w-36 h-36 sm:h-28 rounded-2xl object-cover ring-2 ring-[#F3C74D]/55 shadow-lg shrink-0"
+                />
+                <div className="flex-1 min-w-0 space-y-1.5">
+                  <div className="flex flex-wrap items-center gap-1.5 pr-9">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#F3C74D]/20 border border-[#F3C74D]/45 text-[#F3C74D] text-[10px] font-bold uppercase tracking-wider">
+                      <Sparkles className="w-2.5 h-2.5" />
+                      Therapeutic Benefits
+                    </span>
+                    <span className="text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-white/15 text-[#E8F1EC]">
+                      {activeBenefit.category}
+                    </span>
+                  </div>
+                  <h3 className="font-serif font-bold text-lg sm:text-xl text-white leading-snug truncate">
+                    {activeBenefit.title}
+                  </h3>
+                  <p className="text-xs sm:text-[13px] text-[#DCE8E1] truncate">
+                    {activeBenefit.subtitle}
+                  </p>
+                  <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                    {activeBenefit.doshas && activeBenefit.doshas.length > 0 ? (
+                      activeBenefit.doshas.map((d) => (
+                        <span
+                          key={d}
+                          className="text-[9.5px] font-bold uppercase px-2 py-0.5 rounded-full bg-white/12 text-[#F3C74D] border border-white/15"
+                        >
+                          {d}
+                        </span>
+                      ))
+                    ) : (
+                      <span className="text-[9.5px] font-bold uppercase px-2 py-0.5 rounded-full bg-white/12 text-[#F3C74D] border border-white/15">
+                        {primaryDosha} Prakriti Safe
+                      </span>
+                    )}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setActiveBenefit(null)}
+                  className="absolute top-0 right-0 w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 flex items-center justify-center text-white cursor-pointer transition-colors"
+                  aria-label="Close benefit details"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
             </div>
 
-            <div className="flex flex-col items-center justify-center py-4 space-y-5">
-              <div
-                className={`w-44 h-44 rounded-full flex flex-col items-center justify-center border-4 transition-all duration-700 shadow-lg ${
-                  breathPhase === 'INHALE'
-                    ? 'bg-[#EEF4EE] border-[#2D734E] scale-105'
-                    : breathPhase === 'HOLD'
-                    ? 'bg-[#FEF6E6] border-[#C89438] scale-105'
-                    : 'bg-white border-[#143D32] scale-95'
+            {/* Clean Structured Benefits Body */}
+            <div className="p-5 sm:p-6 bg-gradient-to-b from-[#FCF9F2] to-[#F3ECDD] space-y-3.5 max-h-[65vh] overflow-y-auto">
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#143D32]">
+                  <Sparkles className="w-3.5 h-3.5 text-[#C89438]" />
+                  Key Healing Benefits
+                </span>
+                <span className="text-[10.5px] font-bold px-2.5 py-0.5 rounded-full bg-[#143D32] text-[#F3C74D]">
+                  {activeBenefit.benefits.length}{' '}
+                  {activeBenefit.benefits.length === 1 ? 'Benefit' : 'Benefits'}
+                </span>
+              </div>
+
+              <ul
+                className={`grid gap-3 ${
+                  activeBenefit.benefits.length % 2 === 0 ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1'
                 }`}
               >
-                <span className="text-xs font-bold uppercase tracking-widest text-[#143D32]">
-                  {breathPhase === 'INHALE' ? 'Inhale Smoothly' : breathPhase === 'HOLD' ? 'Gentle Hold' : 'Exhale Slowly'}
-                </span>
-                <span className="text-5xl font-serif font-bold text-[#143D32] mt-1">
-                  {phaseSecondsLeft}s
-                </span>
-              </div>
-
-              <div className="flex items-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => setBreathRunning((r) => !r)}
-                  className="px-6 py-3 rounded-full bg-[#143D32] hover:bg-[#1B4B3D] text-[#F3C74D] font-bold text-xs sm:text-sm flex items-center gap-2 shadow-md cursor-pointer"
-                >
-                  {breathRunning ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
-                  <span>{breathRunning ? 'Pause Session' : 'Start Guided Breath'}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => selectTechnique(selectedPranayama)}
-                  className="px-4 py-3 rounded-full bg-white border border-[#EAE5D9] hover:bg-[#FAF8F5] text-[#143D32] font-bold text-xs flex items-center gap-1.5 cursor-pointer"
-                >
-                  <RotateCcw className="w-3.5 h-3.5" />
-                  <span>Reset</span>
-                </button>
-              </div>
-            </div>
-
-            <div className="bg-white rounded-2xl p-4 border border-[#EAE5D9] space-y-2.5">
-              <p className="text-xs text-charcoal leading-relaxed">
-                <strong>Method:</strong> {selectedPranayama.instructions}
-              </p>
-              <div className="flex flex-wrap gap-2 pt-1">
-                {selectedPranayama.bestFor.map((benefit, idx) => (
-                  <span
+                {activeBenefit.benefits.map((benefit, idx) => (
+                  <li
                     key={idx}
-                    className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#EEF4EE] text-[#143D32]"
+                    className="group flex items-start gap-3.5 bg-white rounded-2xl border border-[#E5DAC2] p-4 shadow-[0_2px_10px_rgba(20,61,50,0.04)] hover:border-[#C8A866] hover:shadow-[0_6px_18px_rgba(20,61,50,0.08)] transition-all"
                   >
-                    ✓ {benefit}
-                  </span>
+                    <span className="w-7 h-7 rounded-full bg-gradient-to-br from-[#143D32] to-[#1D5241] text-[#F3C74D] ring-2 ring-[#F3C74D]/35 text-[10.5px] font-bold flex items-center justify-center shrink-0 mt-0.5">
+                      {String(idx + 1).padStart(2, '0')}
+                    </span>
+                    <span className="text-xs sm:text-[13px] text-[#2A332E] leading-relaxed">
+                      {benefit}
+                    </span>
+                  </li>
                 ))}
-              </div>
+              </ul>
             </div>
-          </div>
-        </div>
-      )}
 
-      {/* 4C. TAB 3 — SURYA NAMASKAR (12 STEPS) */}
-      {activeTab === 'SURYA' && (
-        <div className="space-y-5">
-          <div className="bg-[#FAF8F5] border border-[#E5DEC9] rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="space-y-1">
-              <span className="text-[10px] font-bold uppercase tracking-widest text-[#9E7124]">
-                Classical 12-Pose Sun Salutation
+            {/* Clean Footer Bar */}
+            <div className="px-6 py-3 bg-[#EFE7D6]/75 border-t border-[#E5DAC2] flex items-center justify-between gap-3">
+              <span className="text-[11px] font-medium text-[#5A665F]">
+                Calibrated for <strong className="text-[#143D32]">{selectedDisease.label}</strong>
               </span>
-              <h2 className="text-xl font-serif font-bold text-[#143D32]">
-                {primaryDosha} × {selectedDisease.label} Pacing
-              </h2>
-              <p className="text-xs text-charcoal-muted">{doshaMeta.suryaRounds}</p>
-              <p className="text-xs font-medium text-[#143D32]">{selectedDisease.suryaNote}</p>
-            </div>
-            <span className="px-4 py-2 rounded-xl bg-[#143D32] text-[#F3C74D] text-xs font-bold shrink-0">
-              12 Synchronized Breaths / Round
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {SURYA_STEPS.map((item) => (
-              <div
-                key={item.step}
-                className="bg-white rounded-2xl border border-[#EAE5D9] p-4 shadow-2xs hover:border-[#DFB45E] transition-all space-y-2"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="w-7 h-7 rounded-full bg-[#143D32] text-[#F3C74D] text-xs font-bold flex items-center justify-center">
-                    {item.step}
-                  </span>
-                  <span
-                    className={`text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full ${
-                      item.breath === 'Inhale'
-                        ? 'bg-[#EEF4EE] text-[#15803D]'
-                        : item.breath === 'Hold'
-                        ? 'bg-[#FEF6E6] text-[#9E7124]'
-                        : 'bg-[#F3EFE6] text-[#143D32]'
-                    }`}
-                  >
-                    {item.breath}
-                  </span>
-                </div>
-                <div>
-                  <h3 className="text-sm font-serif font-bold text-[#143D32]">{item.name}</h3>
-                  <span className="text-xs text-charcoal-muted block">{item.english}</span>
-                </div>
-                <p className="text-[11px] text-charcoal pt-1 border-t border-[#F2ECE0]">
-                  {item.focus}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* LEARN MORE MODAL */}
-      {modalMode === 'LEARN' && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 backdrop-blur-xs p-4">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 border border-[#E5DEC9] shadow-2xl space-y-4">
-            <div className="flex items-center justify-between border-b border-[#EAE5D9] pb-3">
-              <h2 className="font-serif font-bold text-lg text-[#143D32]">
-                Ancient Wisdom of Yoga
-              </h2>
               <button
                 type="button"
-                onClick={() => setModalMode(null)}
-                className="w-8 h-8 rounded-full bg-[#FAF8F5] hover:bg-[#EFE9DA] flex items-center justify-center text-[#143D32] cursor-pointer"
-                aria-label="Close modal"
+                onClick={() => setActiveBenefit(null)}
+                className="px-5 py-1.5 rounded-full bg-[#143D32] hover:bg-[#1B4B3D] text-[#F3C74D] font-bold text-xs cursor-pointer transition-colors"
               >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <p className="text-xs sm:text-sm text-charcoal leading-relaxed">
-              Your Yoga practice is automatically calibrated to your assessed Prakriti ({primaryDosha}
-              {secondaryDosha ? ` & ${secondaryDosha}` : ''}) and safety-filtered for your selected health condition ({selectedDisease.label}), combining therapeutic Asanas, Pranayama breathwork, and Surya Namaskar.
-            </p>
-            <div className="flex justify-end pt-1">
-              <button
-                type="button"
-                onClick={() => setModalMode(null)}
-                className="px-5 py-2 rounded-full bg-[#143D32] hover:bg-[#1B4B3D] text-[#F3C74D] font-bold text-xs cursor-pointer"
-              >
-                Got it
+                Done
               </button>
             </div>
           </div>

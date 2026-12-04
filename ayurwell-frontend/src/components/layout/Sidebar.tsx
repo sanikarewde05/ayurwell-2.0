@@ -9,11 +9,9 @@ import {
   ShieldAlert,
   BookOpen,
   SunMoon,
-  BarChart3,
   Bell,
   User,
   Bot,
-  Database,
   X
 } from 'lucide-react';
 import { AyurWellLogo } from '../AyurWellLogo';
@@ -45,23 +43,21 @@ export const Sidebar: React.FC<SidebarProps> = ({
         { id: 'dashboard', label: 'Dashboard Overview', icon: LayoutDashboard },
         { id: 'dosha', label: 'Dosha Assessment (Prakriti)', icon: Sparkles },
         { id: 'disease-diet', label: 'Disease Diet Planner', icon: UtensilsCrossed },
-        { id: 'womens-health', label: "Women's Health Module", icon: HeartHandshake, highlight: true },
-        { id: 'yoga', label: 'Yoga Module', icon: Flower2, highlight: true },
+        { id: 'womens-health', label: "Women's Health", icon: HeartHandshake },
+        { id: 'yoga', label: 'Yoga', icon: Flower2 },
       ]
     },
     {
       title: 'NUTRITION & DATA',
       items: [
         { id: 'viruddha', label: 'Food Compatibility Checker', icon: ShieldAlert },
-        { id: 'dataset', label: 'Nutrition Dataset Explorer', icon: Database },
         { id: 'recipes', label: 'Ayurvedic Recipe Hub', icon: BookOpen },
       ]
     },
     {
       title: 'AI & PREDICTIVE ML',
       items: [
-        { id: 'ai-assistant', label: 'AI Health Assistant', icon: Bot, highlight: true },
-        { id: 'analytics', label: 'ML Nutrient Deficiency Risk', icon: BarChart3 },
+        { id: 'ai-assistant', label: 'AI Health Assistant', icon: Bot },
       ]
     },
     {
@@ -75,7 +71,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   ];
 
   const sidebarContent = (
-    <div className="flex flex-col p-3 bg-white text-charcoal">
+    <div className="flex flex-col h-full w-full justify-between p-3 bg-white text-charcoal">
 
       {/* Drawer Header (shown on mobile) */}
       <div className="md:hidden flex items-center justify-between pb-2.5 border-b border-ivory-dark mb-2.5">
@@ -100,7 +96,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       </div>
 
       {/* Navigation Sections */}
-      <nav aria-label="Main Menu" className="space-y-2.5">
+      <nav aria-label="Main Menu" className="space-y-2.5 overflow-y-auto pr-1 flex-1 min-h-0">
         {sections.map((sec, idx) => (
           <div key={idx} className="space-y-0.5">
             <div className="px-3 pb-0.5 text-[10px] font-bold text-sage uppercase tracking-wider">
@@ -132,9 +128,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       }`}
                     />
                     <span className="truncate flex-1">{item.label}</span>
-                    {item.highlight && !isActive && (
-                      <span className="w-1.5 h-1.5 rounded-full bg-terracotta animate-pulse shrink-0" />
-                    )}
                   </button>
                 );
               })}
@@ -143,8 +136,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
         ))}
       </nav>
 
-      {/* Compact Footer Directly Below Menu List (No Empty Gap) */}
-      <div className="mt-3 pt-2.5 border-t border-ivory-dark space-y-2">
+      {/* Compact Footer Directly Below Menu List */}
+      <div className="mt-3 pt-2.5 border-t border-ivory-dark shrink-0">
         <div className="flex items-center justify-center gap-2 text-center">
           <div className="w-5 h-5 text-forest/75 shrink-0">
             <svg viewBox="0 0 100 80" className="w-full h-full" fill="none" stroke="currentColor" strokeWidth="3">
@@ -156,12 +149,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
             Live Healthy <span className="text-forest">•</span> Live Happy
           </span>
         </div>
-
-        <div className="px-3 py-1.5 rounded-xl bg-amber-50/75 border border-amber-200/60 flex items-center gap-2 text-xs text-charcoal shadow-2xs">
-          <span className="text-amber-500 text-sm leading-none">☀️</span>
-          <span className="font-bold text-xs text-charcoal">30°C</span>
-          <span className="text-[11px] text-charcoal-muted font-medium">• Sunny</span>
-        </div>
       </div>
     </div>
   );
@@ -170,9 +157,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   return (
     <>
-      {/* 1. Desktop Sidebar (Supports toggling cleanly on Home / About Us as well as all tabs, no inner scrollbar) */}
+      {/* 1. Desktop Sidebar (Pinned below navbar, supports toggling on Home / About Us as well as all tabs) */}
       {isDesktopSidebarVisible && (
-        <aside className="hidden md:block print:hidden w-60 bg-white border-r border-ivory-dark shadow-ayur shrink-0 self-start md:sticky md:top-16 rounded-br-2xl">
+        <aside className="hidden md:flex print:hidden w-60 bg-white border-r border-ivory-dark shadow-ayur shrink-0 self-start md:sticky md:top-16 md:h-[calc(100vh-4rem)] rounded-br-2xl z-20">
           {sidebarContent}
         </aside>
       )}

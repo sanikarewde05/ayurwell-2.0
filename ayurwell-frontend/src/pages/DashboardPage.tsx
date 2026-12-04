@@ -33,7 +33,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
   const isRetakeActive = Boolean(localStorage.getItem('ayurwell_retake_active') === 'true');
 
   const localSavedPrakriti = useMemo(() => {
-    if (isRetakeActive) return null;
+    if (isRetakeActive || profile?.profileCompleted === false) return null;
     try {
       const saved = localStorage.getItem('ayurwell_latest_prakriti');
       return saved ? JSON.parse(saved) : null;
@@ -377,7 +377,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
             >
               <Stethoscope className="w-4 h-4 text-[#143D32]" />
               <span className="tracking-wide">
-                {rawPrakriti ? 'Retake Assessment' : 'Start Assessment'}
+                {rawPrakriti ? 'Retake Assessment' : 'Take Assessment'}
               </span>
               <ArrowRight className="w-4 h-4 text-[#143D32]" />
             </button>
@@ -413,7 +413,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
             <div>
               <span className="block text-[11px] font-semibold text-[#526358] tracking-tight uppercase">Prakriti</span>
               <span className="text-[22px] sm:text-[24px] font-bold font-serif text-[#183B2B] leading-tight tracking-tight">
-                {formattedPrakriti || 'Not Assessed'}
+                {formattedPrakriti || '--'}
               </span>
               <span className="block text-[11px] font-semibold text-[#526358] mt-0.5">
                 {formattedPrakriti ? elementalAssociation : 'Take assessment'}
@@ -565,7 +565,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
                       </span>
                     </div>
                     <span className="text-xl sm:text-2xl font-serif font-bold text-[#F3C74D] mt-2 block tracking-tight">
-                      {formattedPrakriti || 'Not Assessed'}
+                      {formattedPrakriti || '--'}
                     </span>
                     <span className="text-[11px] text-[#DCE7DC]/90 block mt-1">
                       {formattedPrakriti ? elementalAssociation : 'Take quiz to detect'}
@@ -582,7 +582,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
                       </span>
                     </div>
                     <span className="text-xl sm:text-2xl font-serif font-bold text-[#9E7124] mt-2 block tracking-tight">
-                      {formattedSecondaryPrakriti || (formattedPrakriti ? 'Balanced' : 'Not Assessed')}
+                      {formattedSecondaryPrakriti || (formattedPrakriti ? 'Balanced' : '--')}
                     </span>
                     <span className="text-[11px] text-charcoal-muted block mt-1">
                       {formattedPrakriti ? 'Supporting constitution' : 'Complete assessment'}
@@ -617,7 +617,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
               ) : (
                 <>
                   <UtensilsCrossed className="w-4 h-4 text-[#F3C74D]" />
-                  <span>{hasAssessment ? 'View Diet Plan' : 'Start Assessment'}</span>
+                  <span>{hasAssessment ? 'View Diet Plan' : 'Take Assessment'}</span>
                   <ArrowRight className="w-4 h-4 text-[#F3C74D]" />
                 </>
               )}

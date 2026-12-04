@@ -232,6 +232,9 @@ export const AuthPage: React.FC<AuthPageProps> = ({ setActiveTab }) => {
           dispatch(clearDoshaState());
           dispatch(clearDietState());
           dispatch(clearAnalyticsState());
+          localStorage.removeItem('ayurwell_latest_prakriti');
+          localStorage.removeItem('ayurwell_user_allergies');
+          localStorage.setItem('ayurwell_retake_active', 'true');
           sessionStorage.setItem('ayurwell_redirect_tab', 'dashboard');
           if (setActiveTab) {
             setActiveTab('dashboard');
@@ -246,7 +249,11 @@ export const AuthPage: React.FC<AuthPageProps> = ({ setActiveTab }) => {
             })
           );
           if (res.data?.profile) {
-            dispatch(setProfile(res.data.profile));
+            dispatch(setProfile({
+              ...res.data.profile,
+              primaryDosha: undefined,
+              profileCompleted: false,
+            }));
           }
         })
         .catch((err) => {
@@ -311,6 +318,9 @@ export const AuthPage: React.FC<AuthPageProps> = ({ setActiveTab }) => {
           dispatch(clearDoshaState());
           dispatch(clearDietState());
           dispatch(clearAnalyticsState());
+          localStorage.removeItem('ayurwell_latest_prakriti');
+          localStorage.removeItem('ayurwell_user_allergies');
+          localStorage.setItem('ayurwell_retake_active', 'true');
           sessionStorage.setItem('ayurwell_redirect_tab', 'about');
           if (setActiveTab) {
             setActiveTab('about');
@@ -372,6 +382,8 @@ export const AuthPage: React.FC<AuthPageProps> = ({ setActiveTab }) => {
   ];
 
   const handleGuestLogin = () => {
+    localStorage.removeItem('ayurwell_latest_prakriti');
+    localStorage.removeItem('ayurwell_retake_active');
     dispatch(clearDoshaState());
     dispatch(clearDietState());
     dispatch(clearAnalyticsState());

@@ -606,8 +606,15 @@ export const WomensHealthPage: React.FC = () => {
   };
 
   // User Prakriti computation
-  const userPrakriti =
-    profile?.primaryDosha || doshaResult?.primaryPrakriti || 'TRIDOSHA';
+  const isRetakeActive = localStorage.getItem('ayurwell_retake_active') === 'true';
+  const shouldHideAssessment = isRetakeActive || profile?.profileCompleted === false;
+
+  const rawWomensPrakriti = shouldHideAssessment
+    ? null
+    : (profileData?.prakriti || profile?.primaryDosha || doshaResult?.primaryPrakriti || null);
+
+  const hasWomensAssessment = Boolean(rawWomensPrakriti);
+  const userPrakriti = rawWomensPrakriti || 'TRIDOSHA';
 
   // ---------------------------------------------------------------------------
   // DYNAMIC PHYSIOLOGICAL & BIOMETRIC ENGINE (ICMR-NIN 2024 / WHO ASIAN REFERENCE)
@@ -618,7 +625,7 @@ export const WomensHealthPage: React.FC = () => {
   const effectiveWeight = profile?.weightKg || profileData?.weightKg || 56;
   const effectiveActivity = profile?.activityLevel || profileData?.activityLevel || 'Moderately Active';
   const effectiveDiet = profile?.dietaryPreference || profileData?.dietaryPreference || 'Vegetarian';
-  const effectivePrakriti = (profileData?.prakriti || profile?.primaryDosha || doshaResult?.primaryPrakriti || 'PITTA_KAPHA')
+  const effectivePrakriti = (rawWomensPrakriti || 'PITTA_KAPHA')
     .toString()
     .replace('_', '-');
 
@@ -951,8 +958,8 @@ export const WomensHealthPage: React.FC = () => {
 
                 <div className="p-2.5 rounded-2xl bg-[#174B3A] border border-[#174B3A] shadow-xs">
                   <span className="block text-xs text-[#F3B94F] font-bold uppercase">Prakriti</span>
-                  <span className="text-sm font-bold text-white mt-0.5 block truncate" title={effectivePrakriti}>
-                    {effectivePrakriti}
+                  <span className="text-sm font-bold text-white mt-0.5 block truncate" title={hasWomensAssessment ? effectivePrakriti : 'Not Assessed'}>
+                    {hasWomensAssessment ? effectivePrakriti : '--'}
                   </span>
                 </div>
 

@@ -27,11 +27,9 @@ import { YogaModulePage } from './pages/YogaModulePage';
 import { ViruddhaCheckerPage } from './pages/ViruddhaCheckerPage';
 import { SeasonalRitucharyaPage } from './pages/SeasonalRitucharyaPage';
 import { RecipeExplorerPage } from './pages/RecipeExplorerPage';
-import { AnalyticsPage } from './pages/AnalyticsPage';
 import { RemindersPage } from './pages/RemindersPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { AiAssistantPage } from './pages/AiAssistantPage';
-import { DatasetExplorerPage } from './pages/DatasetExplorerPage';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
 
 export function App() {
@@ -101,10 +99,16 @@ export function App() {
     axiosClient.get('/users/profile')
       .then((res) => {
         const profileData = res.data;
-        dispatch(setProfile(profileData));
+        const isRetakeActive = localStorage.getItem('ayurwell_retake_active') === 'true';
+        dispatch(
+          setProfile(
+            isRetakeActive
+              ? { ...profileData, primaryDosha: undefined, profileCompleted: false }
+              : profileData
+          )
+        );
 
         if (profileData?.profileCompleted) {
-          const isRetakeActive = localStorage.getItem('ayurwell_retake_active') === 'true';
           if (!isRetakeActive) {
             axiosClient.get('/dosha/latest')
               .then((doshaRes) => {
@@ -176,13 +180,13 @@ export function App() {
         return <DiseaseDietPlannerPage />;
       case 'womens-health':
         return (
-          <ErrorBoundary fallbackTitle="Women's Health Module">
+          <ErrorBoundary fallbackTitle="Women's Health">
             <WomensHealthPage />
           </ErrorBoundary>
         );
       case 'yoga':
         return (
-          <ErrorBoundary fallbackTitle="Yoga Module">
+          <ErrorBoundary fallbackTitle="Yoga">
             <YogaModulePage />
           </ErrorBoundary>
         );
@@ -190,14 +194,10 @@ export function App() {
         return <ViruddhaCheckerPage />;
       case 'ai-assistant':
         return <AiAssistantPage />;
-      case 'dataset':
-        return <DatasetExplorerPage />;
       case 'seasonal':
         return <SeasonalRitucharyaPage />;
       case 'recipes':
         return <RecipeExplorerPage />;
-      case 'analytics':
-        return <AnalyticsPage />;
       case 'reminders':
         return <RemindersPage />;
       case 'profile':

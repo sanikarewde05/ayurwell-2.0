@@ -108,14 +108,18 @@ export const DoshaDietPlanPage: React.FC<DoshaDietPlanPageProps> = ({ setActiveT
   const { result: doshaResult } = useSelector((state: RootState) => state.dosha);
   const { currentPlan } = useSelector((state: RootState) => state.diet);
 
+  const isRetakeActive = localStorage.getItem('ayurwell_retake_active') === 'true';
+  const shouldHideAssessment = isRetakeActive || profile?.profileCompleted === false;
+
   const localSavedPrakriti = useMemo(() => {
+    if (shouldHideAssessment) return null;
     try {
       const saved = localStorage.getItem('ayurwell_latest_prakriti');
       return saved ? JSON.parse(saved) : null;
     } catch {
       return null;
     }
-  }, []);
+  }, [shouldHideAssessment]);
 
   const [assessedPrakriti, setAssessedPrakriti] = useState<{
     primaryPrakriti?: string;
@@ -123,6 +127,7 @@ export const DoshaDietPlanPage: React.FC<DoshaDietPlanPageProps> = ({ setActiveT
   } | null>(null);
 
   useEffect(() => {
+    if (shouldHideAssessment) return;
     axiosClient
       .get('/dosha/latest')
       .then((res) => {
@@ -139,20 +144,25 @@ export const DoshaDietPlanPage: React.FC<DoshaDietPlanPageProps> = ({ setActiveT
         }
       })
       .catch(() => { });
-  }, []);
+  }, [shouldHideAssessment]);
 
-  const primaryDosha =
-    doshaResult?.primaryPrakriti ||
-    assessedPrakriti?.primaryPrakriti ||
-    localSavedPrakriti?.primaryPrakriti ||
-    profile?.primaryDosha ||
-    'TRIDOSHA';
+  const rawPrimaryDosha = shouldHideAssessment
+    ? null
+    : (doshaResult?.primaryPrakriti ||
+       assessedPrakriti?.primaryPrakriti ||
+       localSavedPrakriti?.primaryPrakriti ||
+       profile?.primaryDosha ||
+       null);
 
-  const rawSecondaryDosha =
-    doshaResult?.secondaryPrakriti ||
-    assessedPrakriti?.secondaryPrakriti ||
-    localSavedPrakriti?.secondaryPrakriti ||
-    null;
+  const hasDoshaAssessment = Boolean(rawPrimaryDosha);
+  const primaryDosha = rawPrimaryDosha || 'TRIDOSHA';
+
+  const rawSecondaryDosha = shouldHideAssessment
+    ? null
+    : (doshaResult?.secondaryPrakriti ||
+       assessedPrakriti?.secondaryPrakriti ||
+       localSavedPrakriti?.secondaryPrakriti ||
+       null);
 
   const secondaryDosha =
     rawSecondaryDosha &&
@@ -727,11 +737,11 @@ return (
       <div className="grid grid-cols-4 gap-2 pt-3 text-[11px]">
         <div className="bg-white border border-[#E0D9C5] rounded-lg px-2.5 py-1.5">
           <span className="block text-[9px] font-bold uppercase tracking-wider text-[#5C6561]">Primary Dosha</span>
-          <span className="font-serif font-bold text-[#143D32]">{formatDosha(primaryDosha)}</span>
+          <span className="font-serif font-bold text-[#143D32]">{hasDoshaAssessment ? formatDosha(primaryDosha) : '--'}</span>
         </div>
         <div className="bg-white border border-[#E0D9C5] rounded-lg px-2.5 py-1.5">
           <span className="block text-[9px] font-bold uppercase tracking-wider text-[#5C6561]">Secondary Dosha</span>
-          <span className="font-serif font-bold text-[#9E7124]">{secondaryDosha ? formatDosha(secondaryDosha) : 'Balanced'}</span>
+          <span className="font-serif font-bold text-[#9E7124]">{hasDoshaAssessment ? (secondaryDosha ? formatDosha(secondaryDosha) : 'Balanced') : '--'}</span>
         </div>
         <div className="bg-white border border-[#E0D9C5] rounded-lg px-2.5 py-1.5">
           <span className="block text-[9px] font-bold uppercase tracking-wider text-[#5C6561]">Diet Style</span>

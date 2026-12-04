@@ -427,22 +427,24 @@ export const DiseaseDietPlannerPage: React.FC = () => {
         })
         .catch(() => { });
     }
-    axiosClient
-      .get('/dosha/latest')
-      .then((res) => {
-        if (res.data?.primaryPrakriti) {
-          setAssessedPrakriti({
-            primaryPrakriti: res.data.primaryPrakriti,
-            secondaryPrakriti: res.data.secondaryPrakriti,
-          });
-          try {
-            localStorage.setItem('ayurwell_latest_prakriti', JSON.stringify(res.data));
-          } catch {
-            // ignore storage failure
+    if (localStorage.getItem('ayurwell_retake_active') !== 'true') {
+      axiosClient
+        .get('/dosha/latest')
+        .then((res) => {
+          if (res.data?.primaryPrakriti) {
+            setAssessedPrakriti({
+              primaryPrakriti: res.data.primaryPrakriti,
+              secondaryPrakriti: res.data.secondaryPrakriti,
+            });
+            try {
+              localStorage.setItem('ayurwell_latest_prakriti', JSON.stringify(res.data));
+            } catch {
+              // ignore storage failure
+            }
           }
-        }
-      })
-      .catch(() => { });
+        })
+        .catch(() => { });
+    }
   }, [profile, dispatch]);
 
   // Sync profile allergies (leave dietaryPreference unselected by default as requested)
@@ -727,26 +729,35 @@ export const DiseaseDietPlannerPage: React.FC = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const isRetakeActive = localStorage.getItem('ayurwell_retake_active') === 'true';
+  const shouldHideAssessment = isRetakeActive || profile?.profileCompleted === false;
+
   const localSavedPrakriti = useMemo(() => {
+    if (shouldHideAssessment) return null;
     try {
       const saved = localStorage.getItem('ayurwell_latest_prakriti');
       return saved ? JSON.parse(saved) : null;
     } catch {
       return null;
     }
-  }, []);
+  }, [shouldHideAssessment]);
 
-  const userPrakriti =
-    doshaResult?.primaryPrakriti ||
-    assessedPrakriti?.primaryPrakriti ||
-    localSavedPrakriti?.primaryPrakriti ||
-    profile?.primaryDosha ||
-    'Tridosha';
-  const userSecondaryPrakriti =
-    doshaResult?.secondaryPrakriti ||
-    assessedPrakriti?.secondaryPrakriti ||
-    localSavedPrakriti?.secondaryPrakriti ||
-    null;
+  const rawAssessedPrakriti = shouldHideAssessment
+    ? null
+    : (doshaResult?.primaryPrakriti ||
+       assessedPrakriti?.primaryPrakriti ||
+       localSavedPrakriti?.primaryPrakriti ||
+       profile?.primaryDosha ||
+       null);
+
+  const hasPrakritiAssessment = Boolean(rawAssessedPrakriti);
+  const userPrakriti = rawAssessedPrakriti || 'Tridosha';
+  const userSecondaryPrakriti = shouldHideAssessment
+    ? null
+    : (doshaResult?.secondaryPrakriti ||
+       assessedPrakriti?.secondaryPrakriti ||
+       localSavedPrakriti?.secondaryPrakriti ||
+       null);
   const effectiveBmi =
     profile?.weightKg && profile?.heightCm
       ? (profile.weightKg / Math.pow(profile.heightCm / 100, 2)).toFixed(1)
@@ -1123,7 +1134,7 @@ export const DiseaseDietPlannerPage: React.FC = () => {
 
                     <div>
                       <span className="inline-block text-[10px] font-bold tracking-wider text-amber-800 bg-amber-100/80 border border-amber-200/60 rounded-full px-2.5 py-0.5 mb-0.5 uppercase">
-                        PRAKRITI: {userPrakriti}
+                        PRAKRITI: {hasPrakritiAssessment ? userPrakriti : '--'}
                       </span>
                       <h3 className="text-lg font-serif font-bold text-gray-900 leading-snug">
                         Your Health Profile
