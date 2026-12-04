@@ -65,6 +65,9 @@ export interface MealItem {
   folateMcg?: number;
   costInr: number;
   suitableDosha?: string;
+  isGlutenFree?: boolean;
+  isDairyFree?: boolean;
+  isNutFree?: boolean;
   keyIngredients?: string[];
   whyRecommended?: string;
   ayurvedicProperties?: string;
@@ -168,6 +171,9 @@ export interface SwapOption {
   vitaminB12Mcg?: number;
   costInr: number;
   suitableDosha?: string;
+  isGlutenFree?: boolean;
+  isDairyFree?: boolean;
+  isNutFree?: boolean;
   keyIngredients?: string[];
   whyRecommended?: string;
   ayurvedicProperties?: string;
@@ -321,11 +327,44 @@ export interface TwoFoodCompatibilityReport {
   analyzedAt: string;
 }
 
+export interface RecipeNutritionVariant {
+  label: string;
+  calories: number;
+  proteinGrams: number;
+  carbsGrams: number;
+  fatGrams: number;
+  saturatedFatGrams?: number;
+  fiberGrams: number;
+  betaGlucanGrams?: number;
+  calciumMg: number;
+  ironMg: number;
+  magnesiumMg: number;
+  vitaminDMcg: number;
+  folateMcg?: number;
+  vitaminCMg?: number;
+  sodiumMg?: number;
+}
+
+export interface RecipeOptionalExclusion {
+  key: string;
+  label: string;
+  calories: number;
+  proteinGrams: number;
+  carbsGrams: number;
+  fatGrams: number;
+  saturatedFatGrams: number;
+  fiberGrams: number;
+  ironMg: number;
+  folateMcg: number;
+  magnesiumMg: number;
+  calciumMg: number;
+}
+
 export interface Recipe {
   id: number;
   title: string;
   description: string;
-  mealType: 'BREAKFAST' | 'LUNCH' | 'EVENING_SNACK' | 'DINNER';
+  mealType: 'EARLY_MORNING' | 'MID_MORNING' | 'BREAKFAST' | 'LUNCH' | 'EVENING_SNACK' | 'DINNER';
   suitableDosha: DoshaType;
   suitableSeason: RituSeason;
   prepTimeMins: number;
@@ -334,7 +373,30 @@ export interface Recipe {
   proteinGrams: number;
   carbsGrams: number;
   fatGrams: number;
+  saturatedFatGrams?: number;
+  fiberGrams?: number;
+  betaGlucanGrams?: number;
+  strainedFiberGrams?: number;
+  calciumMg?: number;
+  magnesiumMg?: number;
+  vitaminDMcg?: number;
+  vitaminB12Mcg?: number;
+  folateMcg?: number;
+  vitaminCMg?: number;
+  sodiumMg?: number;
+  dietType?: string;
+  glutenStatusNote?: string;
+  nutritionVariants?: RecipeNutritionVariant[];
+  gerdCustomizations?: RecipeOptionalExclusion[];
+  nutritionSourceNote?: string;
   ironMg: number;
+  prepTimeNote?: string;
+  keyIngredients?: string[];
+  whyRecommended?: string;
+  safetyInformation?: string;
+  isGlutenFree?: boolean;
+  isDairyFree?: boolean;
+  isNutFree?: boolean;
   instructions: string;
   suitableDiseaseConditions: string;
   suitableWomensHealthStage: string;

@@ -45,6 +45,9 @@ public class Recipe {
     @Column(columnDefinition = "TEXT")
     private String instructions;
 
+    @Column(length = 1000)
     private String suitableDiseaseConditions; // e.g. "Diabetes, GERD"
+
+    @Column(length = 1000)
     private String suitableWomensHealthStage; // e.g. "PCOS, Pregnancy"
 }

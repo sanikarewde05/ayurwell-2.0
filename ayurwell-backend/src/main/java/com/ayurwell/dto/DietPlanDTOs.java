@@ -59,6 +59,12 @@ public class DietPlanDTOs {
         private Double folateMcg;
         private Double costInr;
         private String suitableDosha;
+        @com.fasterxml.jackson.annotation.JsonProperty("isGlutenFree")
+        private Boolean isGlutenFree;
+        @com.fasterxml.jackson.annotation.JsonProperty("isDairyFree")
+        private Boolean isDairyFree;
+        @com.fasterxml.jackson.annotation.JsonProperty("isNutFree")
+        private Boolean isNutFree;
         private List<String> keyIngredients;
         private String whyRecommended;
         private String ayurvedicProperties;
@@ -276,6 +282,12 @@ public class DietPlanDTOs {
         private Double vitaminB12Mcg;
         private Double costInr;
         private String suitableDosha;
+        @com.fasterxml.jackson.annotation.JsonProperty("isGlutenFree")
+        private Boolean isGlutenFree;
+        @com.fasterxml.jackson.annotation.JsonProperty("isDairyFree")
+        private Boolean isDairyFree;
+        @com.fasterxml.jackson.annotation.JsonProperty("isNutFree")
+        private Boolean isNutFree;
         private List<String> keyIngredients;
         private String whyRecommended;
         private String ayurvedicProperties;

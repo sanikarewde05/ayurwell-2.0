@@ -635,6 +635,9 @@ public class DietPlannerService {
                     .vitaminB12Mcg(m.getVitaminB12Mcg())
                     .costInr(m.getCostInr())
                     .suitableDosha(m.getSuitableDosha())
+                    .isGlutenFree(m.getIsGlutenFree())
+                    .isDairyFree(m.getIsDairyFree())
+                    .isNutFree(m.getIsNutFree())
                     .keyIngredients(m.getKeyIngredients())
                     .whyRecommended(m.getWhyRecommended())
                     .ayurvedicProperties(m.getAyurvedicProperties())
@@ -999,6 +1002,813 @@ public class DietPlannerService {
                 .build();
     }
 
+    private MealItemDTO buildAmlaMintInfusionFromIfct(MealType slot) {
+        double[][] fallbackIfct = {
+                {35.0, 44.0, 0.9, 10.1, 0.6, 4.3, 1.2, 25.0, 6.0},
+                {2.0, 44.0, 3.3, 4.9, 0.6, 5.9, 8.6, 200.0, 114.0},
+                {0.5, 375.0, 17.8, 44.2, 22.3, 10.5, 66.4, 931.0, 10.0}
+        };
+        String[] codes = {"IFCT-D004", "IFCT-C004", "IFCT-H001"};
+        return buildWeightedMealFromRawFood(
+                slot,
+                codes,
+                fallbackIfct,
+                "Fresh Amla & Mint Infusion",
+                "Freshly blended Indian gooseberry (Amla ~35 g) with fresh mint leaves, a pinch of roasted cumin powder, and clean drinking water.",
+                "1 medium amla (~35 g) + 5\u20136 mint leaves (~2 g) + 1 pinch roasted cumin (~0.5 g)",
+                12.0,
+                "TRIDOSHA",
+                List.of(
+                        "1 medium fresh Indian gooseberry (Amla/Amalaki), approximately 35 g",
+                        "5\u20136 fresh mint leaves (Pudina)",
+                        "1 pinch roasted cumin powder (Jeera)",
+                        "1 glass clean drinking water"
+                ),
+                "Fresh Amla (Amalaki) is traditionally valued in Ayurveda for its cooling and rejuvenating properties. It is naturally rich in Vitamin C, which supports immune function and helps the body absorb non-haem iron from plant-based foods. Mint provides freshness, while roasted cumin adds flavour and is traditionally used in digestive preparations.",
+                "Rasa: Pancharasa | Virya: Shita (Cooling) | Vipaka: Madhura | Dosha: Traditional Cooling Preparation"
+        );
+    }
+
+    private MealItemDTO buildCoconutSabjaFromIfct(MealType slot) {
+        double[][] fallbackIfct = {
+                {250.0, 18.0, 0.3, 4.2, 0.0, 0.0, 0.1, 24.0, 3.0},
+                {4.0, 442.0, 14.8, 42.0, 5.5, 38.0, 15.0, 620.0, 30.0}
+        };
+        String[] codes = {"IFCT-D011", "IFCT-G005"};
+        return buildWeightedMealFromRawFood(
+                slot,
+                codes,
+                fallbackIfct,
+                "Tender Coconut Water with Soaked Sabja Seeds",
+                "Tender coconut water is traditionally valued for its refreshing and cooling properties. It contains natural electrolytes, including potassium, which support normal fluid balance. Sabja seeds provide dietary fibre and form a gel-like texture when soaked, making this a refreshing hydration drink.",
+                "250 ml tender coconut water + 1 tsp sabja seeds (~4 g) + 3 tbsp water",
+                35.0,
+                "PITTA",
+                List.of(
+                        "250 ml fresh tender coconut water",
+                        "1 teaspoon sabja (sweet basil) seeds \u2013 approximately 4 g",
+                        "3 tablespoons clean drinking water for soaking"
+                ),
+                "Tender coconut water is traditionally valued for its refreshing and cooling properties. It contains natural electrolytes, including potassium, which support normal fluid balance. Sabja seeds provide dietary fibre and form a gel-like texture when soaked, making this a refreshing hydration drink.",
+                "Rasa: Madhura | Virya: Shita (Cooling) | Vipaka: Madhura | Dosha: Traditional Cooling Preparation"
+        );
+    }
+
+    private MealItemDTO buildJeeraAjwainWalnutsFromIfct(MealType slot) {
+        double[][] fallbackIfct = {
+                {4.0, 671.0, 14.9, 10.1, 64.3, 5.4, 2.9, 98.0, 98.0, 1.0, 1.0},
+                {1.0, 375.0, 17.8, 44.2, 22.3, 10.5, 66.4, 931.0, 10.0, 0.1, 0.0},
+                {0.5, 357.0, 15.9, 24.5, 21.1, 20.6, 12.5, 1420.0, 0.0, 0.1, 0.0}
+        };
+        String[] codes = {"IFCT-G006", "IFCT-H001", "IFCT-H008"};
+        return buildWeightedMealFromRawFood(
+                slot,
+                codes,
+                fallbackIfct,
+                "Jeera-Ajwain Digestive Warm Elixir with 2 Soaked Walnuts",
+                "Traditional warm infusion of \u00bd tsp cumin (Jeera) and \u00bc tsp ajwain seeds simmered in 250 ml clean drinking water and strained, served alongside 2 overnight-soaked walnut halves (~4 g).",
+                "250 ml strained jeera-ajwain warm infusion + 2 soaked walnut halves (~4 g)",
+                20.0,
+                "VATA",
+                List.of(
+                        "Cumin seeds (Jeera): \u00bd teaspoon (approximately 1 g)",
+                        "Ajwain (Carom seeds): \u00bc teaspoon (approximately 0.5 g)",
+                        "Walnut halves (Akhrot): 2 halves (approximately 4 g)",
+                        "Clean drinking water: 250 ml"
+                ),
+                "Traditionally used in Ayurveda, cumin (Jeera) and ajwain are valued for their warming properties and digestive support. Walnuts provide plant-based omega-3 fatty acids (ALA), healthy fats and antioxidants, contributing to a balanced diet. This combination can be enjoyed as a light traditional digestive beverage with a nutritious serving of walnuts.",
+                "Rasa: Katu (infusion) / Madhura (walnuts) | Virya: Ushna (Warming) | Dosha: Traditional Warming Digestive Beverage"
+        );
+    }
+
+    private MealItemDTO buildPomegranateCuminFromIfct(MealType slot) {
+        double[][] fallbackIfct = {
+                {100.0, 83.0, 1.7, 18.7, 1.2, 4.0, 0.3, 10.0, 38.0},
+                {0.5, 375.0, 17.8, 44.2, 22.3, 10.5, 66.4, 931.0, 10.0},
+                {0.5, 44.0, 3.3, 4.9, 0.6, 5.9, 8.6, 200.0, 114.0}
+        };
+        String[] codes = {"IFCT-D001", "IFCT-H001", "IFCT-C004"};
+        return buildWeightedMealFromRawFood(
+                slot,
+                codes,
+                fallbackIfct,
+                "Pomegranate (Dadima) Pearls with Roasted Cumin",
+                "Fresh edible ruby pomegranate arils (100 g) lightly seasoned with \u00bc teaspoon (~0.5 g) freshly roasted cumin powder and garnished with 1 fresh mint leaf.",
+                "100 g fresh pomegranate arils + \u00bc tsp (~0.5 g) roasted cumin + 1 mint leaf",
+                25.0,
+                "TRIDOSHA",
+                List.of(
+                        "Fresh pomegranate arils (Dadima): 100 g",
+                        "Roasted cumin powder (Jeera): \u00bc teaspoon (approximately 0.5 g)",
+                        "Fresh mint leaf (Pudina): 1 leaf"
+                ),
+                "Traditionally known as Dadima in Ayurveda, pomegranate is valued for its nourishing properties and is associated with Rakta Dhatu (blood tissue) in Ayurvedic literature. It contains natural antioxidants, polyphenols and dietary fibre. Roasted cumin adds flavour and is traditionally used in digestive preparations. Pomegranate can contribute to a balanced, heart-conscious diet.",
+                "Rasa: Kashaya/Madhura | Virya: Shita (Cooling) | Vipaka: Madhura | Dosha: Tridosha Nourishing Snack"
+        );
+    }
+
+    private MealItemDTO buildTulsiGingerPumpkinFromIfct(MealType slot) {
+        double[][] fallbackIfct = {
+                {10.0, 574.0, 29.8, 14.7, 49.0, 6.5, 8.1, 52.0, 57.0, 1.0, 1.0},
+                {3.0, 23.0, 3.2, 2.7, 0.6, 1.6, 3.2, 177.0, 68.0, 0.1, 0.0},
+                {5.0, 67.0, 2.3, 12.3, 0.9, 2.4, 3.5, 20.0, 11.0, 0.1, 0.0}
+        };
+        String[] codes = {"IFCT-G007", "IFCT-C006", "IFCT-H005"};
+        return buildWeightedMealFromRawFood(
+                slot,
+                codes,
+                fallbackIfct,
+                "Tulsi-Ginger Morning Herbal Infusion with Pumpkin Seeds",
+                "A warming herbal infusion prepared with fresh Tulsi leaves and ginger, served alongside lightly toasted pumpkin seeds. This combination provides hydration, plant-based protein, healthy fats and minerals.",
+                "220 ml strained tulsi-ginger warm infusion + 10 g unsalted pumpkin seeds (~1 tbsp)",
+                22.0,
+                "KAPHA",
+                List.of(
+                        "Fresh Tulsi leaves \u2013 6\u20138 leaves",
+                        "Fresh ginger \u2013 \u00bd inch",
+                        "Water \u2013 220 ml",
+                        "Unsalted pumpkin seeds \u2013 10 g (approximately 1 tablespoon)"
+                ),
+                "Traditionally used in Ayurveda, Tulsi (Holy Basil) is valued for its warming and wellness-supporting properties. Ginger is traditionally used to support digestion and adds a warming flavour. Pumpkin seeds provide plant-based protein, healthy fats, zinc and other minerals that contribute to normal immune function and overall nutritional health.",
+                "Rasa: Katu/Tikta (infusion) | Virya: Ushna (Warming) | Dosha: Traditional Warming Herbal Preparation"
+        );
+    }
+
+    private MealItemDTO buildBarleyUpmaFromIfct(MealType slot) {
+        double[][] fallbackIfct = {
+                {50.0, 354.0, 12.5, 73.5, 2.3, 17.3, 3.6, 33.0, 19.0},
+                {60.0, 15.0, 0.6, 3.4, 0.1, 0.6, 0.2, 26.0, 6.0},
+                {30.0, 48.0, 0.9, 10.6, 0.2, 4.4, 1.0, 34.0, 19.0},
+                {2.0, 64.0, 7.4, 4.5, 1.1, 16.8, 0.9, 659.0, 93.0},
+                {3.0, 67.0, 2.3, 12.3, 0.9, 2.4, 3.5, 20.0, 11.0},
+                {1.5, 510.0, 19.5, 16.8, 40.2, 14.1, 13.5, 402.0, 162.0},
+                {2.5, 899.0, 0.0, 0.0, 99.5, 0.0, 0.0, 2.0, 0.0}
+        };
+        String[] codes = {"IFCT-A008", "IFCT-C005", "IFCT-C015", "IFCT-C007", "IFCT-H005", "IFCT-H009", "IFCT-F001"};
+        return buildWeightedMealFromRawFood(
+                slot,
+                codes,
+                fallbackIfct,
+                "Steamed Barley (Jav) Vegetable Upma",
+                "Roasted pearled barley cooked with bottle gourd, carrots, curry leaves, mustard seeds and fresh ginger for a fibre-rich, nutritious breakfast.",
+                "1 medium bowl (~200 g cooked: 50 g dry barley + 90 g vegetables + spices + optional \u00bd tsp ghee)",
+                28.0,
+                "TRIDOSHA",
+                List.of(
+                        "Pearled barley (Jav) \u2013 50 g",
+                        "Bottle gourd \u2013 60 g",
+                        "Carrots \u2013 30 g",
+                        "Curry leaves \u2013 2 g",
+                        "Fresh ginger \u2013 3 g",
+                        "Mustard seeds \u2013 1.5 g",
+                        "A2 cow ghee (optional) \u2013 2.5 g (\u00bd tsp)",
+                        "Rock salt (limited quantity) \u2013 ~1.5 g",
+                        "Water \u2013 125 ml"
+                ),
+                "Pearled barley provides beta-glucan soluble fibre, which supports healthy cholesterol levels and may help moderate post-meal blood glucose. Bottle gourd and carrots contribute dietary fibre and micronutrients.",
+                "Rasa: Kashaya/Madhura | Virya: Shita (Cooling) | Contains Gluten | Sodium & Ghee Adjustable"
+        );
+    }
+
+    private MealItemDTO buildRagiPorridgeFromIfct(MealType slot) {
+        double[][] fallbackIfct = {
+                {30.0, 336.0, 7.3, 72.0, 1.3, 11.5, 3.9, 344.0, 18.3, 1.0, 1.0, 0.0},
+                {10.0, 579.0, 21.2, 21.6, 49.9, 12.5, 3.7, 269.0, 44.0, 1.0, 1.0, 0.0},
+                {0.5, 311.0, 10.8, 68.5, 6.7, 28.0, 14.0, 383.0, 0.0, 1.0, 1.0, 0.0},
+                {240.0, 15.0, 0.6, 0.6, 1.2, 0.2, 0.3, 187.5, 0.0, 1.0, 1.0, 41.7},
+                {2.5, 899.0, 0.0, 0.0, 99.5, 0.0, 0.0, 2.0, 0.0, 1.0, 1.0, 15.0}
+        };
+        String[] codes = {"IFCT-A005", "IFCT-G002", "IFCT-H010", "IFCT-E006", "IFCT-F001"};
+        return buildWeightedMealFromRawFood(
+                slot,
+                codes,
+                fallbackIfct,
+                "Calcium-Rich Warm Ragi (Finger Millet) Porridge",
+                "Freshly prepared sprouted finger millet cooked gently with water or unsweetened fortified almond milk, aromatic green cardamom and soaked almonds.",
+                "1 warm bowl: 30 g sprouted ragi + 240 ml unsweetened fortified almond milk (or water) + 10 g soaked almonds + optional \u00bd tsp ghee | Magnesium: 92.4 mg, Vitamin D: 2.5 \u00b5g",
+                25.0,
+                "VATA",
+                List.of(
+                        "Sprouted Ragi Flour \u2013 30 g (3 tablespoons)",
+                        "Unsweetened fortified almond milk or water \u2013 240 ml (+ 60 ml water for slurry)",
+                        "Soaked and peeled almonds \u2013 10 g",
+                        "Green Cardamom \u2013 0.5 g",
+                        "Optional small quantity of A2 ghee \u2013 2.5 g (\u00bd tsp)"
+                ),
+                "Ragi naturally provides calcium and dietary fibre, while almonds contribute healthy fats, magnesium and additional nutrients. Warm preparation and aromatic cardamom complement traditional Vata-friendly dietary principles.",
+                "Rasa: Madhura/Kashaya | Virya: Shita (Cooling, served warm) | Dosha: Vata-Friendly Breakfast"
+        );
+    }
+
+    private MealItemDTO buildMoongSpinachCheelaFromIfct(MealType slot) {
+        double[][] fallbackIfct = {
+                {60.0, 348.0, 24.5, 59.9, 1.2, 8.2, 3.9, 75.0, 140.0},
+                {50.0, 26.0, 2.0, 2.9, 0.7, 2.5, 1.1, 73.0, 142.0},
+                {1.0, 375.0, 17.8, 44.2, 22.3, 10.5, 66.4, 931.0, 10.0},
+                {3.0, 67.0, 2.3, 12.3, 0.9, 2.4, 3.5, 20.0, 11.0},
+                {10.0, 44.0, 3.3, 4.9, 0.6, 5.9, 8.6, 200.0, 114.0},
+                {15.0, 31.0, 3.3, 3.7, 0.6, 4.4, 1.4, 91.0, 95.0},
+                {5.0, 22.0, 0.4, 6.9, 0.2, 0.3, 0.1, 6.0, 20.0},
+                {4.0, 899.0, 0.0, 0.0, 99.5, 0.0, 0.0, 2.0, 0.0}
+        };
+        String[] codes = {"IFCT-B001", "IFCT-C002", "IFCT-H001", "IFCT-H005", "IFCT-C004", "IFCT-C003", "IFCT-D012", "IFCT-F001"};
+        return buildWeightedMealFromRawFood(
+                slot,
+                codes,
+                fallbackIfct,
+                "Yellow Moong Dal & Spinach Cheela with Mint Chutney",
+                "Savory golden crepes prepared from soaked yellow moong dal batter, fresh spinach, ginger and cumin, served with refreshing coriander-mint chutney.",
+                "2 medium cheelas (from 60 g dry moong dal + 50 g spinach + 4 g ghee) + 2 tbsp coriander-mint chutney | Magnesium: 172.4 mg, Vitamin C: 39.6 mg",
+                32.0,
+                "TRIDOSHA",
+                List.of(
+                        "Yellow Moong Dal \u2013 60 g (dry weight, soaked 3 hrs)",
+                        "Fresh Spinach (Palak) \u2013 50 g",
+                        "Cumin Seeds (Jeera) \u2013 1 g",
+                        "Fresh Ginger \u2013 3 g",
+                        "Fresh Mint Leaves \u2013 10 g",
+                        "Fresh Coriander Leaves \u2013 15 g",
+                        "Lemon Juice (optional) \u2013 5 ml",
+                        "Water \u2013 ~105 ml",
+                        "Pink Salt (limited quantity) \u2013 ~1.5 g",
+                        "Measured Ghee \u2013 4 g (~1 tsp)"
+                ),
+                "Yellow moong dal provides plant-based protein and dietary fibre. Spinach contributes folate, non-heme iron and other micronutrients. Fresh lemon juice provides vitamin C, which can improve non-heme iron absorption.",
+                "Rasa: Kashaya/Tikta | Virya: Shita (Cooling) | Measured Sodium & Ghee | Cook Thoroughly"
+        );
+    }
+
+    private MealItemDTO buildMethiOatsIdliFromIfct(MealType slot) {
+        double[][] fallbackIfct = {
+                {40.0, 379.0, 13.5, 68.7, 5.9, 10.4, 4.3, 46.0, 32.0},
+                {20.0, 49.0, 4.4, 6.0, 0.9, 4.9, 6.5, 395.0, 84.0},
+                {40.0, 98.0, 3.5, 4.7, 4.3, 0.0, 0.1, 121.0, 7.0},
+                {1.0, 510.0, 19.5, 16.8, 40.2, 14.1, 13.5, 402.0, 162.0},
+                {1.5, 64.0, 7.4, 4.5, 1.1, 16.8, 0.9, 659.0, 93.0},
+                {3.0, 899.0, 0.0, 0.0, 99.5, 0.0, 0.0, 2.0, 0.0},
+                {20.0, 335.0, 22.3, 62.1, 1.7, 15.0, 5.2, 73.0, 103.0},
+                {50.0, 15.0, 0.6, 3.4, 0.1, 0.6, 0.2, 26.0, 6.0},
+                {0.5, 349.0, 7.8, 69.9, 9.9, 21.1, 41.4, 183.0, 0.0},
+                {1.5, 340.0, 12.5, 50.0, 14.0, 25.0, 20.0, 450.0, 15.0}
+        };
+        String[] codes = {
+                "IFCT-A009", "IFCT-C001", "IFCT-E003", "IFCT-H009", "IFCT-C007",
+                "IFCT-F001", "IFCT-B004", "IFCT-C005", "IFCT-H004", "IFCT-H011"
+        };
+        return buildWeightedMealFromRawFood(
+                slot,
+                codes,
+                fallbackIfct,
+                "Steamed Methi & Oats Idli with Vegetable Sambar",
+                "Soft steamed cakes prepared using roasted rolled oats, fresh fenugreek leaves and plain yogurt, served with mild turmeric and bottle gourd lentil sambar.",
+                "Complete meal (3 steamed oats-methi idlis + 1 katori 150 ml vegetable sambar) | Beta-glucan: 1.5 g, Sodium: 432.6 mg (incl. 1 g limited salt)",
+                30.0,
+                "KAPHA",
+                List.of(
+                        "Idli: Rolled Oats \u2013 40 g",
+                        "Idli: Fresh Methi Leaves \u2013 20 g",
+                        "Idli: Plain Unsweetened Yogurt (40 g) or Water",
+                        "Idli: Mustard Seeds \u2013 1 g & Curry Leaves \u2013 1.5 g",
+                        "Idli: Measured Ghee or Oil \u2013 3 g",
+                        "Sambar: Tur Dal \u2013 20 g (dry)",
+                        "Sambar: Bottle Gourd \u2013 50 g",
+                        "Sambar: Turmeric \u2013 0.5 g & Sambar Spice \u2013 1.5 g",
+                        "Water (~140 ml total) & Limited Salt (~1.0 g split)"
+                ),
+                "Oats provide beta-glucan soluble fibre, which can support healthy LDL cholesterol levels. Fenugreek leaves contribute dietary fibre, folate and micronutrients, while tur dal provides plant-based protein.",
+                "Rasa: Tikta/Kashaya | Virya: Ushna/Sama | Beta-Glucan & Sodium Accounted | Cook Thoroughly"
+        );
+    }
+
+    private MealItemDTO buildRedRicePohaFromIfct(MealType slot) {
+        double[][] fallbackIfct = {
+                {50.0, 350.0, 7.4, 77.3, 1.2, 3.5, 4.5, 9.0, 10.0},
+                {40.0, 81.0, 7.3, 11.9, 0.4, 6.3, 1.5, 25.0, 65.0},
+                {2.0, 64.0, 7.4, 4.5, 1.1, 16.8, 0.9, 659.0, 93.0},
+                {1.0, 375.0, 17.8, 44.2, 22.3, 10.5, 66.4, 931.0, 10.0},
+                {1.0, 510.0, 19.5, 16.8, 40.2, 14.1, 13.5, 402.0, 162.0},
+                {8.0, 31.0, 3.3, 3.7, 0.6, 4.4, 1.4, 91.0, 95.0},
+                {0.5, 349.0, 7.8, 69.9, 9.9, 21.1, 41.4, 183.0, 0.0},
+                {4.5, 884.0, 0.0, 0.0, 100.0, 0.0, 0.0, 0.0, 0.0},
+                {5.0, 22.0, 0.4, 6.9, 0.2, 0.3, 0.1, 6.0, 20.0}
+        };
+        String[] codes = {
+                "IFCT-A010", "IFCT-C016", "IFCT-C007", "IFCT-H001", "IFCT-H009",
+                "IFCT-C003", "IFCT-H004", "IFCT-F002", "IFCT-D012"
+        };
+        MealItemDTO dto = buildWeightedMealFromRawFood(
+                slot,
+                codes,
+                fallbackIfct,
+                "Red Rice Poha with Steamed Peas & Curry Leaves",
+                "Light and flavourful flattened red rice tempered with mustard seeds, cumin, green peas and fresh coriander using a measured quantity of cold-pressed oil.",
+                "1 generous bowl (~200 g cooked: 50 g red rice flakes + 40 g green peas + 1 tsp oil + ~1 g limited pink salt) | Magnesium: 63.8 mg, Sodium: 399.0 mg",
+                24.0,
+                "PITTA",
+                List.of(
+                        "Red Rice Flakes \u2013 50 g",
+                        "Green Peas \u2013 40 g",
+                        "Curry Leaves \u2013 2 g",
+                        "Cumin Seeds \u2013 1 g",
+                        "Mustard Seeds \u2013 1 g",
+                        "Fresh Coriander \u2013 8 g",
+                        "Turmeric \u2013 0.5 g",
+                        "Cold-Pressed Oil \u2013 4.5 g (1 tsp)",
+                        "Pink Salt (limited quantity) \u2013 ~1.0 g",
+                        "Lemon Juice (optional) \u2013 5 ml"
+                ),
+                "Red rice flakes provide carbohydrates for energy, while green peas contribute plant protein, fibre and micronutrients. Curry leaves, cumin and coriander add flavour and complement traditional Ayurvedic meal preparation.",
+                "Rasa: Madhura/Kashaya | Virya: Shita (Cooling) | Certified Gluten-Free Only for Celiac | Dairy-Free | Nut-Free"
+        );
+        dto.setIsGlutenFree(true);
+        dto.setIsDairyFree(true);
+        dto.setIsNutFree(true);
+        return dto;
+    }
+
+    private MealItemDTO buildMissiRotiFromIfct(MealType slot) {
+        double[][] fallbackIfct = {
+                {60.0, 329.0, 21.6, 46.7, 5.3, 15.2, 6.1, 46.0, 182.0},
+                {60.0, 15.0, 0.6, 3.4, 0.1, 0.6, 0.2, 26.0, 6.0},
+                {1.0, 357.0, 15.9, 24.5, 21.1, 20.6, 12.5, 1420.0, 0.0},
+                {20.0, 31.0, 3.3, 3.7, 0.6, 4.4, 1.4, 91.0, 95.0},
+                {0.5, 349.0, 7.8, 69.9, 9.9, 21.1, 41.4, 183.0, 0.0},
+                {4.0, 899.0, 0.0, 0.0, 99.5, 0.0, 0.0, 2.0, 0.0},
+                {5.0, 44.0, 3.3, 4.9, 0.6, 5.9, 8.6, 200.0, 114.0},
+                {5.0, 22.0, 0.4, 6.9, 0.2, 0.3, 0.1, 6.0, 20.0}
+        };
+        String[] codes = {
+                "IFCT-B006", "IFCT-C005", "IFCT-H008", "IFCT-C003",
+                "IFCT-H004", "IFCT-F001", "IFCT-C004", "IFCT-D012"
+        };
+        return buildWeightedMealFromRawFood(
+                slot,
+                codes,
+                fallbackIfct,
+                "Besan & Bottle Gourd (Lauki) Missi Roti with Coriander Dip",
+                "Protein-rich chickpea flour flatbread blended with freshly grated bottle gourd, coriander and ajwain, served with a refreshing coriander dip.",
+                "2 medium missi rotis (60 g besan + 60 g lauki + 4 g ghee) + coriander dip | Sat. Fat: 3.3 g, Magnesium: 89.1 mg | Optional GERD mode: omit mint/lemon, reduce ajwain",
+                28.0,
+                "PITTA",
+                List.of(
+                        "Missi Roti: Besan (Chickpea Flour) \u2013 60 g",
+                        "Missi Roti: Fresh Bottle Gourd (Lauki) \u2013 60 g",
+                        "Missi Roti: Ajwain Seeds \u2013 1 g & Turmeric \u2013 0.5 g",
+                        "Missi Roti: Fresh Coriander \u2013 5 g & Measured Ghee \u2013 4 g",
+                        "Missi Roti: Water (~45 ml) & Limited Salt (~1.0 g)",
+                        "Coriander Dip: Fresh Coriander \u2013 15 g & Water (~20 ml)",
+                        "Coriander Dip: Fresh Mint Leaves (optional) \u2013 5 g",
+                        "Coriander Dip: Lemon Juice (optional) \u2013 5 ml"
+                ),
+                "Chickpea flour provides plant-based protein, fibre and minerals, while bottle gourd contributes moisture and additional nutrients. Coriander and ajwain add flavour and complement traditional Ayurvedic meal preparation.",
+                "Rasa: Kashaya/Madhura | Virya: Shita (Cooling) | Dosha: Pitta Dosha Friendly | GERD Spice-Adjustable"
+        );
+    }
+
+    private MealItemDTO buildQuinoaMoongPohaFromIfct(MealType slot) {
+        double[][] fallbackIfct = {
+                {30.0, 368.0, 14.1, 64.2, 6.1, 7.0, 4.6, 47.0, 184.0},
+                {30.0, 350.0, 7.4, 77.3, 1.2, 3.5, 4.5, 9.0, 10.0},
+                {50.0, 30.0, 3.0, 5.9, 0.2, 1.8, 0.9, 13.0, 61.0},
+                {2.0, 64.0, 7.4, 4.5, 1.1, 16.8, 0.9, 659.0, 93.0},
+                {10.0, 22.0, 0.4, 6.9, 0.2, 0.3, 0.1, 6.0, 20.0},
+                {0.5, 349.0, 7.8, 69.9, 9.9, 21.1, 41.4, 183.0, 0.0},
+                {1.0, 510.0, 19.5, 16.8, 40.2, 14.1, 13.5, 402.0, 162.0},
+                {25.0, 48.0, 0.9, 10.6, 0.2, 4.4, 1.0, 34.0, 19.0},
+                {25.0, 81.0, 7.3, 11.9, 0.4, 6.3, 1.5, 25.0, 65.0},
+                {8.0, 31.0, 3.3, 3.7, 0.6, 4.4, 1.4, 91.0, 95.0}
+        };
+        String[] codes = {
+                "IFCT-A011", "IFCT-A010", "IFCT-B007", "IFCT-C007", "IFCT-D012",
+                "IFCT-H004", "IFCT-H009", "IFCT-C015", "IFCT-C016", "IFCT-C003"
+        };
+        MealItemDTO dto = buildWeightedMealFromRawFood(
+                slot,
+                codes,
+                fallbackIfct,
+                "Vegetable Quinoa & Sprouted Moong Poha",
+                "Steamed quinoa and thick flattened rice tossed with sprouted moong, carrots, green peas, mustard seeds, curry leaves, turmeric, fresh lemon and cilantro.",
+                "1 bowl (~200 g cooked: 30 g quinoa + 30 g thick poha + 50 g sprouted moong + veggies) | Vitamin C: 33.2 mg",
+                38.0,
+                "TRIDOSHA",
+                List.of(
+                        "Quinoa \u2013 30 g",
+                        "Thick flattened rice (Poha) \u2013 30 g",
+                        "Sprouted moong \u2013 50 g",
+                        "Curry leaves \u2013 2 g",
+                        "Lemon \u2013 10 ml",
+                        "Turmeric \u2013 0.5 g",
+                        "Mustard seeds \u2013 1 g",
+                        "Carrots \u2013 25 g",
+                        "Green peas \u2013 25 g",
+                        "Cilantro \u2013 8 g"
+                ),
+                "Provides plant-based protein, dietary fiber and essential nutrients. Lemon contributes vitamin C, which supports the absorption of non-heme iron from plant-based foods.",
+                "Rasa: Madhura/Amla | Virya: Shita (Cooling) | Certified Gluten-Free Only for Celiac | Tridosha Friendly"
+        );
+        dto.setIsGlutenFree(true);
+        dto.setIsDairyFree(true);
+        dto.setIsNutFree(true);
+        return dto;
+    }
+
+    private MealItemDTO buildDaliaCarrotPorridgeFromIfct(MealType slot) {
+        double[][] fallbackIfct = {
+                {55.0, 346.0, 11.8, 71.2, 1.5, 12.5, 5.3, 41.0, 36.6},
+                {40.0, 48.0, 0.9, 10.6, 0.2, 4.4, 1.0, 34.0, 19.0},
+                {3.5, 899.0, 0.0, 0.0, 99.5, 0.0, 0.0, 2.0, 0.0},
+                {1.0, 375.0, 17.8, 44.2, 22.3, 10.5, 66.4, 931.0, 10.0},
+                {3.0, 67.0, 2.3, 12.3, 0.9, 2.4, 3.5, 20.0, 11.0}
+        };
+        String[] codes = {"IFCT-A001", "IFCT-C015", "IFCT-F001", "IFCT-H001", "IFCT-H005"};
+        MealItemDTO dto = buildWeightedMealFromRawFood(
+                slot,
+                codes,
+                fallbackIfct,
+                "Warm Broken Wheat (Dalia) & Carrot Porridge",
+                "Coarse whole wheat broken grains simmered in water with thoroughly washed grated carrots, A2 cow ghee, jeera, ginger, and minimal rock salt or cardamom.",
+                "1 warm bowl (~220 g cooked: 55 g whole wheat dalia + 40 g carrot + 3.5 g ghee + spices + water)",
+                22.0,
+                "VATA",
+                List.of(
+                        "Whole Wheat Dalia \u2013 55 g",
+                        "Carrot \u2013 40 g",
+                        "Jeera (Cumin) \u2013 1 g",
+                        "Ginger \u2013 3 g",
+                        "A2 Cow Ghee \u2013 3.5 g",
+                        "Rock Salt or Cardamom \u2013 0.5 g",
+                        "Water \u2013 ~300 ml"
+                ),
+                "A warm whole-grain porridge providing dietary fiber and carbohydrates. Carrots contribute beta-carotene, while ginger and cumin add flavor. Its fiber content may support bowel regularity when accompanied by adequate fluid intake.",
+                "Rasa: Madhura | Virya: Ushna/Sama | Contains Wheat Gluten (Unsuitable for Celiac / Wheat Allergy) | Vata Friendly"
+        );
+        dto.setIsGlutenFree(false);
+        dto.setIsDairyFree(false);
+        dto.setIsNutFree(true);
+        return dto;
+    }
+
+    private MealItemDTO buildEggWhiteBhurjiFromIfct(MealType slot) {
+        double[][] fallbackIfct = {
+                {100.0, 52.0, 10.9, 0.7, 0.2, 0.0, 0.1, 7.0, 4.0, 1.0, 1.0, 0.0, 0.09},
+                {50.0, 26.0, 2.0, 2.9, 0.7, 2.5, 1.1, 73.0, 142.0},
+                {40.0, 349.0, 10.4, 72.6, 1.9, 10.2, 4.1, 25.0, 20.0},
+                {0.5, 349.0, 7.8, 69.9, 9.9, 21.1, 41.4, 183.0, 0.0},
+                {1.0, 375.0, 17.8, 44.2, 22.3, 10.5, 66.4, 931.0, 10.0},
+                {4.0, 884.0, 0.0, 0.0, 100.0, 0.0, 0.0, 0.0, 0.0}
+        };
+        String[] codes = {"IFCT-E007", "IFCT-C002", "IFCT-A004", "IFCT-H004", "IFCT-H001", "IFCT-F002"};
+        MealItemDTO dto = buildWeightedMealFromRawFood(
+                slot,
+                codes,
+                fallbackIfct,
+                "Herb-Spiced Egg White & Spinach Bhurji with Jowar Toast",
+                "Fluffy scrambled egg whites with chopped fresh spinach, turmeric and jeera, served alongside warm jowar bhakri prepared using a measured teaspoon of cold-pressed cooking oil or ghee.",
+                "3 egg whites (100 g) + 50 g spinach bhurji + 1 medium jowar bhakri (40 g flour) + 4 g oil/ghee",
+                40.0,
+                "KAPHA",
+                List.of(
+                        "Egg Whites (3) \u2013 100 g",
+                        "Fresh Spinach \u2013 50 g",
+                        "Jowar Flour / Pre-cooked Jowar Bhakri \u2013 40 g (1 medium bhakri)",
+                        "Turmeric \u2013 0.5 g",
+                        "Jeera (Cumin Powder) \u2013 1 g",
+                        "Cold-Pressed Cooking Oil or Ghee \u2013 4 g (~1 tsp)"
+                ),
+                "Provides high-quality egg-white protein to support muscle maintenance and satiety. Spinach contributes folate, iron and other micronutrients, while jowar provides complex carbohydrates and dietary fiber. This balanced combination can support overall nutritional needs.",
+                "Diet Type: Eggetarian | Gluten Status: Naturally gluten-free if pure jowar flour is protected from cross-contamination"
+        );
+        dto.setIsGlutenFree(true);
+        dto.setIsDairyFree(true);
+        dto.setIsNutFree(true);
+        return dto;
+    }
+
+    private MealItemDTO buildMoongEggOmeletteFromIfct(MealType slot) {
+        double[][] fallbackIfct = {
+                {100.0, 52.0, 10.9, 0.7, 0.2, 0.0, 0.1, 7.0, 4.0, 1.0, 1.0, 0.0, 0.09},
+                {25.0, 348.0, 24.5, 59.9, 1.2, 8.2, 3.9, 75.0, 140.0},
+                {30.0, 346.0, 11.8, 71.2, 1.5, 12.5, 5.3, 41.0, 36.6},
+                {8.0, 31.0, 3.3, 3.7, 0.6, 4.4, 1.4, 91.0, 95.0},
+                {1.0, 375.0, 17.8, 44.2, 22.3, 10.5, 66.4, 931.0, 10.0},
+                {4.5, 884.0, 0.0, 0.0, 100.0, 0.0, 0.0, 0.0, 0.0}
+        };
+        String[] codes = {"IFCT-E007", "IFCT-B001", "IFCT-A001", "IFCT-C003", "IFCT-H001", "IFCT-F002"};
+        MealItemDTO dto = buildWeightedMealFromRawFood(
+                slot,
+                codes,
+                fallbackIfct,
+                "Moong & Egg White Omelette with Fresh Coriander & Phulka",
+                "Protein-rich omelette whisked with 3 egg whites, soaked ground yellow moong dal batter, cumin powder and fresh coriander, prepared with measured oil or ghee alongside 1 soft whole wheat phulka.",
+                "1 omelette (3 egg whites = 100 g + 25 g moong dal + 4.5 g oil/ghee) + 1 medium phulka (30 g atta)",
+                38.0,
+                "TRIDOSHA",
+                List.of(
+                        "Egg Whites (3) \u2013 100 g",
+                        "Yellow Moong Dal (2 tbsp, soaked & ground) \u2013 25 g dry",
+                        "Fresh Coriander \u2013 8 g",
+                        "Cumin Powder \u2013 1 g",
+                        "Whole Wheat Atta (1 medium phulka) \u2013 30 g",
+                        "Cooking Oil or Ghee \u2013 4.5 g (~1 tsp)",
+                        "Water (for dough & batter) \u2013 ~45 ml"
+                ),
+                "Combines high-quality egg-white protein with plant-based protein from yellow moong dal. Fresh coriander and cumin add flavor, while whole wheat phulka provides carbohydrates and energy. This balanced combination can support muscle maintenance and overall nutritional needs.",
+                "Diet Type: Eggetarian | Gluten Status: Contains Gluten (Whole Wheat Phulka) | Main Protein: Egg Whites & Yellow Moong Dal"
+        );
+        dto.setIsGlutenFree(false);
+        dto.setIsDairyFree(true);
+        dto.setIsNutFree(true);
+        return dto;
+    }
+
+    private MealItemDTO buildTridoshicKhichdiFromIfct(MealType slot) {
+        double[][] fallbackIfct = {
+                {40.0, 348.0, 24.5, 59.9, 1.2, 8.2, 3.9, 75.0, 140.0},
+                {40.0, 350.0, 7.5, 78.2, 0.5, 2.8, 1.0, 10.0, 8.0},
+                {100.0, 15.0, 0.6, 3.4, 0.1, 0.6, 0.2, 26.0, 6.0},
+                {7.5, 899.0, 0.0, 0.0, 99.5, 0.0, 0.0, 2.0, 0.0, 1.0, 1.0, 15.0, 0.0},
+                {1.5, 375.0, 17.8, 44.2, 22.3, 10.5, 66.4, 931.0, 10.0},
+                {1.0, 349.0, 7.8, 69.9, 9.9, 21.1, 41.4, 183.0, 0.0},
+                {0.2, 297.0, 4.0, 67.8, 1.1, 4.1, 39.4, 690.0, 0.0}
+        };
+        String[] codes = {"IFCT-B001", "IFCT-A002", "IFCT-C005", "IFCT-F001", "IFCT-H001", "IFCT-H004", "IFCT-H012"};
+        MealItemDTO dto = buildWeightedMealFromRawFood(
+                slot,
+                codes,
+                fallbackIfct,
+                "Tridoshic Moong Dal Khichdi with Steamed Lauki & Cow Ghee",
+                "A traditional khichdi prepared with equal parts (by dry weight) split yellow moong dal and aged parboiled rice cooked with bottle gourd (lauki), cumin seeds, turmeric, hing, limited rock salt, and measured A2 cow ghee.",
+                "1 bowl (~360 g cooked: 40 g dry moong dal + 40 g dry aged parboiled rice + 100 g lauki + 1 tsp (5 g) tempering ghee + 1/2 tsp (2.5 g) topping ghee + limited salt)",
+                45.0,
+                "TRIDOSHA",
+                List.of(
+                        "Split Yellow Moong Dal \u2013 40 g dry (equal part by dry weight)",
+                        "Aged Parboiled Rice \u2013 40 g dry (equal part by dry weight)",
+                        "Bottle Gourd (Lauki) \u2013 100 g",
+                        "A2 Cow Ghee (for tempering) \u2013 5 g (1 tsp)",
+                        "A2 Cow Ghee (for topping) \u2013 2.5 g (1/2 tsp)",
+                        "Cumin Seeds \u2013 1.5 g (~1/2 tsp)",
+                        "Turmeric \u2013 1 g (~1/3 tsp)",
+                        "Hing (Asafoetida) \u2013 0.2 g (pinch; certified GF if avoiding gluten)",
+                        "Rock Salt \u2013 1 g (~1/5 tsp, limited quantity)",
+                        "Water \u2013 650 ml (~2.75 cups)"
+                ),
+                "A traditional Ayurvedic-style khichdi combining yellow moong dal, rice and bottle gourd. Provides plant-based protein, carbohydrates and some dietary fiber. Its soft, thoroughly cooked texture may be easier to tolerate for some individuals. Ghee adds flavor and fat, while portion size should be considered for blood glucose management.",
+                "Diet Type: Vegetarian | Gluten Status: Gluten-Free (if all ingredients including hing are uncontaminated) | Main Protein Source: Yellow Moong Dal | Conditional: Limit salt (HTN); monitor carbs/portion (Diabetes)"
+        );
+        dto.setIsGlutenFree(true);
+        dto.setIsDairyFree(false);
+        dto.setIsNutFree(true);
+        return dto;
+    }
+
+    private MealItemDTO buildJowarBhakriUsalFromIfct(MealType slot) {
+        double[][] fallbackIfct = {
+                {60.0, 349.0, 10.4, 72.6, 1.9, 10.2, 4.1, 25.0, 20.0},
+                {35.0, 348.0, 24.5, 59.9, 1.2, 8.2, 3.9, 75.0, 140.0},
+                {50.0, 98.0, 3.5, 4.7, 4.3, 0.0, 0.1, 121.0, 7.0, 1.0, 1.0, 10.0, 0.4},
+                {3.0, 884.0, 0.0, 0.0, 100.0, 0.0, 0.0, 0.0, 0.0},
+                {1.0, 510.0, 19.5, 16.8, 40.2, 14.1, 13.5, 402.0, 162.0},
+                {2.0, 64.0, 7.4, 4.5, 1.1, 16.8, 0.9, 659.0, 93.0},
+                {3.0, 67.0, 2.3, 12.3, 0.9, 2.4, 3.5, 20.0, 11.0},
+                {0.5, 349.0, 7.8, 69.9, 9.9, 21.1, 41.4, 183.0, 0.0},
+                {1.5, 375.0, 17.8, 44.2, 22.3, 10.5, 66.4, 931.0, 10.0},
+                {3.0, 44.0, 3.3, 4.9, 0.6, 5.9, 8.6, 200.0, 114.0}
+        };
+        String[] codes = {"IFCT-A004", "IFCT-B001", "IFCT-E003", "IFCT-F002", "IFCT-H009", "IFCT-C007", "IFCT-H005", "IFCT-H004", "IFCT-H001", "IFCT-C004"};
+        MealItemDTO dto = buildWeightedMealFromRawFood(
+                slot,
+                codes,
+                fallbackIfct,
+                "Jowar (Sorghum) Bhakri with Sprouted Moong Usal & Takra",
+                "Flatbreads prepared from sorghum flour served with thoroughly cooked sprouted yellow moong usal tempered with mustard seeds, curry leaves and ginger, paired with unsweetened mint-cumin buttermilk (Takra).",
+                "2 jowar bhakris (60 g flour) + 1 katori thoroughly cooked moong usal (~75 g sprouted = 35 g dry + 3 g oil + limited salt) + 1 glass unsweetened Takra (50 g curd + 150 ml water)",
+                42.0,
+                "PITTA",
+                List.of(
+                        "Jowar Flour \u2013 60 g (2 bhakris)",
+                        "Sprouted Yellow Moong \u2013 ~75 g sprouted (from 35 g dry, thoroughly cooked)",
+                        "Mustard Seeds \u2013 1 g (~1/3 tsp)",
+                        "Curry Leaves \u2013 2 g (8\u201310 leaves)",
+                        "Fresh Ginger \u2013 3 g (~1/2 tsp grated)",
+                        "Turmeric \u2013 0.5 g (~1/4 tsp)",
+                        "Cumin Seeds / Roasted Cumin Powder \u2013 1.5 g (~1/2 tsp)",
+                        "Fresh Curd (for Takra) \u2013 50 g (~1/4 cup pasteurized unsweetened curd)",
+                        "Mint Leaves \u2013 3 g (~8 leaves, chopped for Takra)",
+                        "Cooking Oil \u2013 3 g (~2/3 tsp measured)",
+                        "Rock Salt \u2013 1 g (~1/5 tsp, limited quantity)",
+                        "Water \u2013 ~325 ml total (55 ml dough + 120 ml usal + 150 ml Takra)"
+                ),
+                "Combines fiber-containing sorghum, plant-based protein from sprouted moong, and calcium-containing buttermilk. Sorghum provides complex carbohydrates and beneficial plant compounds, while moong contributes protein and fiber. This balanced meal can support overall nutritional needs when consumed in appropriate portions.",
+                "Dosha Compatibility: Pitta-friendly (traditional Ayurvedic) | Diet Type: Vegetarian | Gluten Status: Naturally gluten-free (cross-contamination control required) | Clinical Suitability: PCOS, Celiac Disease; Conditional: Diabetes (carbs), High Cholesterol (use low-fat unsweetened Takra), Hypertension (limit salt)"
+        );
+        dto.setIsGlutenFree(true);
+        dto.setIsDairyFree(false);
+        dto.setIsNutFree(true);
+        return dto;
+    }
+
+    private MealItemDTO buildPhulkaDalKarelaFromIfct(MealType slot) {
+        double[][] fallbackIfct = {
+                {60.0, 346.0, 11.8, 71.2, 1.5, 12.5, 5.3, 41.0, 36.6},
+                {35.0, 335.0, 22.3, 62.1, 1.7, 15.0, 5.2, 73.0, 103.0},
+                {100.0, 17.0, 1.0, 3.7, 0.1, 2.8, 0.4, 19.0, 72.0},
+                {60.0, 15.0, 0.7, 3.6, 0.1, 0.5, 0.3, 16.0, 7.0},
+                {4.5, 884.0, 0.0, 0.0, 100.0, 0.0, 0.0, 0.0, 0.0},
+                {1.5, 375.0, 17.8, 44.2, 22.3, 10.5, 66.4, 931.0, 10.0},
+                {1.0, 510.0, 19.5, 16.8, 40.2, 14.1, 13.5, 402.0, 162.0},
+                {2.0, 64.0, 7.4, 4.5, 1.1, 16.8, 0.9, 659.0, 93.0},
+                {0.5, 349.0, 7.8, 69.9, 9.9, 21.1, 41.4, 183.0, 0.0},
+                {0.2, 297.0, 4.0, 67.8, 1.1, 4.1, 39.4, 690.0, 0.0}
+        };
+        String[] codes = {"IFCT-A001", "IFCT-B004", "IFCT-C009", "IFCT-C010", "IFCT-F002", "IFCT-H001", "IFCT-H009", "IFCT-C007", "IFCT-H004", "IFCT-H012"};
+        MealItemDTO dto = buildWeightedMealFromRawFood(
+                slot,
+                codes,
+                fallbackIfct,
+                "Whole Wheat Phulkas with Tur Dal, Karela Poriyal & Cucumber",
+                "Two puffed whole wheat phulkas served with cumin-hing tempered pigeon pea dal (tur dal), sautéed bitter gourd (karela poriyal), and sliced fresh cucumber.",
+                "2 whole wheat phulkas (60 g atta) + 1 katori tur dal (35 g dry / ~150 g cooked) + karela poriyal (100 g) + fresh cucumber (60 g) + 4.5 g oil + limited salt",
+                38.0,
+                "KAPHA",
+                List.of(
+                        "Whole Wheat Atta \u2013 60 g (2 medium phulkas)",
+                        "Tur Dal (Pigeon Pea) \u2013 35 g dry (Main Protein Source)",
+                        "Bitter Gourd (Karela) \u2013 100 g",
+                        "Fresh Cucumber \u2013 60 g",
+                        "Cumin Seeds \u2013 1.5 g (~1/2 tsp)",
+                        "Mustard Seeds \u2013 1 g (~1/3 tsp)",
+                        "Curry Leaves \u2013 2 g (8\u201310 leaves)",
+                        "Turmeric \u2013 0.5 g (~1/4 tsp)",
+                        "Hing (Asafoetida) \u2013 0.2 g (pinch)",
+                        "Rock Salt \u2013 1 g (~1/5 tsp, limited quantity)",
+                        "Cooking Oil \u2013 4.5 g (~1 tsp measured)",
+                        "Water \u2013 ~245 ml total (~45 ml dough + ~200 ml dal)"
+                ),
+                "Combines plant-based protein from tur dal, complex carbohydrates from whole wheat phulkas and fiber from karela and cucumber. Bitter gourd contains bioactive plant compounds, while the combination of pulses, whole grains and vegetables contributes to a balanced meal. Portion size should be considered for blood glucose management.",
+                "Diet Type: Vegetarian | Gluten Status: Contains Gluten (Whole Wheat Phulkas; Excluded for Celiac/Wheat Allergy/Gluten-Free) | Main Protein Source: Tur Dal | Ayurvedic Taste: Tikta Rasa (Bitter) from Karela"
+        );
+        dto.setIsGlutenFree(false);
+        dto.setIsDairyFree(true);
+        dto.setIsNutFree(true);
+        return dto;
+    }
+
+    private MealItemDTO buildBajraPalakDalFromIfct(MealType slot) {
+        double[][] fallbackIfct = {
+                {60.0, 361.0, 11.6, 67.5, 5.0, 11.5, 8.0, 42.0, 45.5},
+                {35.0, 348.0, 24.5, 59.9, 1.2, 8.2, 3.9, 75.0, 140.0},
+                {75.0, 26.0, 2.0, 2.9, 0.7, 2.5, 1.1, 73.0, 142.0},
+                {60.0, 48.0, 0.9, 10.6, 0.2, 4.4, 1.0, 34.0, 19.0},
+                {5.0, 22.0, 0.4, 6.9, 0.2, 0.3, 0.1, 6.0, 20.0},
+                {3.0, 67.0, 2.3, 12.3, 0.9, 2.4, 3.5, 20.0, 11.0},
+                {0.5, 349.0, 7.8, 69.9, 9.9, 21.1, 41.4, 183.0, 0.0},
+                {1.5, 375.0, 17.8, 44.2, 22.3, 10.5, 66.4, 931.0, 10.0},
+                {4.0, 884.0, 0.0, 0.0, 100.0, 0.0, 0.0, 0.0, 0.0}
+        };
+        String[] codes = {"IFCT-A003", "IFCT-B001", "IFCT-C002", "IFCT-C015", "IFCT-D012", "IFCT-H005", "IFCT-H004", "IFCT-H001", "IFCT-F002"};
+        MealItemDTO dto = buildWeightedMealFromRawFood(
+                slot,
+                codes,
+                fallbackIfct,
+                "Bajra Roti with Palak Dal Tadka & Steamed Carrot Salad",
+                "Two warm pearl millet (bajra) flatbreads paired with cumin-tempered spinach and yellow moong dal, served alongside steamed grated carrot salad tossed with fresh lemon juice.",
+                "2 bajra rotis (60 g flour) + 1 katori palak moong dal (35 g dry dal + 75 g spinach + 4 g oil/ghee + limited salt) + steamed carrot salad (60 g carrot + 5 g lemon juice)",
+                40.0,
+                "VATA",
+                List.of(
+                        "Bajra Flour (Pearl Millet) \u2013 60 g (2 rotis; Iron Source)",
+                        "Yellow Moong Dal \u2013 35 g dry (Main Protein Source)",
+                        "Fresh Spinach (Palak) \u2013 75 g (Iron & Folate Source)",
+                        "Fresh Carrots \u2013 60 g",
+                        "Lemon Juice \u2013 5 g (~1 tsp; Vitamin C Source)",
+                        "Fresh Ginger \u2013 3 g (~1/2 tsp)",
+                        "Turmeric \u2013 0.5 g (~1/4 tsp)",
+                        "Cumin Seeds \u2013 1.5 g (~1/2 tsp)",
+                        "Cooking Oil or Ghee \u2013 4 g (~1 tsp)",
+                        "Rock Salt \u2013 1 g (~1/5 tsp, limited quantity)",
+                        "Water \u2013 ~260 ml total (~60 ml dough + ~200 ml dal & steam)"
+                ),
+                "Combines plant-based iron and folate from spinach and bajra with protein from yellow moong dal. Lemon provides vitamin C, which helps enhance the absorption of non-heme iron. Bajra and vegetables also contribute dietary fiber and minerals, supporting a balanced and varied diet.",
+                "Diet Type: Vegetarian | Gluten Status: Naturally Gluten-free (subject to purity & cross-contamination control) | Highlights: Plant Iron (8.9 mg), Folate (195.7 mcg), Protein (18.0 g), Fiber (14.6 g), Vitamin C (25.6 mg) | Conditional Thyroid: Not a thyroid treatment or thyroid-supporting food"
+        );
+        dto.setIsGlutenFree(true);
+        dto.setIsDairyFree(true);
+        dto.setIsNutFree(true);
+        return dto;
+    }
+
+    private MealItemDTO buildBrownRiceRasamFromIfct(MealType slot) {
+        double[][] fallbackIfct = {
+                {55.0, 354.0, 7.9, 76.0, 2.2, 3.5, 1.5, 12.0, 20.0},
+                {35.0, 348.0, 24.5, 59.9, 1.2, 8.2, 3.9, 75.0, 140.0},
+                {100.0, 13.0, 0.4, 3.0, 0.1, 1.1, 0.4, 19.0, 5.0},
+                {2.0, 375.0, 17.8, 44.2, 22.3, 10.5, 66.4, 931.0, 10.0},
+                {15.0, 31.0, 3.3, 3.7, 0.6, 4.4, 1.4, 91.0, 95.0},
+                {0.5, 349.0, 7.8, 69.9, 9.9, 21.1, 41.4, 183.0, 0.0},
+                {0.5, 251.0, 10.4, 64.0, 3.3, 25.3, 9.7, 443.0, 17.0},
+                {2.0, 64.0, 7.4, 4.5, 1.1, 16.8, 0.9, 659.0, 93.0},
+                {3.0, 884.0, 0.0, 0.0, 100.0, 0.0, 0.0, 0.0, 0.0}
+        };
+        String[] codes = {"IFCT-A012", "IFCT-B001", "IFCT-C017", "IFCT-H001", "IFCT-C003", "IFCT-H004", "IFCT-H013", "IFCT-C007", "IFCT-F002"};
+        MealItemDTO dto = buildWeightedMealFromRawFood(
+                slot,
+                codes,
+                fallbackIfct,
+                "Steamed Brown Rice with Pumpkin Moong Dal & Coriander Rasam",
+                "Steamed unpolished brown rice served with yellow moong dal and diced ash gourd (white pumpkin) stew alongside spiced coriander stalk rasam (1 serving).",
+                "1 serving: ~165 g steamed brown rice (55 g dry) + ~160 g ash gourd moong dal (35 g dry dal + 100 g ash gourd) + ~180 ml coriander rasam + 3 g oil + limited salt (omit pepper for GERD milder preparation)",
+                38.0,
+                "TRIDOSHA",
+                List.of(
+                        "Unpolished Brown Rice \u2013 55 g dry (Main Carbohydrate Source)",
+                        "Yellow Moong Dal \u2013 35 g dry (Main Protein Source)",
+                        "Ash Gourd (White Pumpkin) \u2013 100 g diced",
+                        "Cumin Seeds \u2013 2 g (~2/3 tsp)",
+                        "Coriander Stalks \u2013 15 g",
+                        "Turmeric \u2013 0.5 g (~1/4 tsp)",
+                        "Black Pepper \u2013 0.5 g (~1/4 tsp; omit/reduce for milder GERD prep)",
+                        "Curry Leaves \u2013 2 g (8\u201310 leaves)",
+                        "Cooking Oil \u2013 3 g (~2/3 tsp measured)",
+                        "Rock Salt \u2013 1 g (~1/5 tsp, limited quantity)",
+                        "Water \u2013 ~500 ml total (120 ml rice + 180 ml dal + 200 ml rasam)"
+                ),
+                "Provides carbohydrates from brown rice, plant-based protein and fiber from yellow moong dal, and additional fiber and water content from ash gourd. Cumin, coriander and other mild spices add traditional flavor. This nourishing combination can contribute to a varied and balanced diet.",
+                "Diet Type: Vegetarian | Dairy-Free: Yes | Gluten-Free: Yes (subject to purity & cross-contamination control) | Nut-Free: Yes (subject to sourcing & practices) | Main Protein: Yellow Moong Dal | Main Carb: Brown Rice | Conditional: GERD (allow milder prep without black pepper), Diabetes (~68 g carbs), Digestive Sensitivity (moong dal tolerance)"
+        );
+        dto.setIsGlutenFree(true);
+        dto.setIsDairyFree(true);
+        dto.setIsNutFree(true);
+        return dto;
+    }
+
+    private MealItemDTO buildWeightedMealFromRawFood(
+            MealType slot,
+            String[] codes,
+            double[][] fallbackIfct,
+            String recipeTitle,
+            String recipeDescription,
+            String plannedPortion,
+            double costInr,
+            String suitableDosha,
+            List<String> keyIngredients,
+            String whyRecommended,
+            String ayurvedicProperties) {
+        double cal = 0, prot = 0, carbs = 0, fat = 0, fiber = 0, iron = 0, calc = 0, folate = 0, vitD = 0, vitB12 = 0;
+
+        for (int idx = 0; idx < codes.length; idx++) {
+            double retention = fallbackIfct[idx].length > 9 ? fallbackIfct[idx][9] : 1.0;
+            double fiberRetention = fallbackIfct[idx].length > 10 ? fallbackIfct[idx][10] : retention;
+            double factor = (fallbackIfct[idx][0] / 100.0) * retention;
+            double fiberFactor = (fallbackIfct[idx][0] / 100.0) * fiberRetention;
+            RawFoodComposition row = null;
+            try {
+                if (rawFoodRepository != null) {
+                    row = rawFoodRepository.findByFoodCode(codes[idx]).orElse(null);
+                }
+            } catch (Exception ignored) {}
+
+            cal += (row != null && row.getEnergyKcal() != null ? row.getEnergyKcal() : fallbackIfct[idx][1]) * factor;
+            prot += (row != null && row.getProteinGrams() != null ? row.getProteinGrams() : fallbackIfct[idx][2]) * factor;
+            carbs += (row != null && row.getCarbsGrams() != null ? row.getCarbsGrams() : fallbackIfct[idx][3]) * factor;
+            fat += (row != null && row.getFatGrams() != null ? row.getFatGrams() : fallbackIfct[idx][4]) * factor;
+            fiber += (row != null && row.getFiberGrams() != null ? row.getFiberGrams() : fallbackIfct[idx][5]) * fiberFactor;
+            iron += (row != null && row.getIronMg() != null ? row.getIronMg() : fallbackIfct[idx][6]) * factor;
+            calc += (row != null && row.getCalciumMg() != null ? row.getCalciumMg() : fallbackIfct[idx][7]) * factor;
+            folate += (row != null && row.getFolateMcg() != null ? row.getFolateMcg() : fallbackIfct[idx][8]) * factor;
+            double rowVitD = (row != null && row.getVitaminDIu() != null)
+                    ? row.getVitaminDIu()
+                    : (fallbackIfct[idx].length > 11 ? fallbackIfct[idx][11] : 0.0);
+            vitD += rowVitD * factor;
+            double rowVitB12 = (row != null && row.getVitaminB12Mcg() != null)
+                    ? row.getVitaminB12Mcg()
+                    : (fallbackIfct[idx].length > 12 ? fallbackIfct[idx][12] : 0.0);
+            vitB12 += rowVitB12 * factor;
+        }
+
+        return MealItemDTO.builder()
+                .mealType(slot)
+                .recipeTitle(recipeTitle)
+                .recipeDescription(recipeDescription)
+                .plannedPortion(plannedPortion)
+                .calories(round1(cal))
+                .protein(round1(prot))
+                .carbs(round1(carbs))
+                .fat(round1(fat))
+                .fiber(round1(fiber))
+                .ironMg(round1(iron))
+                .calciumMg(round1(calc))
+                .vitaminB12Mcg(round1(vitB12))
+                .vitaminDIu(round1(vitD))
+                .folateMcg(round1(folate))
+                .costInr(costInr)
+                .suitableDosha(suitableDosha)
+                .keyIngredients(keyIngredients)
+                .whyRecommended(whyRecommended)
+                .ayurvedicProperties(ayurvedicProperties)
+                .build();
+    }
+
     private double round1(double val) {
         return Math.round(val * 10.0) / 10.0;
     }
@@ -1089,6 +1899,12 @@ public class DietPlannerService {
         return ((item.getRecipeTitle() != null ? item.getRecipeTitle() : "") + " "
                 + (item.getRecipeDescription() != null ? item.getRecipeDescription() : "") + " "
                 + (item.getKeyIngredients() != null ? String.join(" ", item.getKeyIngredients()) : "")).toLowerCase();
+    }
+
+    private boolean portionOrPropsContains(MealItemDTO item, String token) {
+        String combined = ((item.getPlannedPortion() != null ? item.getPlannedPortion() : "") + " "
+                + (item.getAyurvedicProperties() != null ? item.getAyurvedicProperties() : "")).toLowerCase();
+        return combined.contains(token.toLowerCase());
     }
 
     private boolean isMeatFishDish(String hay) {
@@ -1210,6 +2026,9 @@ public class DietPlannerService {
                     .folateMcg(template.getFolateMcg())
                     .costInr(template.getCostInr())
                     .suitableDosha(template.getSuitableDosha())
+                    .isGlutenFree(template.getIsGlutenFree())
+                    .isDairyFree(template.getIsDairyFree())
+                    .isNutFree(template.getIsNutFree())
                     .keyIngredients(template.getKeyIngredients())
                     .whyRecommended(template.getWhyRecommended())
                     .ayurvedicProperties(template.getAyurvedicProperties())
@@ -1290,12 +2109,19 @@ public class DietPlannerService {
             if (pref.contains("vegan") && (hasMeatFish || hasEgg || hasDairy)) continue;
             if (pref.equals("vegetarian") && (hasMeatFish || hasEgg)) continue;
             if (pref.contains("eggetarian") && hasMeatFish) continue;
+            if (pref.contains("gluten") && (Boolean.FALSE.equals(item.getIsGlutenFree())
+                    || ((hay.contains("wheat") || hay.contains("phulka") || hay.contains("roti")
+                    || hay.contains("chapati") || hay.contains("dalia") || hay.contains("barley") || hay.contains("jav"))
+                    && !hay.contains("jowar") && !hay.contains("bajra") && !hay.contains("ragi")))) {
+                continue;
+            }
 
             // 2. Allergies filter
             boolean allergyConflict = false;
             for (String al : cleanAllergies) {
                 if (al.contains("dairy") && hasDairy) { allergyConflict = true; break; }
-                if (al.contains("gluten") && (hay.contains("wheat") || hay.contains("phulka") || hay.contains("roti")
+                if ((al.contains("gluten") || al.contains("celiac") || al.contains("wheat")) && (Boolean.FALSE.equals(item.getIsGlutenFree())
+                        || hay.contains("wheat") || hay.contains("phulka") || hay.contains("roti")
                         || hay.contains("chapati") || hay.contains("dalia") || hay.contains("barley") || hay.contains("jav"))) {
                     if (!hay.contains("jowar") && !hay.contains("bajra") && !hay.contains("ragi")) {
                         allergyConflict = true; break;
@@ -1306,13 +2132,24 @@ public class DietPlannerService {
                 if (al.contains("soy") && (hay.contains("soy") || hay.contains("tofu"))) { allergyConflict = true; break; }
                 if (al.contains("egg") && hasEgg) { allergyConflict = true; break; }
                 if (al.contains("nightshade") && (hay.contains("tomato") || hay.contains("potato") || hay.contains("brinjal") || hay.contains("chili"))) { allergyConflict = true; break; }
+                if ((al.contains("contamination") || al.contains("cross-contamination") || al.contains("trace gluten"))
+                        && (hay.contains("contamination") || portionOrPropsContains(item, "cross-contamination"))) {
+                    allergyConflict = true; break;
+                }
+                if ((al.contains("legume") || al.contains("pulse") || al.contains("lentil"))
+                        && (hay.contains("dal") || hay.contains("moong") || hay.contains("chana") || hay.contains("rajma"))) {
+                    allergyConflict = true; break;
+                }
                 if (hay.contains(al)) { allergyConflict = true; break; }
             }
             if (allergyConflict) continue;
 
             // 3. Clinical safety exclusions
+            if (dis.contains("celiac") && (Boolean.FALSE.equals(item.getIsGlutenFree()) || hay.contains("wheat") || hay.contains("dalia"))) continue;
             if (hasKidneyDisease && (hay.contains("coconut water") || hay.contains("spinach") || hay.contains("palak"))) continue;
-            if (dis.contains("diabet") && (hay.contains("jaggery") || hay.contains("sweetened") || hay.contains("honey"))) continue;
+            boolean hasAddedSweetener = hay.contains("jaggery") || hay.contains("honey")
+                    || java.util.regex.Pattern.compile("\\bsweetened\\b").matcher(hay).find();
+            if (dis.contains("diabet") && hasAddedSweetener) continue;
             if (dis.contains("thyroid") && sub.contains("hyper") && (hay.contains("kelp") || hay.contains("seaweed"))) continue;
 
             filtered.add(item);
@@ -1347,15 +2184,65 @@ public class DietPlannerService {
         else score += 3;
 
         String rationale = (item.getWhyRecommended() != null ? item.getWhyRecommended() : "").toLowerCase();
+        String portionAndIngredients = ((item.getPlannedPortion() != null ? item.getPlannedPortion() : "") + " "
+                + (item.getKeyIngredients() != null ? String.join(" ", item.getKeyIngredients()) : "") + " "
+                + (item.getAyurvedicProperties() != null ? item.getAyurvedicProperties() : "")).toLowerCase();
+        boolean isConditionalCaution = rationale.contains("portion size should be considered")
+                || rationale.contains("triggers")
+                || rationale.contains("tolerance")
+                || rationale.contains("varies")
+                || portionAndIngredients.contains("conditional");
+
         if (!diseaseLower.isEmpty()) {
-            if (diseaseLower.contains("diabet") && (rationale.contains("glucose") || rationale.contains("glycemic") || rationale.contains("insulin"))) score += 3;
-            if (diseaseLower.contains("gerd") && (rationale.contains("acidity") || rationale.contains("pitta") || rationale.contains("esophageal") || rationale.contains("cooling"))) score += 3;
-            if (diseaseLower.contains("hypertens") && (rationale.contains("sodium") || rationale.contains("pressure") || rationale.contains("potassium") || rationale.contains("cardiac"))) score += 3;
-            if (diseaseLower.contains("anemia") && (rationale.contains("iron") || rationale.contains("blood") || rationale.contains("rakta") || rationale.contains("vitamin c"))) score += 3;
+            if (diseaseLower.contains("diabet")) {
+                Double carbs = item.getCarbs();
+                Double fiber = item.getFiber();
+                if (carbs != null && carbs <= 45.0) {
+                    score += 3;
+                } else if (carbs != null && carbs <= 55.0 && fiber != null && fiber >= 8.0) {
+                    score += 2;
+                } else if (carbs != null && carbs > 65.0) {
+                    score -= 1; // High total carbohydrate load requires strict portion adjustment
+                } else if (carbs != null && carbs > 58.0 && (fiber == null || fiber < 8.0)) {
+                    score -= 2; // Higher carbohydrate load requires stricter portion control
+                }
+                if (!isConditionalCaution && (rationale.contains("glycemic") || rationale.contains("insulin") || rationale.contains("slows"))) {
+                    score += 2;
+                }
+            }
+            if (diseaseLower.contains("gerd")) {
+                if (!isConditionalCaution && (rationale.contains("acidity") || rationale.contains("pitta") || rationale.contains("esophageal") || rationale.contains("cooling"))) {
+                    score += 3;
+                } else if (rationale.contains("tolerate") && item.getFat() != null && item.getFat() <= 9.0) {
+                    score += 1; // Conditional fit depending on individual triggers and ghee tolerance
+                }
+            }
+            if (diseaseLower.contains("ibs") && rationale.contains("tolerate")) {
+                score += 1; // Conditional digestive tolerance; portion-sensitive
+            }
+            if (diseaseLower.contains("hypertens")) {
+                if (portionAndIngredients.contains("limited") || portionAndIngredients.contains("no added salt")
+                        || rationale.contains("sodium") || rationale.contains("pressure")
+                        || rationale.contains("potassium") || rationale.contains("cardiac")) {
+                    score += 3;
+                }
+            }
+            if (diseaseLower.contains("anemia") && !rationale.contains("not an anemia")) {
+                boolean hasIron = item.getIronMg() != null && item.getIronMg() >= 4.5;
+                boolean hasFolate = item.getFolateMcg() != null && item.getFolateMcg() >= 100.0;
+                boolean hasVitC = rationale.contains("vitamin c") || portionAndIngredients.contains("lemon") || portionAndIngredients.contains("amla");
+                if (hasIron && hasFolate && hasVitC) score += 4;
+                else if (hasIron) score += 2;
+                else if (rationale.contains("iron") || rationale.contains("blood") || rationale.contains("rakta") || rationale.contains("vitamin c")) score += 2;
+            }
             if (diseaseLower.contains("pcos") && (rationale.contains("insulin") || rationale.contains("hormone") || rationale.contains("inflammation"))) score += 3;
             if (diseaseLower.contains("obesity") && (rationale.contains("kapha") || rationale.contains("lekhana") || rationale.contains("satiety"))) score += 3;
-            if (diseaseLower.contains("cholesterol") && (rationale.contains("lipid") || rationale.contains("soluble fiber"))) score += 3;
-            if (diseaseLower.contains("thyroid") && (rationale.contains("thyroid") || rationale.contains("endocrine") || rationale.contains("metabolic"))) score += 3;
+            if (diseaseLower.contains("cholesterol")) {
+                if (rationale.contains("lipid") || rationale.contains("soluble fiber")) score += 3;
+                else if (item.getFat() != null && item.getFat() <= 8.0 && item.getFiber() != null && item.getFiber() >= 8.0) score += 1;
+            }
+            if (diseaseLower.contains("thyroid") && !portionAndIngredients.contains("not a thyroid")
+                    && (rationale.contains("thyroid") || rationale.contains("endocrine") || rationale.contains("metabolic"))) score += 3;
         }
         return score;
     }
@@ -1366,266 +2253,88 @@ public class DietPlannerService {
         if (slot == MealType.EARLY_MORNING || slot == MealType.MID_MORNING) {
             list.add(MealItemDTO.builder()
                     .mealType(slot)
-                    .recipeTitle("Soaked Methi (Fenugreek) Seeds & Warm Water")
-                    .recipeDescription("1 tsp overnight-soaked fenugreek seeds chewed slowly with warm copper-charged water.")
-                    .plannedPortion("1 tsp soaked seeds + 1 glass warm water (250 ml)")
-                    .calories(45.0).protein(2.5).carbs(6.0).fat(0.8).fiber(3.5).ironMg(1.6).calciumMg(32.0).vitaminB12Mcg(0.0).vitaminDIu(0.0).folateMcg(12.0).costInr(10.0)
-                    .suitableDosha("KAPHA").keyIngredients(List.of("Methi Seeds", "Lukewarm Water"))
-                    .whyRecommended("Soluble galactomannan fiber improves morning insulin sensitivity and gently cleanses Kapha channels.")
-                    .ayurvedicProperties("Rasa: Tikta (Bitter) | Virya: Ushna | Vipaka: Katu | Dosha: Kapha-Vata Pacifying")
+                    .recipeTitle("Soaked Methi Seeds with Warm Water")
+                    .recipeDescription("Overnight-soaked whole methi (fenugreek) seeds chewed thoroughly and taken with lukewarm clean drinking water.")
+                    .plannedPortion("1 teaspoon (~3.7 g) whole methi seeds + 1 glass clean drinking water")
+                    .calories(12.0).protein(0.9).carbs(2.2).fat(0.2).fiber(0.9).ironMg(1.2).calciumMg(6.5).vitaminB12Mcg(0.0).vitaminDIu(0.0).folateMcg(2.0).costInr(10.0)
+                    .suitableDosha("KAPHA").keyIngredients(List.of("1 tsp (~3.7 g) whole methi seeds", "1 glass of clean drinking water"))
+                    .whyRecommended("Traditionally used in Ayurveda, methi seeds are valued for their warming properties and digestive support. They contain soluble fibre that may support digestion and healthy blood glucose levels. Some studies suggest potential benefits for blood sugar and cholesterol management, although further research is needed.")
+                    .ayurvedicProperties("Rasa: Tikta (Bitter) | Virya: Ushna (Warm) | Vipaka: Katu | Dosha: Vata-Kapha Balancing")
                     .build());
 
             list.add(MealItemDTO.builder()
                     .mealType(slot)
-                    .recipeTitle("Soaked Black Raisins (Munakka) & 4 Peeled Almonds")
-                    .recipeDescription("Overnight soaked seeded black raisins paired with blanched peeled almonds.")
-                    .plannedPortion("6 black raisins + 4 peeled almonds (25g)")
-                    .calories(95.0).protein(2.8).carbs(18.0).fat(2.5).fiber(2.4).ironMg(2.1).calciumMg(38.0).vitaminB12Mcg(0.0).vitaminDIu(0.0).folateMcg(8.0).costInr(18.0)
-                    .suitableDosha("PITTA").keyIngredients(List.of("Black Raisins (Draksha)", "Almonds (Vatama)"))
-                    .whyRecommended("Classical Draksha rasayana cools gastric acidity, supports iron levels, and calms morning Pitta.")
-                    .ayurvedicProperties("Rasa: Madhura (Sweet) | Virya: Shita (Cooling) | Vipaka: Madhura | Dosha: Pitta-Vata Pacifying")
+                    .recipeTitle("Overnight Soaked Black Raisins with Peeled Almonds")
+                    .recipeDescription("Overnight soaked black raisins (~10 g) paired with whole almonds (~5 g) prepared in clean drinking water.")
+                    .plannedPortion("6 black raisins (~10 g) + 4 whole almonds (~5 g)")
+                    .calories(60.0).protein(1.4).carbs(8.8).fat(2.6).fiber(1.0).ironMg(0.4).calciumMg(18.0).vitaminB12Mcg(0.0).vitaminDIu(0.0).folateMcg(3.0).costInr(18.0)
+                    .suitableDosha("PITTA").keyIngredients(List.of("6 black raisins (Munakka) \u2013 approximately 10 g", "4 whole almonds (Vatama) \u2013 approximately 5 g", "Clean drinking water"))
+                    .whyRecommended("Traditionally used in Ayurveda, Draksha (raisins) is valued for its nourishing and cooling properties. Almonds provide healthy fats, plant-based protein and vitamin E. Together, they offer energy and some dietary fibre as part of a balanced diet.")
+                    .ayurvedicProperties("Rasa: Madhura (Sweet) | Virya: Shita (Cooling) | Vipaka: Madhura | Dosha: Traditional Cooling & Nourishing Snack")
                     .build());
 
-            list.add(MealItemDTO.builder()
-                    .mealType(slot)
-                    .recipeTitle("Fresh Amla (Indian Gooseberry) & Mint Detox Infusion")
-                    .recipeDescription("Freshly crushed Amla juice diluted with warm water, mint leaves, and roasted cumin.")
-                    .plannedPortion("1 fresh amla juice in 200 ml warm water")
-                    .calories(35.0).protein(0.6).carbs(7.5).fat(0.2).fiber(3.2).ironMg(1.2).calciumMg(24.0).vitaminB12Mcg(0.0).vitaminDIu(0.0).folateMcg(14.0).costInr(12.0)
-                    .suitableDosha("TRIDOSHA").keyIngredients(List.of("Fresh Amalaki", "Pudina", "Roasted Jeera", "Warm Water"))
-                    .whyRecommended("Rich in stable Vitamin C to boost iron assimilation, metabolic vitality, and glycemic control.")
-                    .ayurvedicProperties("Rasa: Pancharasa | Virya: Shita | Vipaka: Madhura | Dosha: Supreme Tridosha Balancer")
-                    .build());
+            list.add(buildAmlaMintInfusionFromIfct(slot));
 
-            list.add(MealItemDTO.builder()
-                    .mealType(slot)
-                    .recipeTitle("Tender Coconut Water with Soaked Sabja (Sweet Basil) Seeds")
-                    .recipeDescription("Pure natural tender coconut water stirred with bloomed cooling sweet basil seeds.")
-                    .plannedPortion("1 glass (250 ml) + 1 tsp sabja seeds")
-                    .calories(65.0).protein(1.2).carbs(12.0).fat(0.4).fiber(3.0).ironMg(0.8).calciumMg(42.0).vitaminB12Mcg(0.0).vitaminDIu(0.0).folateMcg(6.0).costInr(35.0)
-                    .suitableDosha("PITTA").keyIngredients(List.of("Tender Coconut Water", "Sabja Seeds"))
-                    .whyRecommended("Quenches Pitta acidity, lowers blood pressure naturally with cellular potassium, and hydrates tissues.")
-                    .ayurvedicProperties("Rasa: Madhura | Virya: Shita (Cooling) | Vipaka: Madhura | Dosha: Pitta-Vata Pacifying")
-                    .build());
+            list.add(buildCoconutSabjaFromIfct(slot));
 
-            list.add(MealItemDTO.builder()
-                    .mealType(slot)
-                    .recipeTitle("Jeera-Ajwain Digestive Warm Elixir with 2 Soaked Walnuts")
-                    .recipeDescription("Warm carminative infusion of toasted cumin and carom seeds paired with omega-3 walnuts.")
-                    .plannedPortion("1 cup herbal water (200 ml) + 2 walnut halves")
-                    .calories(75.0).protein(1.8).carbs(4.5).fat(5.8).fiber(1.6).ironMg(1.1).calciumMg(22.0).vitaminB12Mcg(0.0).vitaminDIu(0.0).folateMcg(15.0).costInr(20.0)
-                    .suitableDosha("VATA").keyIngredients(List.of("Cumin Seeds", "Ajwain", "Walnuts"))
-                    .whyRecommended("Enkindles Agni gently while walnuts deliver plant omega-3 fats for hormone and thyroid health.")
-                    .ayurvedicProperties("Rasa: Katu | Virya: Ushna | Vipaka: Katu | Dosha: Vata-Kapha Pacifying")
-                    .build());
+            list.add(buildJeeraAjwainWalnutsFromIfct(slot));
 
-            list.add(MealItemDTO.builder()
-                    .mealType(slot)
-                    .recipeTitle("Pomegranate (Dadima) Pearls with Roasted Cumin")
-                    .recipeDescription("Ruby pomegranate arils lightly dusted with freshly toasted cumin powder.")
-                    .plannedPortion("1 small bowl (100g)")
-                    .calories(80.0).protein(1.5).carbs(18.5).fat(0.8).fiber(3.8).ironMg(0.9).calciumMg(15.0).vitaminB12Mcg(0.0).vitaminDIu(0.0).folateMcg(28.0).costInr(25.0)
-                    .suitableDosha("TRIDOSHA").keyIngredients(List.of("Pomegranate", "Roasted Jeera"))
-                    .whyRecommended("Supports Rakta Dhatu (blood), tones esophageal lining, and protects cardiac vascular elasticity.")
-                    .ayurvedicProperties("Rasa: Kashaya/Madhura | Virya: Shita | Vipaka: Madhura | Dosha: Tridoshic")
-                    .build());
+            list.add(buildPomegranateCuminFromIfct(slot));
 
-            list.add(MealItemDTO.builder()
-                    .mealType(slot)
-                    .recipeTitle("Tulsi-Ginger Morning Herbal Infusion with Pumpkin Seeds")
-                    .recipeDescription("Fresh holy basil and crushed ginger steeped in hot water with zinc-rich raw pumpkin seeds.")
-                    .plannedPortion("1 cup tea + 1 tbsp pumpkin seeds (15g)")
-                    .calories(85.0).protein(4.2).carbs(3.5).fat(6.5).fiber(1.4).ironMg(1.5).calciumMg(20.0).vitaminB12Mcg(0.0).vitaminDIu(0.0).folateMcg(10.0).costInr(22.0)
-                    .suitableDosha("KAPHA").keyIngredients(List.of("Tulsi Leaves", "Ginger", "Pumpkin Seeds"))
-                    .whyRecommended("Supplies thyroid-supporting zinc and selenium while reducing morning metabolic sluggishness.")
-                    .ayurvedicProperties("Rasa: Katu/Tikta | Virya: Ushna | Vipaka: Katu | Dosha: Kapha-Vata Pacifying")
-                    .build());
+            list.add(buildTulsiGingerPumpkinFromIfct(slot));
         } else if (slot == MealType.BREAKFAST) {
-            list.add(MealItemDTO.builder()
-                    .mealType(MealType.BREAKFAST)
-                    .recipeTitle("Steamed Barley (Jav) Vegetable Upma")
-                    .recipeDescription("Roasted pearled barley cooked with diced seasonal gourds, curry leaves, and fresh ginger.")
-                    .plannedPortion("1 medium bowl (200g)")
-                    .calories(245.0).protein(8.5).carbs(44.0).fat(3.5).fiber(9.2).ironMg(3.4).calciumMg(45.0).vitaminB12Mcg(0.0).vitaminDIu(0.0).folateMcg(35.0).costInr(28.0)
-                    .suitableDosha("TRIDOSHA").keyIngredients(List.of("Barley (Jav)", "Bottle Gourd", "Curry Leaves", "Ginger", "Rock Salt"))
-                    .whyRecommended("Low glycemic index and high beta-glucan soluble fiber support steady blood glucose and lipid balance.")
-                    .ayurvedicProperties("Rasa: Kashaya (Astringent) | Virya: Shita (Cooling) | Vipaka: Katu | Dosha: Pitta-Kapha Pacifying")
-                    .build());
+            list.add(buildBarleyUpmaFromIfct(slot));
 
-            list.add(MealItemDTO.builder()
-                    .mealType(MealType.BREAKFAST)
-                    .recipeTitle("Calcium-Rich Warm Ragi (Finger Millet) Porridge")
-                    .recipeDescription("Freshly ground finger millet cooked gently in water/plant milk with cardamom and soaked almonds.")
-                    .plannedPortion("1 warm bowl (220g)")
-                    .calories(260.0).protein(7.2).carbs(48.0).fat(4.0).fiber(7.5).ironMg(4.8).calciumMg(340.0).vitaminB12Mcg(0.2).vitaminDIu(15.0).folateMcg(22.0).costInr(25.0)
-                    .suitableDosha("VATA").keyIngredients(List.of("Ragi Flour", "Soaked Almonds", "Green Cardamom"))
-                    .whyRecommended("Rich in natural calcium and iron to nourish bones and blood without heavy Kapha dampness.")
-                    .ayurvedicProperties("Rasa: Madhura/Kashaya | Virya: Shita | Vipaka: Madhura | Dosha: Vata-Pitta Balancing")
-                    .build());
+            list.add(buildRagiPorridgeFromIfct(slot));
 
-            list.add(MealItemDTO.builder()
-                    .mealType(MealType.BREAKFAST)
-                    .recipeTitle("Yellow Moong Dal & Spinach Cheela with Mint Chutney")
-                    .recipeDescription("Savory golden crepes made from soaked yellow moong batter folded with chopped palak and cumin.")
-                    .plannedPortion("2 medium cheelas (140g) + 2 tbsp mint chutney")
-                    .calories(280.0).protein(14.5).carbs(36.0).fat(5.2).fiber(6.8).ironMg(4.1).calciumMg(85.0).vitaminB12Mcg(0.0).vitaminDIu(0.0).folateMcg(98.0).costInr(32.0)
-                    .suitableDosha("TRIDOSHA").keyIngredients(List.of("Yellow Moong Dal", "Fresh Spinach", "Jeera", "Fresh Mint"))
-                    .whyRecommended("High plant protein stabilizes blood glucose and provides folate and non-heme iron gently.")
-                    .ayurvedicProperties("Rasa: Tikta/Kashaya | Virya: Shita | Vipaka: Madhura | Dosha: Tridoshic")
-                    .build());
+            list.add(buildMoongSpinachCheelaFromIfct(slot));
 
-            list.add(MealItemDTO.builder()
-                    .mealType(MealType.BREAKFAST)
-                    .recipeTitle("Steamed Methi & Oats Idli with Vegetable Sambar")
-                    .recipeDescription("Soft steamed cakes of roasted oats and fresh fenugreek leaves served with mild turmeric lentil sambar.")
-                    .plannedPortion("3 steamed idlis + 1 katori sambar (150 ml)")
-                    .calories(250.0).protein(9.8).carbs(42.0).fat(3.8).fiber(8.4).ironMg(3.8).calciumMg(72.0).vitaminB12Mcg(0.0).vitaminDIu(0.0).folateMcg(48.0).costInr(30.0)
-                    .suitableDosha("KAPHA").keyIngredients(List.of("Rolled Oats", "Methi Leaves", "Tur Dal", "Bottle Gourd", "Turmeric"))
-                    .whyRecommended("Methika (fenugreek) improves insulin sensitivity while soluble oat fiber lowers LDL cholesterol.")
-                    .ayurvedicProperties("Rasa: Tikta (Bitter) | Virya: Ushna (Warm) | Vipaka: Katu | Dosha: Kapha-Vata Pacifying")
-                    .build());
+            list.add(buildMethiOatsIdliFromIfct(slot));
 
-            list.add(MealItemDTO.builder()
-                    .mealType(MealType.BREAKFAST)
-                    .recipeTitle("Red Rice Poha with Steamed Peas & Curry Leaves")
-                    .recipeDescription("Flattened red rice tempered with mustard seeds, cumin, green peas, and fresh coriander in light cold-pressed oil.")
-                    .plannedPortion("1 generous bowl (200g)")
-                    .calories(240.0).protein(6.2).carbs(46.0).fat(3.4).fiber(5.8).ironMg(3.1).calciumMg(38.0).vitaminB12Mcg(0.0).vitaminDIu(0.0).folateMcg(34.0).costInr(24.0)
-                    .suitableDosha("PITTA").keyIngredients(List.of("Red Rice Flakes", "Green Peas", "Curry Leaves", "Cumin", "Coriander"))
-                    .whyRecommended("Naturally gluten-free, dairy-free, and nut-free morning grain that supports steady energy without aggravating Pitta.")
-                    .ayurvedicProperties("Rasa: Madhura/Kashaya | Virya: Shita | Vipaka: Madhura | Dosha: Pitta-Vata Balancing")
-                    .build());
+            list.add(buildRedRicePohaFromIfct(slot));
 
-            list.add(MealItemDTO.builder()
-                    .mealType(MealType.BREAKFAST)
-                    .recipeTitle("Besan & Bottle Gourd (Lauki) Missi Roti with Coriander Dip")
-                    .recipeDescription("Protein-rich chickpea flour flatbread blended with grated cooling bottle gourd and carom seeds.")
-                    .plannedPortion("2 medium missi rotis (130g) + green chutney")
-                    .calories(270.0).protein(12.2).carbs(38.0).fat(6.0).fiber(7.9).ironMg(3.9).calciumMg(68.0).vitaminB12Mcg(0.0).vitaminDIu(0.0).folateMcg(85.0).costInr(28.0)
-                    .suitableDosha("PITTA").keyIngredients(List.of("Besan (Chickpea Flour)", "Bottle Gourd", "Ajwain", "Coriander"))
-                    .whyRecommended("Low glycemic legume-gourd combo cools Pitta acidity and delivers sustained morning satiety.")
-                    .ayurvedicProperties("Rasa: Kashaya/Madhura | Virya: Shita | Vipaka: Madhura | Dosha: Pitta-Kapha Pacifying")
-                    .build());
+            list.add(buildMissiRotiFromIfct(slot));
 
-            list.add(MealItemDTO.builder()
-                    .mealType(MealType.BREAKFAST)
-                    .recipeTitle("Vegetable Quinoa & Sprouted Moong Poha")
-                    .recipeDescription("Lightly toasted quinoa and flattened rice flakes tossed with steamed moong sprouts, curry leaves, and lemon.")
-                    .plannedPortion("1 generous bowl (200g)")
-                    .calories(265.0).protein(11.0).carbs(43.0).fat(4.5).fiber(6.5).ironMg(4.2).calciumMg(52.0).vitaminB12Mcg(0.0).vitaminDIu(0.0).folateMcg(72.0).costInr(38.0)
-                    .suitableDosha("TRIDOSHA").keyIngredients(List.of("Quinoa", "Sprouted Moong", "Curry Leaves", "Lemon", "Turmeric"))
-                    .whyRecommended("Gluten-free complete amino acid profile paired with Vitamin C rich lemon boosts iron absorption.")
-                    .ayurvedicProperties("Rasa: Madhura/Amla | Virya: Shita | Vipaka: Madhura | Dosha: Tridoshic")
-                    .build());
+            list.add(buildQuinoaMoongPohaFromIfct(slot));
 
-            list.add(MealItemDTO.builder()
-                    .mealType(MealType.BREAKFAST)
-                    .recipeTitle("Warm Broken Wheat (Dalia) & Carrot Porridge")
-                    .recipeDescription("Coarse whole wheat cracked grains simmered with grated carrots, cumin, and mild spices.")
-                    .plannedPortion("1 warm bowl (220g)")
-                    .calories(240.0).protein(8.0).carbs(45.0).fat(3.0).fiber(7.8).ironMg(3.0).calciumMg(40.0).vitaminB12Mcg(0.0).vitaminDIu(0.0).folateMcg(34.0).costInr(22.0)
-                    .suitableDosha("VATA").keyIngredients(List.of("Whole Wheat Dalia", "Carrot", "Jeera", "Ginger"))
-                    .whyRecommended("Soothing warm fiber pacifies gastric irritation and prevents sluggish morning digestion.")
-                    .ayurvedicProperties("Rasa: Madhura | Virya: Shita | Vipaka: Madhura | Dosha: Vata-Pitta Pacifying")
-                    .build());
+            list.add(buildDaliaCarrotPorridgeFromIfct(slot));
 
-            list.add(MealItemDTO.builder()
-                    .mealType(MealType.BREAKFAST)
-                    .recipeTitle("Herb-Spiced Egg White & Spinach Bhurji with Jowar Toast")
-                    .recipeDescription("Fluffy egg whites scrambled with spinach, turmeric, and jeera served alongside crisp jowar flatbread.")
-                    .plannedPortion("3 egg whites + 1 jowar bhakri")
-                    .calories(275.0).protein(18.5).carbs(28.0).fat(6.5).fiber(5.2).ironMg(3.2).calciumMg(65.0).vitaminB12Mcg(0.9).vitaminDIu(35.0).folateMcg(62.0).costInr(40.0)
-                    .suitableDosha("KAPHA").keyIngredients(List.of("Eggs", "Spinach", "Jowar Flour", "Turmeric", "Jeera"))
-                    .whyRecommended("High biological value protein and B12 boost lean metabolic rate and thyroid enzyme support.")
-                    .ayurvedicProperties("Rasa: Madhura | Virya: Ushna | Vipaka: Madhura | Dosha: Kapha-Vata Pacifying")
-                    .build());
+            list.add(buildEggWhiteBhurjiFromIfct(slot));
 
-            list.add(MealItemDTO.builder()
-                    .mealType(MealType.BREAKFAST)
-                    .recipeTitle("Moong & Egg White Omelette with Fresh Coriander & Phulka")
-                    .recipeDescription("Light protein-rich omelette whisked with egg whites, split yellow moong batter, cumin, and fresh coriander alongside 1 soft phulka.")
-                    .plannedPortion("1 omelette (2 egg whites + moong) + 1 phulka")
-                    .calories(255.0).protein(19.0).carbs(26.0).fat(5.5).fiber(4.8).ironMg(2.8).calciumMg(48.0).vitaminB12Mcg(0.6).vitaminDIu(18.0).folateMcg(55.0).costInr(38.0)
-                    .suitableDosha("TRIDOSHA").keyIngredients(List.of("Egg Whites", "Yellow Moong Dal", "Fresh Coriander", "Cumin", "Whole Wheat Atta"))
-                    .whyRecommended("Egg whites paired with cooling moong and fresh coriander deliver clean, easily digested bioavailable protein across all Doshas.")
-                    .ayurvedicProperties("Rasa: Madhura/Kashaya | Virya: Shita/Balanced | Vipaka: Madhura | Dosha: Tridoshic")
-                    .build());
+            list.add(buildMoongEggOmeletteFromIfct(slot));
         } else if (slot == MealType.LUNCH) {
-            list.add(MealItemDTO.builder()
-                    .mealType(MealType.LUNCH)
-                    .recipeTitle("Tridoshic Moong Dal Khichdi with Steamed Lauki & Cow Ghee")
-                    .recipeDescription("Split yellow moong and aged parboiled rice cooked with cumin, grated bottle gourd, and desi cow ghee.")
-                    .plannedPortion("1 large bowl khichdi (280g) + cucumber kachumber")
-                    .calories(360.0).protein(15.2).carbs(58.0).fat(6.5).fiber(8.6).ironMg(4.4).calciumMg(65.0).vitaminB12Mcg(0.2).vitaminDIu(10.0).folateMcg(140.0).costInr(45.0)
-                    .suitableDosha("TRIDOSHA").keyIngredients(List.of("Yellow Moong Dal", "Basmati Rice", "Bottle Gourd", "Cumin", "Turmeric", "A2 Ghee"))
-                    .whyRecommended("Charaka Samhita Pathya staple: zero Ama formation, cooling for GERD, balanced glycemic absorption.")
-                    .ayurvedicProperties("Rasa: Madhura/Kashaya | Virya: Shita | Vipaka: Madhura | Dosha: Tridoshic")
-                    .build());
+            list.add(buildTridoshicKhichdiFromIfct(slot));
 
-            list.add(MealItemDTO.builder()
-                    .mealType(MealType.LUNCH)
-                    .recipeTitle("Jowar (Sorghum) Bhakri with Sprouted Moong Usal & Takra")
-                    .recipeDescription("Gluten-free sorghum flatbread with sprouted moong stew tempered with mustard, curry leaves, and roasted jeera buttermilk.")
-                    .plannedPortion("2 jowar bhakris + 1 katori usal (160g) + 1 glass takra")
-                    .calories(410.0).protein(17.8).carbs(68.0).fat(6.0).fiber(14.2).ironMg(5.6).calciumMg(110.0).vitaminB12Mcg(0.4).vitaminDIu(5.0).folateMcg(180.0).costInr(42.0)
-                    .suitableDosha("PITTA").keyIngredients(List.of("Jowar Flour", "Sprouted Moong", "Curry Leaves", "Buttermilk (Takra)", "Rock Salt"))
-                    .whyRecommended("High resistant starch and polyphenols improve insulin sensitivity, hormonal PCOS balance, and lipid clearance.")
-                    .ayurvedicProperties("Rasa: Kashaya/Tikta | Virya: Shita | Vipaka: Katu | Dosha: Pitta-Kapha Pacifying")
-                    .build());
+            list.add(buildJowarBhakriUsalFromIfct(slot));
 
-            list.add(MealItemDTO.builder()
-                    .mealType(MealType.LUNCH)
-                    .recipeTitle("Whole Wheat Phulkas with Tur Dal, Karela Poriyal & Cucumber")
-                    .recipeDescription("Two freshly puffed phulkas with cumin-tempered pigeon pea dal and gently sautéed bitter gourd.")
-                    .plannedPortion("2 phulkas + 1 katori dal (150g) + 1 katori karela (100g)")
-                    .calories(385.0).protein(14.0).carbs(62.0).fat(5.8).fiber(11.0).ironMg(4.9).calciumMg(78.0).vitaminB12Mcg(0.0).vitaminDIu(0.0).folateMcg(115.0).costInr(38.0)
-                    .suitableDosha("KAPHA").keyIngredients(List.of("Whole Wheat Atta", "Tur Dal", "Bitter Gourd (Karela)", "Hing"))
-                    .whyRecommended("Tikta rasa from Karela regulates post-meal glucose surges and stimulates healthy hepatic bile flow.")
-                    .ayurvedicProperties("Rasa: Tikta/Kashaya | Virya: Ushna | Vipaka: Katu | Dosha: Kapha-Pitta Pacifying")
-                    .build());
+            list.add(buildPhulkaDalKarelaFromIfct(slot));
 
-            list.add(MealItemDTO.builder()
-                    .mealType(MealType.LUNCH)
-                    .recipeTitle("Bajra Roti with Palak Dal Tadka & Steamed Carrot Salad")
-                    .recipeDescription("Warm pearl millet flatbread paired with iron-rich spinach yellow lentil tadka and lemon-tossed carrots.")
-                    .plannedPortion("2 bajra rotis + 1 katori palak dal (180g) + salad")
-                    .calories(420.0).protein(16.5).carbs(65.0).fat(8.0).fiber(13.5).ironMg(7.2).calciumMg(185.0).vitaminB12Mcg(0.2).vitaminDIu(10.0).folateMcg(165.0).costInr(40.0)
-                    .suitableDosha("VATA").keyIngredients(List.of("Bajra Flour", "Spinach (Palak)", "Yellow Moong Dal", "Lemon"))
-                    .whyRecommended("Iron and folate powerhouse supporting hemoglobin recovery and DASH-aligned blood pressure mineral balance.")
-                    .ayurvedicProperties("Rasa: Madhura/Kashaya | Virya: Ushna | Vipaka: Katu | Dosha: Vata Pacifying")
-                    .build());
+            list.add(buildBajraPalakDalFromIfct(slot));
 
-            list.add(MealItemDTO.builder()
-                    .mealType(MealType.LUNCH)
-                    .recipeTitle("Steamed Brown Rice with Pumpkin Moong Dal & Coriander Rasam")
-                    .recipeDescription("Wholesome unpolished rice served with sweet ash-pumpkin yellow moong stew and mild cumin-coriander digestive broth.")
-                    .plannedPortion("1 bowl brown rice (150g) + 1 katori dal & rasam")
-                    .calories(390.0).protein(14.2).carbs(66.0).fat(4.5).fiber(10.2).ironMg(4.5).calciumMg(72.0).vitaminB12Mcg(0.0).vitaminDIu(0.0).folateMcg(132.0).costInr(38.0)
-                    .suitableDosha("TRIDOSHA").keyIngredients(List.of("Brown Rice", "Yellow Moong Dal", "Ash Gourd", "Cumin", "Coriander"))
-                    .whyRecommended("Naturally dairy-free, gluten-free, and nut-free complete lunch crafted for calm Agni and zero allergenic load.")
-                    .ayurvedicProperties("Rasa: Madhura | Virya: Shita | Vipaka: Madhura | Dosha: Tridoshic")
-                    .build());
+            list.add(buildBrownRiceRasamFromIfct(slot));
 
             list.add(MealItemDTO.builder()
                     .mealType(MealType.LUNCH)
                     .recipeTitle("Foxtail Millet (Kangni) Pulao with Roasted Chana Dal & Lauki Raita")
-                    .recipeDescription("Fragrant steamed foxtail millet cooked with green peas, beans, cumin, and cooling bottle gourd dip.")
-                    .plannedPortion("1 plate pulao (240g) + 1 small bowl lauki raita")
+                    .recipeDescription("Steamed foxtail millet cooked with green peas, cumin, and vegetables, topped with crisp roasted chana dal and served alongside cooling bottle gourd curd raita.")
+                    .plannedPortion("Estimated 1 serving: 1 plate pulao (240g) + 1 small bowl lauki raita")
                     .calories(390.0).protein(13.5).carbs(64.0).fat(7.0).fiber(11.8).ironMg(4.1).calciumMg(125.0).vitaminB12Mcg(0.3).vitaminDIu(5.0).folateMcg(95.0).costInr(45.0)
-                    .suitableDosha("TRIDOSHA").keyIngredients(List.of("Foxtail Millet", "Chana Dal", "Bottle Gourd", "Curd", "Jeera"))
-                    .whyRecommended("Ancient non-gluten millet with low glycemic load supports sustainable weight and PCOS hormone harmony.")
-                    .ayurvedicProperties("Rasa: Madhura/Kashaya | Virya: Shita | Vipaka: Katu | Dosha: Tridoshic")
+                    .suitableDosha("TRIDOSHA").keyIngredients(List.of("Foxtail Millet (Kangni)", "Roasted Chana Dal", "Bottle Gourd (Lauki)", "Fresh Curd (for Raita)", "Green Peas & Vegetables", "Cumin Seeds / Roasted Jeera", "A2 Ghee (1 tsp)"))
+                    .whyRecommended("Foxtail millet provides complex carbohydrates and dietary fibre, chana dal contributes plant-based protein, and curd provides protein and calcium. Together with vegetables and mild spices, this balanced combination supports everyday nutrition and satiety.")
+                    .ayurvedicProperties("Diet Type: Vegetarian | Gluten-Free (use certified GF ingredients & avoid cross-contamination) | Conditional: Consider carbs/portions (Diabetes), calorie-controlled diet (Obesity) | Nutritional Estimates")
+                    .isGlutenFree(true).isDairyFree(false).isNutFree(true)
                     .build());
 
             list.add(MealItemDTO.builder()
                     .mealType(MealType.LUNCH)
                     .recipeTitle("Red Rice with Rajma Masala & Steamed French Beans")
-                    .recipeDescription("Fiber-rich unpolished red rice paired with slow-simmered kidney bean gravy infused with ginger and hing.")
-                    .plannedPortion("1 cup red rice (150g) + 1 bowl rajma (160g) + beans")
+                    .recipeDescription("Unpolished red rice paired with thoroughly cooked kidney bean (rajma) masala infused with ginger, cumin, coriander powder, and hing, served alongside steamed French beans.")
+                    .plannedPortion("Estimated 1 serving: 1 cup red rice (150g) + 1 bowl rajma (160g) + steamed French beans")
                     .calories(430.0).protein(16.8).carbs(70.0).fat(5.5).fiber(15.0).ironMg(5.4).calciumMg(88.0).vitaminB12Mcg(0.0).vitaminDIu(0.0).folateMcg(190.0).costInr(42.0)
-                    .suitableDosha("KAPHA").keyIngredients(List.of("Red Rice", "Kidney Beans (Rajma)", "Ginger", "Hing", "French Beans"))
-                    .whyRecommended("Soluble fiber binds intestinal cholesterol while complex resistant starch keeps insulin steady.")
-                    .ayurvedicProperties("Rasa: Madhura/Kashaya | Virya: Shita | Vipaka: Madhura | Dosha: Pitta-Kapha Pacifying")
+                    .suitableDosha("KAPHA").keyIngredients(List.of("Red Rice", "Kidney Beans (Rajma)", "French Beans", "Ginger", "Cumin & Coriander Powder", "Hing", "Lemon (optional)"))
+                    .whyRecommended("Red rice and kidney beans provide dietary fibre, plant protein and complex carbohydrates. Their combination supports digestive health, satiety and heart-conscious nutrition. Fibre-rich meals may also help support healthy cholesterol and post-meal glucose management.")
+                    .ayurvedicProperties("Diet Type: Vegetarian | Fibre-rich heart-conscious meal | Conditional: Monitor rice portions (Diabetes); plant iron source, not anemia treatment | Nutritional Estimates")
+                    .isGlutenFree(true).isDairyFree(true).isNutFree(true)
                     .build());
 
             list.add(MealItemDTO.builder()

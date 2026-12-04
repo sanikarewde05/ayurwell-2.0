@@ -167,34 +167,80 @@ interface MealBenefitBreakdown {
   conditionPoints: string[];
   ingredientBenefits: Array<{ ingredient: string; benefit: string }>;
   doshaNote: string;
+  safetyDisclaimer?: string;
 }
 
 const INGREDIENT_BENEFIT_MAP: Array<[RegExp, string]> = [
-  [/methi|fenugreek/i, 'Helps regulate blood glucose response and supports healthy lipid metabolism.'],
-  [/jeera|cumin/i, 'Enkindles digestive Agni, reduces bloating, and improves nutrient assimilation.'],
-  [/ajwain/i, 'Relieves gas and sluggish digestion while gently warming the gut.'],
-  [/walnut|akshota/i, 'Delivers plant omega-3 (ALA) fats that support cardiovascular and thyroid balance.'],
-  [/almond|vatama/i, 'Rich in vitamin E, magnesium, and clean satiety-boosting protein.'],
-  [/raisin|munakka|draksha/i, 'Provides natural iron, trace minerals, and gentle bowel regularity while soothing Pitta.'],
-  [/amla|gooseberry|amalaki/i, 'Concentrated vitamin C and antioxidants protecting vascular and cellular health.'],
-  [/coconut/i, 'Naturally cools excess Pitta heat and replenishes electrolytes cleanly.'],
-  [/sabja|basil seed/i, 'Swells with soluble fiber to cool the stomach and slow post-meal glucose spikes.'],
-  [/pomegranate|dadima/i, 'Polyphenol-rich fruit supporting arterial blood flow and healthy hemoglobin levels.'],
-  [/tulsi/i, 'Adaptogenic herb supporting respiratory wellness, stress resilience, and metabolic clarity.'],
-  [/ginger/i, 'Boosts digestive enzymes, circulation, and reduces post-meal heaviness.'],
-  [/barley|jav/i, 'High beta-glucan soluble fiber that lowers cholesterol absorption and steady energy release.'],
-  [/ragi|finger millet/i, 'Natural plant calcium powerhouse with low-glycemic complex carbohydrates.'],
-  [/jowar|sorghum/i, 'Gluten-free alkaline grain promoting light digestion and heart health.'],
-  [/bajra/i, 'Warming iron-rich millet sustaining energy and stabilizing appetite.'],
-  [/moong/i, 'Tridoshic, ultra-light plant protein easy on sensitive digestion while nourishing tissues.'],
-  [/spinach|palak/i, 'Supplies iron, folate, potassium, and nitrates that help relax blood vessels.'],
-  [/lauki|bottle gourd|alabu/i, 'Over 90% hydrating cooling fiber calming acidity, Pitta heat, and blood pressure.'],
+  [
+    /methi|fenugreek/i,
+    'Traditionally valued for warming properties and digestive support; contains soluble fibre that may support digestion and healthy blood glucose levels (further research needed).',
+  ],
+  [/jeera|cumin/i, 'Traditionally valued in Ayurveda for its warming properties and digestive support (strained in warm infusions; individual tolerance varies).'],
+  [/ajwain/i, 'Traditionally valued for its warming properties and digestive support (strained in warm infusions; may trigger symptoms in sensitive digestion).'],
+  [/walnut|akshota/i, 'Provides plant-based omega-3 fatty acids (ALA), healthy fats and antioxidants, contributing to a balanced diet.'],
+  [
+    /almond|vatama/i,
+    'Provides healthy fats, plant-based protein, and vitamin E as part of a balanced diet.',
+  ],
+  [
+    /raisin|munakka|draksha/i,
+    'Traditionally valued in Ayurveda for its nourishing and cooling properties, offering energy and a small amount of dietary fibre and iron.',
+  ],
+  [
+    /amla|gooseberry|amalaki/i,
+    'Traditionally valued for cooling and rejuvenating properties; naturally rich in Vitamin C supporting immune function and non-haem iron absorption.',
+  ],
+  [
+    /coconut/i,
+    'Refreshing natural beverage containing electrolytes such as potassium that support normal fluid balance.',
+  ],
+  [
+    /sabja|basil seed/i,
+    'Provides dietary fibre and forms a soothing gel-like texture when completely soaked in clean water.',
+  ],
+  [
+    /pomegranate|dadima/i,
+    'Traditionally valued as Dadima; provides natural antioxidants, polyphenols, and dietary fibre as part of a balanced diet.',
+  ],
+  [/tulsi/i, 'Traditionally valued in Ayurveda for its warming and wellness-supporting properties.'],
+  [/ginger/i, 'Traditionally used to support digestion and adds a gentle warming flavour.'],
+  [/pumpkin seed/i, 'Provides plant-based protein, healthy fats, zinc and other minerals that contribute to normal immune function and overall nutritional health.'],
+  [
+    /barley|jav/i,
+    'Provides beta-glucan soluble fibre, which supports healthy cholesterol levels and may help moderate post-meal blood glucose (contains gluten).',
+  ],
+  [/mustard/i, 'Aromatic tempering spice used in small measured amounts for flavour.'],
+  [/curry leaf|curry leaves/i, 'Aromatic culinary leaves providing micronutrients and fibre in traditional tempering.'],
+  [/rock salt|sendha/i, 'Provides seasoning in a limited quantity; still contains sodium and should be restricted in hypertension.'],
+  [
+    /ragi|finger millet/i,
+    'Provides calcium (~344 mg/100g) and dietary fibre; contains phytates that may reduce mineral absorption (sprouting lowers but does not eliminate them). Monitor portion size and total carbohydrates.',
+  ],
+  [/cardamom/i, 'Adds traditional warming aroma and gentle digestive comfort.'],
+  [/almond milk/i, 'Unsweetened fortified almond milk supplies calcium (~450 mg/cup) and Vitamin D (~2.5 µg/cup).'],
+  [/jowar|sorghum/i, 'Provides complex carbohydrates, dietary fibre and plant compounds; naturally gluten-free when cross-contamination is prevented.'],
+  [/bajra/i, 'Provides plant-based non-heme iron, dietary fibre and minerals; naturally gluten-free subject to purity and cross-contamination control (not a thyroid treatment).'],
+  [/moong/i, 'Provides plant-based protein and dietary fibre as part of a balanced meal.'],
+  [/spinach|palak/i, 'Contributes folate, non-heme iron, potassium and other micronutrients.'],
+  [/oats/i, 'Provides beta-glucan soluble fibre, which can support healthy LDL cholesterol levels as part of a balanced diet.'],
+  [/tur dal/i, 'Provides plant-based protein and dietary fibre for steady daily nutrition.'],
+  [/sambar spice/i, 'Traditional spice blend used in measured amounts for gentle savoury flavour.'],
+  [/red rice|poha/i, 'Provides carbohydrates for energy; commercial flattened rice requires certified gluten-free sourcing for celiac disease.'],
+  [/green peas|peas/i, 'Contributes plant protein, dietary fibre and micronutrients.'],
+  [/cold-pressed oil/i, 'Measured cooking fat (~1 tsp) used for gentle spice tempering.'],
+  [/lemon juice/i, 'Optional fresh lemon juice provides vitamin C, which can improve non-heme iron absorption.'],
+  [/pink salt/i, 'Provides trace seasoning in limited quantities; still contains sodium and should be moderated for hypertension.'],
+  [/lauki|bottle gourd|alabu/i, 'Contributes moisture, dietary fibre and micronutrients as part of a gentle traditional meal.'],
   [/turai|ridge gourd/i, 'Light, low-calorie soothing vegetable easy to digest at evening meals.'],
-  [/karela|bitter gourd/i, 'Contains charantin & plant insulin-like compounds supporting glycemic control.'],
+  [/karela|bitter gourd/i, 'Contributes dietary fibre and bioactive plant compounds (Tikta Rasa in Ayurveda); does not replace diabetes medication and requires monitoring total meal carbohydrates.'],
   [/quinoa|millet|kangni/i, 'Complete plant amino acids and complex slow-release carbohydrates.'],
   [/makhana|foxnut/i, 'Low-sodium crunchy antioxidant snack keeping heart and kidneys light.'],
-  [/chana|chickpea|sattu|besan/i, 'High plant protein and resistant starch for prolonged fullness and steady sugar.'],
-  [/rajma|kidney bean/i, 'Slow-digesting soluble fiber and minerals promoting gut microbiome balance.'],
+  [/chana|chickpea|sattu|besan/i, 'Provides plant-based protein, dietary fibre and minerals as part of a balanced diet.'],
+  [/aged parboiled rice|parboiled rice/i, 'Provides carbohydrates and energy; portion size should be monitored for blood glucose management.'],
+  [/hing|asafoetida/i, 'Traditional culinary spice used in tiny pinches; verify pure/gluten-free sourcing since commercial compounded hing can contain wheat flour.'],
+  [/brown rice/i, 'Whole grain carbohydrate source providing energy and some dietary fibre.'],
+  [/ash gourd|white pumpkin/i, 'Contributes hydration (water content) and dietary fibre in a light vegetable stew.'],
+  [/rajma|kidney bean/i, 'Provides plant protein, dietary fibre and plant iron; must be soaked overnight and pressure-cooked thoroughly until soft.'],
   [/turmeric/i, 'Curcumin delivers potent anti-inflammatory support and liver detox balance.'],
   [/coriander|mint|pudina/i, 'Cooling digestive herbs that pacify Pitta without suppressing digestive fire.'],
   [/ghee/i, 'Nourishes Ojas and aids fat-soluble vitamin & herbal compound absorption.'],
@@ -251,11 +297,106 @@ function buildMealBenefits(
     meal.ayurvedicProperties ||
     `Formulated to harmonize ${meal.suitableDosha || userPrakriti} Dosha while gently supporting digestive Jatharagni.`;
 
+  const hayLower = `${meal.recipeTitle} ${ingredients.join(' ')}`.toLowerCase();
+  const isMethiWater = hayLower.includes('methi') || hayLower.includes('fenugreek');
+  const isRaisinsAlmonds =
+    (hayLower.includes('raisin') || hayLower.includes('munakka')) && hayLower.includes('almond');
+  const isAmlaMint =
+    (hayLower.includes('amla') || hayLower.includes('amalaki')) &&
+    (hayLower.includes('mint') || hayLower.includes('pudina'));
+  const isCoconutSabja =
+    hayLower.includes('coconut water') && (hayLower.includes('sabja') || hayLower.includes('basil seed'));
+  const isJeeraAjwainWalnut =
+    (hayLower.includes('jeera') || hayLower.includes('cumin')) &&
+    hayLower.includes('ajwain') &&
+    hayLower.includes('walnut');
+  const isPomegranateCumin =
+    (hayLower.includes('pomegranate') || hayLower.includes('dadima')) &&
+    (hayLower.includes('cumin') || hayLower.includes('jeera'));
+  const isTulsiGingerPumpkin =
+    hayLower.includes('tulsi') && hayLower.includes('ginger') && hayLower.includes('pumpkin');
+  const isBarleyUpma =
+    (hayLower.includes('barley') || hayLower.includes('jav')) && hayLower.includes('upma');
+  const isRagiPorridge =
+    (hayLower.includes('ragi') || hayLower.includes('finger millet')) && hayLower.includes('porridge');
+  const isMoongCheela =
+    hayLower.includes('moong') && hayLower.includes('spinach') && hayLower.includes('cheela');
+  const isMethiOatsIdli =
+    hayLower.includes('methi') && hayLower.includes('oats') && hayLower.includes('idli');
+  const isRedRicePoha =
+    hayLower.includes('red rice') && hayLower.includes('poha');
+  const isMissiRoti =
+    hayLower.includes('besan') && hayLower.includes('missi roti');
+  const isQuinoaMoongPoha =
+    hayLower.includes('quinoa') && hayLower.includes('moong') && hayLower.includes('poha');
+  const isDaliaPorridge =
+    (hayLower.includes('broken wheat') || hayLower.includes('dalia')) && hayLower.includes('carrot');
+  const isEggWhiteBhurji =
+    hayLower.includes('egg white') && hayLower.includes('spinach') && hayLower.includes('jowar');
+  const isMoongEggOmelette =
+    hayLower.includes('moong') && hayLower.includes('egg white') && hayLower.includes('omelette');
+  const isTridoshicKhichdi =
+    hayLower.includes('moong') && hayLower.includes('khichdi') && hayLower.includes('lauki');
+  const isJowarBhakriUsal =
+    hayLower.includes('jowar') && hayLower.includes('moong usal');
+  const isPhulkaDalKarela =
+    hayLower.includes('phulka') && hayLower.includes('tur dal') && hayLower.includes('karela');
+  const isBajraPalakDal =
+    hayLower.includes('bajra') && hayLower.includes('palak dal');
+  const isBrownRiceRasam =
+    hayLower.includes('brown rice') && hayLower.includes('rasam');
+  const safetyDisclaimer = isMethiWater
+    ? 'People taking diabetes medication should consult a healthcare professional before consuming fenugreek regularly, as it may lower blood glucose. Avoid medicinal quantities during pregnancy.'
+    : isRaisinsAlmonds
+      ? 'This recipe is a general nutritional snack and is not a substitute for medical treatment. People with almond allergies should avoid it. Individuals with diabetes should consider the carbohydrate content when planning their meals.'
+      : isAmlaMint
+        ? 'People with acid reflux may find amla or mint irritating. Individuals taking glucose-lowering medication should consult a healthcare professional before regularly using amla in medicinal quantities.'
+        : isCoconutSabja
+          ? 'People with chronic kidney disease, high blood potassium or those taking certain potassium-affecting medications should consult a healthcare professional before regularly consuming tender coconut water. Always soak sabja seeds completely before consumption.'
+          : isJeeraAjwainWalnut
+            ? 'People with walnut allergies should avoid this recipe. Individuals with IBS or sensitive digestion should monitor their tolerance to cumin and ajwain. This recipe is a general dietary beverage and is not a substitute for medical treatment.'
+            : isPomegranateCumin
+              ? 'This recipe is a general nutritional snack and is not a substitute for medical treatment. People with acid reflux should monitor their tolerance to pomegranate. Wash the fruit thoroughly before consumption.'
+              : isTulsiGingerPumpkin
+                ? 'Use unsalted pumpkin seeds. People taking blood-thinning or glucose-lowering medication should consult their healthcare professional before using Tulsi or ginger regularly in medicinal quantities. Avoid medicinal quantities of Tulsi during pregnancy unless approved by a healthcare professional.'
+                : isBarleyUpma
+                  ? 'Contains gluten: barley contains gluten and is not suitable for celiac disease or gluten sensitivity. Rock salt still contains sodium—limit quantity for blood pressure control. A2 cow ghee is optional and adds saturated fat.'
+                  : isRagiPorridge
+                    ? 'Monitor portion size and total carbohydrate intake (do not assume ragi is low glycemic). Ragi contains phytates that may reduce mineral absorption; sprouting helps reduce but does not eliminate phytates. Use unsweetened fortified almond milk where plant milk is chosen, and avoid almonds/almond milk if allergic.'
+                    : isMoongCheela
+                      ? 'Pink salt still contains sodium—use in a limited quantity. Measure ghee (~1 tsp) and cook the cheela thoroughly on both sides. Wash spinach, mint, and coriander leaves thoroughly (especially during pregnancy). Monitor serving size and total carbohydrate intake rather than assuming the dish is automatically diabetes-safe.'
+                      : isMethiOatsIdli
+                        ? 'Use plain, unsweetened yogurt (or water for dairy-free). Keep added salt limited—total sodium (~432.6 mg/serving) accounts for added salt plus sodium from yogurt and vegetables. Measure ghee/oil (~3 g) and ensure idlis and sambar are thoroughly cooked. Do not assume diabetes-safe; monitor serving size and total carbohydrates.'
+                        : isRedRicePoha
+                          ? 'Pink salt still contains sodium—keep added salt limited. Measure cold-pressed oil (1 tsp). Omit optional lemon juice if GERD/acid reflux is triggered. Not universally allergy-safe. For celiac disease, use certified gluten-free poha and dedicated clean cookware to prevent cross-contamination.'
+                          : isMissiRoti
+                            ? 'GERD tolerance varies: adjust ajwain spices and omit optional mint or lemon juice in the coriander dip if they trigger reflux. Measure ghee (~4 g) to control saturated fat (~2.8 g from ghee), keep added salt limited, and monitor carbohydrate portions for diabetes.'
+                            : isQuinoaMoongPoha
+                              ? 'For celiac disease, use certified gluten-free quinoa, poha, and spices and prevent cross-contamination during preparation. Monitor carbohydrate portions (~52.6 g/serving) if managing diabetes.'
+                              : isDaliaPorridge
+                                ? 'Not suitable for Celiac Disease, Wheat Allergy, or Gluten-Free diets (whole wheat contains gluten). Whole wheat contains fructans that may trigger IBS in some individuals. For pregnancy safety, wash carrots thoroughly, cook dalia completely, and prepare hygienically.'
+                                : isEggWhiteBhurji
+                                  ? 'Diet Type: Eggetarian (not suitable for vegetarian or vegan diets). Naturally gluten-free only if jowar flour is certified pure and protected from cross-contamination. Egg whites contain minimal Vitamin B12 (~0.1 µg per 3 whites; B12 is mainly in yolk) and minimal iron; spinach provides the plant non-heme iron.'
+                                  : isMoongEggOmelette
+                                    ? 'Diet Type: Eggetarian (Main Protein Sources: Egg Whites and Yellow Moong Dal). Contains Gluten (whole wheat phulka) — not suitable for Celiac Disease, Wheat Allergy, or strict Gluten-Free diets. Measure cooking oil/ghee (~1 tsp) and monitor phulka portion size.'
+                                    : isTridoshicKhichdi
+                                      ? 'Diet Type: Vegetarian (contains A2 cow ghee dairy fat; Main Protein Source: Yellow Moong Dal). Gluten-free only provided all ingredients (including hing/asafoetida) are uncontaminated and certified gluten-free. Limit added rock salt for hypertension, monitor carbohydrate portion (~60.1 g carbs/bowl) for diabetes, and monitor individual tolerance to ghee or moong dal for GERD/IBS.'
+                                      : isJowarBhakriUsal
+                                        ? 'Diet Type: Vegetarian | Dosha Compatibility: Pitta-friendly (traditional classification; does not determine clinical suitability). Food Safety: Thoroughly cook sprouted moong (never serve raw or lightly cooked sprouts to pregnant users) and prepare unsweetened Takra using pasteurized curd (low-fat preferred for high cholesterol). Subject to gluten cross-contamination control for Celiac Disease; monitor total carbs (~68.7 g) for Diabetes and limit added rock salt for Hypertension.'
+                                        : isPhulkaDalKarela
+                                          ? 'Diet Type: Vegetarian (Main Protein Source: Tur Dal) | Gluten Status: Contains Gluten (whole wheat phulkas) — unsuitable for Celiac Disease, Wheat Allergy, or strict Gluten-Free diets. Ayurvedic Taste: Tikta Rasa from Karela (kept separate from clinical suitability). Note: Karela does not treat diabetes or replace diabetes medication; account for total carbohydrates (~71.7 g from 2 phulkas + dal + vegetables) and measured oil (~1 tsp).'
+                                          : isBajraPalakDal
+                                            ? 'Diet Type: Vegetarian | Highlights: Plant-based Iron (8.9 mg), Folate (195.7 µg), Protein (18.0 g) & Fiber (14.6 g); Vitamin C from Lemon supports non-heme iron absorption. Does not cure anemia, replace prescribed iron/folate supplements during pregnancy, or treat thyroid disorders. Wash spinach and carrots thoroughly for pregnancy safety, keep added rock salt limited for hypertension, and verify pure bajra flour for Celiac Disease.'
+                                            : isBrownRiceRasam
+                                              ? 'Diet Type: Vegetarian | Dairy-Free, Gluten-Free & Nut-Free (subject to ingredient purity, sourcing, and cross-contamination control—not guaranteed allergen-free). GERD: black pepper may trigger reflux; omit or reduce for a milder preparation. Diabetes: monitor total carbohydrates (~68.0 g) and portion size. Digestive Sensitivity: moong dal may cause gas or bloating in some individuals. Pregnancy: prepare hygienically and cook thoroughly; does not supply all pregnancy nutrients.'
+                                              : undefined;
+
   return {
     coreBenefit,
     conditionPoints,
     ingredientBenefits,
     doshaNote,
+    safetyDisclaimer,
   };
 }
 
@@ -1425,6 +1566,20 @@ export const DiseaseMealPlanner: React.FC<DiseaseMealPlannerProps> = ({
                                 ))}
                               </div>
                             </div>
+
+                            {benefitInfo.safetyDisclaimer && (
+                              <div className="p-3 rounded-xl bg-amber-50/85 border border-amber-200 flex items-start gap-2 text-amber-950">
+                                <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+                                <div className="space-y-0.5">
+                                  <span className="text-[10px] font-bold uppercase tracking-wider text-amber-900 block">
+                                    Safety Information
+                                  </span>
+                                  <p className="text-[11px] leading-relaxed font-medium">
+                                    {benefitInfo.safetyDisclaimer}
+                                  </p>
+                                </div>
+                              </div>
+                            )}
                           </div>
                         ) : (
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">

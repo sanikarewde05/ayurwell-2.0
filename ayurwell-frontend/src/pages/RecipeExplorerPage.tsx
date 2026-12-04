@@ -1,10 +1,20 @@
 import React, { useState, useEffect } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import type { RootState } from '../store';
-import { BookOpen, Search, Clock, X, Utensils, ChefHat } from 'lucide-react';
+import { BookOpen, Search, Clock, X, Utensils, ChefHat, Leaf, Sparkles, AlertTriangle } from 'lucide-react';
 import { getFoodImage } from '../utils/foodImages';
 import { setSearchQuery } from '../store/slices/recipeSlice';
+import ayurvedicHerbsBg from '../assets/ayurvedic_herbs_bg.jpg';
 import type { Recipe } from '../types';
+
+const MEAL_SLOT_FILTERS: Array<{ id: string; label: string }> = [
+  { id: 'ALL', label: 'All Meals' },
+  { id: 'EARLY_MORNING', label: 'Early Morning' },
+  { id: 'BREAKFAST', label: 'Breakfast' },
+  { id: 'LUNCH', label: 'Lunch' },
+  { id: 'EVENING_SNACK', label: 'Evening Snack' },
+  { id: 'DINNER', label: 'Dinner' },
+];
 
 export const RecipeExplorerPage: React.FC = () => {
   const dispatch = useDispatch();
@@ -13,7 +23,17 @@ export const RecipeExplorerPage: React.FC = () => {
     return searchQuery || sessionStorage.getItem('ayurwell_recipe_search') || '';
   });
   const [selectedDosha, setSelectedDosha] = useState('ALL');
+  const [selectedMealSlot, setSelectedMealSlot] = useState('ALL');
   const [activeModalRecipe, setActiveModalRecipe] = useState<Recipe | null>(null);
+  const [isStrainedServing, setIsStrainedServing] = useState(false);
+  const [selectedVariantIdx, setSelectedVariantIdx] = useState(0);
+  const [excludedGerdKeys, setExcludedGerdKeys] = useState<string[]>([]);
+
+  useEffect(() => {
+    setIsStrainedServing(false);
+    setSelectedVariantIdx(0);
+    setExcludedGerdKeys([]);
+  }, [activeModalRecipe?.id]);
 
   useEffect(() => {
     const query = searchQuery || sessionStorage.getItem('ayurwell_recipe_search');
@@ -29,89 +49,178 @@ export const RecipeExplorerPage: React.FC = () => {
   };
 
   const filtered = recipes.filter((r) => {
+    const matchesDosha =
+      selectedDosha === 'ALL' ||
+      r.suitableDosha.toUpperCase().includes(selectedDosha);
+    const matchesSlot =
+      selectedMealSlot === 'ALL' ||
+      r.mealType === selectedMealSlot ||
+      (selectedMealSlot === 'EARLY_MORNING' && r.mealType === 'MID_MORNING');
+
     if (!searchTerm.trim()) {
-      return selectedDosha === 'ALL' || r.suitableDosha === selectedDosha;
+      return matchesDosha && matchesSlot;
     }
     const cleanSearch = searchTerm.toLowerCase();
     const searchWords = cleanSearch.split(/\s+/).filter((w) => w.length > 2);
+    const ingredientsHay = (r.keyIngredients || []).join(' ').toLowerCase();
 
     const matchesDirect =
       r.title.toLowerCase().includes(cleanSearch) ||
       r.description.toLowerCase().includes(cleanSearch) ||
-      r.suitableDiseaseConditions.toLowerCase().includes(cleanSearch);
+      r.suitableDiseaseConditions.toLowerCase().includes(cleanSearch) ||
+      ingredientsHay.includes(cleanSearch);
 
-    const matchesWord = searchWords.some((word) =>
-      r.title.toLowerCase().includes(word) ||
-      r.description.toLowerCase().includes(word)
+    const matchesWord = searchWords.some(
+      (word) =>
+        r.title.toLowerCase().includes(word) ||
+        r.description.toLowerCase().includes(word) ||
+        ingredientsHay.includes(word)
     );
 
     const matchesSearch = matchesDirect || matchesWord;
-    const matchesDosha = selectedDosha === 'ALL' || r.suitableDosha === selectedDosha;
-    return matchesSearch && matchesDosha;
+    return matchesSearch && matchesDosha && matchesSlot;
   });
 
   return (
     <div className="space-y-6 max-w-6xl mx-auto">
-      {/* Header */}
-      <div className="bg-white p-6 sm:p-7 rounded-3xl border border-ivory-dark shadow-ayur flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-        <div>
-          <div className="inline-flex items-center space-x-2 bg-sage-light text-forest px-3.5 py-1 rounded-full text-xs font-semibold mb-2">
-            <BookOpen className="w-3.5 h-3.5" />
-            <span>Ayurvedic Culinary Treasury</span>
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-serif font-bold text-forest">Ayurvedic Recipe Hub</h1>
-          <p className="text-sm text-charcoal-muted mt-1 max-w-2xl">
-            Therapeutic Ayurvedic recipes formulated with authentic Rasas, dosha pacification, clinical disease suitability, and exact preparation steps.
-          </p>
-        </div>
+      {/* Header Banner with Culinary Spice Backdrop & Fluid Animations */}
+      <div className="group relative overflow-hidden rounded-[32px] border border-[#1E5643]/60 shadow-lg hover:shadow-2xl transition-all duration-500">
+        {/* Animated Culinary Background Image */}
+        <div
+          className="absolute inset-0 bg-cover bg-center transition-transform duration-1000 ease-out group-hover:scale-105 animate-ambient-zoom"
+          style={{ backgroundImage: `url(${ayurvedicHerbsBg})` }}
+        />
 
-        {searchTerm && (
-          <button
-            type="button"
-            onClick={handleClearSearch}
-            className="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-300 flex items-center gap-1.5 transition-colors cursor-pointer self-start md:self-auto"
-          >
-            <X className="w-3.5 h-3.5" />
-            <span>Clear Filter ({searchTerm})</span>
-          </button>
-        )}
+        {/* Deep Botanical Forest Gradient Scrim for Crisp Readability + Visible Spice Artwork */}
+        <div className="absolute inset-0 bg-gradient-to-r from-[#0B291E]/95 via-[#123D2E]/88 to-[#123D2E]/55 pointer-events-none" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(245,158,11,0.16),transparent_55%)] pointer-events-none" />
+
+        {/* Subtle Top Luminous Hairline */}
+        <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-emerald-400/70 via-amber-300/70 to-emerald-400/20 pointer-events-none" />
+
+        {/* Animated Ambient Light Orbs */}
+        <div className="absolute -left-16 -bottom-16 w-64 h-64 bg-emerald-400/20 rounded-full blur-3xl pointer-events-none animate-soft-pulse" />
+        <div className="absolute right-8 -top-12 w-52 h-52 bg-amber-400/15 rounded-full blur-3xl pointer-events-none animate-soft-pulse" />
+
+        {/* Foreground Content */}
+        <div className="relative z-10 p-6 sm:p-8 md:p-9 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div className="space-y-3 max-w-2xl">
+            {/* Shimmering Badge */}
+            <div className="relative overflow-hidden inline-flex items-center gap-2 bg-white/15 backdrop-blur-md text-emerald-100 border border-white/25 px-4 py-1.5 rounded-full text-xs font-bold tracking-wide shadow-sm">
+              <span className="absolute inset-0 w-1/2 h-full bg-gradient-to-r from-transparent via-white/25 to-transparent pointer-events-none animate-shimmer-sweep" />
+              <BookOpen className="w-3.5 h-3.5 text-amber-300 relative z-10" />
+              <span className="relative z-10">Ayurvedic Culinary Treasury</span>
+              <Sparkles className="w-3.5 h-3.5 text-emerald-300 animate-gentle-float relative z-10" />
+            </div>
+
+            <h1 className="text-2xl sm:text-4xl font-serif font-bold text-white tracking-tight drop-shadow-xs">
+              Ayurvedic Recipe Hub
+            </h1>
+          </div>
+
+          {/* Right Side Interactive Frosted Stats & Filter Reset */}
+          <div className="flex flex-col sm:flex-row md:flex-col items-start sm:items-center md:items-end gap-3 shrink-0">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => {
+                  handleClearSearch();
+                  setSelectedDosha('ALL');
+                  setSelectedMealSlot('ALL');
+                }}
+                title="Show all curated recipes"
+                className="px-4 py-2.5 rounded-2xl bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/25 text-white text-left transition-all duration-300 hover:-translate-y-0.5 cursor-pointer shadow-sm"
+              >
+                <span className="text-[10px] uppercase tracking-wider font-bold text-emerald-200 block">
+                  Treasury Collection
+                </span>
+                <span className="text-sm font-extrabold flex items-center gap-1.5 mt-0.5">
+                  <ChefHat className="w-4 h-4 text-amber-300" />
+                  <span>{recipes.length} Curated Dishes</span>
+                </span>
+              </button>
+
+              <div className="px-4 py-2.5 rounded-2xl bg-white/12 backdrop-blur-md border border-white/20 text-white shadow-sm">
+                <span className="text-[10px] uppercase tracking-wider font-bold text-amber-200 block">
+                  Dosha &amp; Clinical
+                </span>
+                <span className="text-sm font-extrabold flex items-center gap-1.5 mt-0.5">
+                  <Leaf className="w-4 h-4 text-emerald-300 animate-gentle-float" />
+                  <span>All 5 Meal Slots</span>
+                </span>
+              </div>
+            </div>
+
+            {searchTerm && (
+              <button
+                type="button"
+                onClick={handleClearSearch}
+                className="px-4 py-2 rounded-xl text-xs font-bold bg-amber-300 hover:bg-amber-200 text-[#0B291E] shadow-md flex items-center gap-1.5 transition-all hover:-translate-y-0.5 cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+                <span>Clear Filter ({searchTerm})</span>
+              </button>
+            )}
+          </div>
+        </div>
       </div>
 
       {/* Controls */}
-      <div className="bg-white p-4 sm:p-5 rounded-2xl border border-ivory-dark shadow-ayur flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div className="relative w-full sm:w-96">
-          <Search className="w-4 h-4 text-charcoal-muted absolute left-3.5 top-3" />
-          <input
-            type="text"
-            placeholder="Search recipe title, disease, herb, or ingredient..."
-            value={searchTerm}
-            onChange={(e) => {
-              setSearchTerm(e.target.value);
-              dispatch(setSearchQuery(e.target.value));
-            }}
-            className="w-full pl-10 pr-9 py-2 rounded-xl border border-ivory-dark bg-ivory text-xs font-medium focus:outline-none focus:border-forest"
-          />
-          {searchTerm && (
-            <button
-              type="button"
-              onClick={handleClearSearch}
-              className="absolute right-3 top-2.5 text-gray-400 hover:text-gray-600 text-xs cursor-pointer"
-            >
-              ✕
-            </button>
-          )}
+      <div className="bg-white p-4 sm:p-5 rounded-2xl border border-ivory-dark shadow-ayur space-y-3">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="relative w-full sm:w-96">
+            <Search className="w-4 h-4 text-charcoal-muted absolute left-3.5 top-3" />
+            <input
+              type="text"
+              placeholder="Search recipe title, disease, herb, or ingredient..."
+              value={searchTerm}
+              onChange={(e) => {
+                setSearchTerm(e.target.value);
+                dispatch(setSearchQuery(e.target.value));
+              }}
+              className="w-full pl-10 pr-9 py-2 rounded-xl border border-ivory-dark bg-ivory text-xs font-medium focus:outline-none focus:border-forest"
+            />
+            {searchTerm && (
+              <button
+                type="button"
+                onClick={handleClearSearch}
+                className="absolute right-3 top-2.5 text-gray-400 hover:text-gray-600 text-xs cursor-pointer"
+              >
+                ✕
+              </button>
+            )}
+          </div>
+
+          <div className="flex items-center space-x-2 overflow-x-auto w-full sm:w-auto pb-1 sm:pb-0">
+            {['ALL', 'TRIDOSHA', 'VATA', 'PITTA', 'KAPHA'].map((dosha) => (
+              <button
+                key={dosha}
+                type="button"
+                onClick={() => setSelectedDosha(dosha)}
+                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+                  selectedDosha === dosha ? 'bg-forest text-white shadow-2xs' : 'bg-ivory text-charcoal hover:bg-sage-light'
+                }`}
+              >
+                {dosha}
+              </button>
+            ))}
+          </div>
         </div>
 
-        <div className="flex items-center space-x-2 overflow-x-auto w-full sm:w-auto pb-1 sm:pb-0">
-          {['ALL', 'TRIDOSHA', 'VATA', 'PITTA', 'KAPHA'].map((dosha) => (
+        {/* Meal Slot Filter Tabs */}
+        <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-ivory-dark/70">
+          {MEAL_SLOT_FILTERS.map((slot) => (
             <button
-              key={dosha}
-              onClick={() => setSelectedDosha(dosha)}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
-                selectedDosha === dosha ? 'bg-forest text-white shadow-2xs' : 'bg-ivory text-charcoal hover:bg-sage-light'
+              key={slot.id}
+              type="button"
+              onClick={() => setSelectedMealSlot(slot.id)}
+              className={`px-3 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${
+                selectedMealSlot === slot.id
+                  ? 'bg-emerald-100 text-emerald-950 border border-emerald-300'
+                  : 'bg-[#FAF7F2] text-charcoal-muted hover:text-forest border border-transparent'
               }`}
             >
-              {dosha}
+              {slot.label}
             </button>
           ))}
         </div>
@@ -129,7 +238,11 @@ export const RecipeExplorerPage: React.FC = () => {
           </p>
           <button
             type="button"
-            onClick={handleClearSearch}
+            onClick={() => {
+              handleClearSearch();
+              setSelectedDosha('ALL');
+              setSelectedMealSlot('ALL');
+            }}
             className="px-5 py-2 rounded-xl bg-forest text-white text-xs font-bold hover:bg-emerald-900 transition-colors cursor-pointer"
           >
             Show All Recipes
@@ -143,7 +256,7 @@ export const RecipeExplorerPage: React.FC = () => {
               <div
                 key={recipe.id}
                 onClick={() => setActiveModalRecipe(recipe)}
-                className="bg-white rounded-3xl border border-ivory-dark shadow-ayur hover:shadow-xl hover:border-emerald-300 transition-all duration-300 overflow-hidden flex flex-col justify-between group cursor-pointer"
+                className="bg-white rounded-3xl border border-ivory-dark shadow-ayur hover:shadow-xl hover:-translate-y-1.5 hover:border-emerald-300 transition-all duration-300 overflow-hidden flex flex-col justify-between group cursor-pointer"
               >
                 {/* Image Frame */}
                 <div className="relative h-48 w-full overflow-hidden bg-ivory">
@@ -155,9 +268,6 @@ export const RecipeExplorerPage: React.FC = () => {
                   />
                   <div className="absolute top-3 left-3 bg-white/95 backdrop-blur-md px-2.5 py-1 rounded-full text-[10px] font-bold text-forest uppercase tracking-wider border border-white/40 shadow-sm">
                     {recipe.suitableDosha}
-                  </div>
-                  <div className="absolute bottom-3 right-3 bg-forest/90 backdrop-blur-md text-white text-[11px] font-bold px-2.5 py-1 rounded-lg flex items-center space-x-1 shadow-sm">
-                    <span>₹{recipe.costPerServingInr} / serving</span>
                   </div>
                 </div>
 
@@ -259,25 +369,273 @@ export const RecipeExplorerPage: React.FC = () => {
                 {activeModalRecipe.description}
               </p>
 
+              {(activeModalRecipe.dietType !== undefined ||
+                activeModalRecipe.isGlutenFree !== undefined ||
+                activeModalRecipe.isDairyFree !== undefined ||
+                activeModalRecipe.isNutFree !== undefined) && (
+                <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-bold">
+                  {activeModalRecipe.dietType && (
+                    <span className="px-2.5 py-0.5 rounded-full bg-purple-50 border border-purple-200 text-purple-900">
+                      Diet Type: {activeModalRecipe.dietType}
+                    </span>
+                  )}
+                  {activeModalRecipe.isGlutenFree === true && (
+                    <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-900">
+                      {activeModalRecipe.glutenStatusNote || 'Gluten-Free (Verify Certification for Celiac)'}
+                    </span>
+                  )}
+                  {activeModalRecipe.isGlutenFree === false && (
+                    <span className="px-2.5 py-0.5 rounded-full bg-rose-50 border border-rose-200 text-rose-900">
+                      {activeModalRecipe.glutenStatusNote || 'Contains Wheat Gluten (Not for Celiac / Wheat Allergy)'}
+                    </span>
+                  )}
+                  {activeModalRecipe.isDairyFree && (
+                    <span className="px-2.5 py-0.5 rounded-full bg-teal-50 border border-teal-200 text-teal-900">
+                      Dairy-Free
+                    </span>
+                  )}
+                  {activeModalRecipe.isNutFree && (
+                    <span className="px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-900">
+                      Nut-Free (Ingredients Verified)
+                    </span>
+                  )}
+                </div>
+              )}
+
               {/* Nutrition Quick Specs */}
-              <div className="grid grid-cols-4 gap-2 text-center">
-                <div className="p-2.5 rounded-2xl bg-[#FAF7F2] border border-[#E7E0D3]">
-                  <span className="text-[10px] text-gray-400 font-bold uppercase block">Calories</span>
-                  <span className="text-sm font-bold text-gray-900">{activeModalRecipe.calories} kcal</span>
+              {(() => {
+                const activeVariant =
+                  activeModalRecipe.nutritionVariants?.[selectedVariantIdx];
+                const excludedItems = (activeModalRecipe.gerdCustomizations || []).filter((item) =>
+                  excludedGerdKeys.includes(item.key)
+                );
+                const sumEx = (getter: (item: (typeof excludedItems)[number]) => number) =>
+                  excludedItems.reduce((acc, item) => acc + getter(item), 0);
+                const r1 = (val: number) => Math.max(0, Math.round(val * 10) / 10);
+
+                const displayCal = r1((activeVariant?.calories ?? activeModalRecipe.calories) - sumEx((x) => x.calories));
+                const displayProt = r1((activeVariant?.proteinGrams ?? activeModalRecipe.proteinGrams) - sumEx((x) => x.proteinGrams));
+                const displayCarbs = r1((activeVariant?.carbsGrams ?? activeModalRecipe.carbsGrams) - sumEx((x) => x.carbsGrams));
+                const displayFat = r1((activeVariant?.fatGrams ?? activeModalRecipe.fatGrams) - sumEx((x) => x.fatGrams));
+                const rawSatFat = activeVariant?.saturatedFatGrams ?? activeModalRecipe.saturatedFatGrams;
+                const displaySatFat =
+                  rawSatFat !== undefined ? r1(rawSatFat - sumEx((x) => x.saturatedFatGrams)) : undefined;
+                const baseFiber =
+                  isStrainedServing && activeModalRecipe.strainedFiberGrams !== undefined
+                    ? activeModalRecipe.strainedFiberGrams
+                    : activeVariant?.fiberGrams ?? activeModalRecipe.fiberGrams;
+                const displayFiber =
+                  baseFiber !== undefined ? r1(baseFiber - sumEx((x) => x.fiberGrams)) : undefined;
+                const displayBetaGlucan =
+                  activeVariant?.betaGlucanGrams ?? activeModalRecipe.betaGlucanGrams;
+                const baseCalcium = activeVariant?.calciumMg ?? activeModalRecipe.calciumMg;
+                const displayCalcium =
+                  baseCalcium !== undefined ? r1(baseCalcium - sumEx((x) => x.calciumMg)) : undefined;
+                const displayIron = r1((activeVariant?.ironMg ?? activeModalRecipe.ironMg) - sumEx((x) => x.ironMg));
+                const baseMagnesium = activeVariant?.magnesiumMg ?? activeModalRecipe.magnesiumMg;
+                const displayMagnesium =
+                  baseMagnesium !== undefined ? r1(baseMagnesium - sumEx((x) => x.magnesiumMg)) : undefined;
+                const displayVitDMcg = activeVariant?.vitaminDMcg ?? activeModalRecipe.vitaminDMcg;
+                const baseFolate = activeVariant?.folateMcg ?? activeModalRecipe.folateMcg;
+                const displayFolate =
+                  baseFolate !== undefined ? r1(baseFolate - sumEx((x) => x.folateMcg)) : undefined;
+                const displayVitC = activeVariant?.vitaminCMg ?? activeModalRecipe.vitaminCMg;
+                const displayVitB12 = activeModalRecipe.vitaminB12Mcg;
+                const displaySodium = activeVariant?.sodiumMg ?? activeModalRecipe.sodiumMg;
+
+                return (
+                  <div className="space-y-2">
+                    <div className="grid grid-cols-4 gap-2 text-center">
+                      <div className="p-2.5 rounded-2xl bg-[#FAF7F2] border border-[#E7E0D3]">
+                        <span className="text-[10px] text-gray-400 font-bold uppercase block">Calories</span>
+                        <span className="text-sm font-bold text-gray-900">{displayCal} kcal</span>
+                      </div>
+                      <div className="p-2.5 rounded-2xl bg-emerald-50 border border-emerald-200">
+                        <span className="text-[10px] text-emerald-800 font-bold uppercase block">Protein</span>
+                        <span className="text-sm font-bold text-emerald-950">{displayProt}g</span>
+                      </div>
+                      <div className="p-2.5 rounded-2xl bg-amber-50 border border-amber-200">
+                        <span className="text-[10px] text-amber-800 font-bold uppercase block">Carbs</span>
+                        <span className="text-sm font-bold text-amber-950">{displayCarbs}g</span>
+                      </div>
+                      <div className="p-2.5 rounded-2xl bg-blue-50 border border-blue-200">
+                        <span className="text-[10px] text-blue-800 font-bold uppercase block">Time</span>
+                        <span className="text-sm font-bold text-blue-950">
+                          {activeModalRecipe.prepTimeNote || `${activeModalRecipe.prepTimeMins} min`}
+                        </span>
+                      </div>
+                    </div>
+
+                    {activeModalRecipe.gerdCustomizations && activeModalRecipe.gerdCustomizations.length > 0 && (
+                      <div className="p-2.5 rounded-2xl bg-[#FAF7F2] border border-[#E7E0D3] space-y-1.5">
+                        <span className="block text-[10px] font-bold uppercase tracking-wider text-charcoal-muted">
+                          Optional GERD & Spice Tolerance Customization
+                        </span>
+                        <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                          {activeModalRecipe.gerdCustomizations.map((opt) => {
+                            const active = excludedGerdKeys.includes(opt.key);
+                            return (
+                              <button
+                                key={opt.key}
+                                type="button"
+                                onClick={() =>
+                                  setExcludedGerdKeys((prev) =>
+                                    prev.includes(opt.key)
+                                      ? prev.filter((k) => k !== opt.key)
+                                      : [...prev, opt.key]
+                                  )
+                                }
+                                className={`px-2.5 py-1 rounded-xl border font-semibold transition-colors cursor-pointer ${
+                                  active
+                                    ? 'bg-forest text-white border-forest'
+                                    : 'bg-white text-charcoal border-[#E7E0D3] hover:bg-emerald-50'
+                                }`}
+                              >
+                                {active ? `✓ ${opt.label}` : opt.label}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+
+                    {activeModalRecipe.nutritionVariants && activeModalRecipe.nutritionVariants.length > 0 && (
+                      <div className="flex flex-wrap items-center gap-1.5 text-[11px] pt-1">
+                        {activeModalRecipe.nutritionVariants.map((variant, idx) => (
+                          <button
+                            key={variant.label}
+                            type="button"
+                            onClick={() => setSelectedVariantIdx(idx)}
+                            className={`px-2.5 py-1 rounded-xl border font-semibold transition-colors cursor-pointer ${
+                              selectedVariantIdx === idx
+                                ? 'bg-forest text-white border-forest'
+                                : 'bg-[#FAF7F2] text-charcoal border-[#E7E0D3] hover:bg-emerald-50'
+                            }`}
+                          >
+                            {variant.label}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+
+                    {(displayFiber !== undefined ||
+                      displaySatFat !== undefined ||
+                      displayCalcium !== undefined ||
+                      displayMagnesium !== undefined ||
+                      displayVitDMcg !== undefined ||
+                      displayFolate !== undefined ||
+                      displayVitC !== undefined ||
+                      displaySodium !== undefined) && (
+                      <div className="space-y-2">
+                        <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
+                          <span className="px-3 py-1 rounded-xl bg-rose-50 border border-rose-200 text-rose-900">
+                            Fat: {displayFat} g
+                          </span>
+                          {displaySatFat !== undefined && (
+                            <span className="px-3 py-1 rounded-xl bg-rose-100/70 border border-rose-300 text-rose-950">
+                              Sat. Fat: {displaySatFat} g
+                            </span>
+                          )}
+                          {displayFiber !== undefined && (
+                            <span className="px-3 py-1 rounded-xl bg-teal-50 border border-teal-200 text-teal-900">
+                              Fibre: {displayFiber} g
+                            </span>
+                          )}
+                          {displayBetaGlucan !== undefined && displayBetaGlucan > 0 && (
+                            <span className="px-3 py-1 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900">
+                              Beta-glucan: {displayBetaGlucan} g
+                            </span>
+                          )}
+                          {displayCalcium !== undefined && (
+                            <span className="px-3 py-1 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900">
+                              Calcium: {displayCalcium} mg
+                            </span>
+                          )}
+                          {displayIron !== undefined && (
+                            <span className="px-3 py-1 rounded-xl bg-amber-50 border border-amber-200 text-amber-900">
+                              Iron: {displayIron} mg
+                            </span>
+                          )}
+                          {displayMagnesium !== undefined && displayMagnesium > 0 && (
+                            <span className="px-3 py-1 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-900">
+                              Magnesium: {displayMagnesium} mg
+                            </span>
+                          )}
+                          {displayVitDMcg !== undefined && (
+                            <span className="px-3 py-1 rounded-xl bg-sky-50 border border-sky-200 text-sky-900">
+                              Vitamin D: {displayVitDMcg} µg
+                            </span>
+                          )}
+                          {displayVitB12 !== undefined && (
+                            <span className="px-3 py-1 rounded-xl bg-purple-50 border border-purple-200 text-purple-900">
+                              Vitamin B12: {displayVitB12} µg
+                            </span>
+                          )}
+                          {displayFolate !== undefined && (
+                            <span className="px-3 py-1 rounded-xl bg-lime-50 border border-lime-200 text-lime-900">
+                              Folate: {displayFolate} µg
+                            </span>
+                          )}
+                          {displayVitC !== undefined && displayVitC > 0 && (
+                            <span className="px-3 py-1 rounded-xl bg-orange-50 border border-orange-200 text-orange-900">
+                              Vitamin C: {displayVitC} mg
+                            </span>
+                          )}
+                          {displaySodium !== undefined && (
+                            <span className="px-3 py-1 rounded-xl bg-slate-100 border border-slate-300 text-slate-800">
+                              Sodium: {displaySodium} mg
+                            </span>
+                          )}
+                          {activeModalRecipe.strainedFiberGrams !== undefined &&
+                            !activeModalRecipe.nutritionVariants && (
+                              <button
+                                type="button"
+                                onClick={() => setIsStrainedServing((prev) => !prev)}
+                                className="px-3 py-1 rounded-xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 transition-colors cursor-pointer"
+                              >
+                                {isStrainedServing
+                                  ? 'Strained (click to keep pulp)'
+                                  : 'With Pulp (click to see strained)'}
+                              </button>
+                            )}
+                        </div>
+                        {activeModalRecipe.nutritionSourceNote && (
+                          <p className="text-[11px] text-gray-500 leading-relaxed">
+                            {activeModalRecipe.nutritionSourceNote}
+                          </p>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
+
+              {/* Key Ingredients & Ayurvedic Rationale */}
+              {activeModalRecipe.keyIngredients && activeModalRecipe.keyIngredients.length > 0 && (
+                <div className="flex flex-wrap items-center gap-1.5 bg-emerald-50/70 border border-emerald-200/80 rounded-2xl p-3">
+                  <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#1B4D3E] mr-1">
+                    <Leaf className="w-3.5 h-3.5 text-emerald-700" />
+                    Ingredients:
+                  </span>
+                  {activeModalRecipe.keyIngredients.map((ing, iIdx) => (
+                    <span
+                      key={iIdx}
+                      className="text-[11px] font-medium text-emerald-950 bg-white border border-emerald-200/80 px-2.5 py-0.5 rounded-lg shadow-2xs"
+                    >
+                      {ing}
+                    </span>
+                  ))}
                 </div>
-                <div className="p-2.5 rounded-2xl bg-emerald-50 border border-emerald-200">
-                  <span className="text-[10px] text-emerald-800 font-bold uppercase block">Protein</span>
-                  <span className="text-sm font-bold text-emerald-950">{activeModalRecipe.proteinGrams}g</span>
+              )}
+
+              {activeModalRecipe.whyRecommended && (
+                <div className="p-3.5 rounded-2xl bg-emerald-50/50 border border-emerald-200/70 flex items-start gap-2 text-emerald-950">
+                  <Sparkles className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
+                  <p className="text-xs leading-relaxed">
+                    <strong>Ayurvedic &amp; Clinical Benefit:</strong> {activeModalRecipe.whyRecommended}
+                  </p>
                 </div>
-                <div className="p-2.5 rounded-2xl bg-amber-50 border border-amber-200">
-                  <span className="text-[10px] text-amber-800 font-bold uppercase block">Carbs</span>
-                  <span className="text-sm font-bold text-amber-950">{activeModalRecipe.carbsGrams}g</span>
-                </div>
-                <div className="p-2.5 rounded-2xl bg-blue-50 border border-blue-200">
-                  <span className="text-[10px] text-blue-800 font-bold uppercase block">Time</span>
-                  <span className="text-sm font-bold text-blue-950">{activeModalRecipe.prepTimeMins} min</span>
-                </div>
-              </div>
+              )}
 
               {/* Cooking Instructions */}
               <div className="space-y-2">
@@ -317,6 +675,21 @@ export const RecipeExplorerPage: React.FC = () => {
                   </span>
                 </div>
               </div>
+
+              {/* Safety Information Disclaimer */}
+              {activeModalRecipe.safetyInformation && (
+                <div className="p-3.5 rounded-2xl bg-amber-50/85 border border-amber-200 flex items-start gap-2.5 text-amber-950">
+                  <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+                  <div className="space-y-0.5">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-amber-900 block">
+                      Safety Information
+                    </span>
+                    <p className="text-xs leading-relaxed font-medium">
+                      {activeModalRecipe.safetyInformation}
+                    </p>
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* Modal Footer */}

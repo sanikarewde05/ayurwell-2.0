@@ -1,6 +1,6 @@
 import React from 'react';
 import {
-  Home,
+  Info,
   LayoutDashboard,
   Sparkles,
   UtensilsCrossed,
@@ -39,7 +39,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     {
       title: 'CORE MODULES',
       items: [
-        { id: 'about', label: 'Home', icon: Home },
+        { id: 'about', label: 'About us', icon: Info },
         { id: 'dashboard', label: 'Dashboard Overview', icon: LayoutDashboard },
         { id: 'dosha', label: 'Dosha Assessment (Prakriti)', icon: Sparkles },
         { id: 'disease-diet', label: 'Disease Diet Planner', icon: UtensilsCrossed },
