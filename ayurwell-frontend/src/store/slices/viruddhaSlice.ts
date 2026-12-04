@@ -1,56 +1,67 @@
 import { createSlice } from '@reduxjs/toolkit';
 import type { PayloadAction } from '@reduxjs/toolkit';
-import type { ViruddhaCheckResponse } from '../../types';
+import type { TwoFoodCompatibilityReport } from '../../types';
 
 interface ViruddhaState {
-  selectedFoods: string[];
-  report: ViruddhaCheckResponse | null;
+  food1: string;
+  food2: string;
+  report: TwoFoodCompatibilityReport | null;
   loading: boolean;
+  error: string | null;
 }
 
 const initialState: ViruddhaState = {
-  selectedFoods: ['Warm Cow Milk', 'Freshwater Fish'],
-  report: {
-    compatible: false,
-    compatibilityScore: 30,
-    conflicts: [
-      {
-        foodA: 'Warm Cow Milk',
-        foodB: 'Freshwater Fish',
-        incompatibilityType: 'Virya-Viruddha (Potency Conflict)',
-        hazardReason: 'Milk is Shita (Cooling) while Fish is Ushna (Heating). Combining them obstructs body channels (Srotas) and causes skin toxins (Kustha).',
-        antidote: 'Consume warm ginger tea or neem water if accidentally ingested.'
-      }
-    ],
-    generalAdvice: [
-      'Avoid consuming incompatible food pairs in the same meal.',
-      'Allow at least a 2 to 3-hour interval between consuming opposing potencies.'
-    ]
-  },
+  food1: '',
+  food2: '',
+  report: null,
   loading: false,
+  error: null,
 };
 
 const viruddhaSlice = createSlice({
   name: 'viruddha',
   initialState,
   reducers: {
-    addFood: (state, action: PayloadAction<string>) => {
-      if (!state.selectedFoods.includes(action.payload)) {
-        state.selectedFoods.push(action.payload);
-      }
+    setFood1: (state, action: PayloadAction<string>) => {
+      state.food1 = action.payload;
+      state.error = null;
     },
-    removeFood: (state, action: PayloadAction<string>) => {
-      state.selectedFoods = state.selectedFoods.filter(f => f !== action.payload);
+    setFood2: (state, action: PayloadAction<string>) => {
+      state.food2 = action.payload;
+      state.error = null;
     },
-    clearFoods: (state) => {
-      state.selectedFoods = [];
-      state.report = null;
+    swapFoods: (state) => {
+      const prev1 = state.food1;
+      state.food1 = state.food2;
+      state.food2 = prev1;
     },
-    setReport: (state, action: PayloadAction<ViruddhaCheckResponse>) => {
+    setReport: (state, action: PayloadAction<TwoFoodCompatibilityReport | null>) => {
       state.report = action.payload;
+      state.error = null;
+    },
+    setLoading: (state, action: PayloadAction<boolean>) => {
+      state.loading = action.payload;
+    },
+    setError: (state, action: PayloadAction<string | null>) => {
+      state.error = action.payload;
+    },
+    resetCompatibilityChecker: (state) => {
+      state.food1 = '';
+      state.food2 = '';
+      state.report = null;
+      state.error = null;
     },
   },
 });
 
-export const { addFood, removeFood, clearFoods, setReport } = viruddhaSlice.actions;
+export const {
+  setFood1,
+  setFood2,
+  swapFoods,
+  setReport,
+  setLoading,
+  setError,
+  resetCompatibilityChecker,
+} = viruddhaSlice.actions;
+
 export default viruddhaSlice.reducer;

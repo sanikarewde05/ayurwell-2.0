@@ -173,19 +173,152 @@ export interface SwapOption {
   ayurvedicProperties?: string;
 }
 
-export interface ViruddhaConflict {
-  foodA: string;
-  foodB: string;
-  incompatibilityType: string;
-  hazardReason: string;
-  antidote: string;
+export type FoodCompatibilityCategory =
+  | 'Dairy and Milk Products'
+  | 'Fruits'
+  | 'Vegetables'
+  | 'Cereals and Grains'
+  | 'Pulses and Legumes'
+  | 'Nuts and Seeds'
+  | 'Meat and Poultry'
+  | 'Fish and Seafood'
+  | 'Spices and Herbs'
+  | 'Oils and Fats'
+  | 'Beverages'
+  | 'Sweeteners'
+  | 'Custom Food';
+
+export type ModernEvidenceClassification =
+  | 'ESTABLISHED_CONCERN'
+  | 'COMPLEMENTARY_BENEFIT'
+  | 'LIMITED_OR_EMERGING'
+  | 'NO_ESTABLISHED_HARM'
+  | 'INSUFFICIENT_EVIDENCE';
+
+export type AyurvedicPairStatus = 'INCOMPATIBLE' | 'COMPATIBLE' | 'BENEFICIAL' | 'UNVERIFIED';
+
+export interface CompatibilityFoodItem {
+  id: string;
+  name: string;
+  alternativeNames: string[];
+  category: FoodCompatibilityCategory;
+  foodType: string;
+  isDish?: boolean;
+  ingredients?: string[];
+  ingredientDisplayNames?: string[];
+  rasa?: string;
+  guna?: string;
+  virya?: string;
+  vipaka?: string;
+  nutritionalInfo?: string;
+  allergenInfo?: string;
+  dataSource: string;
+  isCustom?: boolean;
 }
 
-export interface ViruddhaCheckResponse {
-  compatible: boolean;
-  compatibilityScore: number;
-  conflicts: ViruddhaConflict[];
-  generalAdvice: string[];
+export interface SuggestedModificationItem {
+  title: string;
+  recommendation: string;
+  reasonWhyItHelps: string;
+}
+
+export interface CompatibilityRuleRecord {
+  ruleId: string;
+  food1Id: string;
+  food2Id: string;
+  ayurvedicStatus: AyurvedicPairStatus;
+  ayurvedicClassification: string;
+  viruddhaCategories?: string[];
+  ayurvedicPrinciples: string;
+  doshaAndAgniNote: string;
+  modernEvidenceClassification: ModernEvidenceClassification;
+  modernScientificSummary: string;
+  explanation: string;
+  whyCompatible: string[];
+  whyIncompatibleTraditional: string[];
+  whyIncompatibleScientific: string[];
+  evidenceLimitations: string;
+  suggestedModifications: SuggestedModificationItem[];
+  evidenceLevel: string;
+  sourceName: string;
+  sourceChapterOrSection: string;
+  referenceUrl: string;
+  modernSourceName: string;
+  modernReferenceUrl: string;
+}
+
+export interface CharakaViruddhaCategoryInfo {
+  number: number;
+  name: string;
+  sanskritTerm: string;
+  meaning: string;
+  evaluationScope: 'PAIRWISE_EVALUABLE' | 'CONTEXT_REQUIRED';
+  note: string;
+}
+
+export interface VerifiedReferenceItem {
+  id: string;
+  title: string;
+  authority: string;
+  section: string;
+  url: string;
+  scope: 'Ayurvedic Classical' | 'Modern Nutrition & Food Safety';
+}
+
+export type CompatibilityCategoryFlag =
+  | 'Established compatibility information'
+  | 'Traditional Ayurvedic incompatibility'
+  | 'Established modern safety concern'
+  | 'No established harmful interaction found'
+  | 'Insufficient evidence';
+
+export interface TwoFoodCompatibilityReport {
+  food1Input: string;
+  food2Input: string;
+  food1Item: CompatibilityFoodItem;
+  food2Item: CompatibilityFoodItem;
+  resultCategories: CompatibilityCategoryFlag[];
+  dishIngredientAnalysisNotes: string[];
+  compatibilityRatio: number | null;
+  ratioDisplayLabel: string;
+  ayurvedicComponentScore: number | null;
+  modernComponentScore: number | null;
+  ratioMethodologyExplanation: string;
+  ratioScoreMeaning: string;
+  ayurvedicAssessment: {
+    status: AyurvedicPairStatus;
+    classification: string;
+    traditionalCompatibilityLabel: string;
+    reason: string;
+    relevantPrinciples: string;
+    doshaAndAgniNote: string;
+    classicalReference: string;
+    referenceUrl: string;
+  };
+  modernScientificAssessment: {
+    classification: ModernEvidenceClassification;
+    harmfulInteractionEstablished: string;
+    scientificExplanation: string;
+    evidenceLevel: string;
+    authoritativeSource: string;
+    referenceUrl: string;
+  };
+  whyCompatible: string[];
+  whyIncompatible: {
+    ayurvedicConcerns: string[];
+    scientificAndSafetyConcerns: string[];
+    evidenceLimitations: string[];
+  };
+  suggestedModifications: SuggestedModificationItem[];
+  noModificationJustification: string | null;
+  references: Array<{
+    name: string;
+    detail: string;
+    url: string;
+    scope: 'Classical Ayurvedic' | 'Modern Nutritional Science' | 'Food Safety';
+  }>;
+  healthDisclaimer: string;
+  analyzedAt: string;
 }
 
 export interface Recipe {

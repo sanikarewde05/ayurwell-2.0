@@ -1,246 +1,291 @@
-import React from 'react';
-import { useSelector, useDispatch } from 'react-redux';
-import type { RootState } from '../store';
-import { addFood, removeFood, clearFoods, setReport } from '../store/slices/viruddhaSlice';
-import { ShieldAlert, Plus, X, AlertTriangle, Info, Sparkles } from 'lucide-react';
+import React, { useRef } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import {
+  AlertCircle,
+  ArrowLeftRight,
+  RotateCcw,
+  Sparkles,
+} from 'lucide-react';
+import { axiosClient } from '../api/axiosClient';
+import { TwoFoodInputBox } from '../components/viruddha/TwoFoodInputBox';
+import { TwoFoodResultsView } from '../components/viruddha/TwoFoodResultsView';
+import type { AppDispatch, RootState } from '../store';
+import {
+  resetCompatibilityChecker,
+  setError,
+  setFood1,
+  setFood2,
+  setLoading,
+  setReport,
+  swapFoods,
+} from '../store/slices/viruddhaSlice';
+import { analyzeTwoFoods } from '../utils/foodCompatibilityEngine';
 
+/** Ayurvedic mortar, pestle & twin herbal lotus-leaf emblem SVG for the Food Compatibility Checker header. */
+const AyurvedicEmblemArtwork: React.FC = () => (
+  <svg
+    viewBox="0 0 140 120"
+    className="w-28 h-24 sm:w-36 sm:h-28 shrink-0 hidden sm:block drop-shadow-sm"
+    fill="none"
+    aria-hidden="true"
+  >
+    {/* Medallion backdrop */}
+    <circle cx="70" cy="60" r="48" fill="#12352B" stroke="#87A96B" strokeWidth="3" />
+    <circle cx="70" cy="60" r="40" fill="#256753" stroke="#F3C74D" strokeOpacity="0.45" strokeWidth="1.5" strokeDasharray="3 4" />
+
+    {/* Botanical Tulsi / Ayurvedic herb sprig emerging cleanly */}
+    <path
+      d="M70 58C70 40 77 27 92 22C91 37 83 50 70 58Z"
+      fill="#87A96B"
+      stroke="#F2F6F0"
+      strokeWidth="2"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M70 58C64 42 52 32 41 31C46 44 56 54 70 58Z"
+      fill="#F3C74D"
+      stroke="#FAF7F2"
+      strokeWidth="2"
+      strokeLinejoin="round"
+    />
+    {/* Leaf midribs */}
+    <path d="M70 56L85 30" stroke="#F2F6F0" strokeWidth="1.5" strokeLinecap="round" />
+    <path d="M70 56L48 37" stroke="#12352B" strokeOpacity="0.5" strokeWidth="1.5" strokeLinecap="round" />
+
+    {/* Tilted pestle resting in mortar */}
+    <rect
+      x="80"
+      y="30"
+      width="9"
+      height="34"
+      rx="4.5"
+      transform="rotate(28 80 30)"
+      fill="#FAF7F2"
+      stroke="#D4AF37"
+      strokeWidth="1.8"
+    />
+
+    {/* Classic Ayurvedic Kharal / Herbal Mortar Bowl */}
+    <path
+      d="M42 58H98C98 77 86 90 70 90C54 90 42 77 42 58Z"
+      fill="#FAF7F2"
+      stroke="#D4AF37"
+      strokeWidth="2.5"
+      strokeLinejoin="round"
+    />
+    {/* Bowl Rim */}
+    <rect x="38" y="54" width="64" height="7" rx="3.5" fill="#F3C74D" stroke="#FAF7F2" strokeWidth="1.5" />
+    {/* Bowl Base */}
+    <rect x="55" y="88" width="30" height="7" rx="3.5" fill="#D4AF37" />
+    {/* Subtle shine dot */}
+    <circle cx="53" cy="69" r="2.2" fill="#87A96B" />
+  </svg>
+);
+
+/**
+ * Duolingo-themed Food Compatibility Checker preserving all underlying matching,
+ * dish decomposition, compatibility scoring, and analysis logic.
+ */
 export const ViruddhaCheckerPage: React.FC = () => {
-  const dispatch = useDispatch();
-  const { selectedFoods, report } = useSelector((state: RootState) => state.viruddha);
+  const dispatch = useDispatch<AppDispatch>();
+  const { food1, food2, report, loading, error } = useSelector(
+    (state: RootState) => state.viruddha
+  );
 
-  const availableFoods = [
-    'Warm Cow Milk', 'Freshwater Fish', 'Pure Raw Honey', 'A2 Cow Ghee',
-    'Boiled Warm Water', 'Fresh Spinach (Palak)', 'Yellow Moong Dal',
-    'Citrus Fruits (Lemon/Orange)', 'Yogurt (Curd)', 'Radish (Mooli)',
-    'Bananas', 'Nightshade Vegetables (Tomatoes)'
-  ];
+  const topRef = useRef<HTMLDivElement | null>(null);
+  const resultsRef = useRef<HTMLDivElement | null>(null);
+  const hasInputsOrResults = Boolean(food1.trim() || food2.trim() || report || error);
 
-  const handleAdd = (foodName: string) => {
-    if (foodName && !selectedFoods.includes(foodName)) {
-      dispatch(addFood(foodName));
+  const handleRefresh = () => {
+    dispatch(resetCompatibilityChecker());
+    topRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setTimeout(() => {
+      document.getElementById('first-food-input')?.focus();
+    }, 120);
+  };
+
+  const handleCheckCompatibility = async () => {
+    dispatch(setError(null));
+
+    const trimmed1 = food1.trim();
+    const trimmed2 = food2.trim();
+
+    if (!trimmed1 || !trimmed2) {
+      dispatch(
+        setError('Please enter both First Food / Dish and Second Food / Dish to check compatibility.')
+      );
+      return;
+    }
+
+    dispatch(setLoading(true));
+
+    try {
+      await new Promise((resolve) => setTimeout(resolve, 220));
+      const computedReport = analyzeTwoFoods(trimmed1, trimmed2);
+      dispatch(setReport(computedReport));
+
+      try {
+        await axiosClient.post('/viruddha/check', {
+          food1: trimmed1,
+          food2: trimmed2,
+          foodNames: [trimmed1, trimmed2],
+        });
+      } catch {
+        // Offline / local engine fallback continues seamlessly
+      }
+
+      setTimeout(() => {
+        resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 60);
+    } catch (err) {
+      const message =
+        err instanceof Error
+          ? err.message
+          : 'Unable to analyze this food combination right now.';
+      dispatch(setError(message));
+    } finally {
+      dispatch(setLoading(false));
     }
   };
 
-  const handleAnalyze = () => {
-    if (selectedFoods.length < 2) return;
-
-    const hasMilk = selectedFoods.includes('Warm Cow Milk');
-    const hasFish = selectedFoods.includes('Freshwater Fish');
-    const hasHoney = selectedFoods.includes('Pure Raw Honey');
-    const hasHotWater = selectedFoods.includes('Boiled Warm Water');
-    const hasGhee = selectedFoods.includes('A2 Cow Ghee');
-    const hasCitrus = selectedFoods.includes('Citrus Fruits (Lemon/Orange)');
-
-    const conflicts = [];
-
-    if (hasMilk && hasFish) {
-      conflicts.push({
-        foodA: 'Warm Cow Milk',
-        foodB: 'Freshwater Fish',
-        incompatibilityType: 'Virya-Viruddha (Potency Conflict)',
-        hazardReason: 'Milk is Shita (Cooling) while Fish is Ushna (Heating). Combining them obstructs body channels (Srotas) and causes skin toxins (Kustha).',
-        antidote: 'Consume warm ginger tea or neem water if accidentally ingested.'
-      });
-    }
-
-    if (hasHoney && hasHotWater) {
-      conflicts.push({
-        foodA: 'Pure Raw Honey',
-        foodB: 'Boiled Warm Water',
-        incompatibilityType: 'Sanskard-Viruddha (Processing Incompatibility)',
-        hazardReason: 'Heating honey above 40°C converts its natural fructose into toxic compounds (Ama) that adhere to digestive walls.',
-        antidote: 'Mix honey only in lukewarm water (below body temperature).'
-      });
-    }
-
-    if (hasHoney && hasGhee && selectedFoods.length === 2) {
-      conflicts.push({
-        foodA: 'Pure Raw Honey',
-        foodB: 'A2 Cow Ghee',
-        incompatibilityType: 'Matra-Viruddha (Equal Proportion Conflict)',
-        hazardReason: 'Honey and Ghee mixed in equal 1:1 weight proportion act as a subtle poison due to opposing cellular actions.',
-        antidote: 'Always consume in unequal proportions (e.g. 2 parts Ghee to 1 part Honey).'
-      });
-    }
-
-    if (hasMilk && hasCitrus) {
-      conflicts.push({
-        foodA: 'Warm Cow Milk',
-        foodB: 'Citrus Fruits (Lemon/Orange)',
-        incompatibilityType: 'Rasa-Viruddha (Taste Conflict)',
-        hazardReason: 'Acidic citrus causes milk proteins to curdle immediately inside stomach, causing bloating and sour reflux.',
-        antidote: 'Allow at least a 2-hour interval between milk and sour fruits.'
-      });
-    }
-
-    const isComp = conflicts.length === 0;
-    const score = isComp ? 100 : Math.max(100 - (conflicts.length * 40), 10);
-
-    dispatch(setReport({
-      compatible: isComp,
-      compatibilityScore: score,
-      conflicts,
-      generalAdvice: isComp
-        ? ['These food items have harmonious Rasas (tastes) and Viryas (potencies). Safe for consumption!']
-        : ['Avoid consuming incompatible food pairs in the same meal.', 'Allow at least a 2 to 3-hour interval between consuming opposing potencies.']
-    }));
+  const handleFormSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    handleCheckCompatibility();
   };
 
   return (
-    <div className="space-y-6 max-w-5xl mx-auto">
-      
-      {/* Header */}
-      <div className="bg-white p-6 rounded-2xl border border-ivory-dark shadow-ayur flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-        <div>
-          <div className="inline-flex items-center space-x-2 bg-terracotta/10 text-terracotta px-3 py-1 rounded-full text-xs font-semibold mb-2">
-            <ShieldAlert className="w-3.5 h-3.5" />
-            <span>Viruddha Ahara (Food Incompatibility)</span>
-          </div>
-          <h1 className="text-2xl font-serif font-bold text-forest">Food Compatibility Checker</h1>
-          <p className="text-sm text-charcoal-muted mt-1">
-            Test combinations of foods for opposing thermal potencies (Virya), post-digestive effects (Vipaka), and toxic friction (Ama).
-          </p>
-        </div>
-      </div>
-
-      {/* Input Selection Box */}
-      <div className="bg-white p-6 rounded-2xl border border-ivory-dark shadow-ayur space-y-4">
-        <h3 className="font-bold text-forest text-sm">Select Food Items to Test</h3>
-        
-        {/* Quick Add Pills */}
-        <div className="flex flex-wrap gap-2">
-          {availableFoods.map((f) => {
-            const isAdded = selectedFoods.includes(f);
-            return (
-              <button
-                key={f}
-                onClick={() => isAdded ? dispatch(removeFood(f)) : handleAdd(f)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all flex items-center space-x-1.5 ${
-                  isAdded
-                    ? 'bg-forest text-white shadow-sm'
-                    : 'bg-ivory border border-ivory-dark text-charcoal hover:border-sage'
-                }`}
-              >
-                <span>{f}</span>
-                {isAdded ? <X className="w-3.5 h-3.5 text-gold" /> : <Plus className="w-3.5 h-3.5 text-sage" />}
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Selected List */}
-        {selectedFoods.length > 0 && (
-          <div className="pt-3 border-t border-ivory-dark flex flex-wrap items-center gap-2">
-            <span className="text-xs font-bold text-charcoal-muted mr-2">Selected for testing:</span>
-            {selectedFoods.map((item) => (
-              <span key={item} className="px-3 py-1 bg-sage-light text-forest rounded-lg text-xs font-bold flex items-center space-x-1.5 border border-sage/30">
-                <span>{item}</span>
-                <X className="w-3.5 h-3.5 text-terracotta cursor-pointer" onClick={() => dispatch(removeFood(item))} />
+    <div ref={topRef} className="bg-transparent text-[#2C3531] px-1 sm:px-3 py-2 sm:py-3">
+      <div className="max-w-5xl mx-auto space-y-6">
+        {/* 1. DUOLINGO-STYLE HEADER IN AYURWELL FOREST GREEN */}
+        <header className="rounded-3xl bg-[#1B4D3E]/95 backdrop-blur-xs border-2 border-[#12352B] border-b-[6px] text-white p-5 sm:p-7 shadow-[0_14px_34px_-12px_rgba(27,77,62,0.38)]">
+          <div className="flex items-center justify-between gap-5">
+            <div className="space-y-2">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white text-[#1B4D3E] text-[11px] font-extrabold uppercase tracking-wider shadow-2xs">
+                <Sparkles className="w-3.5 h-3.5 text-[#D4AF37]" />
+                AyurWell • Quick Food Check
               </span>
-            ))}
-            <button
-              onClick={() => dispatch(clearFoods())}
-              className="text-xs text-terracotta font-semibold hover:underline ml-auto"
-            >
-              Clear All
-            </button>
+              <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-white drop-shadow-2xs">
+                Food Compatibility Checker
+              </h1>
+            </div>
+
+            <AyurvedicEmblemArtwork />
+          </div>
+        </header>
+
+        {/* 2. FOOD INPUT SECTION + 3. 3D CHECK BUTTON */}
+        <section aria-label="Food Compatibility Comparison">
+          <form onSubmit={handleFormSubmit} className="space-y-5">
+            <div className="relative grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-7 items-stretch">
+              <TwoFoodInputBox
+                id="first-food-input"
+                label="First Food / Dish"
+                helperText="Type any ingredient or dish"
+                variant="primary"
+                placeholder="e.g. Milk, Paneer, Dal Khichdi, Vegetable Pulao..."
+                value={food1}
+                onChange={(val) => dispatch(setFood1(val))}
+                onSubmitEnter={handleCheckCompatibility}
+              />
+
+              {/* Mobile Swap Button */}
+              <div className="flex md:hidden justify-center -my-2 z-10">
+                <button
+                  type="button"
+                  onClick={() => dispatch(swapFoods())}
+                  aria-label="Swap First and Second Food"
+                  className="p-2.5 rounded-2xl bg-white border-2 border-[#E5E5E5] border-b-4 text-[#1CB0F6] active:border-b-2 active:translate-y-0.5 transition-all"
+                >
+                  <ArrowLeftRight className="w-4 h-4 rotate-90" />
+                </button>
+              </div>
+
+              {/* Desktop Swap Button */}
+              <button
+                type="button"
+                onClick={() => dispatch(swapFoods())}
+                aria-label="Swap First and Second Food"
+                title="Swap foods"
+                className="hidden md:flex items-center justify-center absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-2xl bg-white border-2 border-[#E5E5E5] border-b-4 text-[#1CB0F6] hover:border-[#1CB0F6] active:border-b-2 active:translate-y-[calc(-50%+2px)] transition-all cursor-pointer"
+              >
+                <ArrowLeftRight className="w-5 h-5" />
+              </button>
+
+              <TwoFoodInputBox
+                id="second-food-input"
+                label="Second Food / Dish"
+                helperText="Pairing food, drink, or side"
+                variant="secondary"
+                placeholder="e.g. Fish, Curd, Mango, Chapati, Biryani, Tea..."
+                value={food2}
+                onChange={(val) => dispatch(setFood2(val))}
+                onSubmitEnter={handleCheckCompatibility}
+              />
+            </div>
+
+            {error && (
+              <div
+                role="alert"
+                className="p-4 rounded-2xl bg-[#FFDFE0] border-2 border-[#FF4B4B] border-b-4 text-[#B81D1D] flex items-start gap-2.5 text-xs sm:text-sm font-bold"
+              >
+                <AlertCircle className="w-5 h-5 text-[#FF4B4B] shrink-0 mt-0.5" />
+                <span>{error}</span>
+              </div>
+            )}
+
+            {/* Duolingo 3D Tactile Action Buttons */}
+            <div className="flex flex-col sm:flex-row gap-3">
+              <button
+                type="submit"
+                disabled={loading}
+                className="flex-1 inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-2xl bg-[#1B4D3E] hover:bg-[#256753] border-2 border-[#12352B] border-b-[5px] active:border-b-2 active:translate-y-[3px] text-white text-base font-extrabold tracking-wide uppercase transition-all disabled:opacity-60 cursor-pointer"
+              >
+                {loading ? (
+                  <>
+                    <span className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" />
+                    CHECKING...
+                  </>
+                ) : (
+                  <>
+                    <Sparkles className="w-5 h-5 text-[#F3C74D]" />
+                    CHECK COMPATIBILITY
+                  </>
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={handleRefresh}
+                disabled={loading || !hasInputsOrResults}
+                title="Clear foods and check a new combination"
+                aria-label="Refresh food compatibility checker"
+                className="sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-4 rounded-2xl bg-white hover:bg-[#FAF7F2] border-2 border-[#E5E5E5] border-b-[5px] active:border-b-2 active:translate-y-[3px] text-[#1B4D3E] text-sm sm:text-base font-extrabold tracking-wide uppercase transition-all disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
+              >
+                <RotateCcw className="w-4 h-4 sm:w-5 sm:h-5 text-[#1B4D3E]" />
+                REFRESH
+              </button>
+            </div>
+          </form>
+        </section>
+
+        {/* 4. RESULTS DESIGN */}
+        {report && (
+          <div ref={resultsRef} className="space-y-4">
+            <TwoFoodResultsView report={report} />
+
+            <div className="flex justify-center pt-1">
+              <button
+                type="button"
+                onClick={handleRefresh}
+                className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-2xl bg-white hover:bg-[#FAF7F2] border-2 border-[#E5E5E5] border-b-[5px] active:border-b-2 active:translate-y-[3px] text-[#1B4D3E] text-sm font-extrabold tracking-wide uppercase transition-all cursor-pointer shadow-xs"
+              >
+                <RotateCcw className="w-4 h-4 text-[#1B4D3E]" />
+                Check Another Food Combination
+              </button>
+            </div>
           </div>
         )}
-
-        <div className="pt-2 text-right">
-          <button
-            onClick={handleAnalyze}
-            disabled={selectedFoods.length < 2}
-            className={`font-bold px-6 py-2.5 rounded-xl text-xs shadow-md transition-all inline-flex items-center space-x-2 ${
-              selectedFoods.length >= 2
-                ? 'bg-forest text-white hover:bg-forest-light'
-                : 'bg-gray-200 text-gray-400 cursor-not-allowed'
-            }`}
-          >
-            <Sparkles className="w-4 h-4 text-gold" />
-            <span>Analyze Food Pair Compatibility</span>
-          </button>
-        </div>
       </div>
-
-      {/* Analysis Results Display */}
-      {report && (
-        <div className="bg-white rounded-2xl p-6 border border-ivory-dark shadow-ayur space-y-6">
-          
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 border-b border-ivory-dark pb-4">
-            <div className="flex items-center space-x-3">
-              <div className={`w-12 h-12 rounded-xl flex items-center justify-center font-bold text-2xl ${
-                report.compatible ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'
-              }`}>
-                {report.compatible ? '✅' : '⚠️'}
-              </div>
-              <div>
-                <h2 className="text-xl font-serif font-bold text-forest">
-                  {report.compatible ? 'Harmonious Food Combination' : 'Viruddha Ahara Conflict Detected'}
-                </h2>
-                <p className="text-xs text-charcoal-muted mt-0.5">
-                  {report.compatible ? 'No opposing potencies detected.' : `${report.conflicts.length} major toxic conflict(s) found.`}
-                </p>
-              </div>
-            </div>
-
-            <div className="text-center px-4 py-2 rounded-xl bg-ivory border border-ivory-dark">
-              <span className="block text-[10px] uppercase font-bold text-charcoal-muted">Compatibility Rating</span>
-              <span className={`text-xl font-bold ${report.compatible ? 'text-emerald-700' : 'text-rose-700'}`}>
-                {report.compatibilityScore} / 100
-              </span>
-            </div>
-          </div>
-
-          {/* Conflicts Detailed Breakdown */}
-          {report.conflicts.length > 0 && (
-            <div className="space-y-4">
-              <h3 className="font-bold text-forest text-sm flex items-center space-x-2">
-                <AlertTriangle className="w-4 h-4 text-terracotta" />
-                <span>Detected Incompatibility Details</span>
-              </h3>
-
-              <div className="space-y-3">
-                {report.conflicts.map((c, idx) => (
-                  <div key={idx} className="p-4 rounded-xl bg-rose-50/70 border border-rose-200 space-y-2">
-                    <div className="flex items-center justify-between">
-                      <span className="font-bold text-rose-900 text-sm">
-                        {c.foodA} + {c.foodB}
-                      </span>
-                      <span className="px-2.5 py-0.5 rounded bg-rose-200 text-rose-950 text-[10px] font-bold uppercase">
-                        {c.incompatibilityType}
-                      </span>
-                    </div>
-
-                    <p className="text-xs text-rose-950 leading-relaxed font-medium">
-                      <strong>Hazard:</strong> {c.hazardReason}
-                    </p>
-
-                    <div className="pt-1 text-xs text-emerald-900 bg-emerald-50/80 p-2.5 rounded-lg border border-emerald-200">
-                      <strong>Ayurvedic Antidote:</strong> {c.antidote}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* General Advice */}
-          <div className="bg-sage-light p-4 rounded-xl border border-sage/20 space-y-2">
-            <h4 className="font-bold text-forest text-xs uppercase tracking-wider flex items-center space-x-1">
-              <Info className="w-4 h-4 text-sage" />
-              <span>Ayurvedic Wisdom</span>
-            </h4>
-            <ul className="text-xs text-charcoal space-y-1 list-disc list-inside">
-              {report.generalAdvice.map((adv, i) => (
-                <li key={i}>{adv}</li>
-              ))}
-            </ul>
-          </div>
-
-        </div>
-      )}
-
     </div>
   );
 };

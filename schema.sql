@@ -171,16 +171,27 @@ CREATE INDEX idx_ayurvedic_profile_raw ON ayurvedic_food_profiles(raw_food_id);
 CREATE INDEX idx_ayurvedic_profile_virya ON ayurvedic_food_profiles(virya);
 CREATE INDEX idx_ayurvedic_profile_dosha ON ayurvedic_food_profiles(dosha_effect);
 
--- Table 9: viruddha_combinations (Ahara Toxicology: Incompatible Food Pairings)
+-- Table 9: viruddha_combinations (Structured Compatibility Rules: Ayurvedic + Modern Evidence)
 CREATE TABLE IF NOT EXISTS viruddha_combinations (
     id BIGSERIAL PRIMARY KEY,
     food_a_id BIGINT NOT NULL,
     food_b_id BIGINT NOT NULL,
-    incompatibility_type VARCHAR(100),
+    incompatibility_type VARCHAR(120),
+    ayurvedic_classification VARCHAR(120),
+    modern_evidence_classification VARCHAR(100),
     health_hazard_reason VARCHAR(500),
+    explanation TEXT,
+    potential_concerns TEXT,
     antidote_recommendation VARCHAR(500),
-    CONSTRAINT fk_viruddha_food_a FOREIGN KEY (food_a_id) REFERENCES raw_food_composition(id) ON DELETE CASCADE,
-    CONSTRAINT fk_viruddha_food_b FOREIGN KEY (food_b_id) REFERENCES raw_food_composition(id) ON DELETE CASCADE,
+    precautions TEXT,
+    evidence_confidence VARCHAR(80),
+    source_name VARCHAR(255),
+    source_chapter_section VARCHAR(255),
+    reference_url VARCHAR(500),
+    last_verified_date DATE,
+    reviewer_status VARCHAR(80) DEFAULT 'VERIFIED',
+    CONSTRAINT fk_viruddha_food_a FOREIGN KEY (food_a_id) REFERENCES food_items(id) ON DELETE CASCADE,
+    CONSTRAINT fk_viruddha_food_b FOREIGN KEY (food_b_id) REFERENCES food_items(id) ON DELETE CASCADE,
     CONSTRAINT uq_viruddha_pair UNIQUE (food_a_id, food_b_id)
 );
 
@@ -215,15 +226,21 @@ CREATE INDEX idx_recipes_dosha ON recipes(suitable_dosha);
 CREATE INDEX idx_recipes_meal_type ON recipes(meal_type);
 CREATE INDEX idx_recipes_disease ON recipes(suitable_disease_conditions);
 
--- Table 11: food_items (Granular Recipe Ingredients & Standalone Foods)
+-- Table 11: food_items (Granular Recipe Ingredients & Compatibility Catalog Foods)
 CREATE TABLE IF NOT EXISTS food_items (
     id BIGSERIAL PRIMARY KEY,
     name VARCHAR(255) NOT NULL UNIQUE,
+    alternative_names VARCHAR(500),
     category VARCHAR(100),
+    food_type VARCHAR(100),
     rasa VARCHAR(100),
+    guna VARCHAR(150),
     virya VARCHAR(50),
     vipaka VARCHAR(50),
     dosha_effect VARCHAR(100),
+    nutritional_info TEXT,
+    allergen_info VARCHAR(255),
+    data_source VARCHAR(255),
     calories DOUBLE PRECISION,
     protein_grams DOUBLE PRECISION,
     carbs_grams DOUBLE PRECISION,
@@ -236,6 +253,20 @@ CREATE TABLE IF NOT EXISTS food_items (
 
 CREATE INDEX idx_food_items_name ON food_items(name);
 CREATE INDEX idx_food_items_category ON food_items(category);
+
+-- Table 11B: custom_foods (User-added custom foods stored separately without inferred rules)
+CREATE TABLE IF NOT EXISTS custom_foods (
+    id BIGSERIAL PRIMARY KEY,
+    user_id BIGINT,
+    food_name VARCHAR(255) NOT NULL,
+    normalized_name VARCHAR(255) NOT NULL,
+    food_category VARCHAR(100) DEFAULT 'Custom / Uncategorized',
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_custom_foods_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    CONSTRAINT uq_custom_food_normalized UNIQUE (user_id, normalized_name)
+);
+
+CREATE INDEX idx_custom_foods_name ON custom_foods(normalized_name);
 
 -- Table 12: meal_plans (Weekly / Daily Personalized Clinical Meal Plans)
 CREATE TABLE IF NOT EXISTS meal_plans (

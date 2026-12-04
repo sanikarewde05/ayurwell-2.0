@@ -34,6 +34,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
   mobileOpen = false,
   setMobileOpen,
   desktopOpen = true,
+  aboutOpen = false,
+  setAboutOpen,
 }) => {
   const sections = [
     {
@@ -73,11 +75,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
   ];
 
   const sidebarContent = (
-    <div className="flex flex-col h-full justify-between p-4 bg-white text-charcoal">
+    <div className="flex flex-col p-3 bg-white text-charcoal">
 
       {/* Drawer Header (shown on mobile) */}
-      <div className="md:hidden flex items-center justify-between pb-3 border-b border-ivory-dark mb-2">
-        <div className="flex items-center space-x-2.5 max-w-[80%]">
+      <div className="md:hidden flex items-center justify-between pb-2.5 border-b border-ivory-dark mb-2.5">
+        <div className="flex items-center space-x-2.5 max-w-[82%]">
           <AyurWellLogo size="sm" />
           <div className="flex flex-col">
             <span className="font-serif font-bold text-forest text-sm leading-none">
@@ -90,54 +92,62 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </div>
         <button
           onClick={() => setMobileOpen?.(false)}
-          className="p-1 rounded-lg hover:bg-ivory text-charcoal-muted cursor-pointer"
+          className="p-1.5 rounded-lg hover:bg-ivory text-charcoal-muted cursor-pointer"
           aria-label="Close Sidebar"
         >
           <X className="w-5 h-5" />
         </button>
       </div>
 
-      <div className="space-y-6 overflow-y-auto pr-1">
+      {/* Navigation Sections */}
+      <nav aria-label="Main Menu" className="space-y-2.5">
         {sections.map((sec, idx) => (
-          <div key={idx} className="space-y-1.5">
-            <div className="px-3 text-[10px] font-bold text-sage uppercase tracking-wider">
+          <div key={idx} className="space-y-0.5">
+            <div className="px-3 pb-0.5 text-[10px] font-bold text-sage uppercase tracking-wider">
               {sec.title}
             </div>
 
-            {sec.items.map((item) => {
-              const Icon = item.icon;
-              const isActive = activeTab === item.id;
-              return (
-                <button
-                  key={item.id}
-                  onClick={() => {
-                    setActiveTab(item.id);
-                    setMobileOpen?.(false);
-                  }}
-                  className={`w-full flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-xs font-medium transition-all group ${isActive
-                    ? 'bg-forest text-white shadow-md font-semibold'
-                    : 'text-charcoal hover:bg-sage-light/80 hover:text-forest'
+            <div className="space-y-0.5">
+              {sec.items.map((item) => {
+                const Icon = item.icon;
+                const isActive = activeTab === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => {
+                      setActiveTab(item.id);
+                      setMobileOpen?.(false);
+                      setAboutOpen?.(false);
+                    }}
+                    className={`w-full flex items-center gap-2.5 px-3 py-1.5 rounded-xl text-[12.5px] font-medium transition-all group text-left cursor-pointer ${
+                      isActive
+                        ? 'bg-forest text-white shadow-sm font-semibold'
+                        : 'text-charcoal hover:bg-sage-light/85 hover:text-forest'
                     }`}
-                >
-                  <Icon className={`w-4 h-4 transition-transform group-hover:scale-110 ${isActive ? 'text-gold' : 'text-sage'}`} />
-                  <span className="truncate">{item.label}</span>
-                  {item.highlight && !isActive && (
-                    <span className="ml-auto w-2 h-2 rounded-full bg-terracotta animate-pulse shrink-0" />
-                  )}
-                </button>
-              );
-            })}
+                  >
+                    <Icon
+                      className={`w-4 h-4 shrink-0 transition-transform group-hover:scale-105 ${
+                        isActive ? 'text-gold' : 'text-sage'
+                      }`}
+                    />
+                    <span className="truncate flex-1">{item.label}</span>
+                    {item.highlight && !isActive && (
+                      <span className="w-1.5 h-1.5 rounded-full bg-terracotta animate-pulse shrink-0" />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
           </div>
         ))}
-      </div>
+      </nav>
 
-      {/* Bottom Wellness Motif & Weather Widget */}
-      <div className="mt-4 pt-3 border-t border-ivory-dark space-y-3 shrink-0">
-
-        {/* Lotus Emblem & Tagline */}
-        <div className="flex flex-col items-center justify-center text-center space-y-1">
-          <div className="w-7 h-7 text-forest/70 opacity-80">
-            <svg viewBox="0 0 100 80" className="w-full h-full" fill="none" stroke="currentColor" strokeWidth="2.5">
+      {/* Compact Footer Directly Below Menu List (No Empty Gap) */}
+      <div className="mt-3 pt-2.5 border-t border-ivory-dark space-y-2">
+        <div className="flex items-center justify-center gap-2 text-center">
+          <div className="w-5 h-5 text-forest/75 shrink-0">
+            <svg viewBox="0 0 100 80" className="w-full h-full" fill="none" stroke="currentColor" strokeWidth="3">
               <path d="M50 15 C45 35 30 50 20 55 C35 55 45 45 50 65 C55 45 65 55 80 55 C70 50 55 35 50 15 Z" />
               <path d="M50 30 C40 45 25 55 10 58 C25 62 40 58 50 70 C60 58 75 62 90 58 C75 55 60 45 50 30 Z" />
             </svg>
@@ -147,24 +157,22 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </span>
         </div>
 
-        {/* Weather Widget Box */}
-        <div className="p-2.5 rounded-2xl bg-amber-50/70 border border-amber-200/60 flex items-center space-x-2 text-xs text-charcoal shadow-2xs">
-          <span className="text-amber-500 text-base">☀️</span>
-          <div className="flex flex-col leading-tight">
-            <span className="font-bold text-xs text-charcoal">30°C</span>
-            <span className="text-[10px] text-charcoal-muted font-medium">Sunny</span>
-          </div>
+        <div className="px-3 py-1.5 rounded-xl bg-amber-50/75 border border-amber-200/60 flex items-center gap-2 text-xs text-charcoal shadow-2xs">
+          <span className="text-amber-500 text-sm leading-none">☀️</span>
+          <span className="font-bold text-xs text-charcoal">30°C</span>
+          <span className="text-[11px] text-charcoal-muted font-medium">• Sunny</span>
         </div>
-
       </div>
     </div>
   );
 
+  const isDesktopSidebarVisible = activeTab === 'about' ? aboutOpen : desktopOpen;
+
   return (
     <>
-      {/* 1. Desktop Sidebar (Visible on all tabs EXCEPT About Us when toggled open) */}
-      {activeTab !== 'about' && desktopOpen && (
-        <aside className="hidden md:flex print:hidden w-64 border-r border-ivory-dark min-h-[calc(100vh-4rem)] shadow-ayur shrink-0">
+      {/* 1. Desktop Sidebar (Supports toggling cleanly on Home / About Us as well as all tabs, no inner scrollbar) */}
+      {isDesktopSidebarVisible && (
+        <aside className="hidden md:block print:hidden w-60 bg-white border-r border-ivory-dark shadow-ayur shrink-0 self-start md:sticky md:top-16 rounded-br-2xl">
           {sidebarContent}
         </aside>
       )}
@@ -176,7 +184,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             className="fixed inset-0 bg-black/40 backdrop-blur-sm transition-opacity"
             onClick={() => setMobileOpen?.(false)}
           />
-          <div className="relative w-72 max-w-[80vw] bg-white h-full shadow-2xl z-10">
+          <div className="relative w-72 max-w-[80vw] bg-white h-full shadow-2xl z-10 overflow-y-auto">
             {sidebarContent}
           </div>
         </div>

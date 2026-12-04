@@ -143,7 +143,7 @@ export const BotanicalBackground: React.FC = () => {
       {/* Offset past sidebar on desktop (left-0 md:left-64) */}
       {/* Matches user's screenshot media_1796042218822_9a7329de.jpg exactly */}
       {/* ========================================================================= */}
-      <div className="absolute bottom-6 sm:bottom-10 md:bottom-12 left-0 md:left-64 w-32 sm:w-44 md:w-56 lg:w-64 h-auto opacity-80 md:opacity-90 transition-all duration-700">
+      <div className="absolute bottom-6 sm:bottom-10 md:bottom-12 left-0 md:left-60 w-32 sm:w-44 md:w-56 lg:w-64 h-auto opacity-80 md:opacity-90 transition-all duration-700">
         <svg
           viewBox="0 0 260 220"
           fill="none"
@@ -271,7 +271,7 @@ export const BotanicalBackground: React.FC = () => {
       {/* Rising smoothly on the right side behind Ask AyurWell */}
       {/* Matches user's screenshot media_1796042218822_9a7329de.jpg exactly */}
       {/* ========================================================================= */}
-      <div className="absolute bottom-0 left-0 md:left-64 right-0 w-auto h-24 sm:h-28 md:h-36 overflow-hidden leading-none pointer-events-none">
+      <div className="absolute bottom-0 left-0 md:left-60 right-0 w-auto h-24 sm:h-28 md:h-36 overflow-hidden leading-none pointer-events-none">
         <svg
           viewBox="0 0 1440 180"
           fill="none"

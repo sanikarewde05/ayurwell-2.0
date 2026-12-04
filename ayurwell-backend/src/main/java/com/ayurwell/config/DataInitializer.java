@@ -200,126 +200,103 @@ public class DataInitializer implements CommandLineRunner {
     }
 
     private void seedFoodItems() {
-        FoodItem milk = FoodItem.builder()
-                .name("Warm Cow Milk")
-                .category("Dairy")
-                .rasa("Sweet")
-                .virya("Cooling (Shita)")
-                .vipaka("Madhura (Sweet)")
-                .doshaEffect("V- P- K+")
-                .calories(150.0)
-                .proteinGrams(8.0)
-                .carbsGrams(12.0)
-                .fatGrams(8.0)
-                .ironMg(0.1)
-                .calciumMg(300.0)
-                .fiberGrams(0.0)
-                .estimatedCostInr(30.0)
-                .build();
+        List<FoodItem> items = List.of(
+                buildFood("Warm Cow Milk", "Cow Milk,Fresh Milk,Milk,Doodh,Ksheera,Warm Milk", "Dairy and Milk Products", "Dairy",
+                        "Madhura (Sweet)", "Guru (Heavy), Snigdha", "Shita (Cooling)", "Madhura", "V- P- K+",
+                        "IFCT 2017 / 100ml: ~67 kcal, 3.2g protein, 4.1g fat, 120mg calcium", "Milk protein allergen; contains lactose"),
+                buildFood("Curd", "Yogurt,Yoghurt,Dahi,Dadhi,Plain Curd", "Dairy and Milk Products", "Fermented Dairy",
+                        "Amla (Sour), Madhura", "Guru (Heavy), Abhishyandi", "Ushna (Heating)", "Amla", "V- P+ K+",
+                        "IFCT 2017 / 100g: ~60 kcal, 3.1g protein, 149mg calcium, probiotics", "Dairy milk protein allergen"),
+                buildFood("Paneer", "Cottage Cheese,Chenna,Panir", "Dairy and Milk Products", "Fresh Dairy Cheese",
+                        "Madhura", "Guru, Snigdha", "Shita (Cooling)", "Madhura", "V- P- K+",
+                        "IFCT 2017 / 100g: ~265 kcal, 18g protein, 208mg calcium", "Dairy milk protein allergen"),
+                buildFood("Banana", "Ripe Banana,Kela,Kadali,Bananas", "Fruits", "Fruit",
+                        "Madhura, Kashaya", "Guru, Picchila", "Shita (Cooling)", "Amla / Madhura", "V- P- K+",
+                        "IFCT 2017 / 100g: ~110 kcal, potassium 358mg, vitamin B6", "None commonly flagged"),
+                buildFood("Mango", "Ripe Mango,Aam,Amra,Mangoes", "Fruits", "Fruit",
+                        "Madhura", "Guru, Snigdha", "Ushna (Mild Warming when ripe)", "Madhura", "V- P= K+",
+                        "IFCT 2017 / 100g: ~60 kcal, beta-carotene, vitamin C", "None commonly flagged"),
+                buildFood("Orange", "Santra,Citrus Orange,Mosambi,Oranges", "Fruits", "Citrus Fruit",
+                        "Amla, Madhura", "Laghu", "Ushna / Mild", "Amla", "V- P+ K-",
+                        "IFCT 2017 / 100g: vitamin C ~53mg, folate", "None commonly flagged"),
+                buildFood("Lemon", "Nimbu,Lime,Lemon Juice,Lemons", "Fruits", "Citrus Condiment",
+                        "Amla (Sour)", "Laghu, Tikshna", "Ushna", "Amla", "V- P+ K-",
+                        "IFCT 2017 / 100g: vitamin C ~39mg, citric acid", "None commonly flagged"),
+                buildFood("Dates", "Date,Khajoor,Kharjura,Dry Dates", "Fruits", "Dried Fruit",
+                        "Madhura", "Guru, Snigdha", "Shita (Cooling)", "Madhura", "V- P- K+",
+                        "IFCT 2017 / 100g: ~277 kcal, potassium 656mg, iron 1.0mg", "None commonly flagged"),
+                buildFood("Rice", "Cooked Rice,White Rice,Steamed Rice,Bhat,Chawal", "Cereals and Grains", "Cereal Grain",
+                        "Madhura", "Laghu, Snigdha", "Shita (Cooling)", "Madhura", "V- P- K=",
+                        "IFCT 2017 / 100g raw: ~350 kcal, methionine-containing starch", "Naturally gluten-free"),
+                buildFood("Wheat", "Whole Wheat,Atta,Gehun", "Cereals and Grains", "Cereal Grain",
+                        "Madhura", "Guru, Snigdha", "Shita", "Madhura", "V- P- K+",
+                        "IFCT 2017 / 100g: ~320 kcal, 11g protein, dietary fiber", "Contains wheat gluten"),
+                buildFood("Chapati", "Roti,Phulka,Wheat Flatbread,Chapatti,Chappati", "Cereals and Grains", "Whole-Wheat Flatbread Dish",
+                        "Madhura", "Guru to Balanced", "Shita", "Madhura", "V- P- K=",
+                        "1 whole wheat roti: ~85 kcal, 3g protein, fiber", "Contains wheat gluten"),
+                buildFood("Dal", "Daal,Dhal,Toor Dal,Arhar Dal,Masoor Dal,Lentils,Cooked Dal", "Pulses and Legumes", "Legume / Dal",
+                        "Madhura, Kashaya", "Laghu to Moderate, Ruksha", "Balanced", "Madhura", "V= P- K-",
+                        "IFCT 2017 / 100g dry: ~330 kcal, 22-24g lysine-rich protein", "Legume family"),
+                buildFood("Yellow Moong Dal", "Moong Dal,Mung Bean,Mudga", "Pulses and Legumes", "Plant-Based Pulse",
+                        "Madhura, Kashaya", "Laghu (Light), Ruksha", "Shita (Cooling)", "Madhura", "V= P- K-",
+                        "IFCT 2017 / 100g raw: ~325 kcal, 24g protein, 3.5mg iron", "Legume family"),
+                buildFood("Urad Dal", "Black Gram,Masha,Split Black Lentil", "Pulses and Legumes", "Heavy Legume",
+                        "Madhura", "Guru (Very Heavy), Snigdha", "Ushna (Heating)", "Madhura", "V- P+ K+",
+                        "IFCT 2017 / 100g raw: ~340 kcal, 24g protein, calcium", "Fermentable oligosaccharides"),
+                buildFood("Freshwater Fish", "Fish,Matsya,River Fish,Rohu,Sea Fish", "Fish and Seafood", "Animal Protein (Seafood)",
+                        "Madhura, Lavana", "Guru, Snigdha", "Ushna (Heating)", "Madhura", "V- P+ K+",
+                        "IFCT 2017 / 100g: ~110 kcal, 19g protein, omega-3 EPA/DHA", "Major finfish allergen"),
+                buildFood("Chicken", "Poultry,Kukkuta,Cooked Chicken", "Meat and Poultry", "Poultry",
+                        "Madhura", "Guru, Snigdha", "Ushna (Heating)", "Madhura", "V- P+ K+",
+                        "IFCT 2017 / 100g: ~165 kcal, 25g protein, niacin", "Cook to >=74C per WHO food safety"),
+                buildFood("Pure Raw Honey", "Honey,Madhu,Raw Honey,Shahad", "Sweeteners", "Natural Sweetener",
+                        "Madhura, Kashaya", "Laghu, Ruksha", "Ushna / Yogavahi", "Katu / Madhura", "V= P= K-",
+                        "IFCT 2017 / 100g: ~304 kcal, fructose/glucose polyphenols", "Avoid raw honey in infants <12 months"),
+                buildFood("A2 Cow Ghee", "Ghee,Ghrita,Clarified Butter,Cow Ghee", "Oils and Fats", "Dairy Fat",
+                        "Madhura", "Snigdha, Mridu", "Shita (Cooling)", "Madhura", "V- P- K=",
+                        "IFCT 2017 / 100g: ~900 kcal, butyrate, fat-soluble vitamins A/E", "Trace dairy proteins"),
+                buildFood("Almonds", "Almond,Badam,Soaked Almonds", "Nuts and Seeds", "Tree Nut",
+                        "Madhura", "Guru, Snigdha", "Ushna", "Madhura", "V- P= K+",
+                        "IFCT 2017 / 100g: vitamin E 25mg, protein 21g, monounsaturated fat", "Major tree nut allergen"),
+                buildFood("Cucumber", "Kheera,Khira,Kakdi,Cucumbers", "Vegetables", "Hydrating Vegetable",
+                        "Madhura", "Laghu, Snigdha", "Shita (Cooling)", "Madhura", "V= P- K+",
+                        "IFCT 2017 / 100g: 95% water, potassium 147mg", "None commonly flagged"),
+                buildFood("Tomato", "Tamatar,Tomatoes,Cooked Tomato", "Vegetables", "Culinary Vegetable",
+                        "Amla, Madhura", "Laghu", "Ushna / Balanced", "Amla", "V- P+ K=",
+                        "IFCT 2017 / 100g: lycopene, vitamin C 27mg", "None commonly flagged"),
+                buildFood("Fresh Spinach (Palak)", "Spinach,Palak,Palakya", "Vegetables", "Leafy Vegetable",
+                        "Kashaya, Tikta", "Laghu, Ruksha", "Shita (Cooling)", "Katu", "V+ P- K-",
+                        "IFCT 2017 / 100g: 2.7mg non-heme iron, folate, oxalates", "Contains dietary oxalates"),
+                buildFood("Tea", "Chai,Black Tea,Green Tea,Masala Chai", "Beverages", "Caffeinated Beverage",
+                        "Kashaya, Tikta", "Laghu, Ruksha", "Ushna", "Katu", "V+ P+ K-",
+                        "Polyphenol catechins, tannins & caffeine", "Tannins inhibit dietary non-heme iron uptake"),
+                buildFood("Radish", "Mooli,Muli,Mulaka", "Vegetables", "Root Vegetable",
+                        "Katu, Tikta", "Tikshna, Ruksha", "Ushna (Heating)", "Katu", "V- P+ K-",
+                        "IFCT 2017 / 100g: vitamin C, glucosinolates, fiber", "None commonly flagged"),
+                buildFood("Boiled Warm Water", "Hot Water,Boiling Water,Ushnodaka", "Beverages", "Beverage",
+                        "Avyakta", "Laghu", "Ushna (Thermal Heat)", "Madhura", "V- P= K-",
+                        "0 kcal hydration medium", "None")
+        );
+        foodItemRepository.saveAll(items);
+    }
 
-        FoodItem fish = FoodItem.builder()
-                .name("Freshwater Fish")
-                .category("Non-Veg/Protein")
-                .rasa("Salty/Sweet")
-                .virya("Heating (Ushna)")
-                .vipaka("Madhura")
-                .doshaEffect("V- P+ K+")
-                .calories(200.0)
-                .proteinGrams(22.0)
-                .carbsGrams(0.0)
-                .fatGrams(12.0)
-                .ironMg(1.2)
-                .calciumMg(40.0)
-                .fiberGrams(0.0)
-                .estimatedCostInr(120.0)
+    private FoodItem buildFood(String name, String altNames, String category, String foodType,
+                               String rasa, String guna, String virya, String vipaka, String dosha,
+                               String nutrition, String allergen) {
+        return FoodItem.builder()
+                .name(name)
+                .alternativeNames(altNames)
+                .category(category)
+                .foodType(foodType)
+                .rasa(rasa)
+                .guna(guna)
+                .virya(virya)
+                .vipaka(vipaka)
+                .doshaEffect(dosha)
+                .nutritionalInfo(nutrition)
+                .allergenInfo(allergen)
+                .dataSource("Charaka Samhita & ICMR-NIN IFCT 2017 / Dietary Guidelines 2024")
                 .build();
-
-        FoodItem honey = FoodItem.builder()
-                .name("Pure Raw Honey")
-                .category("Sweetener")
-                .rasa("Sweet/Astringent")
-                .virya("Heating (Ushna)")
-                .vipaka("Katu (Pungent)")
-                .doshaEffect("V= P= K-")
-                .calories(64.0)
-                .proteinGrams(0.1)
-                .carbsGrams(17.0)
-                .fatGrams(0.0)
-                .ironMg(0.4)
-                .calciumMg(6.0)
-                .fiberGrams(0.0)
-                .estimatedCostInr(15.0)
-                .build();
-
-        FoodItem ghee = FoodItem.builder()
-                .name("A2 Cow Ghee")
-                .category("Oil/Fat")
-                .rasa("Sweet")
-                .virya("Cooling (Shita)")
-                .vipaka("Madhura")
-                .doshaEffect("V- P- K=")
-                .calories(120.0)
-                .proteinGrams(0.0)
-                .carbsGrams(0.0)
-                .fatGrams(14.0)
-                .ironMg(0.0)
-                .calciumMg(2.0)
-                .fiberGrams(0.0)
-                .estimatedCostInr(25.0)
-                .build();
-
-        FoodItem spinach = FoodItem.builder()
-                .name("Fresh Spinach (Palak)")
-                .category("Vegetable")
-                .rasa("Astringent/Bitter")
-                .virya("Cooling (Shita)")
-                .vipaka("Katu (Pungent)")
-                .doshaEffect("V+ P- K-")
-                .calories(23.0)
-                .proteinGrams(2.9)
-                .carbsGrams(3.6)
-                .fatGrams(0.4)
-                .ironMg(2.7)
-                .calciumMg(99.0)
-                .fiberGrams(2.2)
-                .estimatedCostInr(15.0)
-                .build();
-
-        FoodItem moongDal = FoodItem.builder()
-                .name("Yellow Moong Dal")
-                .category("Pulse")
-                .rasa("Sweet/Astringent")
-                .virya("Cooling (Shita)")
-                .vipaka("Madhura")
-                .doshaEffect("V= P- K-")
-                .calories(150.0)
-                .proteinGrams(12.0)
-                .carbsGrams(26.0)
-                .fatGrams(0.8)
-                .ironMg(3.5)
-                .calciumMg(45.0)
-                .fiberGrams(8.0)
-                .estimatedCostInr(20.0)
-                .build();
-
-        FoodItem hotWater = FoodItem.builder()
-                .name("Boiled Warm Water")
-                .category("Beverage")
-                .rasa("Neutral")
-                .virya("Heating (Ushna)")
-                .vipaka("Neutral")
-                .doshaEffect("V- P- K-")
-                .calories(0.0)
-                .proteinGrams(0.0)
-                .carbsGrams(0.0)
-                .fatGrams(0.0)
-                .ironMg(0.0)
-                .calciumMg(0.0)
-                .fiberGrams(0.0)
-                .estimatedCostInr(1.0)
-                .build();
-
-        foodItemRepository.saveAll(List.of(milk, fish, honey, ghee, spinach, moongDal, hotWater));
     }
 
     private void seedViruddhaCombinations() {
@@ -328,39 +305,109 @@ public class DataInitializer implements CommandLineRunner {
         FoodItem honey = foodItemRepository.findByNameIgnoreCase("Pure Raw Honey").orElse(null);
         FoodItem ghee = foodItemRepository.findByNameIgnoreCase("A2 Cow Ghee").orElse(null);
         FoodItem hotWater = foodItemRepository.findByNameIgnoreCase("Boiled Warm Water").orElse(null);
+        FoodItem banana = foodItemRepository.findByNameIgnoreCase("Banana").orElse(null);
+        FoodItem dates = foodItemRepository.findByNameIgnoreCase("Dates").orElse(null);
+        FoodItem almonds = foodItemRepository.findByNameIgnoreCase("Almonds").orElse(null);
+        FoodItem spinach = foodItemRepository.findByNameIgnoreCase("Fresh Spinach (Palak)").orElse(null);
+        FoodItem lemon = foodItemRepository.findByNameIgnoreCase("Lemon").orElse(null);
+        FoodItem tea = foodItemRepository.findByNameIgnoreCase("Tea").orElse(null);
+        FoodItem rice = foodItemRepository.findByNameIgnoreCase("Rice").orElse(null);
+        FoodItem dal = foodItemRepository.findByNameIgnoreCase("Dal").orElse(null);
+        FoodItem curd = foodItemRepository.findByNameIgnoreCase("Curd").orElse(null);
+        FoodItem cucumber = foodItemRepository.findByNameIgnoreCase("Cucumber").orElse(null);
+        FoodItem tomato = foodItemRepository.findByNameIgnoreCase("Tomato").orElse(null);
+        FoodItem chapati = foodItemRepository.findByNameIgnoreCase("Chapati").orElse(null);
 
-        if (milk != null && fish != null) {
-            ViruddhaCombination milkFish = ViruddhaCombination.builder()
-                    .foodA(milk)
-                    .foodB(fish)
-                    .incompatibilityType("Virya-Viruddha (Potency Conflict)")
-                    .healthHazardReason("Milk is Shita (Cooling) while Fish is Ushna (Heating). Combining them obstructs body channels (Srotas) and causes skin toxins (Kustha).")
-                    .antidoteRecommendation("Consume warm ginger tea or neem water if accidentally ingested.")
-                    .build();
-            viruddhaCombinationRepository.save(milkFish);
-        }
+        saveRule(milk, fish, "Samyoga Viruddha & Virya Viruddha", "NO_ESTABLISHED_HARM",
+                "Charaka Samhita lists Shita milk with Ushna fish as Viruddha Ahara; modern clinical research establishes no universal chemical toxin outside individual fish/milk allergies.",
+                "Allergens: cow milk protein and finfish are major allergens.",
+                "Separate dairy milk and fish into different meals or use coconut milk in fish curries.",
+                "Charaka Samhita", "Sutra Sthana, Chapter 26", "https://www.carakasamhitaonline.com/index.php/Viruddha_Ahara");
+        saveRule(milk, banana, "Samyoga & Guru Viruddha Caution", "NO_ESTABLISHED_HARM",
+                "Traditionally avoided chilled together for mucus/Kapha heaviness; harmless and nutritious (potassium, calcium, protein) in modern nutrition if lactose-tolerant.",
+                "Digestive heaviness in lactose intolerance or weak Agni.",
+                "Use almond milk or spices (cardamom/ginger), or eat bananas and milk separately.",
+                "Charaka Samhita & ICMR-NIN", "Sutra Sthana Ch. 26", "https://www.carakasamhitaonline.com/index.php/Viruddha_Ahara");
+        saveRule(milk, dates, "Compatible (Brimhana Rasayana)", "COMPLEMENTARY_BENEFIT",
+                "Both share Shita Virya and Madhura sweet properties classically prized for strength; supplies potassium, fiber, calcium, and protein.",
+                "Moderate date count in diabetes; milk contains lactose.",
+                "Simmer 2-3 pitted dates in warm milk with cardamom.",
+                "Bhavaprakasha & ICMR-NIN", "Phala-Ksheera Context", "https://ccras.nic.in/services/literary-research/");
+        saveRule(milk, almonds, "Compatible (Badam-Ksheera Tonic)", "COMPLEMENTARY_BENEFIT",
+                "Nourishing traditional Vata-Pitta tonic; milk lipids support fat-soluble Vitamin E absorption from almonds.",
+                "Major allergens: tree nuts (almond) and cow milk.",
+                "Soak overnight and peel almonds before blending into warm milk.",
+                "Bhavaprakasha & IFCT 2017", "Dietary Rasayana", "https://www.nin.res.in/dietaryguidelines/");
+        saveRule(spinach, lemon, "Compatible (Digestive Balance)", "COMPLEMENTARY_BENEFIT",
+                "Vitamin C and citric acid in fresh lemon juice significantly increase plant non-heme iron absorption from spinach.",
+                "High dietary oxalates in spinach for stone-prone individuals.",
+                "Squeeze fresh lemon over cooked spinach right before eating.",
+                "ICMR-NIN Dietary Guidelines", "Nutrient Bioavailability (2024)", "https://www.nin.res.in/dietaryguidelines/");
+        saveRule(tea, spinach, "No Classical Samhita Rule", "ESTABLISHED_CONCERN",
+                "Tea polyphenolic tannins strongly chelate non-heme iron from leafy vegetables, lowering iron absorption by 50-60%.",
+                "Preventable reduction in dietary iron bioavailability.",
+                "Maintain a 45-60 minute gap between tea/coffee and iron-rich meals.",
+                "ICMR-NIN Dietary Guidelines", "Tea/Coffee & Anemia Prevention (2024)", "https://www.nin.res.in/dietaryguidelines/");
+        saveRule(rice, dal, "Compatible (Pathya Staple)", "COMPLEMENTARY_BENEFIT",
+                "Cereal methionine complements pulse lysine to provide a complete essential amino acid profile alongside gentle digestibility.",
+                "Minimal concerns; add lemon/greens for iron bioavailability.",
+                "Pre-soak dal briefly and temper with cumin and ginger.",
+                "Charaka Samhita & ICMR-NIN", "Balanced Meal Plate (2024)", "https://www.nin.res.in/dietaryguidelines/");
+        saveRule(chapati, dal, "Compatible (Balanced Staple)", "COMPLEMENTARY_BENEFIT",
+                "Whole-wheat flatbread and cooked lentils deliver balanced complex carbohydrates, fiber, and complete protein complementarity.",
+                "Wheat contains gluten (avoid in celiac disease).",
+                "Serve with cucumber/tomato salad and lemon.",
+                "ICMR-NIN Dietary Guidelines", "Cereal + Pulse Ratio (2024)", "https://www.nin.res.in/dietaryguidelines/");
+        saveRule(rice, curd, "Compatible (Daytime Probiotic Meal)", "COMPLEMENTARY_BENEFIT",
+                "Soothing probiotic and carbohydrate staple traditionally preferred during daytime meals with ginger/mustard tempering.",
+                "Avoid heavy cold curd late at night if prone to nasal congestion.",
+                "Enjoy fresh at lunch tempered with ginger and curry leaves.",
+                "Ashtanga Hridaya & ICMR-NIN", "Dadhi Varga", "https://ccras.nic.in/services/literary-research/");
+        saveRule(cucumber, tomato, "Compatible (Fresh Hydrating Salad)", "COMPLEMENTARY_BENEFIT",
+                "Both are safe, low-calorie hydrating vegetables supplying lycopene, vitamin C, potassium, and fiber; no classical Viruddha exists.",
+                "Eat fresh rather than chilled late at night for sensitive Vata digestion.",
+                "Season lightly with lemon and black pepper at lunch.",
+                "ICMR-NIN Dietary Guidelines", "Daily Vegetables Guidance (2024)", "https://www.nin.res.in/dietaryguidelines/");
+        saveRule(curd, cucumber, "Compatible (Cooling Summer Raita)", "COMPLEMENTARY_BENEFIT",
+                "Hydrating cucumber plus probiotic yogurt supplies potassium, electrolytes, and live cultures when taken fresh during daytime.",
+                "Dairy protein allergen applies; avoid late-night chilled servings if Kapha-prone.",
+                "Season with roasted cumin and mint at lunch.",
+                "Ashtanga Hridaya & ICMR-NIN", "Dadhi Context", "https://www.nin.res.in/dietaryguidelines/");
+        saveRule(honey, hotWater, "Samskara Viruddha & Paka Viruddha", "LIMITED_OR_EMERGING",
+                "Heating raw honey degrades natural enzymes and elevates hydroxymethylfurfural (HMF), flagged in both Ayurveda and honey quality chemistry.",
+                "Avoid boiling honey; never give honey to infants <12 months.",
+                "Allow boiled water to cool to lukewarm (~40C) before stirring in honey.",
+                "Charaka Samhita", "Sutra Sthana, Chapter 26", "https://www.carakasamhitaonline.com/index.php/Viruddha_Ahara");
+        saveRule(honey, ghee, "Matra Viruddha (Strictly Equal Weight)", "INSUFFICIENT_EVIDENCE",
+                "Charaka Samhita prohibits honey and ghee ONLY in equal weight ratios (Samamatra); unequal ratios are compatible traditionally, and clinical toxicity is unproven.",
+                "Applies strictly to 1:1 equal weight mixtures.",
+                "Use clearly unequal portions at room/lukewarm temperature.",
+                "Charaka Samhita", "Sutra Sthana, Chapter 26", "https://www.carakasamhitaonline.com/index.php/Viruddha_Ahara");
+    }
 
-        if (honey != null && hotWater != null) {
-            ViruddhaCombination honeyHotWater = ViruddhaCombination.builder()
-                    .foodA(honey)
-                    .foodB(hotWater)
-                    .incompatibilityType("Sanskard-Viruddha (Processing Incompatibility)")
-                    .healthHazardReason("Heating honey above 40°C converts its natural fructose into toxic compounds (Ama) that adhere to digestive walls.")
-                    .antidoteRecommendation("Mix honey only in lukewarm water (below body temperature).")
-                    .build();
-            viruddhaCombinationRepository.save(honeyHotWater);
-        }
-
-        if (honey != null && ghee != null) {
-            ViruddhaCombination honeyGhee = ViruddhaCombination.builder()
-                    .foodA(honey)
-                    .foodB(ghee)
-                    .incompatibilityType("Matra-Viruddha (Equal Proportion Conflict)")
-                    .healthHazardReason("Honey and Ghee mixed in equal 1:1 weight proportion act as a subtle poison due to opposing cellular actions.")
-                    .antidoteRecommendation("Always consume in unequal proportions (e.g. 2 parts Ghee to 1 part Honey).")
-                    .build();
-            viruddhaCombinationRepository.save(honeyGhee);
-        }
+    private void saveRule(FoodItem a, FoodItem b, String ayurClass, String modernClass,
+                          String explanation, String concerns, String precautions,
+                          String sourceName, String section, String url) {
+        if (a == null || b == null) return;
+        ViruddhaCombination combo = ViruddhaCombination.builder()
+                .foodA(a)
+                .foodB(b)
+                .incompatibilityType(ayurClass)
+                .ayurvedicClassification(ayurClass)
+                .modernEvidenceClassification(modernClass)
+                .healthHazardReason(explanation)
+                .explanation(explanation)
+                .potentialConcerns(concerns)
+                .antidoteRecommendation(precautions)
+                .precautions(precautions)
+                .evidenceConfidence("Curated reference rule")
+                .sourceName(sourceName)
+                .sourceChapterSection(section)
+                .referenceUrl(url)
+                .lastVerifiedDate("2026-12-03")
+                .reviewerStatus("VERIFIED")
+                .build();
+        viruddhaCombinationRepository.save(combo);
     }
 
     private void seedRecipes() {
