@@ -5,6 +5,18 @@ import { setCurrentPlan } from '../store/slices/dietSlice';
 import { setSearchQuery } from '../store/slices/recipeSlice';
 import { axiosClient } from '../api/axiosClient';
 import { getFoodImage } from '../utils/foodImages';
+import {
+  applyLocalMealStatusUpdate,
+  buildDayDashboardSummary,
+  formatCurrentTime12Hour,
+  isConsumedStatus,
+  isSkippedStatus,
+  toExistingLogForTracking,
+  toMealTemplateForTracking,
+  type MealStatusUpdatePayload,
+} from '../utils/mealTrackingHelpers';
+import { DailyNutritionProgressDashboard } from '../components/disease/DailyNutritionProgressDashboard';
+import { MealTrackingModal } from '../components/disease/MealTrackingModal';
 import type { DietPlan, MealItem, SwapOption } from '../types';
 import {
   ArrowLeft,
@@ -27,7 +39,10 @@ import {
   Coffee,
   UtensilsCrossed,
   CalendarDays,
-  BookOpen
+  BookOpen,
+  Ban,
+  Edit3,
+  Check
 } from 'lucide-react';
 
 interface DoshaDietPlanPageProps {
@@ -196,6 +211,8 @@ export const DoshaDietPlanPage: React.FC<DoshaDietPlanPageProps> = ({ setActiveT
   const [loadingSwapOptions, setLoadingSwapOptions] = useState<boolean>(false);
   const [swapping, setSwapping] = useState<boolean>(false);
   const [recipeModalMeal, setRecipeModalMeal] = useState<MealItem | null>(null);
+  const [trackingTargetMeal, setTrackingTargetMeal] = useState<MealItem | null>(null);
+  const [updatingItemId, setUpdatingItemId] = useState<number | null>(null);
 
   useEffect(() => {
     try {
@@ -421,8 +438,71 @@ const handleOpenInRecipeExplorer = (recipeTitle: string) => {
 
 const dayMeals: MealItem[] = useMemo(() => {
   if (!plan?.meals) return [];
-  return plan.meals.filter((m) => m.dayIndex === activeDayIndex || (!m.dayIndex && activeDayIndex === 1));
+  const slotOrder = ['EARLY_MORNING', 'BREAKFAST', 'MID_MORNING', 'LUNCH', 'EVENING_SNACK', 'DINNER'];
+  const filtered = plan.meals.filter((m) => m.dayIndex === activeDayIndex || (!m.dayIndex && activeDayIndex === 1));
+  return [...filtered].sort((a, b) => {
+    const idxA = slotOrder.indexOf(a.mealType);
+    const idxB = slotOrder.indexOf(b.mealType);
+    return (idxA === -1 ? 99 : idxA) - (idxB === -1 ? 99 : idxB);
+  });
 }, [plan, activeDayIndex]);
+
+const { summary: selectedDayDashboardSummary, plannedMacros: plannedDayMacros } = useMemo(
+  () => buildDayDashboardSummary(dayMeals, activeDayIndex),
+  [dayMeals, activeDayIndex]
+);
+
+const updateMealStatusInBackend = async (meal: MealItem, payload: MealStatusUpdatePayload) => {
+  if (!plan) return;
+  setUpdatingItemId(meal.id);
+  try {
+    const res = await axiosClient.post<DietPlan>(
+      `/diet/plans/${plan.id}/meals/${meal.id}/status`,
+      payload
+    );
+    if (res.data) {
+      dispatch(setCurrentPlan(res.data));
+      setPlan(res.data);
+    }
+  } catch (err) {
+    console.warn('Backend meal status update failed, applying local fallback:', err);
+    const localUpdated = applyLocalMealStatusUpdate(plan, meal.id, payload);
+    dispatch(setCurrentPlan(localUpdated));
+    setPlan(localUpdated);
+  } finally {
+    setUpdatingItemId(null);
+  }
+};
+
+const handleQuickConsumed = (meal: MealItem) => {
+  updateMealStatusInBackend(meal, {
+    consumptionStatus: 'ATE_FULL_MEAL',
+    actualFoodTitle: meal.recipeTitle,
+    actualFoodDescription: meal.recipeDescription,
+    consumptionPercentage: 100,
+    quantityConsumed: meal.plannedPortion ? `100% (${meal.plannedPortion})` : '100% (Full Meal)',
+    consumedAtTime: formatCurrentTime12Hour(),
+    calories: meal.calories,
+    proteinGrams: meal.protein,
+    carbsGrams: meal.carbs || 0,
+    fatGrams: meal.fat || 0,
+    fiberGrams: meal.fiber || 0,
+  });
+};
+
+const handleQuickSkipped = (meal: MealItem) => {
+  updateMealStatusInBackend(meal, {
+    consumptionStatus: 'SKIPPED_MEAL',
+    actualFoodTitle: 'Skipped',
+    consumptionPercentage: 0,
+    quantityConsumed: '0% (Skipped)',
+    calories: 0,
+    proteinGrams: 0,
+    carbsGrams: 0,
+    fatGrams: 0,
+    fiberGrams: 0,
+  });
+};
 
 const daySummary = useMemo(() => {
   const totals = dayMeals.reduce(
@@ -445,98 +525,10 @@ const daySummary = useMemo(() => {
   };
 }, [dayMeals]);
 
-const getDoshaGuidance = (
-  primaryDosha: string,
-  secondaryDosha: string | null,
-  allergies: string[]
-) => {
-  const primary = (primaryDosha || 'TRIDOSHA').toUpperCase();
-  const secondary =
-    secondaryDosha && secondaryDosha.toUpperCase() !== primary && secondaryDosha.toUpperCase() !== 'TRIDOSHA'
-      ? secondaryDosha.toUpperCase()
-      : null;
-
-  const headerTip = secondary
-    ? `Dual-Dosha Guidance (${primary} primary + ${secondary} secondary): Balance ${primary} first while gently supporting ${secondary}.`
-    : `Constitutional Focus (${primary}): Follow freshly prepared Pathya meals calibrated for ${primary} Dosha.`;
-
-  if (primary === 'PITTA') {
-    return {
-      virya: 'Shita (Cooling Potency)',
-      tips: [
-        headerTip,
-        'Favor cooling (Shita Virya) foods with Madhura, Tikta & Kashaya tastes like A2 ghee, cucumber, coconut water, fennel, and coriander.',
-        'Eat lunch at peak Agni (12:00 – 1:30 PM) and avoid skipping meals or sipping iced drinks that disturb digestion.',
-      ],
-      limits: [
-        ...(allergies.length > 0 ? [`Declared Allergens Excluded: ${allergies.join(', ')}.`] : []),
-        ...(secondary ? [`Foods aggravating either ${primary} (primary) or ${secondary} (secondary) Dosha.`] : []),
-        'Excessively hot, spicy, pungent chilies (red/green chilies, mustard oil, raw garlic, and vinegar).',
-        'Sour fermented curd (yogurt) at night, aged pickles, deep-fried snacks, and strong black coffee.',
-      ].slice(0, 3),
-    };
-  }
-
-  if (primary === 'VATA') {
-    return {
-      virya: 'Ushna & Snigdha (Warm & Nourishing)',
-      tips: [
-        headerTip,
-        'Favor warm, moist, grounding meals seasoned with ginger, cumin, ajwain, and A2 ghee or cold-pressed sesame oil.',
-        'Eat at strictly regular daily timings without skipping meals, and sip warm ginger-cumin water between meals.',
-      ],
-      limits: [
-        ...(allergies.length > 0 ? [`Declared Allergens Excluded: ${allergies.join(', ')}.`] : []),
-        ...(secondary ? [`Foods aggravating either ${primary} (primary) or ${secondary} (secondary) Dosha.`] : []),
-        'Cold iced beverages, raw salads, smoothies, and refrigerated leftovers that aggravate Vata dryness.',
-        'Dry, crunchy, light snacks (popcorn, crackers, puffed cereals) and skipping regular mealtimes.',
-      ].slice(0, 3),
-    };
-  }
-
-  if (primary === 'KAPHA') {
-    return {
-      virya: 'Ushna & Ruksha (Warm & Light)',
-      tips: [
-        headerTip,
-        'Favor light, warm, gently spiced (Katu, Tikta, Kashaya) meals using millets, barley, moong dal, ginger, and black pepper.',
-        'Keep dinner light before 7:30 PM, sip warm ginger water, and avoid daytime napping (Diva Swapna) to keep metabolism active.',
-      ],
-      limits: [
-        ...(allergies.length > 0 ? [`Declared Allergens Excluded: ${allergies.join(', ')}.`] : []),
-        ...(secondary ? [`Foods aggravating either ${primary} (primary) or ${secondary} (secondary) Dosha.`] : []),
-        'Heavy, cold, mucus-forming dairy (ice cream, cold milkshakes, excess paneer, and night-time curd).',
-        'Deep-fried snacks, refined sugar sweets, bakery pastries, and oversized servings of wheat or white rice.',
-      ].slice(0, 3),
-    };
-  }
-
-  return {
-    virya: 'Sama Virya (Balanced Potency)',
-    tips: [
-      headerTip,
-      'Consume freshly cooked seasonal meals around 12:00 – 1:30 PM when digestive fire (Jatharagni) is strongest.',
-      'Avoid iced drinks around meals and maintain a clean 3 to 4-hour gap for complete digestion.',
-    ],
-    limits: [
-      ...(allergies.length > 0 ? [`Declared Allergens Excluded: ${allergies.join(', ')}.`] : []),
-      'Ultra-processed packaged snacks, trans-fats, refined sugar, and carbonated sodas.',
-      'Incompatible pairings (Viruddha Ahara) and refrigerated leftovers stored longer than 24 hours.',
-    ].slice(0, 3),
-  };
-};
-
 const daysArray = useMemo(() => {
   const count = plan?.durationDays || 7;
   return Array.from({ length: count }, (_, i) => i + 1);
 }, [plan?.durationDays]);
-
-const doshaGuidance = useMemo(
-  () => getDoshaGuidance(primaryDosha, secondaryDosha, selectedAllergies),
-  [primaryDosha, secondaryDosha, selectedAllergies]
-);
-
-const considerations = (plan?.ayurvedicConsiderations || {}) as Record<string, any>;
 
 const renderLinewiseMealCard = (meal: MealItem, idx: number) => {
   const foodImg = getFoodImage(meal.recipeTitle);
@@ -546,6 +538,10 @@ const renderLinewiseMealCard = (meal: MealItem, idx: number) => {
     icon: <Sparkles className="w-3.5 h-3.5 text-[#F3C74D]" />,
   };
   const isLunch = meal.mealType === 'LUNCH';
+  const consumed = isConsumedStatus(meal.consumptionStatus);
+  const skipped = isSkippedStatus(meal.consumptionStatus);
+  const isTracked = consumed || skipped;
+  const isBusy = updatingItemId === meal.id;
 
   return (
     <div
@@ -614,6 +610,34 @@ const renderLinewiseMealCard = (meal: MealItem, idx: number) => {
                 <span>{meal.suitableDosha} Suitable</span>
               </span>
             )}
+
+            {!isTracked ? (
+              <span className="print:hidden text-[10px] font-bold uppercase tracking-wider text-gray-600 bg-gray-100 px-2.5 py-0.5 rounded-full border border-gray-200 inline-flex items-center gap-1">
+                <span className="w-1.5 h-1.5 rounded-full bg-gray-400" />
+                Not Tracked
+              </span>
+            ) : consumed ? (
+              <span className="print:hidden text-[10px] font-bold uppercase tracking-wider text-emerald-800 bg-emerald-100/90 px-2.5 py-0.5 rounded-full border border-emerald-300 inline-flex items-center gap-1 shadow-2xs">
+                <CheckCircle2 className="w-3 h-3 text-emerald-700" />
+                {meal.consumptionStatus === 'ATE_PARTIAL_MEAL'
+                  ? `Consumed (${meal.consumptionPercentage || 50}%)`
+                  : meal.consumptionStatus === 'ATE_DIFFERENT_FOOD'
+                  ? 'Consumed (Custom)'
+                  : 'Consumed'}
+              </span>
+            ) : (
+              <span className="print:hidden text-[10px] font-bold uppercase tracking-wider text-rose-800 bg-rose-100/90 px-2.5 py-0.5 rounded-full border border-rose-300 inline-flex items-center gap-1 shadow-2xs">
+                <Ban className="w-3 h-3 text-rose-700" />
+                Skipped
+              </span>
+            )}
+
+            {consumed && meal.consumedAtTime && (
+              <span className="print:hidden inline-flex items-center gap-1 text-[10px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-300/80 px-2 py-0.5 rounded-full">
+                <Check className="w-2.5 h-2.5 text-emerald-600 stroke-[3]" />
+                Taken at {meal.consumedAtTime}
+              </span>
+            )}
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5 text-[10.5px] font-bold print:text-[10px]">
@@ -658,7 +682,49 @@ const renderLinewiseMealCard = (meal: MealItem, idx: number) => {
             )}
           </div>
 
-          <div className="flex items-center gap-2 shrink-0 ml-auto print:hidden">
+          <div className="flex flex-wrap items-center gap-2 shrink-0 ml-auto print:hidden">
+            {!isTracked ? (
+              <>
+                <button
+                  type="button"
+                  disabled={isBusy}
+                  onClick={() => handleQuickConsumed(meal)}
+                  className="px-3 py-1.5 rounded-xl bg-[#1B4D3E] hover:bg-[#143E32] text-white text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-xs disabled:opacity-50"
+                >
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-300" />
+                  <span>Consumed</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={isBusy}
+                  onClick={() => handleQuickSkipped(meal)}
+                  className="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 text-xs font-semibold flex items-center gap-1 transition-all cursor-pointer disabled:opacity-50"
+                >
+                  <Ban className="w-3 h-3" />
+                  <span>Skip</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={isBusy}
+                  onClick={() => setTrackingTargetMeal(meal)}
+                  className="px-2.5 py-1.5 rounded-xl bg-white hover:bg-gray-50 text-gray-700 border border-gray-300 text-xs font-semibold flex items-center gap-1 transition-all cursor-pointer"
+                  title="Log custom quantity, alternate food, or meal time"
+                >
+                  <Edit3 className="w-3 h-3 text-gray-500" />
+                  <span>Details</span>
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                disabled={isBusy}
+                onClick={() => setTrackingTargetMeal(meal)}
+                className="px-3 py-1.5 rounded-xl bg-white hover:bg-gray-50 text-gray-800 border border-gray-300 text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs"
+              >
+                <Edit3 className="w-3.5 h-3.5 text-gray-500" />
+                <span>Edit Status</span>
+              </button>
+            )}
             <button
               type="button"
               onClick={() => handleOpenSwap(meal)}
@@ -1136,48 +1202,14 @@ return (
             {dayMeals.map((meal, idx) => renderLinewiseMealCard(meal, idx))}
           </div>
 
-          {/* 4. COMPACT KEY TIPS & FOODS TO LIMIT */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-1 print:grid-cols-2 print:gap-3 print:pt-1 print-avoid-break">
-            <div className="bg-[#143D32] print:bg-[#FAF8F5] rounded-2xl print:rounded-xl border border-[#DFB45E]/30 print:border-[#143D32]/30 px-5 py-4 print:px-3.5 print:py-3 text-white print:text-[#143D32] flex flex-col justify-center space-y-2.5 print:space-y-1.5">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-bold uppercase tracking-wider text-[#F3C74D] print:text-[#143D32] flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5 print:text-[#C89438]" />
-                  <span>
-                    Key Tips ({formatDosha(primaryDosha)}
-                    {secondaryDosha ? ` & ${formatDosha(secondaryDosha)}` : ''})
-                  </span>
-                </span>
-                <span className="text-[10.5px] font-semibold px-2.5 py-0.5 rounded-full bg-white/10 print:bg-[#EEF4EE] text-[#DCE7DC] print:text-[#143D32] print:border print:border-[#143D32]/25">
-                  {doshaGuidance.virya || considerations.recommendedVirya}
-                </span>
-              </div>
-              <ul className="space-y-1.5 text-xs print:text-[10.5px] text-[#E8F0EC] print:text-charcoal">
-                {doshaGuidance.tips.slice(0, 3).map((tip, i) => (
-                  <li key={i} className="flex items-start gap-2">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-[#F3C74D] print:text-[#2D734E] shrink-0 mt-0.5" />
-                    <span className="leading-snug">{tip}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div className="bg-[#FFF9F6] rounded-2xl print:rounded-xl border border-[#F0D6CA] px-5 py-4 print:px-3.5 print:py-3 flex flex-col justify-center space-y-2.5 print:space-y-1.5">
-              <span className="text-xs font-bold uppercase tracking-wider text-[#9E3A1E] flex items-center gap-1.5">
-                <ShieldAlert className="w-3.5 h-3.5 text-[#C85A32]" />
-                <span>
-                  Foods to Limit ({formatDosha(primaryDosha)}
-                  {secondaryDosha ? ` & ${formatDosha(secondaryDosha)}` : ''})
-                </span>
-              </span>
-              <ul className="space-y-1.5 text-xs print:text-[10.5px] text-charcoal">
-                {doshaGuidance.limits.slice(0, 3).map((item, i) => (
-                  <li key={i} className="flex items-start gap-2">
-                    <AlertTriangle className="w-3.5 h-3.5 text-[#C85A32] shrink-0 mt-0.5" />
-                    <span className="leading-snug">{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
+          {/* Daily Nutrition Intake Progress Tracker (Verified Consumption vs Targets) */}
+          <div className="print:hidden">
+            <DailyNutritionProgressDashboard
+              summary={selectedDayDashboardSummary}
+              loading={updatingItemId !== null}
+              dayLabel={`Day ${activeDayIndex}`}
+              plannedDayMacros={plannedDayMacros}
+            />
           </div>
 
           <div className="hidden print:flex items-center justify-between text-[9.5px] text-[#5C6561] border-t border-[#D6D0C0] pt-2 mt-2">
@@ -1401,6 +1433,45 @@ return (
           </div>
         </div>
       </div>
+    )}
+
+    {trackingTargetMeal && (
+      <MealTrackingModal
+        isOpen={!!trackingTargetMeal}
+        onClose={() => setTrackingTargetMeal(null)}
+        mealSlotKey={trackingTargetMeal.mealType}
+        mealSlotName={MEAL_META[trackingTargetMeal.mealType]?.label || trackingTargetMeal.mealType}
+        timeWindow={MEAL_META[trackingTargetMeal.mealType]?.time || 'Flexible'}
+        plannedMeal={toMealTemplateForTracking(trackingTargetMeal)}
+        existingLog={toExistingLogForTracking(trackingTargetMeal, activeDayIndex)}
+        targetMacros={{
+          calories: plannedDayMacros.calories || 1850,
+          protein: plannedDayMacros.protein || 65,
+          carbs: plannedDayMacros.carbs || 225,
+          fat: plannedDayMacros.fat || 55,
+          fiber: plannedDayMacros.fiber || 35,
+        }}
+        onSaveLog={async (logData) => {
+          await updateMealStatusInBackend(trackingTargetMeal, {
+            consumptionStatus: logData.consumptionStatus,
+            actualFoodTitle: logData.actualFoodTitle,
+            actualFoodDescription: logData.actualFoodDescription,
+            consumptionPercentage: logData.consumptionPercentage,
+            quantityConsumed: logData.quantityConsumed,
+            consumedAtTime: logData.consumedAtTime,
+            calories: logData.calories,
+            proteinGrams: logData.proteinGrams,
+            carbsGrams: logData.carbsGrams,
+            fatGrams: logData.fatGrams,
+            fiberGrams: logData.fiberGrams,
+          });
+        }}
+        onDeleteLog={async () => {
+          await updateMealStatusInBackend(trackingTargetMeal, {
+            consumptionStatus: 'NOT_TRACKED',
+          });
+        }}
+      />
     )}
   </div>
 );
