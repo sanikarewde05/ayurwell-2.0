@@ -67,4 +67,34 @@ public class WomensHealthProfile {
     private String dietaryPreference; // Vegetarian, Vegan, Eggetarian, Non-Vegetarian, Lactose-Free
     private String allergies; // Comma-separated list of allergens (e.g., Peanuts, Dairy)
     private String medicalConditions; // Comma-separated list of medical conditions
+
+    // Extended Module 1 & 3 Clinical Profile Fields (nullable for backwards compatibility)
+    private String intolerances; // e.g., Lactose Intolerance, Gluten Sensitivity
+    private String currentMedications; // e.g., Metformin, Levothyroxine, Warfarin, Iron Supplements
+    private String nutritionalDeficiencies; // e.g., Iron, Vitamin D, Vitamin B12, Calcium
+    private String digestiveProblems; // e.g., Bloating, Acidity/GERD, Constipation
+    private String foodPreferences;
+    private String avoidedFoods;
+    private Double dailyWaterIntakeLiters;
+    private String sleepAndLifestyle;
+    private Double availableBudgetInr;
+
+    // Pregnancy & Postpartum clinical precision
+    private Double prePregnancyWeightKg;
+    private Integer gestationalWeeks;
+    private Boolean multiplePregnancy;
+    private LocalDate deliveryDate;
+    private Boolean exclusiveBreastfeeding;
+    private Boolean bloodLossOrAnemiaHistory;
+    private String recoveryComplications;
+    private Double waistCircumferenceCm;
+
+    // Laboratory, Vitals & Clinical Assessment Fields
+    private String bloodPressure; // e.g., 120/80
+    private Double bloodSugarMgDl;
+    private Double haemoglobinGdl;
+    @Column(length = 500)
+    private String doctorInstructions;
+    private String menstrualRegularity; // Regular, Irregular, Oligomenorrhea, Amenorrhea
+    private String metabolicHistory;
 }

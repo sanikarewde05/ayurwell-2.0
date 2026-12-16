@@ -1,9 +1,12 @@
 package com.ayurwell.controller;
 
 import com.ayurwell.dto.WomensHealthDTOs.*;
+import com.ayurwell.dto.WomensMedicalNutritionDTOs.*;
+import com.ayurwell.entity.HealthRecommendationHistory;
 import com.ayurwell.entity.User;
 import com.ayurwell.enums.WomensHealthStage;
 import com.ayurwell.service.WomensHealthService;
+import com.ayurwell.service.womens.PersonalizedWomensDietService;
 import com.ayurwell.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -21,6 +24,9 @@ public class WomensHealthController {
 
     @Autowired
     private UserRepository userRepository;
+
+    @Autowired
+    private PersonalizedWomensDietService personalizedWomensDietService;
 
     private Long resolveUserId(User user) {
         if (user != null && user.getId() != null) {
@@ -89,5 +95,20 @@ public class WomensHealthController {
                                                                 @RequestBody WomensHealthProfileRequest request) {
         Long userId = resolveUserId(user);
         return ResponseEntity.ok(womensHealthService.updateAndGetNutritionPlan(userId, request));
+    }
+
+    // 4. Personalized Medical & Ayurvedic Nutrition Engine (Modules 1-8)
+    @PostMapping("/medical-plan")
+    public ResponseEntity<PersonalizedWomensPlanResponse> generateMedicalPlan(
+            @AuthenticationPrincipal User user,
+            @RequestBody WomensAssessmentRequest request) {
+        Long userId = resolveUserId(user);
+        return ResponseEntity.ok(personalizedWomensDietService.generatePersonalizedPlan(userId, request));
+    }
+
+    @GetMapping("/recommendation-history")
+    public ResponseEntity<List<HealthRecommendationHistory>> getRecommendationHistory(@AuthenticationPrincipal User user) {
+        Long userId = resolveUserId(user);
+        return ResponseEntity.ok(personalizedWomensDietService.getHistory(userId));
     }
 }

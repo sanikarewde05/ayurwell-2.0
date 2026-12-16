@@ -230,8 +230,8 @@ export function validateWomensHealthSafety(
         message: pregnancyTrimester === 1
           ? 'First trimester focus: Folate, gentle hydration, small frequent light meals to manage morning sickness and organogenesis.'
           : pregnancyTrimester === 2
-          ? 'Second trimester focus: Calcium (1000 mg/day), iron bioavailability, steady protein accretion, and fetal skeletal growth.'
-          : 'Third trimester focus: Dense micronutrients, optimal hydration, digestive comfort, and maternal energy reserves.',
+            ? 'Second trimester focus: Calcium (1000 mg/day), iron bioavailability, steady protein accretion, and fetal skeletal growth.'
+            : 'Third trimester focus: Dense micronutrients, optimal hydration, digestive comfort, and maternal energy reserves.',
         actionRequired: 'Ensure regular antenatal checkups and maternal ultrasound scans as advised by your doctor.',
         supportingSource: 'ICMR-NIN 2024 / WHO Antenatal Guidelines',
         evidenceClassification: 'Official nutrition guidance',
@@ -255,18 +255,6 @@ export function validateWomensHealthSafety(
         lastReviewedDate: '2024-05-07',
       });
     }
-
-    alerts.push({
-      id: 'postpartum_recovery_caution',
-      severity: 'RESTRICTION',
-      category: 'POSTPARTUM_SAFETY',
-      title: 'Gentle Digestive Rehabilitation',
-      message: 'Following delivery, maternal digestive fire is naturally sensitive. Avoid cold refrigerated water, heavy deep-fried oily foods, and gas-producing raw cabbage/beans for the initial 4–6 weeks.',
-      actionRequired: 'Favor warm, freshly cooked soft foods tempered with mild digestive carminatives (cumin, ajwain, fennel).',
-      supportingSource: 'WHO Postnatal Care 2022 & Traditional Sutika Paricharya Principles',
-      evidenceClassification: 'Traditional Ayurvedic guidance',
-      lastReviewedDate: '2024-03-30',
-    });
   }
 
   // D. Allergy Checking Engine

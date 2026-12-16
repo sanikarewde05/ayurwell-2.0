@@ -43,6 +43,13 @@ app:
     secret: 9a6f8b1c4e7d2a5f8b1c4e7d2a5f8b1c4e7d2a5f8b1c4e7d2a5f8b1c4e7d2a5f
     expiration-ms: 86400000 # 24 hours
 
+ayurwell:
+  compatibility:
+    weight:
+      ayurvedic: 0.40
+      nutritional: 0.35
+      preparation: 0.25
+
 logging:
   level:
     root: INFO

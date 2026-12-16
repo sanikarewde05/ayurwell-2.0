@@ -1,6 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronRight, Leaf, Soup, Sparkles, Utensils, X } from 'lucide-react';
+import { axiosClient } from '../../api/axiosClient';
 import { getAutocompleteSuggestions } from '../../utils/foodCompatibilityEngine';
+import type { CompatibilityFoodItem } from '../../types';
 
 interface TwoFoodInputBoxProps {
   id: string;
@@ -29,12 +31,69 @@ export const TwoFoodInputBox: React.FC<TwoFoodInputBoxProps> = ({
 }) => {
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
+  const [remoteSuggestions, setRemoteSuggestions] = useState<CompatibilityFoodItem[]>([]);
   const containerRef = useRef<HTMLDivElement | null>(null);
 
-  const { suggestions, fuzzySuggestions } = useMemo(
+  const { suggestions: localSuggestions, fuzzySuggestions } = useMemo(
     () => getAutocompleteSuggestions(value, 7),
     [value]
   );
+
+  useEffect(() => {
+    let cancelled = false;
+    const timer = setTimeout(async () => {
+      try {
+        const res = await axiosClient.get<
+          Array<{
+            name: string;
+            alternativeNames?: string;
+            category?: string;
+            cuisine?: string;
+            entityType?: string;
+          }>
+        >('/compatibility/autocomplete', {
+          params: { query: value.trim(), limit: 8 },
+        });
+        if (cancelled || !Array.isArray(res.data)) return;
+        const mapped: CompatibilityFoodItem[] = res.data.map((item) => ({
+          id: `remote-${item.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
+          name: item.name,
+          alternativeNames: item.alternativeNames
+            ? item.alternativeNames.split(',').map((s) => s.trim()).filter(Boolean)
+            : [],
+          category: (item.category || 'Food') as CompatibilityFoodItem['category'],
+          foodType: item.entityType === 'DISH' ? 'Dish' : 'Food',
+          dataSource: 'AyurWell Global Knowledge Base',
+          isDish: item.entityType === 'DISH',
+          ingredientDisplayNames: [
+            item.cuisine ? `${item.cuisine} • ${item.category || 'Food'}` : item.category || 'Food',
+            ...(item.alternativeNames ? [`Also: ${item.alternativeNames}`] : []),
+          ],
+        }));
+        setRemoteSuggestions(mapped);
+      } catch {
+        if (!cancelled) setRemoteSuggestions([]);
+      }
+    }, 150);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [value]);
+
+  const suggestions = useMemo(() => {
+    const merged = new Map<string, CompatibilityFoodItem>();
+    for (const item of remoteSuggestions) {
+      merged.set(item.name.toLowerCase(), item);
+    }
+    for (const item of localSuggestions) {
+      if (!merged.has(item.name.toLowerCase())) {
+        merged.set(item.name.toLowerCase(), item);
+      }
+    }
+    return Array.from(merged.values()).slice(0, 8);
+  }, [remoteSuggestions, localSuggestions]);
 
   const combinedList = useMemo(
     () => (suggestions.length > 0 ? suggestions : fuzzySuggestions),

@@ -20,16 +20,56 @@ import {
   CalendarDays,
   Download,
   AlertCircle,
-  Coffee,
-  Moon,
-  Sun,
   Leaf,
   LayoutGrid,
+  Ban,
+  RotateCcw,
 } from 'lucide-react';
+
+type MealConsumptionStatus = 'NOT_TRACKED' | 'CONSUMED' | 'SKIPPED_MEAL';
+
+interface TrackedMealSlot {
+  slotKey: string;
+  type: 'Breakfast' | 'Mid-Morning' | 'Lunch' | 'Evening Snack' | 'Dinner';
+  title: string;
+  calories: number;
+  proteinG: number;
+  carbsG: number;
+  fatG: number;
+  fiberG: number;
+}
+
+interface SwappingTarget {
+  mealType: string;
+  slotKey: string;
+  horizon: 'day' | 'week' | 'month';
+}
+
+const SLOT_MACRO_WEIGHTS: Record<TrackedMealSlot['type'], number> = {
+  Breakfast: 0.22,
+  'Mid-Morning': 0.08,
+  Lunch: 0.34,
+  'Evening Snack': 0.11,
+  Dinner: 0.25,
+};
+
+const toEmojiSlot = (t: TrackedMealSlot['type']): 'breakfast' | 'lunch' | 'dinner' | 'elixir' | 'snack' =>
+  t === 'Breakfast'
+    ? 'breakfast'
+    : t === 'Mid-Morning'
+      ? 'elixir'
+      : t === 'Lunch'
+        ? 'lunch'
+        : t === 'Evening Snack'
+          ? 'snack'
+          : 'dinner';
+
+const round1 = (val: number) => Math.round(val * 10) / 10;
 
 interface WomensMealPlannerProps {
   currentStage: WomensHealthStage;
   dietaryPreference?: string;
+  medicalPlan?: any;
 }
 
 // Healthy swap alternatives for Indian meals
@@ -200,34 +240,345 @@ const MEAL_SWAP_ALTERNATIVES: Record<string, JourneyMealItem[]> = {
   ],
 };
 
-// Adapts meal descriptions according to user-selected dietary filter
-const adaptMealForDiet = (mealText: string, diet: string): string => {
+// Adapts meal descriptions comprehensively according to user-selected dietary filter
+const adaptMealForDiet = (
+  mealText: string,
+  diet: string,
+  mealType?: string
+): string => {
   if (!mealText) return '';
-  if (diet === 'All' || diet === 'Vegetarian') return mealText;
+  if (diet === 'All') return mealText;
+
   let adapted = mealText;
+  const lower = adapted.toLowerCase();
+  const slot = (mealType || '').toLowerCase();
+
+  if (diet === 'Vegetarian') {
+    adapted = adapted
+      .replace(/Steamed Fish Curry \(Pomfret\/Rohu\)|Steamed Fish Curry \(Omega-3\)|Steamed Fish \(Rohu\/Pomfret\) Curry/gi, 'Paneer & Herb Curry')
+      .replace(/Clear Country Chicken Broth|Clear Chicken & Bottle Gourd Broth/gi, 'Warm Moong Dal & Bottle Gourd Broth')
+      .replace(/Two Scrambled Organic Eggs/gi, 'Spiced Paneer & Spinach Scramble')
+      .replace(/Herb-Grilled Chicken Tikka/gi, 'Steamed Tofu / Paneer Tikka')
+      .replace(/\s*\+\s*\d+\s*(Farm-Boiled Egg|Boiled Farm Eggs|Scrambled Farm Eggs|Boiled Egg Whites?)/gi, '');
+    return adapted;
+  }
+
   if (diet === 'Vegan' || diet === 'Lactose-Free') {
     adapted = adapted
-      .replace(/A2 cow ghee|A2 ghee|cow ghee|pure ghee|1 tsp ghee|ghee/gi, 'cold-pressed sesame oil')
-      .replace(/A2 Cow Milk|Cow Milk|whole milk|milk/gi, 'almond milk')
-      .replace(/Paneer/gi, 'Organic Tofu')
-      .replace(/organic honey|raw honey|honey/gi, 'pure date syrup')
-      .replace(/Buttermilk|Mor Kuzhambu|Chaas/gi, 'Spiced Kokum Infusion')
-      .replace(/curd|yogurt/gi, 'coconut yogurt');
+      .replace(/Pure Cow Ghee|A2 Cow Ghee|A2 Ghee|Cow Ghee|Desi Ghee|Pure Ghee|1 tsp Ghee|with Ghee|Ghee/gi, 'cold-pressed sesame oil')
+      .replace(/Turmeric Spiced Milk|Warm Cardamom Milk|A2 Cow Milk|Cow Milk|Whole Milk|Milk/gi, 'warm almond milk')
+      .replace(/Tofu\s*\/\s*Paneer|Paneer/gi, 'Organic Tofu')
+      .replace(/Low-Fat Curd|Fresh Curd|Curd|Yogurt|Buttermilk|Mor Kuzhambu|Chaas/gi, 'probiotic coconut yogurt');
+    if (diet === 'Vegan') {
+      adapted = adapted
+        .replace(/Organic Honey|Raw Honey|Honey/gi, 'pure date syrup')
+        .replace(/Two Scrambled Organic Eggs/gi, 'Spiced Tofu & Spinach Scramble')
+        .replace(/Steamed Fish Curry \(Pomfret\/Rohu\)|Steamed Fish Curry \(Omega-3\)/gi, 'Organic Tofu & Herb Curry')
+        .replace(/Clear Country Chicken Broth|Clear Chicken & Bottle Gourd Broth/gi, 'Warm Moong Dal & Bottle Gourd Broth');
+    }
+    return adapted;
   }
+
   if (diet === 'Eggetarian') {
-    if (adapted.toLowerCase().includes('porridge') || adapted.toLowerCase().includes('chilla') || adapted.toLowerCase().includes('idli') || adapted.toLowerCase().includes('poha')) {
-      adapted += ' + 1 Farm-Boiled Egg';
+    if (lower.includes('egg')) return adapted;
+    if (/tofu\s*\/\s*paneer\s*tikka|paneer\s*tikka/i.test(adapted)) {
+      return adapted.replace(/(Steamed\s*)?(Tofu\s*\/\s*Paneer|Paneer)\s*Tikka/i, 'Herb-Grilled Egg & Veggie Skillet');
     }
+    if (slot.includes('breakfast') || /porridge|chilla|idli|poha|dalia|upma|dosa|oats|toast/i.test(adapted)) {
+      return `${adapted} + 2 Boiled Farm Eggs`;
+    }
+    if (slot.includes('lunch') || slot.includes('dinner')) {
+      return `${adapted} + 2 Boiled Egg Whites`;
+    }
+    if (slot.includes('snack') && /chana|makhana|sprout|chaat/i.test(adapted)) {
+      return `${adapted} + 1 Boiled Egg White`;
+    }
+    return adapted;
   }
+
   if (diet === 'Non-Vegetarian') {
-    if (adapted.toLowerCase().includes('soup') || adapted.toLowerCase().includes('stew')) {
-      adapted = adapted.replace(/Moong Dal Soup|Vegetable Stew/gi, 'Clear Country Chicken Broth');
-    } else if (adapted.toLowerCase().includes('curry') || adapted.toLowerCase().includes('khichdi')) {
-      adapted = adapted.replace(/Curry/gi, 'Steamed Fish Curry (Omega-3)');
+    if (/chicken|fish|pomfret|rohu|egg|mamsa/i.test(adapted)) return adapted;
+    if (/tofu\s*\/\s*paneer\s*tikka|paneer\s*tikka/i.test(adapted)) {
+      return adapted.replace(/(Steamed\s*)?(Tofu\s*\/\s*Paneer|Paneer)\s*Tikka/i, 'Herb-Grilled Chicken Tikka');
     }
+    if (/tofu\s*\/\s*paneer\s*curry|paneer\s*curry/i.test(adapted)) {
+      return adapted.replace(/(Tofu\s*\/\s*Paneer|Paneer)\s*Curry/i, 'Steamed Fish (Rohu/Pomfret) Curry');
+    }
+    if (/moong dal soup|masoor dal soup|vegetable stew|lauki-chana dal curry/i.test(adapted)) {
+      return adapted.replace(/Light\s*Masoor Dal Soup|Moong Dal Soup|Comforting Moong & Turmeric Vegetable Stew|Vegetable Stew|Mild Lauki-Chana Dal Curry/i, 'Clear Country Chicken & Herb Broth');
+    }
+    if (/khichdi/i.test(adapted)) {
+      return adapted.replace(/(Palak\s*|Yellow\s*|Ancient\s*Barley\s*\(Jav\)\s*&\s*Mixed\s*Vegetable\s*|Wholesome\s*|Soft\s*|Comforting\s*)?(Moong\s*Dal\s*(&\s*Rice\s*|&\s*Bottle Gourd\s*\(Lauki\)\s*)?)?Khichdi/i, 'Chicken & Moong Khichdi (Bone-Broth Style)');
+    }
+    if (/palak moong dal|moong dal|chana|rajma|sambhar|curry/i.test(adapted)) {
+      if (slot.includes('lunch') || slot.includes('dinner')) {
+        return `${adapted.replace(/Palak Moong Dal/i, 'Steamed Fish (Omega-3) & Spinach Curry')} (with Lean Protein)`;
+      }
+    }
+    if (slot.includes('breakfast') || /porridge|dalia|poha|upma|chilla|dosa|idli|oats|toast/i.test(adapted)) {
+      return `${adapted} + 2 Scrambled Farm Eggs`;
+    }
+    if (slot.includes('lunch') || slot.includes('dinner')) {
+      return `${adapted} + Grilled Country Chicken / Steamed Fish (100g)`;
+    }
+    if (slot.includes('snack') && /milk|chana|chaat|sprout|makhana/i.test(adapted)) {
+      return `${adapted} + 1 Boiled Egg White & Black Pepper`;
+    }
+    return adapted;
   }
+
   return adapted;
 };
+
+const adjustMacrosForDiet = (
+  base: { calories: number; proteinG: number; carbsG: number; fatG: number; fiberG: number },
+  originalTitle: string,
+  diet: string,
+  mealType: string
+) => {
+  const adaptedTitle = adaptMealForDiet(originalTitle, diet, mealType);
+  const changed = adaptedTitle !== originalTitle;
+  const slot = mealType.toLowerCase();
+
+  if (!changed || diet === 'All' || diet === 'Vegetarian') {
+    return {
+      calories: base.calories,
+      proteinG: base.proteinG,
+      carbsG: base.carbsG,
+      fatG: base.fatG,
+      fiberG: base.fiberG,
+    };
+  }
+
+  if (diet === 'Non-Vegetarian') {
+    const isMainMeal = slot.includes('lunch') || slot.includes('dinner');
+    const isBreakfast = slot.includes('breakfast');
+    return {
+      calories: Math.round(base.calories + (isMainMeal ? 55 : isBreakfast ? 70 : 35)),
+      proteinG: round1(base.proteinG + (isMainMeal ? 11.5 : isBreakfast ? 6.5 : 4.0)),
+      carbsG: round1(Math.max(4, base.carbsG - (isMainMeal ? 5.0 : 0))),
+      fatG: round1(base.fatG + (isMainMeal ? 2.5 : 3.5)),
+      fiberG: base.fiberG,
+    };
+  }
+
+  if (diet === 'Eggetarian') {
+    const isSnack = slot.includes('snack') || slot.includes('mid');
+    return {
+      calories: Math.round(base.calories + (isSnack ? 25 : 70)),
+      proteinG: round1(base.proteinG + (isSnack ? 3.5 : 6.5)),
+      carbsG: base.carbsG,
+      fatG: round1(base.fatG + (isSnack ? 0.5 : 4.0)),
+      fiberG: base.fiberG,
+    };
+  }
+
+  if (diet === 'Vegan' || diet === 'Lactose-Free') {
+    return {
+      calories: Math.max(0, Math.round(base.calories - 10)),
+      proteinG: base.proteinG,
+      carbsG: base.carbsG,
+      fatG: round1(Math.max(0.5, base.fatG - 1.5)),
+      fiberG: round1(base.fiberG + 0.5),
+    };
+  }
+
+  return base;
+};
+
+interface AllergyFlags {
+  hasDairyAllergy: boolean;
+  hasGlutenAllergy: boolean;
+  hasPeanutOrNutAllergy: boolean;
+}
+
+function applyAllergyAndDietAdaptation(
+  title: string,
+  dietFilter: string,
+  mealType: string,
+  allergyFlags: AllergyFlags
+): { title: string; effectiveDiet: string } {
+  const effectiveDiet =
+    allergyFlags.hasDairyAllergy && (dietFilter === 'All' || dietFilter === 'Vegetarian')
+      ? 'Lactose-Free'
+      : dietFilter;
+  let safeTitle = adaptMealForDiet(title, effectiveDiet, mealType);
+  if (allergyFlags.hasGlutenAllergy) {
+    safeTitle = safeTitle
+      .replace(/Whole Wheat Phulkas|Whole Wheat Rotis|Whole Wheat Roti|Chapati|Multi-Grain Toast|Wheat/gi, 'Gluten-Free Jowar/Millet Roti')
+      .replace(/Oats|Oatmeal/gi, 'Certified GF Oats / Quinoa');
+  }
+  if (allergyFlags.hasPeanutOrNutAllergy) {
+    safeTitle = safeTitle
+      .replace(/\b(soaked almonds|almonds|walnuts|walnut|peanuts|peanut|cashew)\b/gi, 'roasted pumpkin & sunflower seeds');
+  }
+  return { title: safeTitle, effectiveDiet };
+}
+
+function buildDaySlots(
+  prefix: string,
+  day: {
+    dayNumber: number;
+    breakfast: string;
+    dailyMorningElixir: string;
+    lunch: string;
+    snack: string;
+    dinner: string;
+    targetCalories: number;
+    proteinG: number;
+  },
+  slotSwaps: Record<string, JourneyMealItem>,
+  dietFilter: string,
+  calorieScale = 1,
+  allergyFlags: AllergyFlags = { hasDairyAllergy: false, hasGlutenAllergy: false, hasPeanutOrNutAllergy: false }
+): TrackedMealSlot[] {
+  const dayCarbs = round1((day.targetCalories * 0.54) / 4);
+  const dayFat = round1((day.targetCalories * 0.25) / 9);
+  const dayFiber = round1(Math.max(26, (day.targetCalories / 1000) * 16));
+
+  const baseSlots: Array<{ type: TrackedMealSlot['type']; title: string }> = [
+    { type: 'Breakfast', title: day.breakfast },
+    { type: 'Mid-Morning', title: day.dailyMorningElixir },
+    { type: 'Lunch', title: day.lunch },
+    { type: 'Evening Snack', title: day.snack },
+    { type: 'Dinner', title: day.dinner },
+  ];
+
+  return baseSlots.map(({ type, title }) => {
+    const slotKey = `${prefix}-${day.dayNumber}-${type}`;
+    const swapped = slotSwaps[slotKey];
+    if (swapped) {
+      const { title: safeTitle, effectiveDiet } = applyAllergyAndDietAdaptation(swapped.title, dietFilter, type, allergyFlags);
+      const adjusted = adjustMacrosForDiet(swapped, swapped.title, effectiveDiet, type);
+      return {
+        slotKey,
+        type,
+        title: safeTitle,
+        calories: Math.round(adjusted.calories * calorieScale),
+        proteinG: round1(adjusted.proteinG * calorieScale),
+        carbsG: round1(adjusted.carbsG * calorieScale),
+        fatG: round1(adjusted.fatG * calorieScale),
+        fiberG: round1(adjusted.fiberG * calorieScale),
+      };
+    }
+    const w = SLOT_MACRO_WEIGHTS[type];
+    const baseMacros = {
+      calories: Math.round(day.targetCalories * w),
+      proteinG: round1(day.proteinG * w),
+      carbsG: round1(dayCarbs * w),
+      fatG: round1(dayFat * w),
+      fiberG: round1(dayFiber * w),
+    };
+    const { title: safeTitle, effectiveDiet } = applyAllergyAndDietAdaptation(title, dietFilter, type, allergyFlags);
+    const adjusted = adjustMacrosForDiet(baseMacros, title, effectiveDiet, type);
+    return {
+      slotKey,
+      type,
+      title: safeTitle,
+      calories: Math.round(adjusted.calories * calorieScale),
+      proteinG: round1(adjusted.proteinG * calorieScale),
+      carbsG: round1(adjusted.carbsG * calorieScale),
+      fatG: round1(adjusted.fatG * calorieScale),
+      fiberG: round1(adjusted.fiberG * calorieScale),
+    };
+  });
+}
+
+function computeNutritionSummary(
+  slots: Array<{
+    slotKey: string;
+    calories: number;
+    proteinG: number;
+    carbsG: number;
+    fatG: number;
+    fiberG: number;
+  }>,
+  statuses: Record<string, MealConsumptionStatus>,
+  emptyMessage: string
+) {
+  const planned = { calories: 0, protein: 0, carbs: 0, fat: 0, fiber: 0 };
+  const consumed = { calories: 0, protein: 0, carbs: 0, fat: 0, fiber: 0 };
+  let mealsConsumed = 0;
+  let mealsSkipped = 0;
+  let mealsPending = 0;
+
+  slots.forEach((slot) => {
+    planned.calories += slot.calories || 0;
+    planned.protein += slot.proteinG || 0;
+    planned.carbs += slot.carbsG || 0;
+    planned.fat += slot.fatG || 0;
+    planned.fiber += slot.fiberG || 0;
+
+    const status = statuses[slot.slotKey] || 'NOT_TRACKED';
+    if (status === 'CONSUMED') {
+      mealsConsumed++;
+      consumed.calories += slot.calories || 0;
+      consumed.protein += slot.proteinG || 0;
+      consumed.carbs += slot.carbsG || 0;
+      consumed.fat += slot.fatG || 0;
+      consumed.fiber += slot.fiberG || 0;
+    } else if (status === 'SKIPPED_MEAL') {
+      mealsSkipped++;
+    } else {
+      mealsPending++;
+    }
+  });
+
+  const pRounded = {
+    calories: round1(planned.calories),
+    protein: round1(planned.protein),
+    carbs: round1(planned.carbs),
+    fat: round1(planned.fat),
+    fiber: round1(planned.fiber),
+  };
+  const cRounded = {
+    calories: round1(consumed.calories),
+    protein: round1(consumed.protein),
+    carbs: round1(consumed.carbs),
+    fat: round1(consumed.fat),
+    fiber: round1(consumed.fiber),
+  };
+  const remaining = {
+    calories: Math.max(0, round1(pRounded.calories - cRounded.calories)),
+    protein: Math.max(0, round1(pRounded.protein - cRounded.protein)),
+    carbs: Math.max(0, round1(pRounded.carbs - cRounded.carbs)),
+    fat: Math.max(0, round1(pRounded.fat - cRounded.fat)),
+    fiber: Math.max(0, round1(pRounded.fiber - cRounded.fiber)),
+  };
+  const pct = {
+    calories: Math.min(100, round1((cRounded.calories / Math.max(1, pRounded.calories)) * 100)),
+    protein: Math.min(100, round1((cRounded.protein / Math.max(1, pRounded.protein)) * 100)),
+    carbs: Math.min(100, round1((cRounded.carbs / Math.max(1, pRounded.carbs)) * 100)),
+    fat: Math.min(100, round1((cRounded.fat / Math.max(1, pRounded.fat)) * 100)),
+    fiber: Math.min(100, round1((cRounded.fiber / Math.max(1, pRounded.fiber)) * 100)),
+  };
+
+  const totalMeals = slots.length;
+  const trackedCount = mealsConsumed + mealsSkipped;
+  let friendlyMessage = emptyMessage;
+  if (trackedCount > 0) {
+    if (trackedCount === totalMeals) {
+      friendlyMessage =
+        mealsSkipped === 0
+          ? `All ${totalMeals} meals confirmed as consumed!`
+          : `Verified (${mealsConsumed} consumed, ${mealsSkipped} skipped).`;
+    } else {
+      friendlyMessage = `${mealsConsumed} consumed, ${mealsSkipped} skipped, ${mealsPending} pending.`;
+    }
+  }
+
+  return {
+    planned: pRounded,
+    consumed: cRounded,
+    remaining,
+    pct,
+    totalMeals,
+    mealsConsumed,
+    mealsSkipped,
+    mealsPending,
+    friendlyMessage,
+  };
+}
 
 // Meal emoji selector for visual diet chart (matching Image 2)
 const getMealEmoji = (
@@ -284,6 +635,7 @@ const mapMealTypeToEmojiCategory = (
 export const WomensMealPlanner: React.FC<WomensMealPlannerProps> = ({
   currentStage,
   dietaryPreference = 'All',
+  medicalPlan,
 }) => {
   const { user, profile } = useSelector((state: RootState) => state.auth);
   const { profileData } = useSelector((state: RootState) => state.womensHealth);
@@ -291,19 +643,73 @@ export const WomensMealPlanner: React.FC<WomensMealPlannerProps> = ({
   const journey = WOMENS_HEALTH_JOURNEYS[currentStage] || WOMENS_HEALTH_JOURNEYS.MENSTRUATION;
   const stagePlan: StageDietPlanStructure = WOMENS_DIET_PLANS[currentStage] || WOMENS_DIET_PLANS.MENSTRUATION;
 
-  // View state: day (5 meals), week (7 days), month (4 weeks)
+  // Compute personalized target calories & scale factor from user's height, weight, age, activity, or backend medicalPlan
+  const userWeight = Number(profileData?.weightKg || profile?.weightKg || 56);
+  const userHeight = Number(profileData?.heightCm || profile?.heightCm || 162);
+  const userAge = Number(profileData?.age || profile?.age || 26);
+  const userActivity = String(profileData?.activityLevel || profile?.activityLevel || 'Moderately Active').toLowerCase();
+  const actFactor = userActivity.includes('sedentary')
+    ? 1.2
+    : userActivity.includes('very')
+      ? 1.725
+      : userActivity.includes('moderate')
+        ? 1.55
+        : 1.375;
+
+  const baseMealsTotalCalories = useMemo(
+    () => Math.max(800, journey.sampleMeals.reduce((acc, m) => acc + m.calories, 0)),
+    [journey.sampleMeals]
+  );
+
+  const personalizedTargetCalories = useMemo(() => {
+    if (medicalPlan?.nutritionTargets?.targetCalories) {
+      return Number(medicalPlan.nutritionTargets.targetCalories);
+    }
+    const ree = 10 * userWeight + 6.25 * userHeight - 5 * userAge - 161;
+    let tdee = Math.round(ree * actFactor);
+    if (currentStage === 'PREGNANCY') {
+      const tri = Number(profileData?.pregnancyTrimester || profileData?.trimester || 1);
+      if (tri >= 2) tdee += 350;
+    } else if (currentStage === 'POSTPARTUM' && profileData?.isBreastfeeding !== false) {
+      tdee += 550;
+    }
+    return Math.max(1200, tdee);
+  }, [medicalPlan, userWeight, userHeight, userAge, actFactor, currentStage, profileData]);
+
+  const calorieScale = useMemo(
+    () => Math.max(0.75, Math.min(2.2, personalizedTargetCalories / baseMealsTotalCalories)),
+    [personalizedTargetCalories, baseMealsTotalCalories]
+  );
+
+  const declaredAllergies = useMemo(() => {
+    const raw = [
+      ...(profileData?.allergies || []),
+      ...(medicalPlan?.safetyReport?.excludedAllergensAndFoods || []),
+    ];
+    return raw.map((a: string) => a.toLowerCase());
+  }, [profileData?.allergies, medicalPlan]);
+
+  const hasDairyAllergy = declaredAllergies.some((a) => a.includes('dairy') || a.includes('milk') || a.includes('lactose'));
+  const hasGlutenAllergy = declaredAllergies.some((a) => a.includes('gluten') || a.includes('wheat'));
+  const hasPeanutOrNutAllergy = declaredAllergies.some((a) => a.includes('peanut') || a.includes('nut') || a.includes('almond') || a.includes('walnut'));
+
+  // View state: day (5 meals), week (7 days), month (28 days / 4 weeks)
   const [timeHorizon, setTimeHorizon] = useState<'day' | 'week' | 'month'>('day');
   const [selectedWeekDayIdx, setSelectedWeekDayIdx] = useState<number>(0);
+  const [selectedMonthDayNum, setSelectedMonthDayNum] = useState<number>(1);
   const [selectedMonthPhaseIdx, setSelectedMonthPhaseIdx] = useState<number>(0);
   const [weeklyViewMode, setWeeklyViewMode] = useState<'chart' | 'detail'>('chart');
-  const [monthlyViewMode, setMonthlyViewMode] = useState<'chart' | 'phases'>('chart');
+  const [monthlyViewMode, setMonthlyViewMode] = useState<'chart' | 'detail' | 'phases'>('chart');
   const [selectedMonthWeekFilter, setSelectedMonthWeekFilter] = useState<number>(0);
 
-  // State for meals (allow swapping)
+  // State for meals (allow swapping, consuming, and skipping across Day, Week, and Month)
   const [currentMeals, setCurrentMeals] = useState<JourneyMealItem[]>(journey.sampleMeals);
-  const [completedMeals, setCompletedMeals] = useState<Record<string, boolean>>({});
+  const [mealStatuses, setMealStatuses] = useState<Record<string, MealConsumptionStatus>>({});
+  const [slotSwaps, setSlotSwaps] = useState<Record<string, JourneyMealItem>>({});
   const [activeDietFilter, setActiveDietFilter] = useState<string>(dietaryPreference || 'All');
-  const [swappingMealType, setSwappingMealType] = useState<string | null>(null);
+  const [swappingTarget, setSwappingTarget] = useState<SwappingTarget | null>(null);
+  const [highlightNutrients, setHighlightNutrients] = useState<boolean>(false);
+  const nutritionBreakdownRef = React.useRef<HTMLDivElement | null>(null);
 
   // 28-Day Cyclical Calendar Data for Monthly Chart
   const monthly28Days = useMemo(() => {
@@ -339,8 +745,12 @@ export const WomensMealPlanner: React.FC<WomensMealPlannerProps> = ({
         dayName: `Day ${dayNum} (${baseDay.dayName.split(' ')[1] || 'Day'})`,
         themeTitle: phase.phaseTitle.split(':')[1]?.trim() || phase.phaseTitle,
         phaseTitle: phase.phaseTitle,
+        ayurvedicFocus: baseDay.ayurvedicFocus,
+        herbalAllies: baseDay.herbalAllies,
+        bedtimeDrink: baseDay.bedtimeDrink,
         breakfast,
         lunch,
+        snack: baseDay.snack,
         dinner,
         dailyMorningElixir: elixir,
         targetCalories: baseDay.targetCalories,
@@ -360,51 +770,160 @@ export const WomensMealPlanner: React.FC<WomensMealPlannerProps> = ({
   React.useEffect(() => {
     if (journey?.sampleMeals) {
       setCurrentMeals(journey.sampleMeals);
-      setCompletedMeals({});
+      setMealStatuses({});
+      setSlotSwaps({});
       setSelectedWeekDayIdx(0);
+      setSelectedMonthDayNum(1);
       setSelectedMonthPhaseIdx(0);
     }
   }, [currentStage]);
 
-  // Daily totals calculation
-  const dailyTotals = useMemo(() => {
-    return currentMeals.reduce(
-      (acc, meal) => {
-        acc.calories += meal.calories;
-        acc.protein += meal.proteinG;
-        acc.carbs += meal.carbsG;
-        acc.fat += meal.fatG;
-        acc.fiber += meal.fiberG;
-        return acc;
-      },
-      { calories: 0, protein: 0, carbs: 0, fat: 0, fiber: 0 }
-    );
-  }, [currentMeals]);
+  // Sync diet preference if updated from Biometrics / Profile
+  React.useEffect(() => {
+    if (dietaryPreference) {
+      setActiveDietFilter(dietaryPreference);
+    }
+  }, [dietaryPreference]);
 
-  const toggleMealCompleted = (type: string) => {
-    setCompletedMeals((prev) => ({
-      ...prev,
-      [type]: !prev[type],
-    }));
+  // Day meals adapted for selected dietary filter, allergies, and user's personalized calorie/macro targets
+  const adaptedCurrentMeals = useMemo(() => {
+    const effectiveDiet =
+      hasDairyAllergy && (activeDietFilter === 'All' || activeDietFilter === 'Vegetarian')
+        ? 'Lactose-Free'
+        : activeDietFilter;
+
+    return currentMeals.map((meal) => {
+      let safeTitle = adaptMealForDiet(meal.title, effectiveDiet, meal.type);
+      if (hasGlutenAllergy) {
+        safeTitle = safeTitle
+          .replace(/Whole Wheat Phulkas|Whole Wheat Rotis|Whole Wheat Roti|Chapati|Multi-Grain Toast|Wheat/gi, 'Gluten-Free Jowar/Millet Roti')
+          .replace(/Oats|Oatmeal/gi, 'Certified GF Oats / Quinoa');
+      }
+      if (hasPeanutOrNutAllergy) {
+        safeTitle = safeTitle
+          .replace(/\b(soaked almonds|almonds|walnuts|walnut|peanuts|peanut|cashew)\b/gi, 'roasted pumpkin & sunflower seeds');
+      }
+      const adjusted = adjustMacrosForDiet(meal, meal.title, effectiveDiet, meal.type);
+      return {
+        ...meal,
+        title: safeTitle,
+        calories: Math.round(adjusted.calories * calorieScale),
+        proteinG: round1(adjusted.proteinG * calorieScale),
+        carbsG: round1(adjusted.carbsG * calorieScale),
+        fatG: round1(adjusted.fatG * calorieScale),
+        fiberG: round1(adjusted.fiberG * calorieScale),
+      };
+    });
+  }, [currentMeals, activeDietFilter, calorieScale, hasDairyAllergy, hasGlutenAllergy, hasPeanutOrNutAllergy]);
+
+  const dayNutrition = useMemo(() => {
+    return computeNutritionSummary(
+      adaptedCurrentMeals.map((m) => ({ ...m, slotKey: m.type })),
+      mealStatuses,
+      ''
+    );
+  }, [adaptedCurrentMeals, mealStatuses]);
+
+  // Weekly slots & summary across all 7 days
+  const weeklyDaySlotsMap = useMemo(() => {
+    const map: Record<number, TrackedMealSlot[]> = {};
+    const allergyFlags = { hasDairyAllergy, hasGlutenAllergy, hasPeanutOrNutAllergy };
+    stagePlan.weeklyPlan.forEach((d) => {
+      const dayScale = personalizedTargetCalories / Math.max(1200, d.targetCalories);
+      map[d.dayNumber] = buildDaySlots('week', d, slotSwaps, activeDietFilter, dayScale, allergyFlags);
+    });
+    return map;
+  }, [stagePlan.weeklyPlan, slotSwaps, activeDietFilter, personalizedTargetCalories, hasDairyAllergy, hasGlutenAllergy, hasPeanutOrNutAllergy]);
+
+  const weeklyNutrition = useMemo(() => {
+    return computeNutritionSummary(
+      Object.values(weeklyDaySlotsMap).flat(),
+      mealStatuses,
+      'Use Consumed, Partial Consumed, or Skip on any day card to update your 7-day nutrient count.'
+    );
+  }, [weeklyDaySlotsMap, mealStatuses]);
+
+  // Monthly slots & summary across filtered days (28 days or selected week)
+  const monthlyDaySlotsMap = useMemo(() => {
+    const map: Record<number, TrackedMealSlot[]> = {};
+    const allergyFlags = { hasDairyAllergy, hasGlutenAllergy, hasPeanutOrNutAllergy };
+    filteredMonthlyDays.forEach((d) => {
+      const dayScale = personalizedTargetCalories / Math.max(1200, d.targetCalories);
+      map[d.dayNumber] = buildDaySlots('month', d, slotSwaps, activeDietFilter, dayScale, allergyFlags);
+    });
+    return map;
+  }, [filteredMonthlyDays, slotSwaps, activeDietFilter, personalizedTargetCalories, hasDairyAllergy, hasGlutenAllergy, hasPeanutOrNutAllergy]);
+
+  const monthlyNutrition = useMemo(() => {
+    return computeNutritionSummary(
+      Object.values(monthlyDaySlotsMap).flat(),
+      mealStatuses,
+      'Use Consumed, Partial Consumed, or Skip on any day card to update your monthly nutrient count.'
+    );
+  }, [monthlyDaySlotsMap, mealStatuses]);
+
+  const activeNutrition =
+    timeHorizon === 'day'
+      ? dayNutrition
+      : timeHorizon === 'week'
+        ? weeklyNutrition
+        : monthlyNutrition;
+
+  const handleMarkConsumed = (slotKey: string) => {
+    setMealStatuses((prev) => ({ ...prev, [slotKey]: 'CONSUMED' }));
   };
 
-  const handleSwapMeal = (mealType: string, newMeal: JourneyMealItem) => {
-    setCurrentMeals((prev) =>
-      prev.map((m) => (m.type === mealType ? newMeal : m))
-    );
-    setSwappingMealType(null);
+  const handleMarkSkipped = (slotKey: string) => {
+    setMealStatuses((prev) => ({ ...prev, [slotKey]: 'SKIPPED_MEAL' }));
+  };
+
+  const handleResetMealStatus = (slotKey: string) => {
+    setMealStatuses((prev) => ({ ...prev, [slotKey]: 'NOT_TRACKED' }));
+  };
+
+  const handleDayBatchStatus = (
+    slots: TrackedMealSlot[],
+    targetStatus: 'CONSUMED' | 'SKIPPED_MEAL'
+  ) => {
+    setMealStatuses((prev) => {
+      const next = { ...prev };
+      slots.forEach((s) => {
+        next[s.slotKey] = targetStatus;
+      });
+      return next;
+    });
+  };
+
+  const handleCalculateNutrient = () => {
+    setHighlightNutrients(true);
+    nutritionBreakdownRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    setTimeout(() => setHighlightNutrients(false), 1800);
+  };
+
+  const handleSwapMeal = (target: SwappingTarget, newMeal: JourneyMealItem) => {
+    if (target.horizon === 'day') {
+      setCurrentMeals((prev) =>
+        prev.map((m) => (m.type === target.mealType ? newMeal : m))
+      );
+    } else {
+      setSlotSwaps((prev) => ({
+        ...prev,
+        [target.slotKey]: newMeal,
+      }));
+    }
+    setSwappingTarget(null);
   };
 
   // PDF Export trigger — exports the exact active chart selected by the user
   const handleDownloadPdf = (mode: 'day' | 'week' | 'month' | 'complete') => {
     exportDietPlanToPdf({
       planData: stagePlan,
-      currentMeals,
-      dailyTotals,
+      currentMeals: adaptedCurrentMeals,
+      dailyTotals: dayNutrition.planned,
       timeHorizon: mode,
       activeDietFilter,
       weeklyViewMode,
-      monthlyViewMode,
+      monthlyViewMode: monthlyViewMode === 'phases' ? 'phases' : 'chart',
       monthlyDays: filteredMonthlyDays,
       selectedMonthWeekFilter,
       adaptMealFn: adaptMealForDiet,
@@ -423,6 +942,22 @@ export const WomensMealPlanner: React.FC<WomensMealPlannerProps> = ({
   };
 
   const activeWeekDay = stagePlan.weeklyPlan[selectedWeekDayIdx] || stagePlan.weeklyPlan[0];
+  const activeWeekDaySlots = weeklyDaySlotsMap[activeWeekDay.dayNumber] || [];
+  const activeWeekDayNutrition = computeNutritionSummary(
+    activeWeekDaySlots,
+    mealStatuses,
+    `Day ${activeWeekDay.dayNumber} has not been tracked yet.`
+  );
+  const activeMonthDay =
+    filteredMonthlyDays.find((d) => d.dayNumber === selectedMonthDayNum) ||
+    filteredMonthlyDays[0] ||
+    monthly28Days[0];
+  const activeMonthDaySlots = monthlyDaySlotsMap[activeMonthDay.dayNumber] || [];
+  const activeMonthDayNutrition = computeNutritionSummary(
+    activeMonthDaySlots,
+    mealStatuses,
+    `Day ${activeMonthDay.dayNumber} has not been tracked yet.`
+  );
   const activeMonthPhase = stagePlan.monthlyPlan[selectedMonthPhaseIdx] || stagePlan.monthlyPlan[0];
 
   return (
@@ -522,111 +1057,176 @@ export const WomensMealPlanner: React.FC<WomensMealPlannerProps> = ({
             </div>
           </div>
 
-          {/* DAILY MACRO TARGETS WITH PROGRESS BARS (SHOWN IN DAY VIEW) */}
-          {timeHorizon === 'day' && (
-            <div className="space-y-3 pt-1 animate-in fade-in duration-200">
-              <div className="flex items-center justify-between text-sm px-1">
-                <span className="font-extrabold text-[#D94F76] uppercase tracking-wider text-[13px]">
-                  Daily Nutrition Breakdown (ICMR-NIN 2024 Reference)
+          {/* LIVE NUTRITION BREAKDOWN WITH PROGRESS BARS (DAY, WEEKLY & MONTHLY VIEWS) */}
+          <div
+            ref={nutritionBreakdownRef}
+            className={`space-y-3 pt-1 animate-in fade-in duration-200 rounded-2xl transition-all ${
+              highlightNutrients ? 'ring-4 ring-[#F3B94F] bg-[#FFF8F4] p-3 shadow-lg' : ''
+            }`}
+          >
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-sm px-1">
+              <div>
+                <span className="font-extrabold text-[#D94F76] uppercase tracking-wider text-[13px] block">
+                  {timeHorizon === 'day'
+                    ? 'Daily Nutrition Breakdown (Consumed vs. Planned)'
+                    : timeHorizon === 'week'
+                      ? '7-Day Weekly Nutrition Breakdown (Consumed vs. Planned)'
+                      : `Monthly Nutrition Breakdown (${selectedMonthWeekFilter === 0 ? '28 Days' : `Week ${selectedMonthWeekFilter}`} • Consumed vs. Planned)`}
                 </span>
-                <span className="text-[13px] font-semibold text-[#56695F]">
-                  Values calculated from active 5-meal schedule
+                <span className="text-xs font-semibold text-[#56695F]">
+                  {activeNutrition.friendlyMessage}
                 </span>
               </div>
+              <div className="flex flex-wrap items-center gap-1.5 text-xs font-extrabold">
+                <span className="px-2.5 py-1 rounded-full bg-[#E8F0E7] text-[#174B3A] border border-[#174B3A]/20">
+                  {activeNutrition.mealsConsumed}/{activeNutrition.totalMeals} Consumed
+                </span>
+                <span className="px-2.5 py-1 rounded-full bg-rose-50 text-rose-800 border border-rose-200">
+                  {activeNutrition.mealsSkipped} Skipped
+                </span>
+                <span className="px-2.5 py-1 rounded-full bg-[#F1E2C9]/70 text-[#8F6214] border border-[#F3B94F]/40">
+                  {activeNutrition.mealsPending} Pending
+                </span>
+              </div>
+            </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-5 gap-3.5">
-                {/* Energy — Warm Gold & Champagne */}
-                <div className="bg-[#FFF8F4] p-4 rounded-2xl border-2 border-[#F3B94F]/60 border-t-4 border-t-[#F3B94F] shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all">
-                  <div className="flex items-center justify-between text-[#8F6214] text-sm font-extrabold mb-1">
-                    <span>Energy</span>
-                    <Flame className="w-4 h-4 text-[#F3B94F]" />
-                  </div>
-                  <div className="text-2xl sm:text-2xl font-serif font-bold text-[#174B3A]">
-                    {Math.round(dailyTotals.calories)}
-                  </div>
-                  <div className="w-full h-1.5 bg-[#F1E2C9] rounded-full overflow-hidden my-2">
-                    <div
-                      className="h-full bg-[#F3B94F] rounded-full transition-all duration-500"
-                      style={{ width: `${Math.min(100, Math.round((dailyTotals.calories / 2000) * 100))}%` }}
-                    />
-                  </div>
-                  <div className="text-[13px] text-[#56695F] font-semibold">kcal daily total</div>
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-3.5">
+              {/* Energy — Warm Gold & Champagne */}
+              <div className="bg-[#FFF8F4] p-4 rounded-2xl border-2 border-[#F3B94F]/60 border-t-4 border-t-[#F3B94F] shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all">
+                <div className="flex items-center justify-between text-[#8F6214] text-sm font-extrabold mb-1">
+                  <span>Energy</span>
+                  <Flame className="w-4 h-4 text-[#F3B94F]" />
                 </div>
-
-                {/* Protein — Emerald & Mint */}
-                <div className="bg-[#E8F0E7]/85 p-4 rounded-2xl border-2 border-[#174B3A]/25 border-t-4 border-t-[#174B3A] shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all">
-                  <div className="flex items-center justify-between text-[#174B3A] text-sm font-extrabold mb-1">
-                    <span>Protein</span>
-                    <Activity className="w-4 h-4 text-[#174B3A]" />
-                  </div>
-                  <div className="text-2xl sm:text-2xl font-serif font-bold text-[#174B3A]">
-                    {dailyTotals.protein.toFixed(1)}g
-                  </div>
-                  <div className="w-full h-1.5 bg-white/80 rounded-full overflow-hidden my-2">
-                    <div
-                      className="h-full bg-[#174B3A] rounded-full transition-all duration-500"
-                      style={{ width: `${Math.min(100, Math.round((dailyTotals.protein / 55) * 100))}%` }}
-                    />
-                  </div>
-                  <div className="text-[13px] text-[#263B32] font-semibold">RDA target: 46–65g</div>
+                <div className="flex items-baseline gap-1 flex-wrap">
+                  <span className="text-2xl font-serif font-bold text-[#174B3A]">
+                    {Math.round(activeNutrition.consumed.calories)}
+                  </span>
+                  <span className="text-xs font-bold text-[#56695F]">
+                    / {Math.round(activeNutrition.planned.calories)} kcal
+                  </span>
                 </div>
-
-                {/* Carbohydrates — Deep Plum */}
-                <div className="bg-[#F4EAF1]/85 p-4 rounded-2xl border-2 border-[#80516F]/30 border-t-4 border-t-[#80516F] shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all">
-                  <div className="flex items-center justify-between text-[#80516F] text-sm font-extrabold mb-1">
-                    <span>Carbohydrates</span>
-                    <Wheat className="w-4 h-4 text-[#80516F]" />
-                  </div>
-                  <div className="text-2xl sm:text-2xl font-serif font-bold text-[#174B3A]">
-                    {dailyTotals.carbs.toFixed(1)}g
-                  </div>
-                  <div className="w-full h-1.5 bg-white/80 rounded-full overflow-hidden my-2">
-                    <div
-                      className="h-full bg-[#80516F] rounded-full transition-all duration-500"
-                      style={{ width: `${Math.min(100, Math.round((dailyTotals.carbs / 200) * 100))}%` }}
-                    />
-                  </div>
-                  <div className="text-[13px] text-[#263B32] font-semibold">Complex low-GI grains</div>
+                <div className="w-full h-1.5 bg-[#F1E2C9] rounded-full overflow-hidden my-2">
+                  <div
+                    className="h-full bg-[#F3B94F] rounded-full transition-all duration-500"
+                    style={{ width: `${activeNutrition.pct.calories}%` }}
+                  />
                 </div>
-
-                {/* Dietary Fibre — Champagne & Gold/Emerald */}
-                <div className="bg-[#F1E2C9]/65 p-4 rounded-2xl border-2 border-[#F3B94F]/45 border-t-4 border-t-[#174B3A] shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all">
-                  <div className="flex items-center justify-between text-[#174B3A] text-sm font-extrabold mb-1">
-                    <span>Dietary Fibre</span>
-                    <Sparkles className="w-4 h-4 text-[#8F6214]" />
-                  </div>
-                  <div className="text-2xl sm:text-2xl font-serif font-bold text-[#174B3A]">
-                    {dailyTotals.fiber.toFixed(1)}g
-                  </div>
-                  <div className="w-full h-1.5 bg-[#FFF8F4] rounded-full overflow-hidden my-2">
-                    <div
-                      className="h-full bg-[#174B3A] rounded-full transition-all duration-500"
-                      style={{ width: `${Math.min(100, Math.round((dailyTotals.fiber / 30) * 100))}%` }}
-                    />
-                  </div>
-                  <div className="text-[13px] text-[#263B32] font-semibold">Goal: ≥ 30g daily</div>
+                <div className="text-[12px] text-[#56695F] font-semibold">
+                  {activeNutrition.remaining.calories > 0
+                    ? `Remaining: ${Math.round(activeNutrition.remaining.calories)} kcal`
+                    : 'Planned energy met'}
                 </div>
+              </div>
 
-                {/* Healthy Fats — Berry Pink & Blush */}
-                <div className="col-span-2 sm:col-span-1 bg-[#FDEBF0]/90 p-4 rounded-2xl border-2 border-[#D94F76]/35 border-t-4 border-t-[#D94F76] shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all">
-                  <div className="flex items-center justify-between text-[#D94F76] text-sm font-extrabold mb-1">
-                    <span>Healthy Fats</span>
-                    <ShieldCheck className="w-4 h-4 text-[#D94F76]" />
-                  </div>
-                  <div className="text-2xl sm:text-2xl font-serif font-bold text-[#174B3A]">
-                    {dailyTotals.fat.toFixed(1)}g
-                  </div>
-                  <div className="w-full h-1.5 bg-white/80 rounded-full overflow-hidden my-2">
-                    <div
-                      className="h-full bg-[#D94F76] rounded-full transition-all duration-500"
-                      style={{ width: `${Math.min(100, Math.round((dailyTotals.fat / 45) * 100))}%` }}
-                    />
-                  </div>
-                  <div className="text-[13px] text-[#263B32] font-semibold">Ghee, nuts & seeds</div>
+              {/* Protein — Emerald & Mint */}
+              <div className="bg-[#E8F0E7]/85 p-4 rounded-2xl border-2 border-[#174B3A]/25 border-t-4 border-t-[#174B3A] shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all">
+                <div className="flex items-center justify-between text-[#174B3A] text-sm font-extrabold mb-1">
+                  <span>Protein</span>
+                  <Activity className="w-4 h-4 text-[#174B3A]" />
+                </div>
+                <div className="flex items-baseline gap-1 flex-wrap">
+                  <span className="text-2xl font-serif font-bold text-[#174B3A]">
+                    {activeNutrition.consumed.protein.toFixed(1)}g
+                  </span>
+                  <span className="text-xs font-bold text-[#56695F]">
+                    / {activeNutrition.planned.protein.toFixed(1)}g
+                  </span>
+                </div>
+                <div className="w-full h-1.5 bg-white/80 rounded-full overflow-hidden my-2">
+                  <div
+                    className="h-full bg-[#174B3A] rounded-full transition-all duration-500"
+                    style={{ width: `${activeNutrition.pct.protein}%` }}
+                  />
+                </div>
+                <div className="text-[12px] text-[#263B32] font-semibold">
+                  {activeNutrition.remaining.protein > 0
+                    ? `Remaining: ${activeNutrition.remaining.protein.toFixed(1)}g`
+                    : 'Protein target met'}
+                </div>
+              </div>
+
+              {/* Carbohydrates — Deep Plum */}
+              <div className="bg-[#F4EAF1]/85 p-4 rounded-2xl border-2 border-[#80516F]/30 border-t-4 border-t-[#80516F] shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all">
+                <div className="flex items-center justify-between text-[#80516F] text-sm font-extrabold mb-1">
+                  <span>Carbohydrates</span>
+                  <Wheat className="w-4 h-4 text-[#80516F]" />
+                </div>
+                <div className="flex items-baseline gap-1 flex-wrap">
+                  <span className="text-2xl font-serif font-bold text-[#174B3A]">
+                    {activeNutrition.consumed.carbs.toFixed(1)}g
+                  </span>
+                  <span className="text-xs font-bold text-[#56695F]">
+                    / {activeNutrition.planned.carbs.toFixed(1)}g
+                  </span>
+                </div>
+                <div className="w-full h-1.5 bg-white/80 rounded-full overflow-hidden my-2">
+                  <div
+                    className="h-full bg-[#80516F] rounded-full transition-all duration-500"
+                    style={{ width: `${activeNutrition.pct.carbs}%` }}
+                  />
+                </div>
+                <div className="text-[12px] text-[#263B32] font-semibold">
+                  {activeNutrition.remaining.carbs > 0
+                    ? `Remaining: ${activeNutrition.remaining.carbs.toFixed(1)}g`
+                    : 'Carbs target met'}
+                </div>
+              </div>
+
+              {/* Dietary Fibre — Champagne & Gold/Emerald */}
+              <div className="bg-[#F1E2C9]/65 p-4 rounded-2xl border-2 border-[#F3B94F]/45 border-t-4 border-t-[#174B3A] shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all">
+                <div className="flex items-center justify-between text-[#174B3A] text-sm font-extrabold mb-1">
+                  <span>Dietary Fibre</span>
+                  <Sparkles className="w-4 h-4 text-[#8F6214]" />
+                </div>
+                <div className="flex items-baseline gap-1 flex-wrap">
+                  <span className="text-2xl font-serif font-bold text-[#174B3A]">
+                    {activeNutrition.consumed.fiber.toFixed(1)}g
+                  </span>
+                  <span className="text-xs font-bold text-[#56695F]">
+                    / {activeNutrition.planned.fiber.toFixed(1)}g
+                  </span>
+                </div>
+                <div className="w-full h-1.5 bg-[#FFF8F4] rounded-full overflow-hidden my-2">
+                  <div
+                    className="h-full bg-[#174B3A] rounded-full transition-all duration-500"
+                    style={{ width: `${activeNutrition.pct.fiber}%` }}
+                  />
+                </div>
+                <div className="text-[12px] text-[#263B32] font-semibold">
+                  {activeNutrition.remaining.fiber > 0
+                    ? `Remaining: ${activeNutrition.remaining.fiber.toFixed(1)}g`
+                    : 'Fibre target met'}
+                </div>
+              </div>
+
+              {/* Healthy Fats — Berry Pink & Blush */}
+              <div className="col-span-2 sm:col-span-1 bg-[#FDEBF0]/90 p-4 rounded-2xl border-2 border-[#D94F76]/35 border-t-4 border-t-[#D94F76] shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all">
+                <div className="flex items-center justify-between text-[#D94F76] text-sm font-extrabold mb-1">
+                  <span>Healthy Fats</span>
+                  <ShieldCheck className="w-4 h-4 text-[#D94F76]" />
+                </div>
+                <div className="flex items-baseline gap-1 flex-wrap">
+                  <span className="text-2xl font-serif font-bold text-[#174B3A]">
+                    {activeNutrition.consumed.fat.toFixed(1)}g
+                  </span>
+                  <span className="text-xs font-bold text-[#56695F]">
+                    / {activeNutrition.planned.fat.toFixed(1)}g
+                  </span>
+                </div>
+                <div className="w-full h-1.5 bg-white/80 rounded-full overflow-hidden my-2">
+                  <div
+                    className="h-full bg-[#D94F76] rounded-full transition-all duration-500"
+                    style={{ width: `${activeNutrition.pct.fat}%` }}
+                  />
+                </div>
+                <div className="text-[12px] text-[#263B32] font-semibold">
+                  {activeNutrition.remaining.fat > 0
+                    ? `Remaining: ${activeNutrition.remaining.fat.toFixed(1)}g`
+                    : 'Fat target met'}
                 </div>
               </div>
             </div>
-          )}
+          </div>
         </div>
       </div>
 
@@ -648,12 +1248,12 @@ export const WomensMealPlanner: React.FC<WomensMealPlannerProps> = ({
               </div>
             </div>
 
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
               <span className="text-sm font-extrabold px-3 py-1.5 rounded-full bg-[#FFF8F4] text-[#174B3A] shadow-xs">
-                {Math.round(dailyTotals.calories)} kcal Total
+                {Math.round(dayNutrition.consumed.calories)} / {Math.round(dayNutrition.planned.calories)} kcal Consumed
               </span>
               <span className="text-sm font-extrabold px-3 py-1.5 rounded-full bg-[#E8F0E7] text-[#174B3A] shadow-xs">
-                {dailyTotals.protein.toFixed(1)}g Protein
+                {dayNutrition.consumed.protein.toFixed(1)} / {dayNutrition.planned.protein.toFixed(1)}g Protein
               </span>
             </div>
           </div>
@@ -670,10 +1270,12 @@ export const WomensMealPlanner: React.FC<WomensMealPlannerProps> = ({
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#E6D9CE] text-sm">
-                {currentMeals.map((meal, index) => {
-                  const isCompleted = !!completedMeals[meal.type];
+                {adaptedCurrentMeals.map((meal, index) => {
+                  const status = mealStatuses[meal.type] || 'NOT_TRACKED';
+                  const isCompleted = status === 'CONSUMED';
+                  const isSkipped = status === 'SKIPPED_MEAL';
                   const emojiCategory = mapMealTypeToEmojiCategory(meal.type);
-                  const adaptedTitle = adaptMealForDiet(meal.title, activeDietFilter);
+                  const adaptedTitle = meal.title;
                   const badgePalette =
                     index === 0
                       ? 'bg-[#D94F76] text-white'
@@ -691,9 +1293,11 @@ export const WomensMealPlanner: React.FC<WomensMealPlannerProps> = ({
                       className={`transition-colors ${
                         isCompleted
                           ? 'bg-[#E8F0E7]/75'
-                          : index % 2 === 0
-                            ? 'bg-[#FFF8F4] hover:bg-[#FDEBF0]/45'
-                            : 'bg-[#FFF8F4]/70 hover:bg-[#F1E2C9]/45'
+                          : isSkipped
+                            ? 'bg-rose-50/70 opacity-80'
+                            : index % 2 === 0
+                              ? 'bg-[#FFF8F4] hover:bg-[#FDEBF0]/45'
+                              : 'bg-[#FFF8F4]/70 hover:bg-[#F1E2C9]/45'
                       }`}
                     >
                       <td className="py-4 px-4 align-top">
@@ -704,7 +1308,13 @@ export const WomensMealPlanner: React.FC<WomensMealPlannerProps> = ({
                         {isCompleted && (
                           <span className="mt-1.5 inline-flex items-center space-x-1 text-xs font-extrabold text-[#174B3A] bg-[#E8F0E7] border border-[#174B3A]/25 px-2 py-0.5 rounded-full">
                             <CheckCircle2 className="w-3 h-3" />
-                            <span>Logged Today</span>
+                            <span>Consumed</span>
+                          </span>
+                        )}
+                        {isSkipped && (
+                          <span className="mt-1.5 inline-flex items-center space-x-1 text-xs font-extrabold text-rose-800 bg-rose-100 border border-rose-300 px-2 py-0.5 rounded-full">
+                            <Ban className="w-3 h-3" />
+                            <span>Skipped (0 added)</span>
                           </span>
                         )}
                       </td>
@@ -715,11 +1325,28 @@ export const WomensMealPlanner: React.FC<WomensMealPlannerProps> = ({
                             {getMealEmoji(emojiCategory, meal.title)}
                           </div>
                           <div>
-                            <div className="font-serif font-bold text-base text-[#174B3A] leading-snug">
+                            <div className={`font-serif font-bold text-base leading-snug ${isSkipped ? 'line-through text-[#56695F]' : 'text-[#174B3A]'}`}>
                               {adaptedTitle}
                             </div>
                             <div className="text-[13px] text-[#56695F] font-semibold mt-1">
                               Portion: {meal.servingSize}
+                            </div>
+                            <div className="flex flex-wrap gap-1.5 mt-1.5 text-[11px] font-bold">
+                              <span className="px-2 py-0.5 rounded-md bg-[#FFF8F4] border border-[#F3B94F]/50 text-[#8F6214]">
+                                {meal.calories} kcal
+                              </span>
+                              <span className="px-2 py-0.5 rounded-md bg-[#E8F0E7] border border-[#174B3A]/20 text-[#174B3A]">
+                                {meal.proteinG}g P
+                              </span>
+                              <span className="px-2 py-0.5 rounded-md bg-[#F4EAF1] border border-[#80516F]/20 text-[#80516F]">
+                                {meal.carbsG}g C
+                              </span>
+                              <span className="px-2 py-0.5 rounded-md bg-[#FDEBF0] border border-[#D94F76]/20 text-[#D94F76]">
+                                {meal.fatG}g F
+                              </span>
+                              <span className="px-2 py-0.5 rounded-md bg-[#F1E2C9]/70 border border-[#F3B94F]/40 text-[#263B32]">
+                                {meal.fiberG}g Fibre
+                              </span>
                             </div>
                           </div>
                         </div>
@@ -733,22 +1360,44 @@ export const WomensMealPlanner: React.FC<WomensMealPlannerProps> = ({
 
                       <td className="py-4 px-4 align-top text-right">
                         <div className="flex flex-col items-end gap-1.5">
-                          <button
-                            type="button"
-                            onClick={() => toggleMealCompleted(meal.type)}
-                            className={`w-full py-1.5 px-3 rounded-xl font-bold text-[13px] flex items-center justify-center space-x-1.5 transition-all cursor-pointer shadow-xs hover:-translate-y-0.5 ${
-                              isCompleted
-                                ? 'bg-[#174B3A] text-white shadow-sm'
-                                : 'bg-[#174B3A] hover:bg-[#11392C] text-white'
-                            }`}
-                          >
-                            <CheckCircle2 className="w-3.5 h-3.5 text-[#F3B94F]" />
-                            <span>{isCompleted ? 'Eaten' : 'Mark Eaten'}</span>
-                          </button>
+                          {!isCompleted && (
+                            <button
+                              type="button"
+                              onClick={() => handleMarkConsumed(meal.type)}
+                              className="w-full py-1.5 px-3 rounded-xl font-bold text-[13px] bg-[#174B3A] hover:bg-[#11392C] text-white flex items-center justify-center space-x-1.5 transition-all cursor-pointer shadow-xs hover:-translate-y-0.5"
+                            >
+                              <CheckCircle2 className="w-3.5 h-3.5 text-[#F3B94F]" />
+                              <span>Consumed</span>
+                            </button>
+                          )}
+
+                          {!isSkipped && (
+                            <button
+                              type="button"
+                              onClick={() => handleMarkSkipped(meal.type)}
+                              className="w-full py-1.5 px-3 rounded-xl font-bold text-[13px] bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 flex items-center justify-center space-x-1.5 transition-all cursor-pointer shadow-xs"
+                            >
+                              <Ban className="w-3.5 h-3.5" />
+                              <span>Skip</span>
+                            </button>
+                          )}
+
+                          {(isCompleted || isSkipped) && (
+                            <button
+                              type="button"
+                              onClick={() => handleResetMealStatus(meal.type)}
+                              className="w-full py-1.5 px-3 rounded-xl font-bold text-[12px] bg-white hover:bg-gray-50 text-[#56695F] border border-[#E6D9CE] flex items-center justify-center space-x-1 transition-all cursor-pointer"
+                            >
+                              <RotateCcw className="w-3 h-3" />
+                              <span>Reset</span>
+                            </button>
+                          )}
 
                           <button
                             type="button"
-                            onClick={() => setSwappingMealType(meal.type)}
+                            onClick={() =>
+                              setSwappingTarget({ mealType: meal.type, slotKey: meal.type, horizon: 'day' })
+                            }
                             className="w-full py-1.5 px-3 rounded-xl font-bold text-[13px] bg-[#D94F76] hover:bg-[#BE3E63] text-white flex items-center justify-center space-x-1.5 transition-all cursor-pointer shadow-xs hover:-translate-y-0.5"
                           >
                             <RefreshCw className="w-3.5 h-3.5 text-[#F7C7D5]" />
@@ -765,51 +1414,106 @@ export const WomensMealPlanner: React.FC<WomensMealPlannerProps> = ({
 
           {/* Mobile Responsive Card Chart View */}
           <div className="md:hidden divide-y divide-[#E6D9CE]">
-            {currentMeals.map((meal, index) => {
-              const isCompleted = !!completedMeals[meal.type];
+            {adaptedCurrentMeals.map((meal, index) => {
+              const status = mealStatuses[meal.type] || 'NOT_TRACKED';
+              const isCompleted = status === 'CONSUMED';
+              const isSkipped = status === 'SKIPPED_MEAL';
               const emojiCategory = mapMealTypeToEmojiCategory(meal.type);
-              const adaptedTitle = adaptMealForDiet(meal.title, activeDietFilter);
+              const adaptedTitle = meal.title;
 
               return (
                 <div
                   key={meal.type}
-                  className={`p-4 space-y-2.5 ${isCompleted ? 'bg-[#E8F0E7]/75' : 'bg-[#FFF8F4]'}`}
+                  className={`p-4 space-y-2.5 ${isCompleted ? 'bg-[#E8F0E7]/75' : isSkipped ? 'bg-rose-50/70 opacity-85' : 'bg-[#FFF8F4]'}`}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full text-[13px] font-extrabold bg-[#174B3A] text-white">
-                      <Clock className="w-3 h-3 text-[#F3B94F]" />
-                      <span>Meal {index + 1}: {meal.type}</span>
-                    </span>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full text-[13px] font-extrabold bg-[#174B3A] text-white">
+                        <Clock className="w-3 h-3 text-[#F3B94F]" />
+                        <span>Meal {index + 1}: {meal.type}</span>
+                      </span>
+                      {isCompleted && (
+                        <span className="inline-flex items-center gap-1 text-xs font-extrabold text-[#174B3A] bg-white px-2 py-0.5 rounded-full border border-[#174B3A]/25">
+                          <CheckCircle2 className="w-3 h-3" /> Consumed
+                        </span>
+                      )}
+                      {isSkipped && (
+                        <span className="inline-flex items-center gap-1 text-xs font-extrabold text-rose-800 bg-rose-100 px-2 py-0.5 rounded-full border border-rose-300">
+                          <Ban className="w-3 h-3" /> Skipped
+                        </span>
+                      )}
+                    </div>
                     <div className="w-9 h-9 rounded-full bg-[#FDEBF0] border border-[#D94F76]/45 flex items-center justify-center text-lg">
                       {getMealEmoji(emojiCategory, meal.title)}
                     </div>
                   </div>
 
                   <div>
-                    <h3 className="font-serif font-bold text-lg text-[#174B3A] leading-snug">
+                    <h3 className={`font-serif font-bold text-lg leading-snug ${isSkipped ? 'line-through text-[#56695F]' : 'text-[#174B3A]'}`}>
                       {adaptedTitle}
                     </h3>
                     <p className="text-[13px] text-[#56695F] font-semibold mt-0.5">
                       Portion: {meal.servingSize}
                     </p>
+                    <div className="flex flex-wrap gap-1.5 mt-1.5 text-[11px] font-bold">
+                      <span className="px-2 py-0.5 rounded-md bg-white border border-[#F3B94F]/50 text-[#8F6214]">
+                        {meal.calories} kcal
+                      </span>
+                      <span className="px-2 py-0.5 rounded-md bg-[#E8F0E7] text-[#174B3A]">
+                        {meal.proteinG}g P
+                      </span>
+                      <span className="px-2 py-0.5 rounded-md bg-[#F4EAF1] text-[#80516F]">
+                        {meal.carbsG}g C
+                      </span>
+                      <span className="px-2 py-0.5 rounded-md bg-[#FDEBF0] text-[#D94F76]">
+                        {meal.fatG}g F
+                      </span>
+                      <span className="px-2 py-0.5 rounded-md bg-[#F1E2C9]/70 text-[#263B32]">
+                        {meal.fiberG}g Fibre
+                      </span>
+                    </div>
                   </div>
 
                   <div className="p-2.5 rounded-xl bg-[#F1E2C9]/65 border-l-4 border-[#F3B94F] text-[13px] text-[#263B32]">
                     🌿 {meal.ayurvedicNote}
                   </div>
 
-                  <div className="flex items-center gap-2 pt-1">
+                  <div className="flex flex-wrap items-center gap-2 pt-1">
+                    {!isCompleted && (
+                      <button
+                        type="button"
+                        onClick={() => handleMarkConsumed(meal.type)}
+                        className="flex-1 py-2 px-3 rounded-xl font-bold text-sm flex items-center justify-center space-x-1.5 cursor-pointer bg-[#174B3A] hover:bg-[#11392C] text-white shadow-xs"
+                      >
+                        <CheckCircle2 className="w-3.5 h-3.5 text-[#F3B94F]" />
+                        <span>Consumed</span>
+                      </button>
+                    )}
+                    {!isSkipped && (
+                      <button
+                        type="button"
+                        onClick={() => handleMarkSkipped(meal.type)}
+                        className="flex-1 py-2 px-3 rounded-xl font-bold text-sm flex items-center justify-center space-x-1.5 cursor-pointer bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 shadow-xs"
+                      >
+                        <Ban className="w-3.5 h-3.5" />
+                        <span>Skip</span>
+                      </button>
+                    )}
+                    {(isCompleted || isSkipped) && (
+                      <button
+                        type="button"
+                        onClick={() => handleResetMealStatus(meal.type)}
+                        className="py-2 px-3 rounded-xl font-bold text-xs flex items-center justify-center space-x-1 cursor-pointer bg-white text-[#56695F] border border-[#E6D9CE]"
+                      >
+                        <RotateCcw className="w-3.5 h-3.5" />
+                        <span>Reset</span>
+                      </button>
+                    )}
                     <button
                       type="button"
-                      onClick={() => toggleMealCompleted(meal.type)}
-                      className="flex-1 py-2 px-3 rounded-xl font-bold text-sm flex items-center justify-center space-x-1.5 cursor-pointer bg-[#174B3A] hover:bg-[#11392C] text-white shadow-xs"
-                    >
-                      <CheckCircle2 className="w-3.5 h-3.5 text-[#F3B94F]" />
-                      <span>{isCompleted ? 'Eaten' : 'Mark Eaten'}</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setSwappingMealType(meal.type)}
+                      onClick={() =>
+                        setSwappingTarget({ mealType: meal.type, slotKey: meal.type, horizon: 'day' })
+                      }
                       className="flex-1 py-2 px-3 rounded-xl font-bold text-sm bg-[#D94F76] hover:bg-[#BE3E63] text-white flex items-center justify-center space-x-1.5 cursor-pointer shadow-xs"
                     >
                       <RefreshCw className="w-3.5 h-3.5 text-[#F7C7D5]" />
@@ -819,6 +1523,21 @@ export const WomensMealPlanner: React.FC<WomensMealPlannerProps> = ({
                 </div>
               );
             })}
+          </div>
+
+          {/* Bottom Calculate Nutrient Action Bar */}
+          <div className="p-4 bg-[#E8F0E7]/70 border-t border-[#E6D9CE] flex flex-wrap items-center justify-between gap-3">
+            <span className="text-xs sm:text-sm font-semibold text-[#263B32]">
+              Mark each dish as Consumed, Skipped, or Swapped above, then view your updated totals.
+            </span>
+            <button
+              type="button"
+              onClick={handleCalculateNutrient}
+              className="ml-auto px-5 py-2.5 rounded-xl bg-[#174B3A] hover:bg-[#11392C] text-white text-sm font-extrabold cursor-pointer shadow-md flex items-center gap-2 transition-all"
+            >
+              <Activity className="w-4 h-4 text-[#F3B94F]" />
+              <span>Calculate Nutrient</span>
+            </button>
           </div>
         </div>
       )}
@@ -833,9 +1552,6 @@ export const WomensMealPlanner: React.FC<WomensMealPlannerProps> = ({
             <div className="flex items-center space-x-2">
               <span className="text-sm font-extrabold text-[#D94F76] uppercase tracking-wider">
                 7-Day Visual Diet Plan Chart
-              </span>
-              <span className="text-[13px] text-[#56695F] font-medium">
-                • Showing plan adapted for <strong className="text-[#174B3A] underline">{activeDietFilter}</strong> diet
               </span>
             </div>
 
@@ -880,12 +1596,15 @@ export const WomensMealPlanner: React.FC<WomensMealPlannerProps> = ({
                 const subTextClass = idx % 4 === 3 ? 'text-[#263B32]' : 'text-white/85';
                 const kcalBadgeClass =
                   idx % 4 === 3 ? 'bg-[#174B3A] text-white' : 'bg-[#FFF8F4] text-[#174B3A]';
+                const daySlots = weeklyDaySlotsMap[dayItem.dayNumber] || [];
+                const daySum = computeNutritionSummary(daySlots, mealStatuses, '');
 
                 return (
                   <div
                     key={dayItem.dayNumber}
                     onClick={() => {
                       setSelectedWeekDayIdx(idx);
+                      setWeeklyViewMode('detail');
                     }}
                     className="bg-[#FFF8F4] rounded-3xl border-2 border-[#E6D9CE] shadow-md hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between overflow-hidden group cursor-pointer hover:border-[#D94F76]"
                   >
@@ -900,81 +1619,53 @@ export const WomensMealPlanner: React.FC<WomensMealPlannerProps> = ({
                         </span>
                       </div>
                       <span className={`text-xs font-extrabold px-2.5 py-0.5 rounded-full shrink-0 shadow-2xs ${kcalBadgeClass}`}>
-                        {dayItem.targetCalories} kcal
+                        {daySum.consumed.calories}/{daySum.planned.calories} kcal
                       </span>
                     </div>
 
-                    {/* Meal Rows */}
+                    {/* Clean Dish-Only Rows */}
                     <div className="p-4 space-y-2.5 flex-1 text-sm">
-                      {/* BREAKFAST */}
-                      <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#E6D9CE]/80">
-                        <div className="min-w-0 flex-1">
-                          <span className="block text-xs font-black uppercase tracking-wider text-[#D94F76] font-sans">
-                            BREAKFAST
-                          </span>
-                          <p className="text-sm font-semibold text-[#263B32] leading-snug line-clamp-2 mt-0.5">
-                            {adaptMealForDiet(dayItem.breakfast, activeDietFilter)}
-                          </p>
-                        </div>
-                        <div className="w-9 h-9 rounded-full bg-[#FDEBF0] border border-[#D94F76]/45 flex items-center justify-center shrink-0 shadow-xs text-lg">
-                          {getMealEmoji('breakfast', dayItem.breakfast)}
-                        </div>
-                      </div>
-
-                      {/* LUNCH */}
-                      <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#E6D9CE]/80">
-                        <div className="min-w-0 flex-1">
-                          <span className="block text-xs font-black uppercase tracking-wider text-[#174B3A] font-sans">
-                            LUNCH
-                          </span>
-                          <p className="text-sm font-semibold text-[#263B32] leading-snug line-clamp-2 mt-0.5">
-                            {adaptMealForDiet(dayItem.lunch, activeDietFilter)}
-                          </p>
-                        </div>
-                        <div className="w-9 h-9 rounded-full bg-[#E8F0E7] border border-[#174B3A]/25 flex items-center justify-center shrink-0 shadow-xs text-lg">
-                          {getMealEmoji('lunch', dayItem.lunch)}
-                        </div>
-                      </div>
-
-                      {/* DINNER */}
-                      <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#E6D9CE]/80">
-                        <div className="min-w-0 flex-1">
-                          <span className="block text-xs font-black uppercase tracking-wider text-[#80516F] font-sans">
-                            DINNER
-                          </span>
-                          <p className="text-sm font-semibold text-[#263B32] leading-snug line-clamp-2 mt-0.5">
-                            {adaptMealForDiet(dayItem.dinner, activeDietFilter)}
-                          </p>
-                        </div>
-                        <div className="w-9 h-9 rounded-full bg-[#F4EAF1] border border-[#80516F]/30 flex items-center justify-center shrink-0 shadow-xs text-lg">
-                          {getMealEmoji('dinner', dayItem.dinner)}
-                        </div>
-                      </div>
-
-                      {/* FASTING / ELIXIR */}
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="min-w-0 flex-1">
-                          <span className="block text-xs font-black uppercase tracking-wider text-[#8F6214] font-sans">
-                            FASTING / ELIXIR
-                          </span>
-                          <p className="text-sm font-semibold text-[#263B32] leading-snug line-clamp-2 mt-0.5">
-                            {adaptMealForDiet(dayItem.dailyMorningElixir, activeDietFilter)}
-                          </p>
-                        </div>
-                        <div className="w-9 h-9 rounded-full bg-[#F1E2C9] border border-[#F3B94F]/55 flex items-center justify-center shrink-0 shadow-xs text-lg">
-                          {getMealEmoji('elixir', dayItem.dailyMorningElixir)}
-                        </div>
-                      </div>
+                      {daySlots.map((slot, sIdx) => {
+                        const status = mealStatuses[slot.slotKey] || 'NOT_TRACKED';
+                        return (
+                          <div
+                            key={slot.slotKey}
+                            className={`flex items-center justify-between gap-2 ${sIdx < daySlots.length - 1 ? 'pb-2 border-b border-[#E6D9CE]/80' : ''}`}
+                          >
+                            <p
+                              className={`text-sm font-semibold leading-snug line-clamp-2 flex-1 ${
+                                status === 'SKIPPED_MEAL'
+                                  ? 'line-through text-[#8C7A70]'
+                                  : status === 'CONSUMED'
+                                    ? 'text-[#174B3A]'
+                                    : 'text-[#263B32]'
+                              }`}
+                            >
+                              {slot.title}
+                            </p>
+                            <div className="w-8 h-8 rounded-full bg-[#FDEBF0]/70 border border-[#E6D9CE] flex items-center justify-center shrink-0 shadow-xs text-base">
+                              {getMealEmoji(toEmojiSlot(slot.type), slot.title)}
+                            </div>
+                          </div>
+                        );
+                      })}
                     </div>
 
-                    {/* Card Bottom / Highlights */}
-                    <div className="bg-[#E8F0E7]/65 px-4 py-2.5 border-t border-[#E6D9CE] flex items-center justify-between text-xs">
-                      <span className="font-bold text-[#174B3A] truncate mr-1">
-                        {dayItem.keyNutrient.split(',')[0]}
+                    <div className="px-4 py-2.5 bg-[#E8F0E7]/55 border-t border-[#E6D9CE] flex items-center justify-between gap-2">
+                      <span className="text-xs font-bold text-[#174B3A]">
+                        {daySum.consumed.protein}g / {daySum.planned.protein}g Protein
                       </span>
-                      <span className="font-extrabold text-white bg-[#174B3A] px-2.5 py-0.5 rounded-full shrink-0">
-                        {dayItem.proteinG}g Protein
-                      </span>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSelectedWeekDayIdx(idx);
+                          setWeeklyViewMode('detail');
+                        }}
+                        className="px-2.5 py-1 rounded-lg bg-[#F3B94F]/40 hover:bg-[#F3B94F] text-[#174B3A] text-xs font-extrabold cursor-pointer transition-all"
+                      >
+                        ↻ Swap Dish
+                      </button>
                     </div>
                   </div>
                 );
@@ -985,10 +1676,38 @@ export const WomensMealPlanner: React.FC<WomensMealPlannerProps> = ({
           {/* MODE 2: ACTIVE DAY DEEP DIVE INSPECTOR */}
           {weeklyViewMode === 'detail' && (
             <div className="space-y-6">
+              {/* Back + Quick Day Selector */}
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <button
+                  type="button"
+                  onClick={() => setWeeklyViewMode('chart')}
+                  className="px-4 py-2 rounded-xl bg-[#FFF8F4] border-2 border-[#174B3A]/25 text-[#174B3A] hover:bg-[#E8F0E7] text-sm font-extrabold transition-all cursor-pointer"
+                >
+                  ← Back to Visual Chart
+                </button>
+                <div className="flex items-center gap-2 text-xs font-bold">
+                  <button
+                    type="button"
+                    onClick={() => handleDayBatchStatus(weeklyDaySlotsMap[activeWeekDay.dayNumber] || [], 'CONSUMED')}
+                    className="px-3 py-1.5 rounded-xl bg-[#174B3A] hover:bg-[#11392C] text-white font-bold cursor-pointer"
+                  >
+                    Mark Day Consumed
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDayBatchStatus(weeklyDaySlotsMap[activeWeekDay.dayNumber] || [], 'SKIPPED_MEAL')}
+                    className="px-3 py-1.5 rounded-xl bg-[#FDEBF0] hover:bg-[#D94F76] text-[#D94F76] hover:text-white border border-[#D94F76]/30 font-bold cursor-pointer"
+                  >
+                    Skip All Day Meals
+                  </button>
+                </div>
+              </div>
+
               {/* Day Selector Pill Tabs */}
               <div className="flex items-center space-x-2 overflow-x-auto pb-2 scrollbar-none">
                 {stagePlan.weeklyPlan.map((dayItem, idx) => {
                   const isSelected = selectedWeekDayIdx === idx;
+                  const daySum = computeNutritionSummary(weeklyDaySlotsMap[dayItem.dayNumber] || [], mealStatuses, '');
                   return (
                     <button
                       key={dayItem.dayNumber}
@@ -1005,11 +1724,8 @@ export const WomensMealPlanner: React.FC<WomensMealPlannerProps> = ({
                           className={`text-xs px-2 py-0.5 rounded-full font-extrabold ${isSelected ? 'bg-[#F3B94F] text-[#174B3A]' : 'bg-[#E8F0E7] text-[#174B3A]'
                             }`}
                         >
-                          {dayItem.targetCalories} kcal
+                          {daySum.consumed.calories}/{daySum.planned.calories} kcal
                         </span>
-                      </div>
-                      <div className={`text-[13px] font-normal truncate mt-1 max-w-[140px] ${isSelected ? 'text-[#E8F0E7]' : 'text-[#56695F]'}`}>
-                        {dayItem.themeTitle}
                       </div>
                     </button>
                   );
@@ -1020,121 +1736,136 @@ export const WomensMealPlanner: React.FC<WomensMealPlannerProps> = ({
               <div className="bg-[#FFF8F4]/98 backdrop-blur-md rounded-3xl p-6 md:p-8 border-2 border-[#174B3A]/20 shadow-xl space-y-6">
                 {/* Header */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E6D9CE] pb-5">
-                  <div className="space-y-1">
-                    <div className="flex items-center space-x-2">
-                      <span className="px-3 py-1 rounded-full bg-[#174B3A] text-white text-sm font-bold">
+                  <div className="space-y-1 min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="px-3 py-1 rounded-full bg-[#174B3A] text-white text-sm font-bold shrink-0">
                         {activeWeekDay.dayName}
-                      </span>
-                      <span className="text-sm font-extrabold text-[#D94F76] uppercase tracking-wider">
-                        • {activeWeekDay.keyNutrient}
                       </span>
                     </div>
                     <h3 className="text-2xl sm:text-2xl font-serif font-bold text-[#174B3A]">
                       {activeWeekDay.themeTitle}
                     </h3>
-                    <p className="text-sm text-[#56695F] leading-relaxed max-w-2xl">
-                      <strong className="text-[#263B32]">Ayurvedic Focus:</strong> {activeWeekDay.ayurvedicFocus}
-                    </p>
                   </div>
 
                   <div className="flex items-center space-x-2 shrink-0">
-                    <div className="p-3.5 rounded-2xl bg-[#E8F0E7] border-2 border-[#174B3A]/25 text-center min-w-[125px] shadow-xs">
-                      <span className="block text-xs uppercase font-extrabold text-[#174B3A]">Target Energy</span>
+                    <div className="p-3.5 rounded-2xl bg-[#E8F0E7] border-2 border-[#174B3A]/25 text-center min-w-[145px] shadow-xs">
+                      <span className="block text-xs uppercase font-extrabold text-[#174B3A]">Consumed Energy</span>
                       <span className="text-xl font-bold font-mono text-[#174B3A]">
-                        {activeWeekDay.targetCalories} kcal
+                        {activeWeekDayNutrition.consumed.calories} / {activeWeekDayNutrition.planned.calories} kcal
                       </span>
-                      <span className="text-xs text-[#D94F76] font-extrabold block">{activeWeekDay.proteinG}g Protein</span>
+                      <span className="text-xs text-[#D94F76] font-extrabold block">
+                        {activeWeekDayNutrition.consumed.protein}g / {activeWeekDayNutrition.planned.protein}g Protein
+                      </span>
                     </div>
                   </div>
                 </div>
 
-                {/* Morning Elixir Callout Banner */}
-                <div className="p-4 rounded-2xl bg-[#F1E2C9]/70 border-2 border-[#F3B94F]/55 flex items-start space-x-3 shadow-xs">
-                  <Sun className="w-5 h-5 text-[#8F6214] shrink-0 mt-0.5" />
-                  <div>
-                    <span className="text-sm font-extrabold uppercase tracking-wider text-[#174B3A] block">
-                      🌅 Dawn Morning Elixir & Bio-Primer
-                    </span>
-                    <p className="text-sm text-[#263B32] font-medium leading-relaxed mt-0.5">
-                      {adaptMealForDiet(activeWeekDay.dailyMorningElixir, activeDietFilter)}
-                    </p>
-                  </div>
-                </div>
-
-                {/* 4 Main Meals Grid — Distinct Stage/Meal Accents */}
+                {/* Interactive Dish Cards for Day Inspector */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="p-4 rounded-2xl bg-[#FDEBF0]/80 border-2 border-[#D94F76]/30 space-y-1.5 hover:shadow-md transition-all">
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm font-extrabold uppercase tracking-wider text-[#D94F76] flex items-center space-x-1.5">
-                        <Coffee className="w-3.5 h-3.5 text-[#D94F76]" />
-                        <span>Breakfast</span>
-                      </span>
-                      <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#D94F76] text-white">
-                        Warm Agni Kindler
-                      </span>
-                    </div>
-                    <p className="text-sm font-bold text-[#263B32]">{adaptMealForDiet(activeWeekDay.breakfast, activeDietFilter)}</p>
-                  </div>
+                  {(weeklyDaySlotsMap[activeWeekDay.dayNumber] || []).map((slot) => {
+                    const status = mealStatuses[slot.slotKey] || 'NOT_TRACKED';
+                    const isConsumed = status === 'CONSUMED';
+                    const isSkipped = status === 'SKIPPED_MEAL';
+                    return (
+                      <div
+                        key={slot.slotKey}
+                        className={`p-4 rounded-2xl border-2 space-y-3 transition-all ${
+                          isConsumed
+                            ? 'bg-[#E8F0E7]/85 border-[#174B3A]/40'
+                            : isSkipped
+                              ? 'bg-[#FDEBF0]/60 border-[#D94F76]/35 opacity-80'
+                              : 'bg-white border-[#E6D9CE]'
+                        }`}
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="flex items-center gap-2">
+                            <span className="text-xl">{getMealEmoji(toEmojiSlot(slot.type), slot.title)}</span>
+                            <div>
+                              <span className="text-xs font-extrabold uppercase tracking-wider text-[#174B3A] block">
+                                {slot.type}
+                              </span>
+                              <span className="text-xs text-[#56695F] font-semibold">
+                                {slot.calories} kcal • {slot.proteinG}g Protein • {slot.carbsG}g Carbs
+                              </span>
+                            </div>
+                          </div>
+                          {isConsumed && (
+                            <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#174B3A] text-white">
+                              Consumed
+                            </span>
+                          )}
+                          {isSkipped && (
+                            <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#D94F76] text-white">
+                              Skipped
+                            </span>
+                          )}
+                        </div>
 
-                  <div className="p-4 rounded-2xl bg-[#E8F0E7]/85 border-2 border-[#174B3A]/25 space-y-1.5 hover:shadow-md transition-all">
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm font-extrabold uppercase tracking-wider text-[#174B3A] flex items-center space-x-1.5">
-                        <Utensils className="w-3.5 h-3.5 text-[#174B3A]" />
-                        <span>Lunch (Main Meal)</span>
-                      </span>
-                      <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#174B3A] text-white">
-                        Peak Digestion
-                      </span>
-                    </div>
-                    <p className="text-sm font-bold text-[#263B32]">{adaptMealForDiet(activeWeekDay.lunch, activeDietFilter)}</p>
-                  </div>
+                        <p className={`text-sm font-bold ${isSkipped ? 'line-through text-[#8C7A70]' : 'text-[#263B32]'}`}>
+                          {slot.title}
+                        </p>
 
-                  <div className="p-4 rounded-2xl bg-[#F1E2C9]/70 border-2 border-[#F3B94F]/50 space-y-1.5 hover:shadow-md transition-all">
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm font-extrabold uppercase tracking-wider text-[#8F6214] flex items-center space-x-1.5">
-                        <Sparkles className="w-3.5 h-3.5 text-[#F3B94F]" />
-                        <span>Evening Snack</span>
-                      </span>
-                      <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#F3B94F] text-[#174B3A]">
-                        Pranic Boost
-                      </span>
-                    </div>
-                    <p className="text-sm font-bold text-[#263B32]">{adaptMealForDiet(activeWeekDay.snack, activeDietFilter)}</p>
-                  </div>
-
-                  <div className="p-4 rounded-2xl bg-[#F4EAF1]/85 border-2 border-[#80516F]/30 space-y-1.5 hover:shadow-md transition-all">
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm font-extrabold uppercase tracking-wider text-[#80516F] flex items-center space-x-1.5">
-                        <Moon className="w-3.5 h-3.5 text-[#80516F]" />
-                        <span>Dinner</span>
-                      </span>
-                      <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#80516F] text-white">
-                        Light & Restorative
-                      </span>
-                    </div>
-                    <p className="text-sm font-bold text-[#263B32]">{adaptMealForDiet(activeWeekDay.dinner, activeDietFilter)}</p>
-                  </div>
+                        <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#E6D9CE]/80">
+                          <button
+                            type="button"
+                            onClick={() => handleMarkConsumed(slot.slotKey)}
+                            className={`px-3 py-1 rounded-lg text-xs font-bold cursor-pointer transition-all ${
+                              isConsumed
+                                ? 'bg-[#174B3A] text-white'
+                                : 'bg-[#E8F0E7] text-[#174B3A] hover:bg-[#174B3A] hover:text-white'
+                            }`}
+                          >
+                            ✓ Eat
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleMarkSkipped(slot.slotKey)}
+                            className={`px-3 py-1 rounded-lg text-xs font-bold cursor-pointer transition-all ${
+                              isSkipped
+                                ? 'bg-[#D94F76] text-white'
+                                : 'bg-[#FDEBF0] text-[#D94F76] hover:bg-[#D94F76] hover:text-white'
+                            }`}
+                          >
+                            ✕ Skip
+                          </button>
+                          {status !== 'NOT_TRACKED' && (
+                            <button
+                              type="button"
+                              onClick={() => handleResetMealStatus(slot.slotKey)}
+                              className="px-2.5 py-1 rounded-lg text-xs font-bold bg-[#FFF8F4] text-[#56695F] border border-[#E6D9CE] hover:bg-[#E6D9CE]/50 cursor-pointer"
+                            >
+                              Reset
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => setSwappingTarget({ mealType: slot.type, slotKey: slot.slotKey, horizon: 'week' })}
+                            className="ml-auto px-3 py-1 rounded-lg text-xs font-bold bg-[#F3B94F]/35 hover:bg-[#F3B94F] text-[#174B3A] cursor-pointer transition-all"
+                          >
+                            ↻ Swap Dish
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
 
-                {/* Bedtime Nourishment & Herbal Allies Footer */}
-                <div className="p-4 rounded-2xl bg-[#E8F0E7] border-2 border-[#174B3A]/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm">
-                  <div className="flex items-center space-x-2">
-                    <Moon className="w-4 h-4 text-[#D94F76] shrink-0" />
-                    <span className="text-[#263B32]">
-                      <strong className="text-[#174B3A]">Bedtime Elixir:</strong> {adaptMealForDiet(activeWeekDay.bedtimeDrink, activeDietFilter)}
-                    </span>
+                {/* Calculate Nutrient Action Bar at end of Weekly Day Inspector */}
+                <div className="p-4 rounded-2xl bg-[#E8F0E7]/75 border border-[#174B3A]/20 flex flex-wrap items-center justify-between gap-3">
+                  <div className="text-xs sm:text-sm font-semibold text-[#263B32]">
+                    <span className="font-extrabold text-[#174B3A]">Day {activeWeekDay.dayNumber} Summary:</span>{' '}
+                    {activeWeekDayNutrition.consumed.calories}/{activeWeekDayNutrition.planned.calories} kcal •{' '}
+                    {activeWeekDayNutrition.consumed.protein}g P • {activeWeekDayNutrition.consumed.carbs}g C •{' '}
+                    {activeWeekDayNutrition.consumed.fiber}g Fibre • {activeWeekDayNutrition.consumed.fat}g Fat
                   </div>
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="text-xs font-extrabold text-[#174B3A] uppercase tracking-wider">Herbal Allies:</span>
-                    {activeWeekDay.herbalAllies.map((herb) => (
-                      <span
-                        key={herb}
-                        className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#FFF8F4] text-[#174B3A] border border-[#174B3A]/20"
-                      >
-                        🌿 {herb}
-                      </span>
-                    ))}
-                  </div>
+                  <button
+                    type="button"
+                    onClick={handleCalculateNutrient}
+                    className="ml-auto px-5 py-2.5 rounded-xl bg-[#174B3A] hover:bg-[#11392C] text-white text-sm font-extrabold cursor-pointer shadow-md flex items-center gap-2 transition-all"
+                  >
+                    <Activity className="w-4 h-4 text-[#F3B94F]" />
+                    <span>Calculate Nutrient</span>
+                  </button>
                 </div>
               </div>
             </div>
@@ -1153,12 +1884,9 @@ export const WomensMealPlanner: React.FC<WomensMealPlannerProps> = ({
               <span className="text-sm font-extrabold text-[#D94F76] uppercase tracking-wider">
                 Monthly Cyclical Diet Chart (4 Weeks / 28 Days)
               </span>
-              <span className="text-[13px] text-[#56695F] font-medium">
-                • Adapted for <strong className="text-[#174B3A] underline">{activeDietFilter}</strong> diet
-              </span>
             </div>
 
-            <div className="inline-flex p-1 rounded-xl bg-[#E8F0E7] border border-[#174B3A]/15 gap-1.5 text-sm">
+            <div className="inline-flex flex-wrap p-1 rounded-xl bg-[#E8F0E7] border border-[#174B3A]/15 gap-1.5 text-sm">
               <button
                 type="button"
                 onClick={() => setMonthlyViewMode('chart')}
@@ -1169,6 +1897,17 @@ export const WomensMealPlanner: React.FC<WomensMealPlannerProps> = ({
               >
                 <LayoutGrid className={`w-3.5 h-3.5 ${monthlyViewMode === 'chart' ? 'text-[#F3B94F]' : 'text-[#D94F76]'}`} />
                 <span>28-Day Visual Grid</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setMonthlyViewMode('detail')}
+                className={`px-3.5 py-1.5 rounded-lg font-bold transition-all flex items-center space-x-1.5 cursor-pointer ${monthlyViewMode === 'detail'
+                    ? 'bg-[#174B3A] text-white shadow-sm'
+                    : 'bg-[#FFF8F4] text-[#263B32] hover:bg-[#FDEBF0]'
+                  }`}
+              >
+                <Clock className={`w-3.5 h-3.5 ${monthlyViewMode === 'detail' ? 'text-[#F3B94F]' : 'text-[#D94F76]'}`} />
+                <span>Day Inspector</span>
               </button>
               <button
                 type="button"
@@ -1228,11 +1967,17 @@ export const WomensMealPlanner: React.FC<WomensMealPlannerProps> = ({
                   const subTextClass = weekIdx % 4 === 3 ? 'text-[#263B32]' : 'text-white/85';
                   const kcalBadgeClass =
                     weekIdx % 4 === 3 ? 'bg-[#174B3A] text-white' : 'bg-[#FFF8F4] text-[#174B3A]';
+                  const daySlots = monthlyDaySlotsMap[dayItem.dayNumber] || [];
+                  const daySum = computeNutritionSummary(daySlots, mealStatuses, '');
 
                   return (
                     <div
                       key={dayItem.dayNumber}
-                      className="bg-[#FFF8F4] rounded-3xl border-2 border-[#E6D9CE] shadow-md hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between overflow-hidden group hover:border-[#D94F76]"
+                      onClick={() => {
+                        setSelectedMonthDayNum(dayItem.dayNumber);
+                        setMonthlyViewMode('detail');
+                      }}
+                      className="bg-[#FFF8F4] rounded-3xl border-2 border-[#E6D9CE] shadow-md hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between overflow-hidden group cursor-pointer hover:border-[#D94F76]"
                     >
                       {/* Week-Colored Day Header Strip */}
                       <div className={`border-b-4 px-4 py-3 flex items-center justify-between ${headerStripClass}`}>
@@ -1245,85 +1990,250 @@ export const WomensMealPlanner: React.FC<WomensMealPlannerProps> = ({
                           </span>
                         </div>
                         <span className={`text-xs font-extrabold px-2.5 py-0.5 rounded-full shrink-0 shadow-2xs ${kcalBadgeClass}`}>
-                          {dayItem.targetCalories} kcal
+                          {daySum.consumed.calories}/{daySum.planned.calories} kcal
                         </span>
                       </div>
 
-                      {/* Meal Rows */}
+                      {/* Clean Dish-Only Rows */}
                       <div className="p-4 space-y-2.5 flex-1 text-sm">
-                        {/* BREAKFAST */}
-                        <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#E6D9CE]/80">
-                          <div className="min-w-0 flex-1">
-                            <span className="block text-xs font-black uppercase tracking-wider text-[#D94F76] font-sans">
-                              BREAKFAST
-                            </span>
-                            <p className="text-sm font-semibold text-[#263B32] leading-snug line-clamp-2 mt-0.5">
-                              {adaptMealForDiet(dayItem.breakfast, activeDietFilter)}
-                            </p>
-                          </div>
-                          <div className="w-9 h-9 rounded-full bg-[#FDEBF0] border border-[#D94F76]/45 flex items-center justify-center shrink-0 shadow-xs text-lg">
-                            {getMealEmoji('breakfast', dayItem.breakfast)}
-                          </div>
-                        </div>
-
-                        {/* LUNCH */}
-                        <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#E6D9CE]/80">
-                          <div className="min-w-0 flex-1">
-                            <span className="block text-xs font-black uppercase tracking-wider text-[#174B3A] font-sans">
-                              LUNCH
-                            </span>
-                            <p className="text-sm font-semibold text-[#263B32] leading-snug line-clamp-2 mt-0.5">
-                              {adaptMealForDiet(dayItem.lunch, activeDietFilter)}
-                            </p>
-                          </div>
-                          <div className="w-9 h-9 rounded-full bg-[#E8F0E7] border border-[#174B3A]/25 flex items-center justify-center shrink-0 shadow-xs text-lg">
-                            {getMealEmoji('lunch', dayItem.lunch)}
-                          </div>
-                        </div>
-
-                        {/* DINNER */}
-                        <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#E6D9CE]/80">
-                          <div className="min-w-0 flex-1">
-                            <span className="block text-xs font-black uppercase tracking-wider text-[#80516F] font-sans">
-                              DINNER
-                            </span>
-                            <p className="text-sm font-semibold text-[#263B32] leading-snug line-clamp-2 mt-0.5">
-                              {adaptMealForDiet(dayItem.dinner, activeDietFilter)}
-                            </p>
-                          </div>
-                          <div className="w-9 h-9 rounded-full bg-[#F4EAF1] border border-[#80516F]/30 flex items-center justify-center shrink-0 shadow-xs text-lg">
-                            {getMealEmoji('dinner', dayItem.dinner)}
-                          </div>
-                        </div>
-
-                        {/* FASTING / ELIXIR */}
-                        <div className="flex items-center justify-between gap-2">
-                          <div className="min-w-0 flex-1">
-                            <span className="block text-xs font-black uppercase tracking-wider text-[#8F6214] font-sans">
-                              FASTING / ELIXIR
-                            </span>
-                            <p className="text-sm font-semibold text-[#263B32] leading-snug line-clamp-2 mt-0.5">
-                              {adaptMealForDiet(dayItem.dailyMorningElixir, activeDietFilter)}
-                            </p>
-                          </div>
-                          <div className="w-9 h-9 rounded-full bg-[#F1E2C9] border border-[#F3B94F]/55 flex items-center justify-center shrink-0 shadow-xs text-lg">
-                            {getMealEmoji('elixir', dayItem.dailyMorningElixir)}
-                          </div>
-                        </div>
+                        {daySlots.map((slot, sIdx) => {
+                          const status = mealStatuses[slot.slotKey] || 'NOT_TRACKED';
+                          return (
+                            <div
+                              key={slot.slotKey}
+                              className={`flex items-center justify-between gap-2 ${sIdx < daySlots.length - 1 ? 'pb-2 border-b border-[#E6D9CE]/80' : ''}`}
+                            >
+                              <p
+                                className={`text-sm font-semibold leading-snug line-clamp-2 flex-1 ${
+                                  status === 'SKIPPED_MEAL'
+                                    ? 'line-through text-[#8C7A70]'
+                                    : status === 'CONSUMED'
+                                      ? 'text-[#174B3A]'
+                                      : 'text-[#263B32]'
+                                }`}
+                              >
+                                {slot.title}
+                              </p>
+                              <div className="w-8 h-8 rounded-full bg-[#FDEBF0]/70 border border-[#E6D9CE] flex items-center justify-center shrink-0 shadow-xs text-base">
+                                {getMealEmoji(toEmojiSlot(slot.type), slot.title)}
+                              </div>
+                            </div>
+                          );
+                        })}
                       </div>
 
-                      {/* Card Bottom / Highlights */}
-                      <div className="bg-[#E8F0E7]/65 px-4 py-2.5 border-t border-[#E6D9CE] flex items-center justify-between text-xs">
-                        <span className="font-bold text-[#174B3A] truncate mr-1">
-                          {dayItem.keyNutrient.split(',')[0]}
+                      <div className="px-4 py-2.5 bg-[#E8F0E7]/55 border-t border-[#E6D9CE] flex items-center justify-between gap-2">
+                        <span className="text-xs font-bold text-[#174B3A]">
+                          {daySum.consumed.protein}g / {daySum.planned.protein}g Protein
                         </span>
-                        <span className="font-extrabold text-white bg-[#174B3A] px-2.5 py-0.5 rounded-full shrink-0">
-                          {dayItem.proteinG}g Protein
-                        </span>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setSelectedMonthDayNum(dayItem.dayNumber);
+                            setMonthlyViewMode('detail');
+                          }}
+                          className="px-2.5 py-1 rounded-lg bg-[#F3B94F]/40 hover:bg-[#F3B94F] text-[#174B3A] text-xs font-extrabold cursor-pointer transition-all"
+                        >
+                          ↻ Swap Dish
+                        </button>
                       </div>
                     </div>
                   );
                 })}
+              </div>
+            </div>
+          )}
+
+          {/* MODE 2: MONTHLY DAY INSPECTOR */}
+          {monthlyViewMode === 'detail' && activeMonthDay && (
+            <div className="space-y-6">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <button
+                  type="button"
+                  onClick={() => setMonthlyViewMode('chart')}
+                  className="px-4 py-2 rounded-xl bg-[#FFF8F4] border-2 border-[#174B3A]/25 text-[#174B3A] hover:bg-[#E8F0E7] text-sm font-extrabold transition-all cursor-pointer"
+                >
+                  ← Back to 28-Day Grid
+                </button>
+                <div className="flex items-center gap-2 text-xs font-bold">
+                  <button
+                    type="button"
+                    onClick={() => handleDayBatchStatus(activeMonthDaySlots, 'CONSUMED')}
+                    className="px-3 py-1.5 rounded-xl bg-[#174B3A] hover:bg-[#11392C] text-white font-bold cursor-pointer"
+                  >
+                    Mark Day {activeMonthDay.dayNumber} Consumed
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDayBatchStatus(activeMonthDaySlots, 'SKIPPED_MEAL')}
+                    className="px-3 py-1.5 rounded-xl bg-[#FDEBF0] hover:bg-[#D94F76] text-[#D94F76] hover:text-white border border-[#D94F76]/30 font-bold cursor-pointer"
+                  >
+                    Skip All Day Meals
+                  </button>
+                </div>
+              </div>
+
+              {/* Day Selector Pill Strip */}
+              <div className="flex items-center space-x-2 overflow-x-auto pb-2 scrollbar-none">
+                {filteredMonthlyDays.map((dayItem) => {
+                  const isSelected = activeMonthDay.dayNumber === dayItem.dayNumber;
+                  const daySum = computeNutritionSummary(monthlyDaySlotsMap[dayItem.dayNumber] || [], mealStatuses, '');
+                  return (
+                    <button
+                      key={dayItem.dayNumber}
+                      type="button"
+                      onClick={() => setSelectedMonthDayNum(dayItem.dayNumber)}
+                      className={`px-3.5 py-2.5 rounded-2xl text-xs font-bold transition-all shrink-0 text-left border-2 cursor-pointer ${isSelected
+                        ? 'bg-[#174B3A] text-white border-[#174B3A] shadow-lg'
+                        : 'bg-[#FFF8F4] text-[#263B32] border-[#E6D9CE] hover:border-[#D94F76] hover:bg-[#FDEBF0]'
+                        }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-serif text-sm">Day {dayItem.dayNumber}</span>
+                        <span
+                          className={`px-2 py-0.5 rounded-full font-extrabold ${isSelected ? 'bg-[#F3B94F] text-[#174B3A]' : 'bg-[#E8F0E7] text-[#174B3A]'
+                            }`}
+                        >
+                          {daySum.consumed.calories}/{daySum.planned.calories}
+                        </span>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Active Monthly Day Inspector Card */}
+              <div className="bg-[#FFF8F4]/98 backdrop-blur-md rounded-3xl p-6 md:p-8 border-2 border-[#174B3A]/20 shadow-xl space-y-6">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E6D9CE] pb-5">
+                  <div className="space-y-1 min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="px-3 py-1 rounded-full bg-[#174B3A] text-white text-sm font-bold shrink-0">
+                        Day {activeMonthDay.dayNumber} • Week {activeMonthDay.weekNumber}
+                      </span>
+                    </div>
+                    <h3 className="text-2xl font-serif font-bold text-[#174B3A]">
+                      {activeMonthDay.themeTitle}
+                    </h3>
+                  </div>
+
+                  <div className="p-3.5 rounded-2xl bg-[#E8F0E7] border-2 border-[#174B3A]/25 text-center min-w-[145px] shadow-xs">
+                    <span className="block text-xs uppercase font-extrabold text-[#174B3A]">Consumed Energy</span>
+                    <span className="text-xl font-bold font-mono text-[#174B3A]">
+                      {activeMonthDayNutrition.consumed.calories} / {activeMonthDayNutrition.planned.calories} kcal
+                    </span>
+                    <span className="text-xs text-[#D94F76] font-extrabold block">
+                      {activeMonthDayNutrition.consumed.protein}g / {activeMonthDayNutrition.planned.protein}g Protein
+                    </span>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {activeMonthDaySlots.map((slot) => {
+                    const status = mealStatuses[slot.slotKey] || 'NOT_TRACKED';
+                    const isConsumed = status === 'CONSUMED';
+                    const isSkipped = status === 'SKIPPED_MEAL';
+                    return (
+                      <div
+                        key={slot.slotKey}
+                        className={`p-4 rounded-2xl border-2 space-y-3 transition-all ${
+                          isConsumed
+                            ? 'bg-[#E8F0E7]/85 border-[#174B3A]/40'
+                            : isSkipped
+                              ? 'bg-[#FDEBF0]/60 border-[#D94F76]/35 opacity-80'
+                              : 'bg-white border-[#E6D9CE]'
+                        }`}
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="flex items-center gap-2">
+                            <span className="text-xl">{getMealEmoji(toEmojiSlot(slot.type), slot.title)}</span>
+                            <div>
+                              <span className="text-xs font-extrabold uppercase tracking-wider text-[#174B3A] block">
+                                {slot.type}
+                              </span>
+                              <span className="text-xs text-[#56695F] font-semibold">
+                                {slot.calories} kcal • {slot.proteinG}g Protein • {slot.carbsG}g Carbs
+                              </span>
+                            </div>
+                          </div>
+                          {isConsumed && (
+                            <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#174B3A] text-white">
+                              Consumed
+                            </span>
+                          )}
+                          {isSkipped && (
+                            <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#D94F76] text-white">
+                              Skipped
+                            </span>
+                          )}
+                        </div>
+
+                        <p className={`text-sm font-bold ${isSkipped ? 'line-through text-[#8C7A70]' : 'text-[#263B32]'}`}>
+                          {slot.title}
+                        </p>
+
+                        <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#E6D9CE]/80">
+                          <button
+                            type="button"
+                            onClick={() => handleMarkConsumed(slot.slotKey)}
+                            className={`px-3 py-1 rounded-lg text-xs font-bold cursor-pointer transition-all ${
+                              isConsumed
+                                ? 'bg-[#174B3A] text-white'
+                                : 'bg-[#E8F0E7] text-[#174B3A] hover:bg-[#174B3A] hover:text-white'
+                            }`}
+                          >
+                            ✓ Eat
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleMarkSkipped(slot.slotKey)}
+                            className={`px-3 py-1 rounded-lg text-xs font-bold cursor-pointer transition-all ${
+                              isSkipped
+                                ? 'bg-[#D94F76] text-white'
+                                : 'bg-[#FDEBF0] text-[#D94F76] hover:bg-[#D94F76] hover:text-white'
+                            }`}
+                          >
+                            ✕ Skip
+                          </button>
+                          {status !== 'NOT_TRACKED' && (
+                            <button
+                              type="button"
+                              onClick={() => handleResetMealStatus(slot.slotKey)}
+                              className="px-2.5 py-1 rounded-lg text-xs font-bold bg-[#FFF8F4] text-[#56695F] border border-[#E6D9CE] hover:bg-[#E6D9CE]/50 cursor-pointer"
+                            >
+                              Reset
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => setSwappingTarget({ mealType: slot.type, slotKey: slot.slotKey, horizon: 'month' })}
+                            className="ml-auto px-3 py-1 rounded-lg text-xs font-bold bg-[#F3B94F]/35 hover:bg-[#F3B94F] text-[#174B3A] cursor-pointer transition-all"
+                          >
+                            ↻ Swap Dish
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Calculate Nutrient Action Bar at end of Monthly Day Inspector */}
+                <div className="p-4 rounded-2xl bg-[#E8F0E7]/75 border border-[#174B3A]/20 flex flex-wrap items-center justify-between gap-3">
+                  <div className="text-xs sm:text-sm font-semibold text-[#263B32]">
+                    <span className="font-extrabold text-[#174B3A]">Day {activeMonthDay.dayNumber} Summary:</span>{' '}
+                    {activeMonthDayNutrition.consumed.calories}/{activeMonthDayNutrition.planned.calories} kcal •{' '}
+                    {activeMonthDayNutrition.consumed.protein}g P • {activeMonthDayNutrition.consumed.carbs}g C •{' '}
+                    {activeMonthDayNutrition.consumed.fiber}g Fibre • {activeMonthDayNutrition.consumed.fat}g Fat
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleCalculateNutrient}
+                    className="ml-auto px-5 py-2.5 rounded-xl bg-[#174B3A] hover:bg-[#11392C] text-white text-sm font-extrabold cursor-pointer shadow-md flex items-center gap-2 transition-all"
+                  >
+                    <Activity className="w-4 h-4 text-[#F3B94F]" />
+                    <span>Calculate Nutrient</span>
+                  </button>
+                </div>
               </div>
             </div>
           )}
@@ -1483,20 +2393,20 @@ export const WomensMealPlanner: React.FC<WomensMealPlannerProps> = ({
       {/* ========================================================================= */}
       {/* MEAL SWAP MODAL */}
       {/* ========================================================================= */}
-      {swappingMealType && (
+      {swappingTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm animate-fade-in">
           <div className="bg-[#FFF8F4] rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto border-2 border-[#174B3A]/25 shadow-2xl text-[#263B32]">
             <div className="bg-gradient-to-r from-[#174B3A] to-[#1F5F4A] px-6 sm:px-8 py-5 flex items-center justify-between border-b-4 border-[#F3B94F] rounded-t-3xl">
               <div>
                 <span className="text-sm font-extrabold text-[#F3B94F] uppercase tracking-wider">
-                  Interactive Nutrition Swapping
+                  Interactive Nutrition Swapping • {activeDietFilter} Diet
                 </span>
                 <h3 className="text-2xl font-serif font-bold text-white">
-                  Alternative Dishes for {swappingMealType}
+                  Alternative Dishes for {swappingTarget.mealType}
                 </h3>
               </div>
               <button
-                onClick={() => setSwappingMealType(null)}
+                onClick={() => setSwappingTarget(null)}
                 className="p-2 rounded-full bg-[#D94F76] hover:bg-[#BE3E63] text-white cursor-pointer shadow-xs"
               >
                 ✕
@@ -1505,39 +2415,55 @@ export const WomensMealPlanner: React.FC<WomensMealPlannerProps> = ({
 
             <div className="p-6 sm:p-8">
               <p className="text-sm sm:text-base text-[#56695F] mb-6">
-                Select an evidence-based Indian dish alternative. Each option maintains nutrient parity and supports metabolic health for your selected journey.
+                Select an evidence-based dish alternative adapted for your <strong className="text-[#174B3A]">{activeDietFilter}</strong> preference.
               </p>
 
               <div className="space-y-4">
-                {(MEAL_SWAP_ALTERNATIVES[swappingMealType] || []).map((altMeal, idx) => (
-                  <div
-                    key={idx}
-                    className="p-5 rounded-2xl border-2 border-[#E6D9CE] hover:border-[#D94F76] bg-white hover:bg-[#FDEBF0]/30 transition-all space-y-3 shadow-xs"
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <h4 className="font-serif font-bold text-[#174B3A] text-lg">
-                        {altMeal.title}
-                      </h4>
-                      <span className="text-sm font-extrabold bg-[#E8F0E7] text-[#174B3A] px-3 py-1 rounded-full border border-[#174B3A]/20">
-                        {altMeal.calories} kcal | {altMeal.proteinG}g Protein
-                      </span>
-                    </div>
+                {(MEAL_SWAP_ALTERNATIVES[swappingTarget.mealType] || []).map((rawAlt, idx) => {
+                  const adaptedTitle = adaptMealForDiet(rawAlt.title, activeDietFilter, swappingTarget.mealType);
+                  const adaptedMacros = adjustMacrosForDiet(
+                    {
+                      calories: rawAlt.calories,
+                      proteinG: rawAlt.proteinG,
+                      carbsG: rawAlt.carbsG,
+                      fiberG: rawAlt.fiberG,
+                      fatG: rawAlt.fatG,
+                    },
+                    rawAlt.title,
+                    activeDietFilter,
+                    swappingTarget.mealType
+                  );
+                  const altMeal = { ...rawAlt, title: adaptedTitle, ...adaptedMacros };
+                  return (
+                    <div
+                      key={idx}
+                      className="p-5 rounded-2xl border-2 border-[#E6D9CE] hover:border-[#D94F76] bg-white hover:bg-[#FDEBF0]/30 transition-all space-y-3 shadow-xs"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <h4 className="font-serif font-bold text-[#174B3A] text-lg">
+                          {altMeal.title}
+                        </h4>
+                        <span className="text-sm font-extrabold bg-[#E8F0E7] text-[#174B3A] px-3 py-1 rounded-full border border-[#174B3A]/20">
+                          {altMeal.calories} kcal | {altMeal.proteinG}g Protein
+                        </span>
+                      </div>
 
-                    <div className="flex items-center justify-end pt-2 border-t border-[#E6D9CE]">
-                      <button
-                        onClick={() => handleSwapMeal(swappingMealType, altMeal)}
-                        className="px-4 py-1.5 rounded-xl bg-[#174B3A] hover:bg-[#11392C] text-white font-bold text-sm shadow-sm transition-all cursor-pointer"
-                      >
-                        Use This Meal
-                      </button>
+                      <div className="flex items-center justify-end pt-2 border-t border-[#E6D9CE]">
+                        <button
+                          onClick={() => handleSwapMeal(swappingTarget, altMeal)}
+                          className="px-4 py-1.5 rounded-xl bg-[#174B3A] hover:bg-[#11392C] text-white font-bold text-sm shadow-sm transition-all cursor-pointer"
+                        >
+                          Use This Meal
+                        </button>
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
 
               <div className="mt-6 pt-4 border-t border-[#E6D9CE] text-right">
                 <button
-                  onClick={() => setSwappingMealType(null)}
+                  onClick={() => setSwappingTarget(null)}
                   className="px-5 py-2 rounded-xl bg-[#D94F76] hover:bg-[#BE3E63] font-bold text-sm text-white cursor-pointer shadow-sm"
                 >
                   Close Without Swapping

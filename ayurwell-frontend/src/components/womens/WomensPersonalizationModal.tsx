@@ -57,13 +57,15 @@ const WomensPersonalizationModalContent: React.FC<WomensPersonalizationModalProp
   onSave,
   isSaving = false,
 }) => {
-  const journey = WOMENS_HEALTH_JOURNEYS[currentStage] || WOMENS_HEALTH_JOURNEYS.MENSTRUATION;
-
   // Form State initialized from initialProfile
-  const [stage] = useState<WomensHealthStage>(currentStage);
-  const [age, setAge] = useState<number>((initialProfile as any)?.age || 26);
-  const [heightCm, setHeightCm] = useState<number>((initialProfile as any)?.heightCm || 162);
-  const [weightKg, setWeightKg] = useState<number>((initialProfile as any)?.weightKg || 56);
+  const [stage, setStage] = useState<WomensHealthStage>(currentStage);
+  const journey = WOMENS_HEALTH_JOURNEYS[stage] || WOMENS_HEALTH_JOURNEYS.MENSTRUATION;
+  const [ageInput, setAgeInput] = useState<string>(String((initialProfile as any)?.age || 26));
+  const [heightInput, setHeightInput] = useState<string>(String((initialProfile as any)?.heightCm || 162));
+  const [weightInput, setWeightInput] = useState<string>(String((initialProfile as any)?.weightKg || 56));
+  const age = Math.max(13, Math.min(90, parseInt(ageInput, 10) || 26));
+  const heightCm = Math.max(120, Math.min(220, parseFloat(heightInput) || 162));
+  const weightKg = Math.max(30, Math.min(180, parseFloat(weightInput) || 56));
   const [activityLevel, setActivityLevel] = useState<string>((initialProfile as any)?.activityLevel || 'Moderately Active');
   const [prakriti, setPrakriti] = useState<string>((initialProfile as any)?.prakriti || 'PITTA-KAPHA');
   const [dietaryPreference, setDietaryPreference] = useState(
@@ -97,17 +99,46 @@ const WomensPersonalizationModalContent: React.FC<WomensPersonalizationModalProp
   const [menopauseStage, setMenopauseStage] = useState<string>(
     initialProfile?.menopauseStage || 'Perimenopause'
   );
-  const [hotFlashFreq, setHotFlashFreq] = useState(
-    initialProfile?.hotFlashFrequency || 0
+  const [hotFlashInput, setHotFlashInput] = useState<string>(
+    String(initialProfile?.hotFlashFrequency ?? 0)
   );
-  const [sleepQuality, setSleepQuality] = useState(
-    initialProfile?.sleepQualityScore || 8
+  const [sleepQualityInput, setSleepQualityInput] = useState<string>(
+    String(initialProfile?.sleepQualityScore ?? 8)
   );
+  const hotFlashFreq = Math.max(0, Math.min(30, parseInt(hotFlashInput, 10) || 0));
+  const sleepQuality = Math.max(1, Math.min(10, parseInt(sleepQualityInput, 10) || 8));
   const [boneHealthConcerns, setBoneHealthConcerns] = useState(
     initialProfile?.boneHealthConcerns ?? false
   );
   const [pcosDiagnosed, setPcosDiagnosed] = useState(
     initialProfile?.pcosDiagnosed ?? (currentStage === 'PCOS')
+  );
+  const [menstrualRegularity, setMenstrualRegularity] = useState<string>(
+    (initialProfile as any)?.menstrualRegularity || 'Irregular'
+  );
+  const [gestationalWeeksInput, setGestationalWeeksInput] = useState<string>(
+    String((initialProfile as any)?.gestationalWeeks ?? 16)
+  );
+  const [prePregnancyWeightInput, setPrePregnancyWeightInput] = useState<string>(
+    String((initialProfile as any)?.prePregnancyWeightKg ?? ((initialProfile as any)?.weightKg || 55))
+  );
+  const [multiplePregnancy, setMultiplePregnancy] = useState<boolean>(
+    (initialProfile as any)?.multiplePregnancy ?? false
+  );
+  const [bloodPressure, setBloodPressure] = useState<string>(
+    (initialProfile as any)?.bloodPressure || ''
+  );
+  const [bloodSugarInput, setBloodSugarInput] = useState<string>(
+    (initialProfile as any)?.bloodSugarMgDl != null ? String((initialProfile as any).bloodSugarMgDl) : ''
+  );
+  const [haemoglobinInput, setHaemoglobinInput] = useState<string>(
+    (initialProfile as any)?.haemoglobinGdl != null ? String((initialProfile as any).haemoglobinGdl) : ''
+  );
+  const [doctorInstructions, setDoctorInstructions] = useState<string>(
+    (initialProfile as any)?.doctorInstructions || ''
+  );
+  const [medicationsText, setMedicationsText] = useState<string>(
+    ((initialProfile as any)?.currentMedications || []).join(', ')
   );
   const [dailyIronTarget] = useState(
     initialProfile?.dailyIronTargetMg || 29.0
@@ -124,18 +155,24 @@ const WomensPersonalizationModalContent: React.FC<WomensPersonalizationModalProp
           ? 'Overweight'
           : 'Obese';
 
-  // Allergies & Conditions multi-select
-  const [selectedAllergies, setSelectedAllergies] = useState<string[]>(
-    initialProfile?.allergies || []
+  // Allergies (text box + quick chips) & Conditions multi-select
+  const [allergyText, setAllergyText] = useState<string>(
+    (initialProfile?.allergies || []).join(', ')
   );
+  const selectedAllergies = allergyText
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
   const [selectedConditions, setSelectedConditions] = useState<string[]>(
     initialProfile?.medicalConditions || []
   );
 
   const toggleAllergy = (allergy: string) => {
-    setSelectedAllergies((prev) =>
-      prev.includes(allergy) ? prev.filter((a) => a !== allergy) : [...prev, allergy]
-    );
+    const exists = selectedAllergies.some((a) => a.toLowerCase() === allergy.toLowerCase());
+    const next = exists
+      ? selectedAllergies.filter((a) => a.toLowerCase() !== allergy.toLowerCase())
+      : [...selectedAllergies, allergy];
+    setAllergyText(next.join(', '));
   };
 
   const toggleCondition = (cond: string) => {
@@ -149,7 +186,7 @@ const WomensPersonalizationModalContent: React.FC<WomensPersonalizationModalProp
 
     const parsedBmi = parseFloat(liveBmi) || 21.3;
 
-    const payload: WomensHealthProfileRequest = {
+    const payload: WomensHealthProfileRequest & Record<string, any> = {
       stage,
       age,
       heightCm,
@@ -171,6 +208,15 @@ const WomensPersonalizationModalContent: React.FC<WomensPersonalizationModalProp
       sleepQualityScore: stage === 'MENOPAUSE' ? sleepQuality : undefined,
       boneHealthConcerns: stage === 'MENOPAUSE' ? boneHealthConcerns : undefined,
       pcosDiagnosed: stage === 'PCOS' ? pcosDiagnosed : undefined,
+      menstrualRegularity: stage === 'PCOS' ? menstrualRegularity : undefined,
+      gestationalWeeks: stage === 'PREGNANCY' ? (parseInt(gestationalWeeksInput, 10) || 16) : undefined,
+      prePregnancyWeightKg: stage === 'PREGNANCY' ? (parseFloat(prePregnancyWeightInput) || weightKg) : undefined,
+      multiplePregnancy: stage === 'PREGNANCY' ? multiplePregnancy : undefined,
+      bloodPressure: bloodPressure.trim() || undefined,
+      bloodSugarMgDl: bloodSugarInput.trim() ? parseFloat(bloodSugarInput) : undefined,
+      haemoglobinGdl: haemoglobinInput.trim() ? parseFloat(haemoglobinInput) : undefined,
+      doctorInstructions: doctorInstructions.trim() || undefined,
+      currentMedications: medicationsText.split(',').map((s) => s.trim()).filter(Boolean),
       dietaryPreference,
       dailyIronTargetMg: dailyIronTarget,
       allergies: selectedAllergies,
@@ -210,6 +256,36 @@ const WomensPersonalizationModalContent: React.FC<WomensPersonalizationModalProp
 
         <form onSubmit={handleSubmit} className="p-6 sm:p-8 space-y-6">
 
+          {/* HEALTH CONDITION SELECTOR (Editable inside Update Profile) */}
+          <div className="bg-[#FFF8F4] p-4 rounded-2xl border-2 border-[#E6D9CE] space-y-2">
+            <label className="block text-xs font-extrabold uppercase tracking-wider text-[#174B3A]">
+              Primary Women&apos;s Health Condition
+            </label>
+            <div className="flex flex-wrap gap-2">
+              {(
+                [
+                  { id: 'MENSTRUATION', label: 'Menstruation Care' },
+                  { id: 'PCOS', label: 'PCOS Care' },
+                  { id: 'MENOPAUSE', label: 'Menopause Care' },
+                  { id: 'POSTPARTUM', label: 'Postpartum Care' },
+                  { id: 'PREGNANCY', label: 'Pregnancy Care' },
+                ] as const
+              ).map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => setStage(opt.id)}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 transition-all cursor-pointer ${stage === opt.id
+                    ? 'bg-[#174B3A] text-white border-[#174B3A] shadow-xs'
+                    : 'bg-white text-[#263B32] border-[#E6D9CE] hover:border-[#D94F76]'
+                    }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
           {/* USER BIOMETRIC & PHYSIOLOGY CONTEXT (ICMR-NIN 2024 REFERENCE) */}
           <div className="bg-[#E8F0E7]/70 p-5 rounded-2xl border-2 border-[#174B3A]/15 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -218,10 +294,10 @@ const WomensPersonalizationModalContent: React.FC<WomensPersonalizationModalProp
                 <span>Biometric & Body Composition (ICMR-NIN 2024 Reference)</span>
               </div>
               <span className={`text-[13px] font-extrabold px-3 py-0.5 rounded-full border ${liveBmiCat.includes('Normal')
-                  ? 'bg-[#174B3A] text-white border-[#174B3A]'
-                  : liveBmiCat.includes('Underweight')
-                    ? 'bg-[#F1E2C9] text-[#8F6214] border-[#F3B94F]'
-                    : 'bg-[#FDEBF0] text-[#D94F76] border-[#D94F76]/40'
+                ? 'bg-[#174B3A] text-white border-[#174B3A]'
+                : liveBmiCat.includes('Underweight')
+                  ? 'bg-[#F1E2C9] text-[#8F6214] border-[#F3B94F]'
+                  : 'bg-[#FDEBF0] text-[#D94F76] border-[#D94F76]/40'
                 }`}>
                 BMI {liveBmi} • {liveBmiCat}
               </span>
@@ -236,8 +312,8 @@ const WomensPersonalizationModalContent: React.FC<WomensPersonalizationModalProp
                   type="number"
                   min="13"
                   max="90"
-                  value={age}
-                  onChange={(e) => setAge(parseInt(e.target.value) || 26)}
+                  value={ageInput}
+                  onChange={(e) => setAgeInput(e.target.value)}
                   className="w-full px-3 py-2 rounded-xl border border-[#E6D9CE] bg-white text-sm font-semibold text-[#263B32] focus:outline-none focus:border-[#174B3A]"
                 />
               </div>
@@ -250,8 +326,8 @@ const WomensPersonalizationModalContent: React.FC<WomensPersonalizationModalProp
                   type="number"
                   min="120"
                   max="220"
-                  value={heightCm}
-                  onChange={(e) => setHeightCm(parseInt(e.target.value) || 162)}
+                  value={heightInput}
+                  onChange={(e) => setHeightInput(e.target.value)}
                   className="w-full px-3 py-2 rounded-xl border border-[#E6D9CE] bg-white text-sm font-semibold text-[#263B32] focus:outline-none focus:border-[#174B3A]"
                 />
               </div>
@@ -265,8 +341,8 @@ const WomensPersonalizationModalContent: React.FC<WomensPersonalizationModalProp
                   min="30"
                   max="180"
                   step="0.5"
-                  value={weightKg}
-                  onChange={(e) => setWeightKg(parseFloat(e.target.value) || 56)}
+                  value={weightInput}
+                  onChange={(e) => setWeightInput(e.target.value)}
                   className="w-full px-3 py-2 rounded-xl border border-[#E6D9CE] bg-white text-sm font-semibold text-[#263B32] focus:outline-none focus:border-[#174B3A]"
                 />
               </div>
@@ -288,8 +364,8 @@ const WomensPersonalizationModalContent: React.FC<WomensPersonalizationModalProp
                     key={act.label}
                     onClick={() => setActivityLevel(act.label)}
                     className={`p-2.5 rounded-xl text-left border-2 transition-all cursor-pointer ${activityLevel === act.label
-                        ? 'bg-[#174B3A] text-white border-[#174B3A] shadow-sm'
-                        : 'bg-[#FFF8F4] text-[#263B32] border-[#E6D9CE] hover:border-[#D94F76] hover:bg-[#FDEBF0]'
+                      ? 'bg-[#174B3A] text-white border-[#174B3A] shadow-sm'
+                      : 'bg-[#FFF8F4] text-[#263B32] border-[#E6D9CE] hover:border-[#D94F76] hover:bg-[#FDEBF0]'
                       }`}
                   >
                     <div className="text-sm font-bold">{act.label}</div>
@@ -319,8 +395,8 @@ const WomensPersonalizationModalContent: React.FC<WomensPersonalizationModalProp
                     key={dosha}
                     onClick={() => setPrakriti(dosha)}
                     className={`text-sm px-3 py-1.5 rounded-xl font-bold border transition-all cursor-pointer ${prakriti.toUpperCase() === dosha
-                        ? 'bg-[#174B3A] text-white border-[#174B3A] shadow-xs'
-                        : 'bg-[#FFF8F4] text-[#263B32] border-[#E6D9CE] hover:border-[#D94F76] hover:bg-[#FDEBF0]'
+                      ? 'bg-[#174B3A] text-white border-[#174B3A] shadow-xs'
+                      : 'bg-[#FFF8F4] text-[#263B32] border-[#E6D9CE] hover:border-[#D94F76] hover:bg-[#FDEBF0]'
                       }`}
                   >
                     {dosha}
@@ -342,8 +418,8 @@ const WomensPersonalizationModalContent: React.FC<WomensPersonalizationModalProp
                   key={pref}
                   onClick={() => setDietaryPreference(pref)}
                   className={`py-2 px-3 rounded-xl text-sm font-bold border-2 transition-all text-center cursor-pointer ${dietaryPreference === pref
-                      ? 'bg-[#174B3A] text-white border-[#174B3A] shadow-sm'
-                      : 'bg-[#FFF8F4] text-[#263B32] border-[#E6D9CE] hover:border-[#D94F76] hover:bg-[#FDEBF0]'
+                    ? 'bg-[#174B3A] text-white border-[#174B3A] shadow-sm'
+                    : 'bg-[#FFF8F4] text-[#263B32] border-[#E6D9CE] hover:border-[#D94F76] hover:bg-[#FDEBF0]'
                     }`}
                 >
                   {pref}
@@ -415,8 +491,8 @@ const WomensPersonalizationModalContent: React.FC<WomensPersonalizationModalProp
                           key={fl}
                           onClick={() => setFlowLevel(fl)}
                           className={`py-1.5 px-2 rounded-xl text-sm font-bold border transition-all text-center cursor-pointer ${flowLevel === fl
-                              ? 'bg-[#174B3A] text-white border-[#174B3A] shadow-xs'
-                              : 'bg-[#FFF8F4] text-[#263B32] border-[#E6D9CE] hover:bg-[#FDEBF0]'
+                            ? 'bg-[#174B3A] text-white border-[#174B3A] shadow-xs'
+                            : 'bg-[#FFF8F4] text-[#263B32] border-[#E6D9CE] hover:bg-[#FDEBF0]'
                             }`}
                         >
                           {fl}
@@ -436,8 +512,8 @@ const WomensPersonalizationModalContent: React.FC<WomensPersonalizationModalProp
                           key={cr}
                           onClick={() => setCrampsSeverity(cr)}
                           className={`py-1.5 px-1.5 rounded-xl text-[13px] font-bold border transition-all text-center cursor-pointer ${crampsSeverity === cr
-                              ? 'bg-[#174B3A] text-white border-[#174B3A] shadow-xs'
-                              : 'bg-[#FFF8F4] text-[#263B32] border-[#E6D9CE] hover:bg-[#FDEBF0]'
+                            ? 'bg-[#174B3A] text-white border-[#174B3A] shadow-xs'
+                            : 'bg-[#FFF8F4] text-[#263B32] border-[#E6D9CE] hover:bg-[#FDEBF0]'
                             }`}
                         >
                           {cr}
@@ -465,16 +541,45 @@ const WomensPersonalizationModalContent: React.FC<WomensPersonalizationModalProp
                   </label>
                 </div>
 
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-sm font-bold text-[#263B32] mb-1">
+                      Average Cycle Length (Days)
+                    </label>
+                    <input
+                      type="number"
+                      min="21"
+                      max="180"
+                      value={cycleLengthDays}
+                      onChange={(e) => setCycleLengthDays(parseInt(e.target.value) || 35)}
+                      className="w-full px-3 py-2 rounded-xl border border-[#E6D9CE] bg-white text-sm font-semibold text-[#263B32] focus:outline-none focus:border-[#174B3A]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-bold text-[#263B32] mb-1">
+                      Menstrual Regularity
+                    </label>
+                    <select
+                      value={menstrualRegularity}
+                      onChange={(e) => setMenstrualRegularity(e.target.value)}
+                      className="w-full px-3 py-2 rounded-xl border border-[#E6D9CE] bg-white text-sm font-semibold text-[#263B32] focus:outline-none focus:border-[#174B3A]"
+                    >
+                      <option value="Regular">Regular (24–35 days)</option>
+                      <option value="Irregular">Irregular</option>
+                      <option value="Oligomenorrhea">Infrequent (&gt;35 days)</option>
+                      <option value="Amenorrhea">Absent (&gt;90 days)</option>
+                    </select>
+                  </div>
+                </div>
                 <div>
                   <label className="block text-sm font-bold text-[#263B32] mb-1">
-                    Average Cycle Length (Days)
+                    Current Medications (Optional, comma-separated)
                   </label>
                   <input
-                    type="number"
-                    min="21"
-                    max="180"
-                    value={cycleLengthDays}
-                    onChange={(e) => setCycleLengthDays(parseInt(e.target.value) || 35)}
+                    type="text"
+                    value={medicationsText}
+                    onChange={(e) => setMedicationsText(e.target.value)}
+                    placeholder="e.g. Metformin, Levothyroxine"
                     className="w-full px-3 py-2 rounded-xl border border-[#E6D9CE] bg-white text-sm font-semibold text-[#263B32] focus:outline-none focus:border-[#174B3A]"
                   />
                 </div>
@@ -497,6 +602,96 @@ const WomensPersonalizationModalContent: React.FC<WomensPersonalizationModalProp
                     <option value={2}>Trimester 2 (Weeks 13 to 26) – Fetal Growth & Skeletal Formation</option>
                     <option value={3}>Trimester 3 (Weeks 27 to 40) – Rapid Maternal Blood & Brain Expansion</option>
                   </select>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-sm font-bold text-[#263B32] mb-1">
+                      Pregnancy Week (1–42)
+                    </label>
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      value={gestationalWeeksInput}
+                      onChange={(e) => setGestationalWeeksInput(e.target.value.replace(/[^0-9]/g, ''))}
+                      className="w-full px-3 py-2 rounded-xl border border-[#E6D9CE] bg-white text-sm font-semibold text-[#263B32] focus:outline-none focus:border-[#174B3A]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-bold text-[#263B32] mb-1">
+                      Pre-Pregnancy Weight (kg)
+                    </label>
+                    <input
+                      type="text"
+                      inputMode="decimal"
+                      value={prePregnancyWeightInput}
+                      onChange={(e) => setPrePregnancyWeightInput(e.target.value.replace(/[^0-9.]/g, ''))}
+                      className="w-full px-3 py-2 rounded-xl border border-[#E6D9CE] bg-white text-sm font-semibold text-[#263B32] focus:outline-none focus:border-[#174B3A]"
+                    />
+                  </div>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div>
+                    <label className="block text-xs font-bold text-[#263B32] mb-1">
+                      Blood Pressure (mmHg)
+                    </label>
+                    <input
+                      type="text"
+                      value={bloodPressure}
+                      onChange={(e) => setBloodPressure(e.target.value)}
+                      placeholder="e.g. 120/80"
+                      className="w-full px-3 py-2 rounded-xl border border-[#E6D9CE] bg-white text-sm font-semibold text-[#263B32] focus:outline-none focus:border-[#174B3A]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-[#263B32] mb-1">
+                      Blood Sugar (mg/dL)
+                    </label>
+                    <input
+                      type="text"
+                      inputMode="decimal"
+                      value={bloodSugarInput}
+                      onChange={(e) => setBloodSugarInput(e.target.value.replace(/[^0-9.]/g, ''))}
+                      placeholder="e.g. 95"
+                      className="w-full px-3 py-2 rounded-xl border border-[#E6D9CE] bg-white text-sm font-semibold text-[#263B32] focus:outline-none focus:border-[#174B3A]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-[#263B32] mb-1">
+                      Haemoglobin (g/dL)
+                    </label>
+                    <input
+                      type="text"
+                      inputMode="decimal"
+                      value={haemoglobinInput}
+                      onChange={(e) => setHaemoglobinInput(e.target.value.replace(/[^0-9.]/g, ''))}
+                      placeholder="e.g. 11.8"
+                      className="w-full px-3 py-2 rounded-xl border border-[#E6D9CE] bg-white text-sm font-semibold text-[#263B32] focus:outline-none focus:border-[#174B3A]"
+                    />
+                  </div>
+                </div>
+                <div className="flex items-center space-x-3 bg-white p-3 rounded-xl border border-[#E6D9CE]">
+                  <input
+                    type="checkbox"
+                    id="multiPregCheck"
+                    checked={multiplePregnancy}
+                    onChange={(e) => setMultiplePregnancy(e.target.checked)}
+                    className="w-4 h-4 rounded accent-[#174B3A]"
+                  />
+                  <label htmlFor="multiPregCheck" className="text-sm font-bold text-[#263B32] cursor-pointer">
+                    Multiple pregnancy (twins or more)
+                  </label>
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-[#263B32] mb-1">
+                    Doctor-Provided Instructions (Optional)
+                  </label>
+                  <input
+                    type="text"
+                    value={doctorInstructions}
+                    onChange={(e) => setDoctorInstructions(e.target.value)}
+                    placeholder="e.g. Low sodium, iron supplementation after lunch"
+                    className="w-full px-3 py-2 rounded-xl border border-[#E6D9CE] bg-white text-sm font-semibold text-[#263B32] focus:outline-none focus:border-[#174B3A]"
+                  />
                 </div>
               </div>
             )}
@@ -575,8 +770,8 @@ const WomensPersonalizationModalContent: React.FC<WomensPersonalizationModalProp
                       type="number"
                       min="0"
                       max="30"
-                      value={hotFlashFreq}
-                      onChange={(e) => setHotFlashFreq(parseInt(e.target.value) || 0)}
+                      value={hotFlashInput}
+                      onChange={(e) => setHotFlashInput(e.target.value)}
                       className="w-full px-3 py-2 rounded-xl border border-[#E6D9CE] bg-white text-sm font-semibold text-[#263B32] focus:outline-none focus:border-[#174B3A]"
                     />
                   </div>
@@ -588,8 +783,8 @@ const WomensPersonalizationModalContent: React.FC<WomensPersonalizationModalProp
                       type="number"
                       min="1"
                       max="10"
-                      value={sleepQuality}
-                      onChange={(e) => setSleepQuality(parseInt(e.target.value) || 8)}
+                      value={sleepQualityInput}
+                      onChange={(e) => setSleepQualityInput(e.target.value)}
                       className="w-full px-3 py-2 rounded-xl border border-[#E6D9CE] bg-white text-sm font-semibold text-[#263B32] focus:outline-none focus:border-[#174B3A]"
                     />
                   </div>
@@ -611,11 +806,19 @@ const WomensPersonalizationModalContent: React.FC<WomensPersonalizationModalProp
             )}
           </div>
 
-          {/* ALLERGIES SELECTION */}
-          <div>
-            <label className="block text-sm font-extrabold text-[#D94F76] uppercase tracking-wider mb-2">
-              Food Allergies & Intolerances
+          {/* ALLERGIES TEXT BOX + QUICK SUGGESTIONS */}
+          <div className="space-y-2.5">
+            <label htmlFor="womens-allergies-input" className="block text-sm font-extrabold text-[#D94F76] uppercase tracking-wider">
+              Food Allergies &amp; Intolerances
             </label>
+            <input
+              id="womens-allergies-input"
+              type="text"
+              value={allergyText}
+              onChange={(e) => setAllergyText(e.target.value)}
+              placeholder="Type allergies separated by commas (e.g. Dairy, Peanuts, Gluten, Sesame, Shellfish)"
+              className="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#E6D9CE] bg-white text-sm font-semibold text-[#263B32] placeholder:text-[#8C7A70] focus:outline-none focus:border-[#174B3A]"
+            />
             <div className="flex flex-wrap gap-1.5">
               {COMMON_ALLERGIES.map((allergy) => {
                 const isSelected = selectedAllergies.includes(allergy);
@@ -625,8 +828,8 @@ const WomensPersonalizationModalContent: React.FC<WomensPersonalizationModalProp
                     key={allergy}
                     onClick={() => toggleAllergy(allergy)}
                     className={`text-sm px-3 py-1.5 rounded-xl font-bold border transition-all cursor-pointer ${isSelected
-                        ? 'bg-[#174B3A] text-white border-[#174B3A] shadow-xs'
-                        : 'bg-[#FFF8F4] text-[#263B32] border-[#E6D9CE] hover:border-[#D94F76] hover:bg-[#FDEBF0]'
+                      ? 'bg-[#174B3A] text-white border-[#174B3A] shadow-xs'
+                      : 'bg-[#FFF8F4] text-[#263B32] border-[#E6D9CE] hover:border-[#D94F76] hover:bg-[#FDEBF0]'
                       }`}
                   >
                     {isSelected ? `✓ ${allergy}` : `+ ${allergy}`}
@@ -650,8 +853,8 @@ const WomensPersonalizationModalContent: React.FC<WomensPersonalizationModalProp
                     key={cond}
                     onClick={() => toggleCondition(cond)}
                     className={`text-sm px-3 py-1.5 rounded-xl font-bold border transition-all cursor-pointer ${isSelected
-                        ? 'bg-[#174B3A] text-white border-[#174B3A] shadow-xs'
-                        : 'bg-[#FFF8F4] text-[#263B32] border-[#E6D9CE] hover:border-[#D94F76] hover:bg-[#FDEBF0]'
+                      ? 'bg-[#174B3A] text-white border-[#174B3A] shadow-xs'
+                      : 'bg-[#FFF8F4] text-[#263B32] border-[#E6D9CE] hover:border-[#D94F76] hover:bg-[#FDEBF0]'
                       }`}
                   >
                     {isSelected ? `✓ ${cond}` : `+ ${cond}`}

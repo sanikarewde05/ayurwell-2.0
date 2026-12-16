@@ -210,7 +210,7 @@ export const WomensHealthPage: React.FC = () => {
   const dispatch = useDispatch();
   const { user, profile } = useSelector((state: RootState) => state.auth);
   const { result: doshaResult } = useSelector((state: RootState) => state.dosha);
-  const { profileData } = useSelector((state: RootState) => state.womensHealth);
+  const { profileData, logs = [] } = useSelector((state: RootState) => state.womensHealth);
 
   // Tab Navigation for Completed Modules
   const [activeModuleTab, setActiveModuleTab] = useState<'overview' | 'nutrients' | 'meals' | 'ayurveda'>('overview');
@@ -257,6 +257,51 @@ export const WomensHealthPage: React.FC = () => {
   const [logSleepHours, setLogSleepHours] = useState<number>(8);
   const [logNotes, setLogNotes] = useState<string>('');
   const [savingLog, setSavingLog] = useState<boolean>(false);
+  const [medicalPlan, setMedicalPlan] = useState<any>(null);
+  const [showPregnancyConsultModal, setShowPregnancyConsultModal] = useState<boolean>(false);
+  const [pendingPregnancySave, setPendingPregnancySave] = useState<(() => Promise<void>) | null>(null);
+
+  const fetchMedicalPlan = async (stageToEvaluate: WomensHealthStage, extraOverrides: Record<string, any> = {}) => {
+    if (!stageToEvaluate || stageToEvaluate === 'NONE') return;
+    try {
+      const res = await axiosClient.post('/womens-health/medical-plan', {
+        stage: stageToEvaluate,
+        age: extraOverrides.age ?? profileData?.age ?? profile?.age,
+        heightCm: extraOverrides.heightCm ?? profileData?.heightCm ?? profile?.heightCm,
+        weightKg: extraOverrides.weightKg ?? profileData?.weightKg ?? profile?.weightKg,
+        activityLevel: extraOverrides.activityLevel ?? profileData?.activityLevel ?? profile?.activityLevel,
+        dietaryPreference: extraOverrides.dietaryPreference ?? profileData?.dietaryPreference ?? profile?.dietaryPreference,
+        allergies: extraOverrides.allergies ?? profileData?.allergies ?? [],
+        medicalConditions: extraOverrides.medicalConditions ?? profileData?.medicalConditions ?? [],
+        pregnancyTrimester: extraOverrides.pregnancyTrimester ?? extraOverrides.trimester ?? profileData?.pregnancyTrimester ?? profileData?.trimester,
+        prePregnancyWeightKg: extraOverrides.prePregnancyWeightKg ?? (profileData as any)?.prePregnancyWeightKg,
+        gestationalWeeks: extraOverrides.gestationalWeeks ?? (profileData as any)?.gestationalWeeks,
+        multiplePregnancy: extraOverrides.multiplePregnancy ?? (profileData as any)?.multiplePregnancy,
+        bloodPressure: extraOverrides.bloodPressure ?? (profileData as any)?.bloodPressure,
+        bloodSugarMgDl: extraOverrides.bloodSugarMgDl ?? (profileData as any)?.bloodSugarMgDl,
+        haemoglobinGdl: extraOverrides.haemoglobinGdl ?? (profileData as any)?.haemoglobinGdl,
+        doctorInstructions: extraOverrides.doctorInstructions ?? (profileData as any)?.doctorInstructions,
+        menstrualRegularity: extraOverrides.menstrualRegularity ?? (profileData as any)?.menstrualRegularity,
+        currentMedications: extraOverrides.currentMedications ?? (profileData as any)?.currentMedications ?? [],
+        pcosDiagnosed: extraOverrides.pcosDiagnosed ?? profileData?.pcosDiagnosed,
+        cycleLengthDays: extraOverrides.cycleLengthDays ?? profileData?.cycleLengthDays,
+        isBreastfeeding: extraOverrides.isBreastfeeding ?? profileData?.isBreastfeeding,
+        deliveryType: extraOverrides.deliveryType ?? profileData?.deliveryType,
+        daysPostpartum: extraOverrides.daysPostpartum ?? profileData?.daysPostpartum,
+        flowLevel: extraOverrides.flowLevel ?? profileData?.flowLevel,
+        crampsSeverity: extraOverrides.crampsSeverity ?? profileData?.crampsSeverity,
+        menopauseStage: extraOverrides.menopauseStage ?? profileData?.menopauseStage,
+        boneHealthConcerns: extraOverrides.boneHealthConcerns ?? profileData?.boneHealthConcerns,
+        hotFlashFrequency: extraOverrides.hotFlashFrequency ?? profileData?.hotFlashFrequency,
+        prakriti: extraOverrides.prakriti ?? profile?.primaryDosha,
+      });
+      if (res.data) {
+        setMedicalPlan(res.data);
+      }
+    } catch {
+      // Offline / fallback keeps existing UI intact
+    }
+  };
 
 
   // 1. Fetch Profile & Logs on Mount
@@ -288,6 +333,7 @@ export const WomensHealthPage: React.FC = () => {
             dispatch(setStage(whRes.data.stage));
             setFormStage(whRes.data.stage);
             setIsChangingJourney(false);
+            fetchMedicalPlan(whRes.data.stage, whRes.data);
           } else {
             setIsChangingJourney(true);
           }
@@ -331,8 +377,8 @@ export const WomensHealthPage: React.FC = () => {
     }
   };
 
-  // Select Journey Handler
-  const handleSelectJourney = async (journeyStage: WomensHealthStage) => {
+  // Select Journey Handler (with Pregnancy Doctor/Nutritionist/Dietitian consultation popup)
+  const executeSelectJourney = async (journeyStage: WomensHealthStage) => {
     setSavingProfile(true);
     setError(null);
     try {
@@ -340,10 +386,11 @@ export const WomensHealthPage: React.FC = () => {
         stage: journeyStage,
         cycleLengthDays: profileData?.cycleLengthDays || 28,
         periodDurationDays: profileData?.periodDurationDays || 5,
-        flowLevel: profileData?.flowLevel || 'Medium',
-        crampsSeverity: profileData?.crampsSeverity || 'Mild',
-        mood: profileData?.mood || 'Balanced',
-        energyLevel: profileData?.energyLevel || 'Moderate',
+        lastPeriodDate: profileData?.lastPeriodDate || null,
+        flowLevel: profileData?.flowLevel || null,
+        crampsSeverity: profileData?.crampsSeverity || null,
+        mood: profileData?.mood || null,
+        energyLevel: profileData?.energyLevel || null,
         symptoms: profileData?.symptoms || [],
         pregnancyTrimester: journeyStage === 'PREGNANCY' ? (profileData?.pregnancyTrimester || 1) : null,
         menopauseSymptoms: journeyStage === 'MENOPAUSE' ? (profileData?.menopauseSymptoms || []) : [],
@@ -357,6 +404,7 @@ export const WomensHealthPage: React.FC = () => {
         dispatch(setWomensProfileData(res.data));
         dispatch(setStage(res.data.stage));
         setFormStage(res.data.stage);
+        fetchMedicalPlan(payload.stage || currentActiveJourney, payload);
       } catch {
         // Offline / client demo fallback
         const demoProfile: any = {
@@ -371,12 +419,12 @@ export const WomensHealthPage: React.FC = () => {
           dietaryPreference: profile?.dietaryPreference || profileData?.dietaryPreference || 'Vegetarian',
           cycleLengthDays: profileData?.cycleLengthDays || 28,
           periodDurationDays: profileData?.periodDurationDays || 5,
-          lastPeriodDate: profileData?.lastPeriodDate || new Date(Date.now() - 7 * 86400000).toISOString().split('T')[0],
-          flowLevel: profileData?.flowLevel || 'Medium',
-          crampsSeverity: profileData?.crampsSeverity || 'Mild',
-          mood: profileData?.mood || 'Balanced',
-          energyLevel: profileData?.energyLevel || 'Moderate',
-          symptoms: profileData?.symptoms || ['Mild Cramping', 'Water Retention'],
+          lastPeriodDate: profileData?.lastPeriodDate || null,
+          flowLevel: profileData?.flowLevel || null,
+          crampsSeverity: profileData?.crampsSeverity || null,
+          mood: profileData?.mood || null,
+          energyLevel: profileData?.energyLevel || null,
+          symptoms: profileData?.symptoms || [],
           pregnancyTrimester: journeyStage === 'PREGNANCY' ? 1 : null,
           menopauseSymptoms: journeyStage === 'MENOPAUSE' ? ['Mild Hot Flashes'] : [],
           hotFlashFrequency: journeyStage === 'MENOPAUSE' ? 2 : null,
@@ -389,6 +437,7 @@ export const WomensHealthPage: React.FC = () => {
       }
 
       setIsChangingJourney(false);
+      fetchMedicalPlan(journeyStage, payload);
       const journeyConfig = JOURNEY_OPTIONS.find((j) => j.id === journeyStage);
       setSuccessMsg(`Welcome to your personalized ${journeyConfig?.title || 'Women\'s Health'} dashboard!`);
       setTimeout(() => setSuccessMsg(null), 4000);
@@ -397,6 +446,17 @@ export const WomensHealthPage: React.FC = () => {
     } finally {
       setSavingProfile(false);
     }
+  };
+
+  const handleSelectJourney = async (journeyStage: WomensHealthStage) => {
+    if (journeyStage === 'PREGNANCY') {
+      setPendingPregnancySave(() => async () => {
+        await executeSelectJourney('PREGNANCY');
+      });
+      setShowPregnancyConsultModal(true);
+      return;
+    }
+    await executeSelectJourney(journeyStage);
   };
 
   // Save / Update Women's Health Profile from Personalization Modal
@@ -409,6 +469,7 @@ export const WomensHealthPage: React.FC = () => {
         dispatch(setWomensProfileData(res.data));
         dispatch(setStage(res.data.stage));
         setFormStage(res.data.stage);
+        fetchMedicalPlan(payload.stage || currentActiveJourney, payload);
       } catch {
         // Offline / Demo fallback
         const updatedProfile: any = {
@@ -459,6 +520,7 @@ export const WomensHealthPage: React.FC = () => {
         }));
       }
 
+      fetchMedicalPlan(payload.stage || currentActiveJourney, payload);
       setShowSetupModal(false);
       setSuccessMsg('Profile and Ayurvedic wellness plan updated successfully!');
       setTimeout(() => setSuccessMsg(null), 4000);
@@ -504,6 +566,7 @@ export const WomensHealthPage: React.FC = () => {
         dispatch(setWomensProfileData(updated as any));
         dispatch(setStage(formStage));
       }
+      fetchMedicalPlan(payload.stage || currentActiveJourney, payload);
       setShowSetupModal(false);
       setSuccessMsg('Profile and Ayurvedic wellness plan updated successfully!');
       setTimeout(() => setSuccessMsg(null), 4000);
@@ -713,6 +776,46 @@ export const WomensHealthPage: React.FC = () => {
     (profileData?.stage && profileData.stage !== 'NONE') ? profileData.stage : 'MENSTRUATION';
   const activeJourneyConfig = JOURNEY_OPTIONS.find((j) => j.id === currentActiveJourney) || JOURNEY_OPTIONS[0];
 
+  const stageAgeEligibility = useMemo(() => {
+    const age = Number(effectiveAge);
+    if (currentActiveJourney === 'MENOPAUSE' && age < 40) {
+      return {
+        eligible: false,
+        title: 'Menopause Care Age Criteria (40+ Years)',
+        message: `Your profile age is ${age} years. Menopause Care protocols apply to ages 40 and above. If you are experiencing premature menopause or missed periods under age 40, please consult a gynecologist or endocrinologist before following a menopause diet.`,
+      };
+    }
+    if (currentActiveJourney === 'PREGNANCY' && (age < 18 || age > 50)) {
+      return {
+        eligible: false,
+        title: 'Pregnancy Care Age Criteria (18–50 Years)',
+        message: `Your profile age is ${age} years. Automated Pregnancy Care diet plans are restricted to ages 18–50. Please consult your obstetrician and registered dietitian for individualized prenatal care.`,
+      };
+    }
+    if (currentActiveJourney === 'POSTPARTUM' && (age < 18 || age > 50)) {
+      return {
+        eligible: false,
+        title: 'Postpartum Care Age Criteria (18–50 Years)',
+        message: `Your profile age is ${age} years. Automated Postpartum Care diet plans apply to ages 18–50. Please consult your obstetrician and nutritionist for personalized postpartum recovery.`,
+      };
+    }
+    if (currentActiveJourney === 'PCOS' && (age < 15 || age > 49)) {
+      return {
+        eligible: false,
+        title: 'PCOS Care Age Criteria (15–49 Years)',
+        message: `Your profile age is ${age} years. Automated PCOS Care nutrition applies to ages 15–49. Please consult a physician or endocrinologist for age-appropriate guidance.`,
+      };
+    }
+    if (currentActiveJourney === 'MENSTRUATION' && (age < 11 || age > 55)) {
+      return {
+        eligible: false,
+        title: 'Menstruation Care Age Criteria (11–55 Years)',
+        message: `Your profile age is ${age} years. Automated Menstruation Care applies to ages 11–55. Please consult a gynecologist or physician for personalized evaluation.`,
+      };
+    }
+    return { eligible: true, title: '', message: '' };
+  }, [currentActiveJourney, effectiveAge]);
+
   // Determine whether to display the selection screen
   const shouldShowSelectionScreen =
     loading ? false : (isChangingJourney || !profileData?.stage || profileData.stage === 'NONE');
@@ -798,11 +901,9 @@ export const WomensHealthPage: React.FC = () => {
                     key={journey.id}
                     disabled={savingProfile}
                     onClick={() => handleSelectJourney(journey.id)}
-                    className={`${journey.colorScheme.bg} ${journey.colorScheme.hoverBg} border ${journey.colorScheme.border} ${
-                      isLastFullSpan ? 'md:col-span-2' : ''
-                    } ${
-                      isSelected ? 'ring-2 ring-[#1D543D] shadow-md' : ''
-                    } rounded-2xl p-4 sm:p-5 text-left transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg group cursor-pointer flex items-center justify-between gap-3 sm:gap-4`}
+                    className={`${journey.colorScheme.bg} ${journey.colorScheme.hoverBg} border ${journey.colorScheme.border} ${isLastFullSpan ? 'md:col-span-2' : ''
+                      } ${isSelected ? 'ring-2 ring-[#1D543D] shadow-md' : ''
+                      } rounded-2xl p-4 sm:p-5 text-left transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg group cursor-pointer flex items-center justify-between gap-3 sm:gap-4`}
                   >
                     <div className="space-y-2.5 min-w-0 flex-1">
                       <div className="flex items-center space-x-2.5">
@@ -895,8 +996,16 @@ export const WomensHealthPage: React.FC = () => {
                 </div>
               </div>
 
-              {/* Header Action: Refresh */}
+              {/* Header Actions: Change Condition + Refresh */}
               <div className="flex items-center space-x-2 relative z-10 self-end sm:self-center">
+                <button
+                  type="button"
+                  onClick={() => setIsChangingJourney(true)}
+                  className="px-3.5 py-2 rounded-xl bg-white/95 hover:bg-white text-[#1D543D] text-xs sm:text-sm font-extrabold shadow-md hover:shadow-lg transition-all cursor-pointer flex items-center space-x-1.5"
+                >
+                  <RotateCcw className="w-3.5 h-3.5 text-[#D4557D]" />
+                  <span>Change Health Condition</span>
+                </button>
                 <button
                   type="button"
                   onClick={fetchInitialData}
@@ -923,7 +1032,7 @@ export const WomensHealthPage: React.FC = () => {
                   className="text-[13px] font-bold text-white bg-[#D94F76] hover:bg-[#BE3E63] px-3.5 py-1.5 rounded-xl flex items-center space-x-1.5 transition-all shadow-sm hover:shadow-md hover:-translate-y-0.5 cursor-pointer"
                 >
                   <Sparkles className="w-3 h-3 text-[#F3B94F]" />
-                  <span>✎ Edit Biometrics</span>
+                  <span>Update Profile</span>
                 </button>
               </div>
 
@@ -1034,10 +1143,37 @@ export const WomensHealthPage: React.FC = () => {
             {activeModuleTab === 'overview' && (
               <ErrorBoundary fallbackTitle="Journey Overview & Tracking">
                 <div className="space-y-6">
+                  {!stageAgeEligibility.eligible && (
+                    <div className="bg-[#FFF8F4] rounded-3xl border-2 border-[#D94F76] p-6 shadow-lg space-y-3">
+                      <div className="flex items-center gap-3 text-[#B0305B]">
+                        <ShieldAlert className="w-6 h-6 shrink-0" />
+                        <h3 className="text-lg font-serif font-bold">{stageAgeEligibility.title}</h3>
+                      </div>
+                      <p className="text-sm text-[#263B32] leading-relaxed">{stageAgeEligibility.message}</p>
+                      <div className="flex flex-wrap gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setShowSetupModal(true)}
+                          className="px-4 py-2 rounded-xl bg-[#174B3A] text-white text-sm font-bold cursor-pointer"
+                        >
+                          Update Profile Age / Condition
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setIsChangingJourney(true)}
+                          className="px-4 py-2 rounded-xl bg-[#D94F76] text-white text-sm font-bold cursor-pointer"
+                        >
+                          Change Health Condition
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
                   <WomensSafetyAlerts
                     currentStage={currentActiveJourney}
                     profileData={profileData}
                     reportedSymptoms={profileData?.symptoms || []}
+                    medicalPlan={medicalPlan}
                   />
 
                   {/* ========================================================================= */}
@@ -1076,211 +1212,123 @@ export const WomensHealthPage: React.FC = () => {
                         </div>
 
                         <div className="p-6 md:p-8 space-y-6">
-                          {/* Cycle Day Progress Bar */}
-                          <div className="bg-[#F4EAF1] p-4 rounded-2xl border border-[#80516F]/25 space-y-2">
-                            <div className="flex items-center justify-between text-sm">
-                              <span className="font-bold text-[#80516F] uppercase tracking-wider text-[13px]">
-                                Monthly Cycle Progress • {cycleMetrics.phaseName}
-                              </span>
-                              <span className="font-bold text-[#174B3A]">
-                                Day {cycleMetrics.currentCycleDay} of {cycleMetrics.cycleLengthDays}
-                              </span>
-                            </div>
-                            <div className="w-full h-3 rounded-full bg-white border border-[#80516F]/20 overflow-hidden">
-                              <div
-                                className="h-full rounded-full bg-gradient-to-r from-[#80516F] via-[#D94F76] to-[#F3B94F] transition-all duration-500"
-                                style={{
-                                  width: `${Math.min(100, Math.round((cycleMetrics.currentCycleDay / cycleMetrics.cycleLengthDays) * 100))}%`,
+                          {!(
+                            profileData?.lastPeriodDate ||
+                            profileData?.flowLevel ||
+                            profileData?.crampsSeverity ||
+                            logs.some((l) => l.logType === 'MENSTRUAL' || Boolean(l.flowLevel))
+                          ) ? (
+                            <div className="p-6 rounded-2xl bg-[#F4EAF1]/70 border-2 border-dashed border-[#80516F]/35 text-center space-y-3">
+                              <p className="text-base font-serif font-bold text-[#80516F]">
+                                No menstrual cycle details logged yet
+                              </p>
+                              <p className="text-xs sm:text-sm text-[#56695F] max-w-md mx-auto">
+                                Enter your last period date, flow level, and symptoms using &ldquo;+ Log Menstrual Details&rdquo; to view your cycle progress and phase tracking.
+                              </p>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setLogType('MENSTRUAL');
+                                  setShowLogModal(true);
                                 }}
-                              />
+                                className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-xl bg-[#D94F76] hover:bg-[#BE3E63] text-white text-sm font-bold shadow-sm cursor-pointer"
+                              >
+                                <Plus className="w-3.5 h-3.5 text-[#F3B94F]" />
+                                <span>Log Menstrual Details</span>
+                              </button>
                             </div>
-                            <div className="flex items-center justify-between text-xs font-semibold text-[#263B32]/80">
-                              <span>Menstrual</span>
-                              <span>Follicular</span>
-                              <span>Ovulatory</span>
-                              <span>Luteal</span>
-                            </div>
-                          </div>
-
-                          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
-                            <div className="p-4 rounded-2xl bg-[#F4EAF1] border-2 border-[#80516F]/35 text-center space-y-1 transition-all hover:-translate-y-0.5 hover:shadow-md">
-                              <span className="block text-xs uppercase font-bold text-[#80516F]">Current Cycle Day</span>
-                              <span className="text-2xl font-serif font-bold text-[#80516F] block">
-                                Day {cycleMetrics.currentCycleDay}
-                              </span>
-                              <span className="text-xs text-[#263B32] block font-semibold">
-                                of {cycleMetrics.cycleLengthDays}-day cycle ({cycleMetrics.daysUntilNextPeriod} days to next)
-                              </span>
-                            </div>
-
-                            <div className="p-4 rounded-2xl bg-[#F7C7D5]/35 border border-[#D94F76]/35 text-center space-y-1 transition-all hover:-translate-y-0.5 hover:shadow-md">
-                              <span className="block text-xs uppercase font-bold text-[#D94F76]">Estimated Next Period</span>
-                              <span className="text-xl font-bold text-[#174B3A] block mt-1">
-                                {cycleMetrics.estimatedNextPeriod}
-                              </span>
-                              <span className="text-xs text-[#D94F76] font-bold block">
-                                In {cycleMetrics.daysUntilNextPeriod} days
-                              </span>
-                            </div>
-
-                            <div className="p-4 rounded-2xl bg-[#E8F0E7] border border-[#174B3A]/25 text-center space-y-1 transition-all hover:-translate-y-0.5 hover:shadow-md">
-                              <span className="block text-xs uppercase font-bold text-[#174B3A]">Active Phase</span>
-                              <span className="text-sm font-bold text-[#174B3A] block mt-1 truncate" title={cycleMetrics.phaseName}>
-                                {cycleMetrics.phaseName}
-                              </span>
-                              <span className="text-xs text-[#263B32] font-semibold block">
-                                {cycleMetrics.ayurvedicPhase}
-                              </span>
-                            </div>
-
-                            <div className="p-4 rounded-2xl bg-[#F1E2C9]/70 border border-[#F3B94F]/60 text-center space-y-1 transition-all hover:-translate-y-0.5 hover:shadow-md">
-                              <span className="block text-xs uppercase font-bold text-[#8F6214]">Last Recorded Period</span>
-                              <span className="text-base font-bold text-[#263B32] block mt-1">
-                                {cycleMetrics.lastPeriodDate}
-                              </span>
-                              <span className="text-xs text-[#263B32]/80 block">
-                                Duration: {cycleMetrics.periodDurationDays} days
-                              </span>
-                            </div>
-                          </div>
-
-                          {/* Symptom Tracking Cards */}
-                          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                            <div className="p-3.5 rounded-2xl bg-[#FDEBF0] border border-[#D94F76]/30">
-                              <span className="block text-xs uppercase font-bold text-[#D94F76]">Flow Level</span>
-                              <span className="text-base font-bold text-[#174B3A] mt-0.5 block">{profileData?.flowLevel || 'Medium'}</span>
-                              <span className="text-xs text-[#263B32]/75">Regulates uterine clearance</span>
-                            </div>
-                            <div className="p-3.5 rounded-2xl bg-[#F4EAF1] border border-[#80516F]/30">
-                              <span className="block text-xs uppercase font-bold text-[#80516F]">Cramps Severity</span>
-                              <span className="text-base font-bold text-[#174B3A] mt-0.5 block">{profileData?.crampsSeverity || 'Mild'}</span>
-                              <span className="text-xs text-[#263B32]/75">Apana Vayu indicator</span>
-                            </div>
-                            <div className="p-3.5 rounded-2xl bg-[#E8F0E7] border border-[#174B3A]/20">
-                              <span className="block text-xs uppercase font-bold text-[#174B3A]">Mood & Energy</span>
-                              <span className="text-base font-bold text-[#174B3A] mt-0.5 block">{profileData?.mood || 'Balanced'} • {profileData?.energyLevel || 'Moderate'}</span>
-                              <span className="text-xs text-[#263B32]/75">Manovaha Srotas calm</span>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Menstrual Nutrition & Iron/Anemia Superfoods & Wellness Tips */}
-                      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                        {/* Card 1: Anemia / Iron Superfoods (Deep Rose with Soft Pink Accents) */}
-                        <div className="bg-[#FFF8F4] rounded-3xl border border-[#B0305B]/35 shadow-lg overflow-hidden transition-all duration-300 hover:shadow-xl">
-                          <div className="bg-gradient-to-r from-[#B0305B] to-[#D94F76] px-6 py-4 flex items-center justify-between gap-3">
-                            <h3 className="font-serif font-bold text-white text-lg leading-snug">
-                              Menstrual Nutrition & Iron Superfoods
-                            </h3>
-                            <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-[#FDEBF0] text-[#B0305B] shrink-0">
-                              Rakta Poshan • Anemia Care
-                            </span>
-                          </div>
-
-                          <div className="p-6 space-y-5">
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                              <div className="group p-4 rounded-2xl bg-[#FDEBF0]/80 border border-[#F7C7D5] hover:border-[#D94F76] hover:shadow-md transition-all duration-300 transform hover:-translate-y-1 cursor-pointer space-y-1.5">
-                                <h4 className="text-sm font-bold text-[#174B3A] group-hover:text-[#B0305B] transition-colors">
-                                  1. Soaked Black Raisins (Munakka)
-                                </h4>
-                                <p className="text-[13px] text-[#263B32] leading-relaxed">
-                                  Eat 10–12 soaked raisins to add natural nutrients and some iron to your diet.
-                                </p>
+                          ) : (
+                            <>
+                              {/* Cycle Day Progress Bar */}
+                              <div className="bg-[#F4EAF1] p-4 rounded-2xl border border-[#80516F]/25 space-y-2">
+                                <div className="flex items-center justify-between text-sm">
+                                  <span className="font-bold text-[#80516F] uppercase tracking-wider text-[13px]">
+                                    Monthly Cycle Progress • {cycleMetrics.phaseName}
+                                  </span>
+                                  <span className="font-bold text-[#174B3A]">
+                                    Day {cycleMetrics.currentCycleDay} of {cycleMetrics.cycleLengthDays}
+                                  </span>
+                                </div>
+                                <div className="w-full h-3 rounded-full bg-white border border-[#80516F]/20 overflow-hidden">
+                                  <div
+                                    className="h-full rounded-full bg-gradient-to-r from-[#80516F] via-[#D94F76] to-[#F3B94F] transition-all duration-500"
+                                    style={{
+                                      width: `${Math.min(100, Math.round((cycleMetrics.currentCycleDay / cycleMetrics.cycleLengthDays) * 100))}%`,
+                                    }}
+                                  />
+                                </div>
+                                <div className="flex items-center justify-between text-xs font-semibold text-[#263B32]/80">
+                                  <span>Menstrual</span>
+                                  <span>Follicular</span>
+                                  <span>Ovulatory</span>
+                                  <span>Luteal</span>
+                                </div>
                               </div>
 
-                              <div className="group p-4 rounded-2xl bg-[#FDEBF0]/80 border border-[#F7C7D5] hover:border-[#D94F76] hover:shadow-md transition-all duration-300 transform hover:-translate-y-1 cursor-pointer space-y-1.5">
-                                <h4 className="text-sm font-bold text-[#174B3A] group-hover:text-[#B0305B] transition-colors">
-                                  2. Spinach in a Cast-Iron Pan
-                                </h4>
-                                <p className="text-[13px] text-[#263B32] leading-relaxed">
-                                  Cook spinach with cumin and ghee for a nutritious, iron-containing meal.
-                                </p>
+                              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+                                <div className="p-4 rounded-2xl bg-[#F4EAF1] border-2 border-[#80516F]/35 text-center space-y-1 transition-all hover:-translate-y-0.5 hover:shadow-md">
+                                  <span className="block text-xs uppercase font-bold text-[#80516F]">Current Cycle Day</span>
+                                  <span className="text-2xl font-serif font-bold text-[#80516F] block">
+                                    Day {cycleMetrics.currentCycleDay}
+                                  </span>
+                                  <span className="text-xs text-[#263B32] block font-semibold">
+                                    of {cycleMetrics.cycleLengthDays}-day cycle ({cycleMetrics.daysUntilNextPeriod} days to next)
+                                  </span>
+                                </div>
+
+                                <div className="p-4 rounded-2xl bg-[#F7C7D5]/35 border border-[#D94F76]/35 text-center space-y-1 transition-all hover:-translate-y-0.5 hover:shadow-md">
+                                  <span className="block text-xs uppercase font-bold text-[#D94F76]">Estimated Next Period</span>
+                                  <span className="text-xl font-bold text-[#174B3A] block mt-1">
+                                    {cycleMetrics.estimatedNextPeriod}
+                                  </span>
+                                  <span className="text-xs text-[#D94F76] font-bold block">
+                                    In {cycleMetrics.daysUntilNextPeriod} days
+                                  </span>
+                                </div>
+
+                                <div className="p-4 rounded-2xl bg-[#E8F0E7] border border-[#174B3A]/25 text-center space-y-1 transition-all hover:-translate-y-0.5 hover:shadow-md">
+                                  <span className="block text-xs uppercase font-bold text-[#174B3A]">Active Phase</span>
+                                  <span className="text-sm font-bold text-[#174B3A] block mt-1 truncate" title={cycleMetrics.phaseName}>
+                                    {cycleMetrics.phaseName}
+                                  </span>
+                                  <span className="text-xs text-[#263B32] font-semibold block">
+                                    {cycleMetrics.ayurvedicPhase}
+                                  </span>
+                                </div>
+
+                                <div className="p-4 rounded-2xl bg-[#F1E2C9]/70 border border-[#F3B94F]/60 text-center space-y-1 transition-all hover:-translate-y-0.5 hover:shadow-md">
+                                  <span className="block text-xs uppercase font-bold text-[#8F6214]">Last Recorded Period</span>
+                                  <span className="text-base font-bold text-[#263B32] block mt-1">
+                                    {cycleMetrics.lastPeriodDate}
+                                  </span>
+                                  <span className="text-xs text-[#263B32]/80 block">
+                                    Duration: {cycleMetrics.periodDurationDays} days
+                                  </span>
+                                </div>
                               </div>
 
-                              <div className="group p-4 rounded-2xl bg-[#FDEBF0]/80 border border-[#F7C7D5] hover:border-[#D94F76] hover:shadow-md transition-all duration-300 transform hover:-translate-y-1 cursor-pointer space-y-1.5">
-                                <h4 className="text-sm font-bold text-[#174B3A] group-hover:text-[#B0305B] transition-colors">
-                                  3. Pomegranate & Beetroot Juice
-                                </h4>
-                                <p className="text-[13px] text-[#263B32] leading-relaxed">
-                                  A refreshing drink that provides nutrients and supports a balanced diet.
-                                </p>
+                              {/* Symptom Tracking Cards */}
+                              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <div className="p-3.5 rounded-2xl bg-[#FDEBF0] border border-[#D94F76]/30">
+                                  <span className="block text-xs uppercase font-bold text-[#D94F76]">Flow Level</span>
+                                  <span className="text-base font-bold text-[#174B3A] mt-0.5 block">{profileData?.flowLevel || 'Not Logged'}</span>
+                                  <span className="text-xs text-[#263B32]/75">Regulates uterine clearance</span>
+                                </div>
+                                <div className="p-3.5 rounded-2xl bg-[#F4EAF1] border border-[#80516F]/30">
+                                  <span className="block text-xs uppercase font-bold text-[#80516F]">Cramps Severity</span>
+                                  <span className="text-base font-bold text-[#174B3A] mt-0.5 block">{profileData?.crampsSeverity || 'Not Logged'}</span>
+                                  <span className="text-xs text-[#263B32]/75">Apana Vayu indicator</span>
+                                </div>
+                                <div className="p-3.5 rounded-2xl bg-[#E8F0E7] border border-[#174B3A]/20">
+                                  <span className="block text-xs uppercase font-bold text-[#174B3A]">Mood & Energy</span>
+                                  <span className="text-base font-bold text-[#174B3A] mt-0.5 block">
+                                    {profileData?.mood || 'Not Logged'}{profileData?.energyLevel ? ` • ${profileData.energyLevel}` : ''}
+                                  </span>
+                                  <span className="text-xs text-[#263B32]/75">Manovaha Srotas calm</span>
+                                </div>
                               </div>
-
-                              <div className="group p-4 rounded-2xl bg-[#FDEBF0]/80 border border-[#F7C7D5] hover:border-[#D94F76] hover:shadow-md transition-all duration-300 transform hover:-translate-y-1 cursor-pointer space-y-1.5">
-                                <h4 className="text-sm font-bold text-[#174B3A] group-hover:text-[#B0305B] transition-colors">
-                                  4. Jaggery (Gur)
-                                </h4>
-                                <p className="text-[13px] text-[#263B32] leading-relaxed">
-                                  A natural sweetener that contains small amounts of iron. Use it in moderation.
-                                </p>
-                              </div>
-                            </div>
-
-                            <div className="p-3.5 rounded-2xl bg-[#F7C7D5]/45 border border-[#D94F76]/45 flex items-center space-x-2 text-[13px] text-[#263B32]">
-                              <span className="font-medium">
-                                <strong className="font-bold text-[#B0305B]">Iron Absorption Tip:</strong> Add lemon or amla to plant-based iron foods. Avoid having tea or coffee with iron-rich meals.
-                              </span>
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* Card 2: Ayurvedic Menstrual Wellness Tips (Emerald & Mint) */}
-                        <div className="bg-[#FFF8F4] rounded-3xl border border-[#174B3A]/25 shadow-lg overflow-hidden transition-all duration-300 hover:shadow-xl">
-                          <div className="bg-gradient-to-r from-[#174B3A] to-[#236B53] px-6 py-4 flex items-center justify-between gap-3">
-                            <h3 className="font-serif font-bold text-white text-lg leading-snug">
-                              Ayurvedic Menstrual Wellness Tips
-                            </h3>
-                            <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-[#E8F0E7] text-[#174B3A] shrink-0">
-                              Apana Balance
-                            </span>
-                          </div>
-
-                          <div className="p-6 space-y-5">
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                              <div className="group p-4 rounded-2xl bg-[#E8F0E7]/80 border border-[#174B3A]/20 hover:border-[#174B3A] hover:shadow-md transition-all duration-300 transform hover:-translate-y-1 cursor-pointer space-y-1.5">
-                                <h4 className="text-sm font-bold text-[#174B3A] transition-colors">
-                                  1. Warm Ginger-Ajwain Water
-                                </h4>
-                                <p className="text-[13px] text-[#263B32] leading-relaxed">
-                                  A warm herbal drink traditionally used to support digestion and comfort.
-                                </p>
-                              </div>
-
-                              <div className="group p-4 rounded-2xl bg-[#E8F0E7]/80 border border-[#174B3A]/20 hover:border-[#174B3A] hover:shadow-md transition-all duration-300 transform hover:-translate-y-1 cursor-pointer space-y-1.5">
-                                <h4 className="text-sm font-bold text-[#174B3A] transition-colors">
-                                  2. Rest and Relaxation
-                                </h4>
-                                <p className="text-[13px] text-[#263B32] leading-relaxed">
-                                  Avoid strenuous exercise if you feel uncomfortable. Choose gentle movement and adequate rest.
-                                </p>
-                              </div>
-
-                              <div className="group p-4 rounded-2xl bg-[#E8F0E7]/80 border border-[#174B3A]/20 hover:border-[#174B3A] hover:shadow-md transition-all duration-300 transform hover:-translate-y-1 cursor-pointer space-y-1.5">
-                                <h4 className="text-sm font-bold text-[#174B3A] transition-colors">
-                                  3. Warm Foot Massage
-                                </h4>
-                                <p className="text-[13px] text-[#263B32] leading-relaxed">
-                                  Gently massage your feet with warm sesame oil before bedtime to help you relax.
-                                </p>
-                              </div>
-
-                              <div className="group p-4 rounded-2xl bg-[#E8F0E7]/80 border border-[#174B3A]/20 hover:border-[#174B3A] hover:shadow-md transition-all duration-300 transform hover:-translate-y-1 cursor-pointer space-y-1.5">
-                                <h4 className="text-sm font-bold text-[#174B3A] transition-colors">
-                                  4. Classical Herbal Ingredients
-                                </h4>
-                                <p className="text-[13px] text-[#263B32] leading-relaxed">
-                                  Ashoka, Lodhra and Dashamula are traditionally used in Ayurveda for women's wellness. Take them only with qualified professional guidance.
-                                </p>
-                              </div>
-                            </div>
-
-                            <div className="p-3.5 rounded-2xl bg-[#E8F0E7] border border-[#174B3A]/30 flex items-center space-x-2 text-[13px] text-[#263B32]">
-                              <span className="font-medium">
-                                <strong className="font-bold text-[#174B3A]">Ayurvedic Ritual Insight – Rajaswala Paricharya:</strong> Follow a gentle routine during menstruation with warm, light and easily digestible foods.
-                              </span>
-                            </div>
-                          </div>
+                            </>
+                          )}
                         </div>
                       </div>
                     </div>
@@ -1676,7 +1724,33 @@ export const WomensHealthPage: React.FC = () => {
             {activeModuleTab === 'nutrients' && (
               <ErrorBoundary fallbackTitle="Personalized Nutrient Analyzer">
                 <div className="space-y-6">
-                  <WomensNutrientAnalyzer currentStage={currentActiveJourney} />
+                  {!stageAgeEligibility.eligible ? (
+                    <div className="bg-[#FFF8F4] rounded-3xl border-2 border-[#D94F76] p-6 sm:p-8 shadow-lg space-y-4">
+                      <div className="flex items-center gap-3 text-[#B0305B]">
+                        <ShieldAlert className="w-6 h-6 shrink-0" />
+                        <h3 className="text-xl font-serif font-bold">{stageAgeEligibility.title}</h3>
+                      </div>
+                      <p className="text-sm text-[#263B32] leading-relaxed">{stageAgeEligibility.message}</p>
+                      <div className="flex flex-wrap gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setShowSetupModal(true)}
+                          className="px-4 py-2 rounded-xl bg-[#174B3A] text-white text-sm font-bold cursor-pointer"
+                        >
+                          Update Profile Age / Condition
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setIsChangingJourney(true)}
+                          className="px-4 py-2 rounded-xl bg-[#D94F76] text-white text-sm font-bold cursor-pointer"
+                        >
+                          Change Health Condition
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <WomensNutrientAnalyzer currentStage={currentActiveJourney} />
+                  )}
                 </div>
               </ErrorBoundary>
             )}
@@ -1685,10 +1759,37 @@ export const WomensHealthPage: React.FC = () => {
             {activeModuleTab === 'meals' && (
               <ErrorBoundary fallbackTitle="Personal Diet Plan">
                 <div className="space-y-6">
-                  <WomensMealPlanner
-                    currentStage={currentActiveJourney}
-                    dietaryPreference={profileData?.dietaryPreference || profile?.dietaryPreference}
-                  />
+                  {!stageAgeEligibility.eligible ? (
+                    <div className="bg-[#FFF8F4] rounded-3xl border-2 border-[#D94F76] p-6 sm:p-8 shadow-lg space-y-4">
+                      <div className="flex items-center gap-3 text-[#B0305B]">
+                        <ShieldAlert className="w-6 h-6 shrink-0" />
+                        <h3 className="text-xl font-serif font-bold">{stageAgeEligibility.title}</h3>
+                      </div>
+                      <p className="text-sm text-[#263B32] leading-relaxed">{stageAgeEligibility.message}</p>
+                      <div className="flex flex-wrap gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setShowSetupModal(true)}
+                          className="px-4 py-2 rounded-xl bg-[#174B3A] text-white text-sm font-bold cursor-pointer"
+                        >
+                          Update Profile Age / Condition
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setIsChangingJourney(true)}
+                          className="px-4 py-2 rounded-xl bg-[#D94F76] text-white text-sm font-bold cursor-pointer"
+                        >
+                          Change Health Condition
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <WomensMealPlanner
+                      currentStage={currentActiveJourney}
+                      dietaryPreference={profileData?.dietaryPreference || profile?.dietaryPreference}
+                      medicalPlan={medicalPlan}
+                    />
+                  )}
                 </div>
               </ErrorBoundary>
             )}
@@ -1705,6 +1806,11 @@ export const WomensHealthPage: React.FC = () => {
                 </div>
               </ErrorBoundary>
             )}
+
+            {/* Clear Medical Disclaimer */}
+            <div className="mt-6 px-4 py-3 rounded-2xl bg-[#FFF8F4]/90 border border-[#E6D9CE] text-center text-xs font-medium text-[#263B32]/80">
+              {medicalPlan?.medicalDisclaimer || 'AyurWell provides general nutritional guidance and does not replace a registered dietitian or healthcare professional.'}
+            </div>
           </div>
         )}
 
@@ -1760,6 +1866,59 @@ export const WomensHealthPage: React.FC = () => {
                 >
                   Switch Health Journey
                 </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ========================================================================= */}
+        {/* MODAL: PREGNANCY DOCTOR / NUTRITIONIST / DIETITIAN CONSULTATION POPUP */}
+        {/* ========================================================================= */}
+        {showPregnancyConsultModal && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
+            <div className="bg-[#FFF8F4] w-full max-w-lg rounded-3xl shadow-2xl border-2 border-[#174B3A]/30 overflow-hidden animate-in zoom-in-95 duration-200">
+              <div className="bg-[#174B3A] px-6 py-4 flex items-center gap-3 border-b-4 border-[#F3B94F]">
+                <ShieldAlert className="w-6 h-6 text-[#F3B94F] shrink-0" />
+                <div>
+                  <span className="text-xs font-extrabold uppercase tracking-wider text-[#F3B94F] block">
+                    Medical Consultation Required
+                  </span>
+                  <h3 className="text-lg font-serif font-bold text-white">
+                    Pregnancy Care Nutrition Notice
+                  </h3>
+                </div>
+              </div>
+              <div className="p-6 space-y-4 text-sm text-[#263B32]">
+                <p className="font-semibold leading-relaxed">
+                  Please follow the instructions and diet in the Pregnancy Care section <strong className="text-[#174B3A]">only after consulting your Doctor / Obstetrician, Nutritionist, or Registered Dietitian</strong>.
+                </p>
+                <p className="text-xs text-[#56695F] leading-relaxed">
+                  Individual pregnancy needs vary by gestational age, lab values, medical conditions (such as gestational diabetes or hypertension), and prescribed supplements.
+                </p>
+                <div className="flex items-center justify-end gap-3 pt-2 border-t border-[#E6D9CE]">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowPregnancyConsultModal(false);
+                      setPendingPregnancySave(null);
+                    }}
+                    className="px-4 py-2 rounded-xl bg-[#D94F76] hover:bg-[#BE3E63] text-white text-sm font-bold cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      const fn = pendingPregnancySave;
+                      setShowPregnancyConsultModal(false);
+                      setPendingPregnancySave(null);
+                      if (fn) await fn();
+                    }}
+                    className="px-5 py-2 rounded-xl bg-[#174B3A] hover:bg-[#11392C] text-white text-sm font-bold shadow-md cursor-pointer"
+                  >
+                    I Understand &amp; Continue
+                  </button>
+                </div>
               </div>
             </div>
           </div>

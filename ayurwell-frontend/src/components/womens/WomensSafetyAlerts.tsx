@@ -17,6 +17,7 @@ interface WomensSafetyAlertsProps {
   currentStage: WomensHealthStage;
   profileData?: WomensHealthProfileData | null;
   reportedSymptoms?: string[];
+  medicalPlan?: any;
 }
 
 export const WomensSafetyAlerts: React.FC<WomensSafetyAlertsProps> = ({

@@ -1,8 +1,9 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import {
   AlertCircle,
   ArrowLeftRight,
+  CheckCircle2,
   RotateCcw,
   Sparkles,
 } from 'lucide-react';
@@ -20,6 +21,10 @@ import {
   swapFoods,
 } from '../store/slices/viruddhaSlice';
 import { analyzeTwoFoods } from '../utils/foodCompatibilityEngine';
+import {
+  type GlobalCompatibilityBackendResponse,
+  mapBackendCompatibilityToReport,
+} from '../utils/globalCompatibilityMapper';
 
 /** Ayurvedic mortar, pestle & twin herbal lotus-leaf emblem SVG for the Food Compatibility Checker header. */
 const AyurvedicEmblemArtwork: React.FC = () => (
@@ -92,16 +97,77 @@ export const ViruddhaCheckerPage: React.FC = () => {
     (state: RootState) => state.viruddha
   );
 
+  const [pendingConfirmation, setPendingConfirmation] = useState<{
+    prompt: string;
+    food1Name: string;
+    food1Ambiguous: boolean;
+    food1IngredientsText: string;
+    food2Name: string;
+    food2Ambiguous: boolean;
+    food2IngredientsText: string;
+  } | null>(null);
+
   const topRef = useRef<HTMLDivElement | null>(null);
   const resultsRef = useRef<HTMLDivElement | null>(null);
-  const hasInputsOrResults = Boolean(food1.trim() || food2.trim() || report || error);
+  const hasInputsOrResults = Boolean(food1.trim() || food2.trim() || report || error || pendingConfirmation);
 
   const handleRefresh = () => {
+    setPendingConfirmation(null);
     dispatch(resetCompatibilityChecker());
     topRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     setTimeout(() => {
       document.getElementById('first-food-input')?.focus();
     }, 120);
+  };
+
+  const runAnalysis = async (
+    trimmed1: string,
+    trimmed2: string,
+    confirmed1?: string[],
+    confirmed2?: string[]
+  ) => {
+    dispatch(setLoading(true));
+    dispatch(setError(null));
+
+    try {
+      const res = await axiosClient.post<GlobalCompatibilityBackendResponse>('/compatibility/analyze', {
+        food1: trimmed1,
+        food2: trimmed2,
+        confirmedFood1Ingredients: confirmed1 && confirmed1.length > 0 ? confirmed1 : undefined,
+        confirmedFood2Ingredients: confirmed2 && confirmed2.length > 0 ? confirmed2 : undefined,
+      });
+
+      const data = res.data;
+      if (data.requiresIngredientConfirmation) {
+        dispatch(setReport(null));
+        setPendingConfirmation({
+          prompt: data.confirmationPrompt || 'Please confirm the ingredients for this dish before scoring.',
+          food1Name: data.food1?.canonicalName || trimmed1,
+          food1Ambiguous: Boolean(data.food1?.ambiguousRecipe),
+          food1IngredientsText: (data.food1?.ingredients || []).map((i) => i.name).join(', '),
+          food2Name: data.food2?.canonicalName || trimmed2,
+          food2Ambiguous: Boolean(data.food2?.ambiguousRecipe),
+          food2IngredientsText: (data.food2?.ingredients || []).map((i) => i.name).join(', '),
+        });
+        return;
+      }
+
+      setPendingConfirmation(null);
+      dispatch(setReport(mapBackendCompatibilityToReport(data)));
+      setTimeout(() => {
+        resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 60);
+    } catch {
+      // Offline / local fallback if backend is unreachable
+      setPendingConfirmation(null);
+      const computedReport = analyzeTwoFoods(trimmed1, trimmed2);
+      dispatch(setReport(computedReport));
+      setTimeout(() => {
+        resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 60);
+    } finally {
+      dispatch(setLoading(false));
+    }
   };
 
   const handleCheckCompatibility = async () => {
@@ -117,35 +183,23 @@ export const ViruddhaCheckerPage: React.FC = () => {
       return;
     }
 
-    dispatch(setLoading(true));
+    await runAnalysis(trimmed1, trimmed2);
+  };
 
-    try {
-      await new Promise((resolve) => setTimeout(resolve, 220));
-      const computedReport = analyzeTwoFoods(trimmed1, trimmed2);
-      dispatch(setReport(computedReport));
+  const handleConfirmIngredientsSubmit = async () => {
+    if (!pendingConfirmation) return;
+    const parseList = (txt: string) =>
+      txt
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
 
-      try {
-        await axiosClient.post('/viruddha/check', {
-          food1: trimmed1,
-          food2: trimmed2,
-          foodNames: [trimmed1, trimmed2],
-        });
-      } catch {
-        // Offline / local engine fallback continues seamlessly
-      }
-
-      setTimeout(() => {
-        resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }, 60);
-    } catch (err) {
-      const message =
-        err instanceof Error
-          ? err.message
-          : 'Unable to analyze this food combination right now.';
-      dispatch(setError(message));
-    } finally {
-      dispatch(setLoading(false));
-    }
+    await runAnalysis(
+      food1.trim(),
+      food2.trim(),
+      pendingConfirmation.food1Ambiguous ? parseList(pendingConfirmation.food1IngredientsText) : undefined,
+      pendingConfirmation.food2Ambiguous ? parseList(pendingConfirmation.food2IngredientsText) : undefined
+    );
   };
 
   const handleFormSubmit = (e: React.FormEvent) => {
@@ -267,6 +321,67 @@ export const ViruddhaCheckerPage: React.FC = () => {
             </div>
           </form>
         </section>
+
+        {/* INGREDIENT CONFIRMATION PROMPT FOR AMBIGUOUS / UNFAMILIAR DISHES */}
+        {pendingConfirmation && (
+          <section className="rounded-3xl bg-white/95 backdrop-blur-xs border-2 border-[#FFC800] border-b-[5px] p-5 sm:p-6 shadow-[0_10px_28px_-14px_rgba(27,77,62,0.14)] space-y-4">
+            <div className="flex items-start gap-3">
+              <Sparkles className="w-5 h-5 text-[#FF9600] shrink-0 mt-0.5" />
+              <div>
+                <h3 className="text-base font-extrabold text-[#3C3C3C]">
+                  Confirm Dish Ingredients
+                </h3>
+                <p className="text-xs sm:text-sm text-[#555555] font-medium mt-0.5">
+                  {pendingConfirmation.prompt}
+                </p>
+              </div>
+            </div>
+
+            {pendingConfirmation.food1Ambiguous && (
+              <div className="space-y-1.5">
+                <label className="block text-xs font-extrabold uppercase tracking-wider text-[#1B4D3E]">
+                  {pendingConfirmation.food1Name} — Ingredients (comma-separated)
+                </label>
+                <input
+                  type="text"
+                  value={pendingConfirmation.food1IngredientsText}
+                  onChange={(e) =>
+                    setPendingConfirmation({ ...pendingConfirmation, food1IngredientsText: e.target.value })
+                  }
+                  className="w-full px-4 py-2.5 rounded-2xl bg-[#F7F7F7] border-2 border-[#E5E5E5] text-sm font-bold text-[#3C3C3C] focus:outline-none focus:border-[#1CB0F6]"
+                />
+              </div>
+            )}
+
+            {pendingConfirmation.food2Ambiguous && (
+              <div className="space-y-1.5">
+                <label className="block text-xs font-extrabold uppercase tracking-wider text-[#1B4D3E]">
+                  {pendingConfirmation.food2Name} — Ingredients (comma-separated)
+                </label>
+                <input
+                  type="text"
+                  value={pendingConfirmation.food2IngredientsText}
+                  onChange={(e) =>
+                    setPendingConfirmation({ ...pendingConfirmation, food2IngredientsText: e.target.value })
+                  }
+                  className="w-full px-4 py-2.5 rounded-2xl bg-[#F7F7F7] border-2 border-[#E5E5E5] text-sm font-bold text-[#3C3C3C] focus:outline-none focus:border-[#1CB0F6]"
+                />
+              </div>
+            )}
+
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={handleConfirmIngredientsSubmit}
+                disabled={loading}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-[#1B4D3E] hover:bg-[#256753] border-2 border-[#12352B] border-b-4 text-white text-xs sm:text-sm font-extrabold uppercase cursor-pointer"
+              >
+                <CheckCircle2 className="w-4 h-4 text-[#F3C74D]" />
+                Confirm &amp; Analyze
+              </button>
+            </div>
+          </section>
+        )}
 
         {/* 4. RESULTS DESIGN */}
         {report && (
