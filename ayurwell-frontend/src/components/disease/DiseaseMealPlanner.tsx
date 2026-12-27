@@ -405,7 +405,7 @@ export const DiseaseMealPlanner: React.FC<DiseaseMealPlannerProps> = ({
   conditionName,
   subConditionLabel,
   durationDays,
-  onDurationChange,
+  onDurationChange: _onDurationChange,
   dietaryPreference,
   allergies,
   userPrakriti,
@@ -1001,31 +1001,17 @@ export const DiseaseMealPlanner: React.FC<DiseaseMealPlannerProps> = ({
             </div>
 
             <div className="flex flex-wrap items-center gap-1.5">
-              {[1, 2, 3, 4, 5, 6, 7].map((days) => {
-                const isSelected = effectiveDuration === days;
+              {[effectiveDuration].map((days) => {
                 return (
-                  <button
+                  <span
                     key={days}
-                    type="button"
-                    disabled={loading}
-                    onClick={() => {
-                      if (days !== effectiveDuration) {
-                        onDurationChange(days);
-                      }
-                    }}
-                    className={`relative overflow-hidden px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all duration-200 cursor-pointer disabled:opacity-50 hover:-translate-y-0.5 active:scale-95 ${
-                      isSelected
-                        ? 'bg-gradient-to-r from-[#1B4D3E] to-[#24614F] text-white shadow-md ring-2 ring-emerald-500/25 scale-[1.03]'
-                        : 'bg-white/95 text-gray-700 border border-[#E0D9CB] hover:border-emerald-500 hover:bg-emerald-50/80 hover:text-[#1B4D3E] shadow-2xs'
-                    }`}
+                    className="relative overflow-hidden inline-flex items-center px-4 py-1.5 rounded-xl text-xs font-bold bg-gradient-to-r from-[#1B4D3E] to-[#24614F] text-white shadow-md ring-2 ring-emerald-500/25"
                   >
-                    {isSelected && (
-                      <span className="absolute inset-0 w-1/2 h-full bg-gradient-to-r from-transparent via-white/25 to-transparent pointer-events-none animate-shimmer-sweep" />
-                    )}
+                    <span className="absolute inset-0 w-1/2 h-full bg-gradient-to-r from-transparent via-white/25 to-transparent pointer-events-none animate-shimmer-sweep" />
                     <span className="relative z-10">
-                      {days} {days === 1 ? 'Day' : 'Days'}
+                      {days} {days === 1 ? 'Day' : 'Days'} Plan
                     </span>
-                  </button>
+                  </span>
                 );
               })}
             </div>
@@ -1116,6 +1102,7 @@ export const DiseaseMealPlanner: React.FC<DiseaseMealPlannerProps> = ({
 
           <div className="flex flex-wrap items-center gap-2 pb-2 border-b border-gray-100">
             {computedProgress.days
+              .filter((dayInfo) => dayInfo.dayIndex >= 1 && dayInfo.dayIndex <= effectiveDuration)
               .filter((dayInfo) => effectiveDuration <= 7 || Math.ceil(dayInfo.dayIndex / 7) === Math.ceil(selectedDay / 7))
               .map((dayInfo) => {
               const isSelected = selectedDay === dayInfo.dayIndex;

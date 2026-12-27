@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import type { RootState } from '../store';
-import { BookOpen, Search, Clock, X, Utensils, ChefHat, Leaf, Sparkles, AlertTriangle } from 'lucide-react';
+import { BookOpen, Search, Clock, X, Utensils, ChefHat, Leaf, Sparkles } from 'lucide-react';
 import { getFoodImage } from '../utils/foodImages';
 import { setSearchQuery } from '../store/slices/recipeSlice';
 import ayurvedicHerbsBg from '../assets/ayurvedic_herbs_bg.jpg';
@@ -25,15 +25,6 @@ export const RecipeExplorerPage: React.FC = () => {
   const [selectedDosha, setSelectedDosha] = useState('ALL');
   const [selectedMealSlot, setSelectedMealSlot] = useState('ALL');
   const [activeModalRecipe, setActiveModalRecipe] = useState<Recipe | null>(null);
-  const [isStrainedServing, setIsStrainedServing] = useState(false);
-  const [selectedVariantIdx, setSelectedVariantIdx] = useState(0);
-  const [excludedGerdKeys, setExcludedGerdKeys] = useState<string[]>([]);
-
-  useEffect(() => {
-    setIsStrainedServing(false);
-    setSelectedVariantIdx(0);
-    setExcludedGerdKeys([]);
-  }, [activeModalRecipe?.id]);
 
   useEffect(() => {
     const query = searchQuery || sessionStorage.getItem('ayurwell_recipe_search');
@@ -320,9 +311,9 @@ export const RecipeExplorerPage: React.FC = () => {
                   <div className="pt-2">
                     <button
                       type="button"
-                      className="w-full py-2 rounded-xl text-xs font-bold bg-[#FAF7F2] hover:bg-forest hover:text-white text-forest border border-[#E7E0D3] transition-all flex items-center justify-center gap-1.5"
+                      className="w-full py-2 rounded-xl text-xs font-bold bg-[#FAF7F2] text-[#1B4D3E] group-hover:bg-[#1B4D3E] group-hover:text-white hover:bg-[#1B4D3E] hover:text-white border border-[#E7E0D3] group-hover:border-[#1B4D3E] transition-all flex items-center justify-center gap-1.5 cursor-pointer"
                     >
-                      <ChefHat className="w-3.5 h-3.5" />
+                      <ChefHat className="w-3.5 h-3.5 shrink-0" />
                       <span>View Preparation Steps</span>
                     </button>
                   </div>
@@ -369,246 +360,25 @@ export const RecipeExplorerPage: React.FC = () => {
                 {activeModalRecipe.description}
               </p>
 
-              {(activeModalRecipe.dietType !== undefined ||
-                activeModalRecipe.isGlutenFree !== undefined ||
-                activeModalRecipe.isDairyFree !== undefined ||
-                activeModalRecipe.isNutFree !== undefined) && (
-                <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-bold">
-                  {activeModalRecipe.dietType && (
-                    <span className="px-2.5 py-0.5 rounded-full bg-purple-50 border border-purple-200 text-purple-900">
-                      Diet Type: {activeModalRecipe.dietType}
-                    </span>
-                  )}
-                  {activeModalRecipe.isGlutenFree === true && (
-                    <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-900">
-                      {activeModalRecipe.glutenStatusNote || 'Gluten-Free (Verify Certification for Celiac)'}
-                    </span>
-                  )}
-                  {activeModalRecipe.isGlutenFree === false && (
-                    <span className="px-2.5 py-0.5 rounded-full bg-rose-50 border border-rose-200 text-rose-900">
-                      {activeModalRecipe.glutenStatusNote || 'Contains Wheat Gluten (Not for Celiac / Wheat Allergy)'}
-                    </span>
-                  )}
-                  {activeModalRecipe.isDairyFree && (
-                    <span className="px-2.5 py-0.5 rounded-full bg-teal-50 border border-teal-200 text-teal-900">
-                      Dairy-Free
-                    </span>
-                  )}
-                  {activeModalRecipe.isNutFree && (
-                    <span className="px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-900">
-                      Nut-Free (Ingredients Verified)
-                    </span>
-                  )}
-                </div>
-              )}
-
               {/* Nutrition Quick Specs */}
-              {(() => {
-                const activeVariant =
-                  activeModalRecipe.nutritionVariants?.[selectedVariantIdx];
-                const excludedItems = (activeModalRecipe.gerdCustomizations || []).filter((item) =>
-                  excludedGerdKeys.includes(item.key)
-                );
-                const sumEx = (getter: (item: (typeof excludedItems)[number]) => number) =>
-                  excludedItems.reduce((acc, item) => acc + getter(item), 0);
-                const r1 = (val: number) => Math.max(0, Math.round(val * 10) / 10);
-
-                const displayCal = r1((activeVariant?.calories ?? activeModalRecipe.calories) - sumEx((x) => x.calories));
-                const displayProt = r1((activeVariant?.proteinGrams ?? activeModalRecipe.proteinGrams) - sumEx((x) => x.proteinGrams));
-                const displayCarbs = r1((activeVariant?.carbsGrams ?? activeModalRecipe.carbsGrams) - sumEx((x) => x.carbsGrams));
-                const displayFat = r1((activeVariant?.fatGrams ?? activeModalRecipe.fatGrams) - sumEx((x) => x.fatGrams));
-                const rawSatFat = activeVariant?.saturatedFatGrams ?? activeModalRecipe.saturatedFatGrams;
-                const displaySatFat =
-                  rawSatFat !== undefined ? r1(rawSatFat - sumEx((x) => x.saturatedFatGrams)) : undefined;
-                const baseFiber =
-                  isStrainedServing && activeModalRecipe.strainedFiberGrams !== undefined
-                    ? activeModalRecipe.strainedFiberGrams
-                    : activeVariant?.fiberGrams ?? activeModalRecipe.fiberGrams;
-                const displayFiber =
-                  baseFiber !== undefined ? r1(baseFiber - sumEx((x) => x.fiberGrams)) : undefined;
-                const displayBetaGlucan =
-                  activeVariant?.betaGlucanGrams ?? activeModalRecipe.betaGlucanGrams;
-                const baseCalcium = activeVariant?.calciumMg ?? activeModalRecipe.calciumMg;
-                const displayCalcium =
-                  baseCalcium !== undefined ? r1(baseCalcium - sumEx((x) => x.calciumMg)) : undefined;
-                const displayIron = r1((activeVariant?.ironMg ?? activeModalRecipe.ironMg) - sumEx((x) => x.ironMg));
-                const baseMagnesium = activeVariant?.magnesiumMg ?? activeModalRecipe.magnesiumMg;
-                const displayMagnesium =
-                  baseMagnesium !== undefined ? r1(baseMagnesium - sumEx((x) => x.magnesiumMg)) : undefined;
-                const displayVitDMcg = activeVariant?.vitaminDMcg ?? activeModalRecipe.vitaminDMcg;
-                const baseFolate = activeVariant?.folateMcg ?? activeModalRecipe.folateMcg;
-                const displayFolate =
-                  baseFolate !== undefined ? r1(baseFolate - sumEx((x) => x.folateMcg)) : undefined;
-                const displayVitC = activeVariant?.vitaminCMg ?? activeModalRecipe.vitaminCMg;
-                const displayVitB12 = activeModalRecipe.vitaminB12Mcg;
-                const displaySodium = activeVariant?.sodiumMg ?? activeModalRecipe.sodiumMg;
-
-                return (
-                  <div className="space-y-2">
-                    <div className="grid grid-cols-4 gap-2 text-center">
-                      <div className="p-2.5 rounded-2xl bg-[#FAF7F2] border border-[#E7E0D3]">
-                        <span className="text-[10px] text-gray-400 font-bold uppercase block">Calories</span>
-                        <span className="text-sm font-bold text-gray-900">{displayCal} kcal</span>
-                      </div>
-                      <div className="p-2.5 rounded-2xl bg-emerald-50 border border-emerald-200">
-                        <span className="text-[10px] text-emerald-800 font-bold uppercase block">Protein</span>
-                        <span className="text-sm font-bold text-emerald-950">{displayProt}g</span>
-                      </div>
-                      <div className="p-2.5 rounded-2xl bg-amber-50 border border-amber-200">
-                        <span className="text-[10px] text-amber-800 font-bold uppercase block">Carbs</span>
-                        <span className="text-sm font-bold text-amber-950">{displayCarbs}g</span>
-                      </div>
-                      <div className="p-2.5 rounded-2xl bg-blue-50 border border-blue-200">
-                        <span className="text-[10px] text-blue-800 font-bold uppercase block">Time</span>
-                        <span className="text-sm font-bold text-blue-950">
-                          {activeModalRecipe.prepTimeNote || `${activeModalRecipe.prepTimeMins} min`}
-                        </span>
-                      </div>
-                    </div>
-
-                    {activeModalRecipe.gerdCustomizations && activeModalRecipe.gerdCustomizations.length > 0 && (
-                      <div className="p-2.5 rounded-2xl bg-[#FAF7F2] border border-[#E7E0D3] space-y-1.5">
-                        <span className="block text-[10px] font-bold uppercase tracking-wider text-charcoal-muted">
-                          Optional GERD & Spice Tolerance Customization
-                        </span>
-                        <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-                          {activeModalRecipe.gerdCustomizations.map((opt) => {
-                            const active = excludedGerdKeys.includes(opt.key);
-                            return (
-                              <button
-                                key={opt.key}
-                                type="button"
-                                onClick={() =>
-                                  setExcludedGerdKeys((prev) =>
-                                    prev.includes(opt.key)
-                                      ? prev.filter((k) => k !== opt.key)
-                                      : [...prev, opt.key]
-                                  )
-                                }
-                                className={`px-2.5 py-1 rounded-xl border font-semibold transition-colors cursor-pointer ${
-                                  active
-                                    ? 'bg-forest text-white border-forest'
-                                    : 'bg-white text-charcoal border-[#E7E0D3] hover:bg-emerald-50'
-                                }`}
-                              >
-                                {active ? `✓ ${opt.label}` : opt.label}
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    )}
-
-                    {activeModalRecipe.nutritionVariants && activeModalRecipe.nutritionVariants.length > 0 && (
-                      <div className="flex flex-wrap items-center gap-1.5 text-[11px] pt-1">
-                        {activeModalRecipe.nutritionVariants.map((variant, idx) => (
-                          <button
-                            key={variant.label}
-                            type="button"
-                            onClick={() => setSelectedVariantIdx(idx)}
-                            className={`px-2.5 py-1 rounded-xl border font-semibold transition-colors cursor-pointer ${
-                              selectedVariantIdx === idx
-                                ? 'bg-forest text-white border-forest'
-                                : 'bg-[#FAF7F2] text-charcoal border-[#E7E0D3] hover:bg-emerald-50'
-                            }`}
-                          >
-                            {variant.label}
-                          </button>
-                        ))}
-                      </div>
-                    )}
-
-                    {(displayFiber !== undefined ||
-                      displaySatFat !== undefined ||
-                      displayCalcium !== undefined ||
-                      displayMagnesium !== undefined ||
-                      displayVitDMcg !== undefined ||
-                      displayFolate !== undefined ||
-                      displayVitC !== undefined ||
-                      displaySodium !== undefined) && (
-                      <div className="space-y-2">
-                        <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
-                          <span className="px-3 py-1 rounded-xl bg-rose-50 border border-rose-200 text-rose-900">
-                            Fat: {displayFat} g
-                          </span>
-                          {displaySatFat !== undefined && (
-                            <span className="px-3 py-1 rounded-xl bg-rose-100/70 border border-rose-300 text-rose-950">
-                              Sat. Fat: {displaySatFat} g
-                            </span>
-                          )}
-                          {displayFiber !== undefined && (
-                            <span className="px-3 py-1 rounded-xl bg-teal-50 border border-teal-200 text-teal-900">
-                              Fibre: {displayFiber} g
-                            </span>
-                          )}
-                          {displayBetaGlucan !== undefined && displayBetaGlucan > 0 && (
-                            <span className="px-3 py-1 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900">
-                              Beta-glucan: {displayBetaGlucan} g
-                            </span>
-                          )}
-                          {displayCalcium !== undefined && (
-                            <span className="px-3 py-1 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900">
-                              Calcium: {displayCalcium} mg
-                            </span>
-                          )}
-                          {displayIron !== undefined && (
-                            <span className="px-3 py-1 rounded-xl bg-amber-50 border border-amber-200 text-amber-900">
-                              Iron: {displayIron} mg
-                            </span>
-                          )}
-                          {displayMagnesium !== undefined && displayMagnesium > 0 && (
-                            <span className="px-3 py-1 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-900">
-                              Magnesium: {displayMagnesium} mg
-                            </span>
-                          )}
-                          {displayVitDMcg !== undefined && (
-                            <span className="px-3 py-1 rounded-xl bg-sky-50 border border-sky-200 text-sky-900">
-                              Vitamin D: {displayVitDMcg} µg
-                            </span>
-                          )}
-                          {displayVitB12 !== undefined && (
-                            <span className="px-3 py-1 rounded-xl bg-purple-50 border border-purple-200 text-purple-900">
-                              Vitamin B12: {displayVitB12} µg
-                            </span>
-                          )}
-                          {displayFolate !== undefined && (
-                            <span className="px-3 py-1 rounded-xl bg-lime-50 border border-lime-200 text-lime-900">
-                              Folate: {displayFolate} µg
-                            </span>
-                          )}
-                          {displayVitC !== undefined && displayVitC > 0 && (
-                            <span className="px-3 py-1 rounded-xl bg-orange-50 border border-orange-200 text-orange-900">
-                              Vitamin C: {displayVitC} mg
-                            </span>
-                          )}
-                          {displaySodium !== undefined && (
-                            <span className="px-3 py-1 rounded-xl bg-slate-100 border border-slate-300 text-slate-800">
-                              Sodium: {displaySodium} mg
-                            </span>
-                          )}
-                          {activeModalRecipe.strainedFiberGrams !== undefined &&
-                            !activeModalRecipe.nutritionVariants && (
-                              <button
-                                type="button"
-                                onClick={() => setIsStrainedServing((prev) => !prev)}
-                                className="px-3 py-1 rounded-xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 transition-colors cursor-pointer"
-                              >
-                                {isStrainedServing
-                                  ? 'Strained (click to keep pulp)'
-                                  : 'With Pulp (click to see strained)'}
-                              </button>
-                            )}
-                        </div>
-                        {activeModalRecipe.nutritionSourceNote && (
-                          <p className="text-[11px] text-gray-500 leading-relaxed">
-                            {activeModalRecipe.nutritionSourceNote}
-                          </p>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                );
-              })()}
+              <div className="grid grid-cols-4 gap-2 text-center">
+                <div className="p-2.5 rounded-2xl bg-[#FAF7F2] border border-[#E7E0D3]">
+                  <span className="text-[10px] text-gray-400 font-bold uppercase block">Calories</span>
+                  <span className="text-sm font-bold text-gray-900">{activeModalRecipe.calories} kcal</span>
+                </div>
+                <div className="p-2.5 rounded-2xl bg-emerald-50 border border-emerald-200">
+                  <span className="text-[10px] text-emerald-800 font-bold uppercase block">Protein</span>
+                  <span className="text-sm font-bold text-emerald-950">{activeModalRecipe.proteinGrams}g</span>
+                </div>
+                <div className="p-2.5 rounded-2xl bg-amber-50 border border-amber-200">
+                  <span className="text-[10px] text-amber-800 font-bold uppercase block">Carbs</span>
+                  <span className="text-sm font-bold text-amber-950">{activeModalRecipe.carbsGrams}g</span>
+                </div>
+                <div className="p-2.5 rounded-2xl bg-blue-50 border border-blue-200">
+                  <span className="text-[10px] text-blue-800 font-bold uppercase block">Time</span>
+                  <span className="text-sm font-bold text-blue-950">{activeModalRecipe.prepTimeMins} min</span>
+                </div>
+              </div>
 
               {/* Key Ingredients & Ayurvedic Rationale */}
               {activeModalRecipe.keyIngredients && activeModalRecipe.keyIngredients.length > 0 && (
@@ -675,21 +445,6 @@ export const RecipeExplorerPage: React.FC = () => {
                   </span>
                 </div>
               </div>
-
-              {/* Safety Information Disclaimer */}
-              {activeModalRecipe.safetyInformation && (
-                <div className="p-3.5 rounded-2xl bg-amber-50/85 border border-amber-200 flex items-start gap-2.5 text-amber-950">
-                  <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
-                  <div className="space-y-0.5">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-amber-900 block">
-                      Safety Information
-                    </span>
-                    <p className="text-xs leading-relaxed font-medium">
-                      {activeModalRecipe.safetyInformation}
-                    </p>
-                  </div>
-                </div>
-              )}
             </div>
 
             {/* Modal Footer */}

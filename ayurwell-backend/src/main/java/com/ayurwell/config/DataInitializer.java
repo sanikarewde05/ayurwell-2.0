@@ -791,14 +791,14 @@ public class DataInitializer implements CommandLineRunner {
                 "LOWER(recipe_title) LIKE '%foxtail millet (kangni) pulao%'",
                 "Foxtail Millet (Kangni) Pulao with Roasted Chana Dal & Lauki Raita",
                 "Steamed foxtail millet cooked with green peas, cumin, and vegetables, topped with crisp roasted chana dal and served alongside cooling bottle gourd curd raita.",
-                "Estimated 1 serving: 1 plate pulao (240g) + 1 small bowl lauki raita",
+                "1 plate pulao + 1 small bowl lauki raita (Approximate nutritional values per serving)",
                 390.0, 13.5, 64.0, 7.0, 11.8, 4.1, 125.0, 95.0,
-                "Foxtail Millet (Kangni), Roasted Chana Dal, Bottle Gourd (Lauki), Fresh Curd (for Raita), Green Peas & Mixed Vegetables, Cumin Seeds / Roasted Jeera, A2 Ghee (1 tsp)",
+                "Foxtail Millet (Kangni), Roasted Chana Dal, Bottle Gourd (Lauki), Fresh Curd, Green Peas & Mixed Vegetables, Cumin Seeds / Roasted Jeera, A2 Ghee (1 tsp)",
                 "Foxtail millet provides complex carbohydrates and dietary fibre, chana dal contributes plant-based protein, and curd provides protein and calcium. Together with vegetables and mild spices, this balanced combination supports everyday nutrition and satiety.",
-                "Diet Type: Vegetarian | Gluten-Free (use certified GF ingredients & avoid cross-contamination) | Nutritional Estimates",
-                "1. Rinse foxtail millet thoroughly and soak for 20 minutes.\n2. Temper cumin seeds, green peas, and chopped vegetables in 1 tsp ghee; drain millet, add 2 parts water, and simmer covered until fluffy.\n3. Lightly steam grated bottle gourd (lauki) for 3 minutes, cool, and fold into whisked fresh curd with roasted jeera for raita.\n4. Finish the warm pulao with crisp roasted chana dal as a topping and serve alongside cooling lauki raita.",
+                "Diet Type: Vegetarian | Gluten-Free (use certified GF ingredients & avoid cross-contamination) | Approximate nutritional values per serving; A2 ghee has no special clinical benefits over ordinary ghee",
+                "1. Rinse foxtail millet thoroughly and soak for 20 minutes.\n2. Temper cumin seeds, green peas, and chopped mixed vegetables in 1 tsp ghee; drain millet, add 2 parts water, and simmer covered until fluffy.\n3. Wash bottle gourd (lauki) thoroughly, peel and grate, then steam until cooked (~3-4 minutes); let it cool completely before folding into whisked, safely stored fresh curd with roasted jeera for raita.\n4. Finish the warm pulao by adding crisp roasted chana dal as a topping (rather than cooking it directly in the pulao) and serve alongside the freshly prepared lauki raita.",
                 "PCOS; Diabetes (conditional: individual carbohydrate portions and glucose response should be considered); Obesity (suitable within an appropriate calorie-controlled diet); Celiac Disease (only use certified gluten-free ingredients and avoid cross-contamination)",
-                "PCOS, Menopause (nutritional suitability only; does not treat hormonal disorders or menopause symptoms)",
+                "PCOS, Menopause (provides nutritional support only; does not treat hormonal disorders or menopause symptoms)",
                 25
         );
 
@@ -816,6 +816,166 @@ public class DataInitializer implements CommandLineRunner {
                 "High Cholesterol (suitable as part of a fibre-rich, heart-conscious diet) | Conditional: Diabetes (consider rice portions and individual post-meal glucose response); Anemia (provides some plant-based iron but is not a treatment for anemia)",
                 "Anemia, PCOS (contributes dietary iron, fibre and plant protein as part of a balanced diet, but does not treat anemia or hormonal disorders)",
                 35
+        );
+
+        updateCuratedRecipeIdempotent(
+                "LOWER(title) LIKE '%steamed fish / grilled tofu%'",
+                "LOWER(recipe_title) LIKE '%steamed fish / grilled tofu%'",
+                "Steamed Fish / Grilled Tofu Curry with Brown Rice & Ridge Gourd",
+                "Gentle turmeric-coriander steamed freshwater fish or grilled firm tofu served in a light coconut-coriander broth alongside separately cooked brown rice and cumin-cooked ridge gourd.",
+                "Variant A (Fish): 120g fish (408.7 kcal, 26.1g P, 49.8g C, 10.1g F, 1.6 µg B12) | Variant B (Tofu): 120g tofu (391.9 kcal, 18.2g P, 51.2g C, 14.8g F, 0 µg B12) + 55g dry brown rice + 100g ridge gourd",
+                408.7, 26.1, 49.8, 10.1, 5.3, 4.2, 127.9, 54.1,
+                "Freshwater Fish (120g) or Firm Tofu (120g), Brown Rice (55g dry), Ridge Gourd (100g), Turmeric, Coriander, Lemon, Curry Leaves",
+                "Freshwater fish provides high-quality protein, vitamin B12 and selenium, while tofu offers plant-based protein. Brown rice contributes complex carbohydrates and dietary fibre, and ridge gourd adds hydration and fibre. Together, these ingredients support balanced nutrition and heart-conscious eating.",
+                "Variant A (Fish): Non-Veg, B12 1.6 µg | Variant B (Tofu): Plant-based, 0 µg B12 | Approximate nutritional values per serving",
+                "Fish Variant: 1. Marinate freshwater white fish with turmeric, coriander powder and lemon. 2. Steam or gently simmer fish until fully cooked. 3. Prepare light coconut-coriander broth with curry leaves. 4. Cook peeled diced ridge gourd with cumin. 5. Serve with separately cooked brown rice.\nTofu Variant: 1. Marinate firm tofu cubes with turmeric, coriander powder and lemon. 2. Grill or lightly simmer tofu until heated through. 3. Prepare light coconut-coriander broth with curry leaves. 4. Cook peeled diced ridge gourd with cumin. 5. Serve with separately cooked brown rice.",
+                "Thyroid (general nutritional suitability only; not a thyroid treatment); High Cholesterol (suitable as part of a heart-conscious diet, depending on ingredients and cooking method); Hypertension (prefer low-sodium preparation and limit added salt)",
+                "Postpartum (provides protein and other nutrients that can support nutritional needs during recovery; consider fish safety during breastfeeding); Menopause (provides protein and other nutrients as part of a balanced diet; does not treat menopause symptoms)",
+                28
+        );
+
+        updateCuratedRecipeIdempotent(
+                "LOWER(title) LIKE '%pepper-coriander grilled chicken%'",
+                "LOWER(recipe_title) LIKE '%pepper-coriander grilled chicken%'",
+                "Pepper-Coriander Grilled Chicken with Jowar Roti & Mint Slaw",
+                "Lean herb-grilled chicken strips seasoned with cracked black pepper, turmeric, ginger, lime and fresh coriander, paired with two jowar rotis and fresh shredded cucumber-mint slaw.",
+                "Approximate nutritional values per serving. Actual values may vary depending on chicken portion size, jowar flour quantity and preparation method.",
+                395.0, 32.0, 40.0, 8.0, 7.5, 2.8, 55.0, 42.0,
+                "Chicken Breast, Jowar Flour, Black Pepper, Fresh Coriander, Turmeric, Ginger, Lime, Cucumber, Mint",
+                "Lean chicken breast provides high-quality protein with relatively low saturated fat. Jowar contributes complex carbohydrates and dietary fibre, while cucumber and mint add freshness and hydration. This combination supports muscle maintenance, satiety and balanced everyday nutrition.",
+                "Diet Type: Non-Vegetarian | Gluten-Free (use pure jowar flour & avoid cross-contamination) | Approximate nutritional values per serving",
+                "1. Coat lean chicken strips with cracked black pepper, turmeric, coriander, ginger paste and lime. Rest for 15 minutes.\n2. Grill on a lightly greased hot pan until the chicken is fully cooked.\n3. Prepare two gluten-free jowar rotis using jowar flour and water.\n4. Prepare fresh shredded cucumber-mint slaw.\n5. Serve the grilled chicken with jowar rotis and mint slaw.",
+                "Obesity (suitable within an appropriate calorie-controlled diet); Diabetes (consider jowar portion size and individual post-meal glucose response); Thyroid (Non-Vegetarian — general nutritional suitability only; this recipe does not treat thyroid disorders)",
+                "PCOS (suitable as part of a balanced, protein-rich diet); Anemia (chicken provides some iron and vitamin B12, but the recipe is not a treatment for anemia)",
+                25
+        );
+
+        updateCuratedRecipeIdempotent(
+                "LOWER(title) LIKE '%coconut-coriander freshwater fish curry%'",
+                "LOWER(recipe_title) LIKE '%coconut-coriander freshwater fish curry%'",
+                "Coconut-Coriander Freshwater Fish Curry with Steamed Red Rice",
+                "Mild coconut-coriander simmered freshwater fish curry tempered with curry leaves, turmeric and cumin, served with separately steamed unpolished red rice.",
+                "Approximate nutritional values per serving. Actual values may vary depending on fish species, ingredient quantities and preparation method.",
+                410.0, 28.0, 46.0, 10.5, 4.5, 2.6, 68.0, 48.0,
+                "Freshwater Fish, Coconut, Fresh Coriander, Curry Leaves, Red Rice, Turmeric, Cumin",
+                "Freshwater fish provides high-quality protein and may contribute vitamin B12 and omega-3 fatty acids, depending on the species. Coconut adds dietary fats, while fresh coriander and curry leaves provide flavour and plant compounds. Red rice contributes complex carbohydrates and dietary fibre, supporting balanced everyday nutrition.",
+                "Diet Type: Non-Vegetarian | Gluten-Free | Approximate nutritional values per serving (varies by fish species)",
+                "1. Blend grated coconut, fresh coriander leaves, turmeric and cumin into a smooth mild paste.\n2. Simmer the curry base with curry leaves and water.\n3. Add freshwater fish pieces and gently cook until completely cooked through. Cooking time should depend on fish thickness.\n4. Prepare red rice separately until tender.\n5. Serve the fish curry warm with steamed red rice.",
+                "Hypertension (suitable with limited added salt); Thyroid (general nutritional suitability only; not a thyroid treatment); Heart Wellness (can fit into a heart-conscious diet depending on fish species, coconut quantity and overall saturated fat intake)",
+                "Postpartum (provides protein and other nutrients; recommend low-mercury fish, particularly during breastfeeding); Menopause (provides protein and other nutrients as part of a balanced diet; does not treat menopause symptoms)",
+                30
+        );
+
+        updateCuratedRecipeIdempotent(
+                "LOWER(title) LIKE '%ccf digestive elixir%'",
+                "LOWER(recipe_title) LIKE '%ccf digestive elixir%'",
+                "CCF Digestive Elixir (Cumin, Coriander, Fennel) with Roasted Chana",
+                "Warm strained herbal infusion of cumin, coriander, and fennel seeds paired with 30 g unsalted dry-roasted Bengal gram.",
+                "Approximate nutritional values per serving. Actual values may vary depending on ingredient quantities and preparation.",
+                120.0, 5.8, 18.0, 2.2, 5.0, 2.3, 45.3, 44.6,
+                "Cumin Seeds, Coriander Seeds, Fennel Seeds, Roasted Bengal Gram (30 g), Water (250 ml)",
+                "An Ayurvedic-inspired infusion of cumin, coriander and fennel, traditionally used to support digestive comfort. Roasted Bengal gram adds plant-based protein and dietary fibre, making this a light snack combination. Individual tolerance may vary, particularly in people with digestive sensitivities.",
+                "Diet Type: Vegetarian / Vegan | Gluten-Free & Dairy-Free | Approximate nutritional values per serving",
+                "1. Simmer \u00bd teaspoon each of whole cumin, coriander and fennel seeds in 250 ml water for 5 minutes.\n2. Strain the infusion into a mug and serve warm.\n3. Enjoy alongside 30 g of unsalted dry-roasted Bengal gram.",
+                "Conditional — GERD (individual tolerance should be considered because spices may trigger symptoms in some people); IBS (individual tolerance should be considered because roasted Bengal gram may cause bloating or gas); Diabetes (consider the roasted chana portion and individual glucose response); Hypertension (suitable without added salt; do not describe as a blood-pressure treatment)",
+                "PCOS (general nutritional suitability only; no established direct hormonal benefit); Menstruation (can be consumed as a beverage and snack if tolerated; no established menstrual-regulating effect)",
+                10
+        );
+
+        updateCuratedRecipeIdempotent(
+                "LOWER(title) LIKE '%roasted phool makhana (foxnuts)%'",
+                "LOWER(recipe_title) LIKE '%roasted phool makhana (foxnuts)%'",
+                "Roasted Phool Makhana (Foxnuts) with Turmeric & Pink Salt",
+                "Roasted lotus seeds (phool makhana) tossed with turmeric and a minimal pinch of sendha namak (rock salt), prepared dry-roasted or with optional 1/2 tsp cow ghee.",
+                "1 bowl (30 g) makhana + 0.5 g turmeric + optional 2.5 g ghee + 0.3 g pinch rock salt (~128.3 kcal with ghee; ~105.8 kcal dry-roasted)",
+                128.3, 2.9, 23.4, 2.6, 4.5, 0.6, 19.0, 0.0,
+                "Foxnuts / Phool Makhana (30 g), Turmeric (0.5 g), Sendha Namak / Rock Salt (0.3 g pinch, optional/limited), A2 Cow Ghee (2.5 g, optional)",
+                "Foxnuts (makhana) provide carbohydrates, dietary fibre and minerals as a light roasted snack. Roasting with turmeric adds culinary warmth and flavour while keeping preparation lighter than deep-fried snacks. Traditional Ayurvedic classifications view roasted makhana as light and Vata-calming.",
+                "Diet Type: Vegetarian (Dairy-Free if dry-roasted) | Rock salt still supplies sodium (~116 mg/0.3 g pinch); omit for hypertension/CKD",
+                "1. Warm a heavy skillet on low flame; optionally add \u00bd tsp (2.5 g) cow ghee, or leave the pan dry for a dairy-free roast.\n2. Add 1 bowl (30 g) phool makhana and roast on low heat for 6\u20137 minutes, stirring continuously until crisp.\n3. Remove from heat and toss lightly with \u00bc tsp turmeric and a minimal pinch of sendha namak (omit salt for strict hypertension or CKD sodium restriction).",
+                "Obesity (light snack option within a calorie-controlled diet); Diabetes (consider carbohydrate portion ~23.4 g and individual post-meal glucose response); Conditional — Hypertension (prepare without added sendha namak or strictly limit pinch); CKD (omit added rock salt and check clinician potassium/sodium limits)",
+                "Pregnancy, Menopause (light snack option as part of a varied, balanced diet; does not replace prescribed prenatal nutrients or treat menopause symptoms)",
+                10
+        );
+
+        updateCuratedRecipeIdempotent(
+                "LOWER(title) LIKE '%sprouted moong & pomegranate salad%'",
+                "LOWER(recipe_title) LIKE '%sprouted moong & pomegranate salad%'",
+                "Sprouted Moong & Pomegranate Salad with Lemon Zest",
+                "Thoroughly cooked sprouted green moong tossed with fresh pomegranate arils, chopped cucumber, fresh coriander, lemon juice, lemon zest and roasted cumin powder.",
+                "Approximate nutritional values per serving. Actual values may vary depending on ingredient quantities, serving size and preparation method.",
+                130.0, 6.5, 22.0, 1.0, 5.2, 2.2, 35.0, 85.0,
+                "Sprouted Green Moong, Fresh Pomegranate Arils, Fresh Cucumber, Fresh Lemon Juice, Fresh Lemon Zest, Fresh Coriander, Roasted Cumin Powder",
+                "Sprouted green moong provides plant-based protein, fibre and some non-heme iron. Pomegranate and fresh lemon add antioxidants and vitamin C, which may help improve the absorption of plant-based iron. This fibre-rich salad can be part of a balanced diet.",
+                "Diet Type: Vegetarian / Vegan | Cook sprouts thoroughly until steaming hot | Approximate nutritional values per serving",
+                "1. Wash the sprouted green moong thoroughly under clean running water.\n2. Steam or cook the sprouts until fully tender and steaming hot throughout. Do not rely on only three minutes of steaming as a guaranteed food-safety measure.\n3. Allow the cooked sprouts to cool slightly.\n4. Add fresh pomegranate arils, finely chopped cucumber and fresh coriander.\n5. Add fresh lemon juice, a little lemon zest and roasted cumin powder.\n6. Mix gently and serve fresh.",
+                "Anemia (contains some plant-based iron, and vitamin C from lemon may support non-heme iron absorption; not a treatment for anemia); Hypertension (can fit into a low-sodium eating pattern when prepared without added salt); Obesity (fibre and protein can contribute to a balanced, calorie-conscious diet; portion size still matters); Diabetes (contains carbohydrates from moong and pomegranate; use appropriate portions and consider individual blood glucose response)",
+                "Anemia (can contribute some plant-based iron as part of an iron-conscious diet; does not treat anemia); PCOS (can fit into a balanced, fibre-rich eating pattern; does not balance hormones, regulate menstrual cycles or treat PCOS)",
+                10
+        );
+
+        updateCuratedRecipeIdempotent(
+                "LOWER(title) LIKE '%ginger-tulsi herbal tea with 2 soaked walnuts%'",
+                "LOWER(recipe_title) LIKE '%ginger-tulsi herbal tea with 2 soaked walnuts%'",
+                "Ginger-Tulsi Herbal Tea with 2 Soaked Walnuts",
+                "Unsweetened strained herbal infusion of 6 fresh tulsi leaves and crushed ginger simmered in 200 ml water, served warm with 2 soaked whole walnut kernels (4 halves; peeling optional).",
+                "Approximate nutritional values per serving. Actual values may vary depending on ingredient quantities, walnut size and preparation method.",
+                105.0, 2.6, 6.0, 8.2, 1.1, 0.4, 15.0, 12.0,
+                "Fresh Tulsi Leaves – 6 leaves, Fresh Ginger – 1 small measured piece, Water – 200 ml, Walnuts – 2 whole kernels (4 halves), soaked, No added sugar",
+                "Ginger and tulsi are traditionally used in Ayurvedic herbal preparations and provide aromatic plant compounds. Walnuts provide ALA, a plant-based omega-3 fatty acid, along with unsaturated fats and small amounts of protein. This combination can be included as part of a balanced diet but does not treat thyroid or hormonal conditions.",
+                "Diet Type: Vegetarian / Vegan | Tree-nut warning (Walnuts) | Not a substitute for prescribed medication | Approximate values per serving",
+                "1. Wash 6 fresh tulsi leaves and a small piece of fresh ginger thoroughly.\n2. Lightly crush the tulsi leaves and ginger.\n3. Add them to 200 ml water and simmer gently for approximately 5 minutes.\n4. Cover briefly and strain into a cup.\n5. Serve warm with 2 soaked whole walnut kernels (4 halves).",
+                "Thyroid (general dietary suitability only; does not treat thyroid disorders or regulate thyroid hormones); High Cholesterol (walnuts contain unsaturated fats and ALA for a heart-conscious dietary pattern; does not directly lower cholesterol); Immunity (tulsi and ginger contain plant compounds; does not boost immunity or treat infections); Hypertension (can fit into a low-sodium dietary pattern without added salt; does not lower blood pressure)",
+                "PCOS (can be included in a balanced diet; does not regulate hormones, treat PCOS or improve ovarian function); Menopause (walnuts provide unsaturated fats and ALA; can be enjoyed as part of a balanced diet, not a treatment for menopause symptoms)",
+                10
+        );
+
+        updateCuratedRecipeIdempotent(
+                "LOWER(title) LIKE '%roasted chana sattu cooler%'",
+                "LOWER(recipe_title) LIKE '%roasted chana sattu cooler%'",
+                "Roasted Chana Sattu Cooler with Roasted Jeera",
+                "Nutritious unsweetened beverage prepared by whisking 2 tablespoons (30 g) roasted chana sattu into 250 ml clean drinking water with roasted cumin powder, chopped fresh mint and optional lemon juice.",
+                "Approximate nutritional values per serving. Actual values may vary depending on ingredient quantities, serving size and preparation method.",
+                135.0, 7.2, 21.0, 2.0, 4.8, 2.1, 32.0, 40.0,
+                "Roasted Chana Sattu – 2 tablespoons (30 g), Drinking Water – 250 ml, Roasted Cumin Powder – ¼ teaspoon, Fresh Lemon Juice – 1 teaspoon (5 ml, optional), Fresh Mint Leaves – 5–6 leaves (3 g), No refined sugar",
+                "Roasted chana sattu provides plant-based protein, dietary fibre and complex carbohydrates. It can contribute to fullness and provide a convenient nutritious beverage. Lemon adds vitamin C, while roasted cumin and mint provide flavour. Its suitability depends on portion size and individual digestive and blood glucose responses.",
+                "Diet Type: Vegetarian / Vegan (Beverage) | Gluten-Free & Dairy-Free | Optional lemon for GERD tolerance | Approximate values per serving",
+                "1. Add 2 tablespoons (30 g) of roasted chana sattu to 250 ml of clean, room-temperature drinking water.\n2. Whisk thoroughly until smooth and free of lumps.\n3. Add \u00bc teaspoon roasted cumin powder, finely chopped fresh mint and fresh lemon juice (omit lemon if you experience acidity or reflux).\n4. Mix well and serve immediately without refined sugar.",
+                "Diabetes (sattu contains carbohydrates; consider serving size and individual blood glucose response — do not claim it stabilizes blood sugar or prevents glucose dips); Obesity (protein and fibre may contribute to fullness; suitability depends on overall calorie intake and portion size); GERD (lemon juice may trigger acidity or reflux in some individuals; lemon is optional and may be omitted); Hypertension (can fit into a low-sodium dietary pattern when prepared without added salt; does not lower blood pressure)",
+                "PCOS (can be included in a balanced, fibre-rich dietary pattern; does not treat PCOS or balance hormones); Menopause (provides plant-based protein and fibre as part of a balanced diet; does not treat menopause symptoms or regulate hormones)",
+                5
+        );
+
+        updateCuratedRecipeIdempotent(
+                "LOWER(title) LIKE '%fresh guava (amrood) slices%'",
+                "LOWER(recipe_title) LIKE '%fresh guava (amrood) slices%'",
+                "Fresh Guava (Amrood) Slices with Cinnamon & Black Salt",
+                "One medium ripe fresh guava (140 g edible weight) washed, sliced, and lightly sprinkled with Ceylon cinnamon powder and optional kala namak (black salt).",
+                "Approximate nutritional values per serving. Actual values may vary depending on guava size, edible weight and ingredient quantities.",
+                95.0, 2.6, 19.0, 0.9, 7.5, 0.6, 26.0, 35.0,
+                "Fresh Ripe Guava (Amrood) – 1 medium guava (140 g edible weight), Ceylon Cinnamon Powder – small pinch (~0.3 g), Kala Namak (Black Salt) – tiny pinch (~0.3 g, optional; contains sodium)",
+                "Fresh guava provides dietary fibre, vitamin C and plant-based antioxidants. Its fibre contributes to digestive health and can be part of a balanced diet for blood glucose and cholesterol management. Vitamin C may improve the absorption of non-heme iron from plant-based foods consumed in the same meal.",
+                "Diet Type: Vegetarian / Vegan | Gluten-Free & Dairy-Free | Kala namak contains sodium (omit to restrict sodium) | Approximate values per serving",
+                "1. Wash one medium ripe guava thoroughly under clean running water.\n2. Remove damaged portions and slice into bite-sized pieces.\n3. Lightly sprinkle a small pinch of Ceylon cinnamon powder.\n4. Add a tiny pinch of kala namak, or omit it if sodium intake needs to be restricted.\n5. Serve fresh and chew thoroughly.",
+                "Diabetes (guava contains carbohydrates and dietary fibre; consider portion size and individual blood glucose response — do not claim guava guarantees lower post-meal glucose); Anemia (vitamin C may support absorption of non-heme iron from plant-based foods eaten alongside guava; not an iron treatment and does not cure anemia); Constipation (dietary fibre can support regular bowel movements when accompanied by adequate fluid intake); High Cholesterol (dietary fibre can contribute to a heart-conscious dietary pattern; does not independently lower cholesterol)",
+                "Anemia (vitamin C may help improve absorption of plant-based iron consumed alongside guava; do not describe guava as an anemia treatment); PCOS (can fit into a balanced, fibre-rich eating pattern; does not regulate hormones, improve ovarian function or treat PCOS)",
+                5
+        );
+
+        updateCuratedRecipeIdempotent(
+                "LOWER(title) LIKE '%boiled kala chana%'",
+                "LOWER(recipe_title) LIKE '%boiled kala chana%'",
+                "Boiled Kala Chana (Black Chickpea) Chaat with Coriander",
+                "Thoroughly cooked boiled black chickpeas (100 g cooked weight) tossed with diced fresh tomato and cucumber, finely chopped coriander, roasted cumin powder and fresh lemon juice.",
+                "Approximate nutritional values per serving. Actual values may vary depending on ingredient quantities, cooked serving size and preparation method.",
+                150.0, 8.4, 24.0, 2.2, 6.8, 3.1, 45.0, 78.0,
+                "Black Chickpeas (Kala Chana) – 100 g cooked weight, Fresh Coriander – 8 g, Roasted Cumin Powder – ¼ teaspoon, Fresh Lemon Juice – 1 teaspoon (5 ml), Fresh Tomato – 30 g, Fresh Cucumber – 30 g, Water (for soaking & cooking), Salt – optional small pinch",
+                "Boiled black chickpeas provide plant-based protein, dietary fibre and some non-heme iron. Fibre and protein can contribute to fullness as part of a balanced diet. Fresh lemon adds vitamin C, which may help improve the absorption of plant-based iron. The chickpeas also provide carbohydrates, so portion size matters for blood glucose management.",
+                "Diet Type: Vegetarian / Vegan | Gluten-Free & Dairy-Free | Digestive tolerance: start with smaller portions if sensitive to bloating | Approximate values per serving",
+                "1. Soak black chickpeas overnight in sufficient clean drinking water.\n2. Discard the soaking water, rinse the chickpeas thoroughly and pressure-cook in fresh water until completely soft and fully cooked.\n3. Drain the cooked chickpeas and allow them to cool slightly.\n4. Add finely chopped fresh coriander, diced tomato and cucumber.\n5. Sprinkle roasted cumin powder and add fresh lemon juice.\n6. Mix gently and serve fresh.",
+                "Anemia (black chickpeas provide some non-heme iron and lemon vitamin C may improve absorption; does not treat anemia or guarantee increased hemoglobin); Diabetes (chickpeas contain carbohydrates and fibre; consider cooked serving size and individual blood glucose response — does not prevent glucose crashes or control diabetes); Obesity (protein and fibre can contribute to fullness as part of a calorie-controlled diet; portion size matters); PCOS (can fit into a balanced, fibre-rich dietary pattern; does not treat PCOS or balance hormones)",
+                "Anemia (provides some plant-based iron and lemon may support non-heme iron absorption; not an anemia treatment); PCOS (provides plant protein and fibre as part of a balanced diet; does not regulate hormones or treat PCOS); Menstruation (can contribute plant-based iron and protein to the diet; does not treat menstrual blood loss, menstrual disorders or anemia)",
+                15
         );
     }
 

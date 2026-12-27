@@ -340,9 +340,13 @@ export interface RecipeNutritionVariant {
   ironMg: number;
   magnesiumMg: number;
   vitaminDMcg: number;
+  vitaminB12Mcg?: number;
   folateMcg?: number;
   vitaminCMg?: number;
   sodiumMg?: number;
+  dietType?: string;
+  keyIngredients?: string[];
+  instructions?: string;
 }
 
 export interface RecipeOptionalExclusion {
