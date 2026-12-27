@@ -44,6 +44,9 @@ app:
     expiration-ms: 86400000 # 24 hours
 
 ayurwell:
+  gemini:
+    api-key: ${GEMINI_API_KEY:}
+    model: ${AYURWELL_GEMINI_MODEL:gemini-2.0-flash}
   compatibility:
     weight:
       ayurvedic: 0.40

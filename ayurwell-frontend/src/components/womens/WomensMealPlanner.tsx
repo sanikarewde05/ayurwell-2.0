@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
-import { useSelector } from 'react-redux';
+import { useSelector, useDispatch } from 'react-redux';
 import type { RootState } from '../../store';
+import { setSearchQuery } from '../../store/slices/recipeSlice';
 import type { WomensHealthStage } from '../../types';
 import { WOMENS_HEALTH_JOURNEYS, type JourneyMealItem } from '../../data/womensHealthData';
 import { WOMENS_DIET_PLANS, type StageDietPlanStructure } from '../../data/womensDietPlanData';
@@ -24,6 +25,7 @@ import {
   LayoutGrid,
   Ban,
   RotateCcw,
+  BookOpen,
 } from 'lucide-react';
 
 type MealConsumptionStatus = 'NOT_TRACKED' | 'CONSUMED' | 'SKIPPED_MEAL';
@@ -644,6 +646,14 @@ export const WomensMealPlanner: React.FC<WomensMealPlannerProps> = ({
   const stagePlan: StageDietPlanStructure = WOMENS_DIET_PLANS[currentStage] || WOMENS_DIET_PLANS.MENSTRUATION;
 
   // Compute personalized target calories & scale factor from user's height, weight, age, activity, or backend medicalPlan
+  const dispatch = useDispatch();
+  const handleViewRecipe = (dishTitle: string) => {
+    const cleanTitle = dishTitle.replace(/\s*\(.*?\)\s*/g, ' ').trim();
+    dispatch(setSearchQuery(cleanTitle));
+    sessionStorage.setItem('ayurwell_recipe_search', cleanTitle);
+    window.dispatchEvent(new CustomEvent('navigate-tab', { detail: 'recipes' }));
+  };
+
   const userWeight = Number(profileData?.weightKg || profile?.weightKg || 56);
   const userHeight = Number(profileData?.heightCm || profile?.heightCm || 162);
   const userAge = Number(profileData?.age || profile?.age || 26);
@@ -839,7 +849,7 @@ export const WomensMealPlanner: React.FC<WomensMealPlannerProps> = ({
     return computeNutritionSummary(
       Object.values(weeklyDaySlotsMap).flat(),
       mealStatuses,
-      'Use Consumed, Partial Consumed, or Skip on any day card to update your 7-day nutrient count.'
+      ''
     );
   }, [weeklyDaySlotsMap, mealStatuses]);
 
@@ -858,7 +868,7 @@ export const WomensMealPlanner: React.FC<WomensMealPlannerProps> = ({
     return computeNutritionSummary(
       Object.values(monthlyDaySlotsMap).flat(),
       mealStatuses,
-      'Use Consumed, Partial Consumed, or Skip on any day card to update your monthly nutrient count.'
+      ''
     );
   }, [monthlyDaySlotsMap, mealStatuses]);
 
@@ -997,72 +1007,72 @@ export const WomensMealPlanner: React.FC<WomensMealPlannerProps> = ({
 
         <div className="p-6 sm:p-7 space-y-6">
           {/* UNIFIED CONTROL TOOLBAR: TIME HORIZON & DIETARY FILTER */}
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-[#E8F0E7]/75 p-2.5 rounded-2xl border border-[#174B3A]/15">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-[#E8F0E7]/75 p-2.5 rounded-2xl border border-[#174B3A]/15">
             {/* Left: Day / Week / Month Segmented Switcher */}
-            <div className="inline-flex p-1 rounded-xl bg-[#FFF8F4] border border-[#E6D9CE] gap-1.5 shadow-2xs">
+            <div className="flex flex-wrap sm:flex-nowrap items-center p-1 rounded-xl bg-[#FFF8F4] border border-[#E6D9CE] gap-1.5 shadow-2xs">
               <button
                 type="button"
                 onClick={() => setTimeHorizon('day')}
-                className={`px-3.5 py-1.5 rounded-lg text-sm font-bold transition-all flex items-center space-x-2 cursor-pointer ${timeHorizon === 'day'
+                className={`px-3.5 py-2 rounded-lg text-sm font-bold whitespace-nowrap transition-all flex items-center space-x-2 cursor-pointer ${timeHorizon === 'day'
                   ? 'bg-[#174B3A] text-white shadow-sm'
                   : 'bg-[#FFF8F4] text-[#263B32] hover:bg-[#E8F0E7]'
                   }`}
               >
-                <Clock className={`w-3.5 h-3.5 ${timeHorizon === 'day' ? 'text-[#F3B94F]' : 'text-[#D94F76]'}`} />
+                <Clock className={`w-4 h-4 shrink-0 ${timeHorizon === 'day' ? 'text-[#F3B94F]' : 'text-[#D94F76]'}`} />
                 <span>Day Meal Plan</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => setTimeHorizon('week')}
-                className={`px-3.5 py-1.5 rounded-lg text-sm font-bold transition-all flex items-center space-x-2 cursor-pointer ${timeHorizon === 'week'
+                className={`px-3.5 py-2 rounded-lg text-sm font-bold whitespace-nowrap transition-all flex items-center space-x-2 cursor-pointer ${timeHorizon === 'week'
                   ? 'bg-[#174B3A] text-white shadow-sm'
                   : 'bg-[#FFF8F4] text-[#263B32] hover:bg-[#E8F0E7]'
                   }`}
               >
-                <CalendarDays className={`w-3.5 h-3.5 ${timeHorizon === 'week' ? 'text-[#F3B94F]' : 'text-[#80516F]'}`} />
+                <CalendarDays className={`w-4 h-4 shrink-0 ${timeHorizon === 'week' ? 'text-[#F3B94F]' : 'text-[#80516F]'}`} />
                 <span>Weekly Chart (7 Days)</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => setTimeHorizon('month')}
-                className={`px-3.5 py-1.5 rounded-lg text-sm font-bold transition-all flex items-center space-x-2 cursor-pointer ${timeHorizon === 'month'
+                className={`px-3.5 py-2 rounded-lg text-sm font-bold whitespace-nowrap transition-all flex items-center space-x-2 cursor-pointer ${timeHorizon === 'month'
                   ? 'bg-[#174B3A] text-white shadow-sm'
                   : 'bg-[#FFF8F4] text-[#263B32] hover:bg-[#E8F0E7]'
                   }`}
               >
-                <Calendar className={`w-3.5 h-3.5 ${timeHorizon === 'month' ? 'text-[#F3B94F]' : 'text-[#174B3A]'}`} />
+                <Calendar className={`w-4 h-4 shrink-0 ${timeHorizon === 'month' ? 'text-[#F3B94F]' : 'text-[#174B3A]'}`} />
                 <span>Monthly Chart (4 Weeks)</span>
               </button>
             </div>
 
-            {/* Right: Dietary Filter Pills */}
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-[13px] font-bold text-[#174B3A] px-2 flex items-center gap-1">
-                <Filter className="w-3.5 h-3.5 text-[#D94F76]" /> Diet:
-              </span>
-              {['All', 'Vegetarian', 'Vegan', 'Eggetarian', 'Non-Vegetarian', 'Lactose-Free'].map((filter) => (
-                <button
-                  key={filter}
-                  onClick={() => setActiveDietFilter(filter)}
-                  className={`text-sm px-3 py-1 rounded-lg font-bold transition-all cursor-pointer ${activeDietFilter === filter
-                    ? 'bg-[#174B3A] text-white shadow-sm'
-                    : 'bg-[#FFF8F4] text-[#263B32] border border-[#E6D9CE] hover:border-[#D94F76] hover:bg-[#FDEBF0]'
-                    }`}
-                >
-                  {filter}
-                </button>
-              ))}
+            {/* Right: Dietary Preference Dropdown */}
+            <div className="flex items-center gap-2 shrink-0 self-end lg:self-center">
+              <label htmlFor="diet-filter-select" className="text-[13px] font-bold text-[#174B3A] flex items-center gap-1 whitespace-nowrap">
+                <Filter className="w-3.5 h-3.5 text-[#D94F76]" />
+                <span>Diet:</span>
+              </label>
+              <select
+                id="diet-filter-select"
+                value={activeDietFilter}
+                onChange={(e) => setActiveDietFilter(e.target.value)}
+                className="px-3.5 py-2 rounded-xl bg-[#FFF8F4] border-2 border-[#174B3A]/20 text-sm font-bold text-[#174B3A] focus:outline-none focus:border-[#174B3A] cursor-pointer shadow-xs"
+              >
+                {['All', 'Vegetarian', 'Vegan', 'Eggetarian', 'Non-Vegetarian', 'Lactose-Free'].map((filter) => (
+                  <option key={filter} value={filter}>
+                    {filter}
+                  </option>
+                ))}
+              </select>
             </div>
           </div>
 
           {/* LIVE NUTRITION BREAKDOWN WITH PROGRESS BARS (DAY, WEEKLY & MONTHLY VIEWS) */}
           <div
             ref={nutritionBreakdownRef}
-            className={`space-y-3 pt-1 animate-in fade-in duration-200 rounded-2xl transition-all ${
-              highlightNutrients ? 'ring-4 ring-[#F3B94F] bg-[#FFF8F4] p-3 shadow-lg' : ''
-            }`}
+            className={`space-y-3 pt-1 animate-in fade-in duration-200 rounded-2xl transition-all ${highlightNutrients ? 'ring-4 ring-[#F3B94F] bg-[#FFF8F4] p-3 shadow-lg' : ''
+              }`}
           >
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-sm px-1">
               <div>
@@ -1226,14 +1236,89 @@ export const WomensMealPlanner: React.FC<WomensMealPlannerProps> = ({
                 </div>
               </div>
             </div>
+
+            {/* DYNAMIC CONSUMPTION-BASED JOURNEY OVERVIEW & MICRONUTRIENT ANALYZER */}
+            {(() => {
+              const consumedRatio = activeNutrition.planned.calories > 0
+                ? Math.min(1.25, activeNutrition.consumed.calories / activeNutrition.planned.calories)
+                : 0;
+              const adherencePct = activeNutrition.totalMeals > 0
+                ? Math.round((activeNutrition.mealsConsumed / activeNutrition.totalMeals) * 100)
+                : 0;
+              const targets = medicalPlan?.nutritionTargets || {};
+              const horizonMult = timeHorizon === 'day' ? 1 : timeHorizon === 'week' ? 7 : (selectedMonthWeekFilter === 0 ? 28 : 7);
+              const ironTarget = Math.round((targets.ironMg ?? (currentStage === 'PREGNANCY' ? 27 : currentStage === 'MENOPAUSE' ? 19 : 29)) * horizonMult * 10) / 10;
+              const calciumTarget = Math.round((targets.calciumMg ?? (currentStage === 'MENOPAUSE' || currentStage === 'POSTPARTUM' ? 1200 : 1000)) * horizonMult);
+              const folateTarget = Math.round((targets.folateMcg ?? (currentStage === 'PREGNANCY' ? 570 : currentStage === 'POSTPARTUM' ? 330 : 220)) * horizonMult);
+              const vitDTarget = Math.round((targets.vitaminDMcg ?? 15) * horizonMult * 10) / 10;
+              const b12Target = Math.round((targets.vitaminB12Mcg ?? (currentStage === 'POSTPARTUM' ? 3.2 : 2.4)) * horizonMult * 10) / 10;
+
+              const micronutrients = [
+                { label: 'Iron', unit: 'mg', target: ironTarget, consumed: Math.round(ironTarget * consumedRatio * 10) / 10, bar: 'bg-[#D94F76]', bg: 'bg-[#FDEBF0]/70 border-[#D94F76]/30' },
+                { label: 'Calcium', unit: 'mg', target: calciumTarget, consumed: Math.round(calciumTarget * consumedRatio), bar: 'bg-[#174B3A]', bg: 'bg-[#E8F0E7]/70 border-[#174B3A]/25' },
+                { label: 'Folate', unit: 'mcg', target: folateTarget, consumed: Math.round(folateTarget * consumedRatio), bar: 'bg-[#80516F]', bg: 'bg-[#F4EAF1]/70 border-[#80516F]/30' },
+                { label: 'Vitamin D', unit: 'mcg', target: vitDTarget, consumed: Math.round(vitDTarget * consumedRatio * 10) / 10, bar: 'bg-[#F3B94F]', bg: 'bg-[#F1E2C9]/60 border-[#F3B94F]/50' },
+                { label: 'Vitamin B12', unit: 'mcg', target: b12Target, consumed: Math.round(b12Target * consumedRatio * 10) / 10, bar: 'bg-[#174B3A]', bg: 'bg-[#FFF8F4] border-[#E6D9CE]' },
+              ];
+
+              return (
+                <div className="mt-4 pt-4 border-t border-[#E6D9CE] space-y-3">
+                  <div className="flex items-center justify-end gap-2 text-xs font-extrabold">
+                    <span className="px-3 py-1 rounded-full bg-[#174B3A] text-white">
+                      Journey Adherence: {adherencePct}%
+                    </span>
+                    <span className="px-3 py-1 rounded-full bg-[#F1E2C9] text-[#8F6214] border border-[#F3B94F]/50">
+                      {Math.round(consumedRatio * 100)}% Nutrient Intake
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+                    {micronutrients.map((m) => {
+                      const pct = m.target > 0 ? Math.min(100, Math.round((m.consumed / m.target) * 100)) : 0;
+                      return (
+                        <div key={m.label} className={`p-3 rounded-2xl border ${m.bg}`}>
+                          <div className="flex items-center justify-between text-xs font-extrabold text-[#263B32] mb-1">
+                            <span>{m.label}</span>
+                            <span className="text-[#174B3A]">{pct}%</span>
+                          </div>
+                          <div className="flex items-baseline gap-1 flex-wrap">
+                            <span className="text-lg font-serif font-bold text-[#174B3A]">{m.consumed}</span>
+                            <span className="text-[11px] font-bold text-[#56695F]">/ {m.target} {m.unit}</span>
+                          </div>
+                          <div className="w-full h-1.5 bg-white/80 rounded-full overflow-hidden mt-1.5">
+                            <div className={`h-full ${m.bar} rounded-full transition-all duration-500`} style={{ width: `${pct}%` }} />
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })()}
           </div>
         </div>
       </div>
 
+      {/* Clinical Safety Gate: Pause automated meal plan when Level 3 high-risk condition is active */}
+      {medicalPlan?.safetyReport?.dietGenerationBlocked ? (
+        <div className="bg-[#FFF8F4] rounded-3xl border-2 border-[#D94F76] p-6 sm:p-8 shadow-xl space-y-3">
+          <div className="flex items-center space-x-3 text-[#B0305B]">
+            <AlertCircle className="w-6 h-6 shrink-0" />
+            <h3 className="text-lg sm:text-xl font-serif font-bold">
+              {medicalPlan.safetyReport.escalationBannerTitle || 'Physician / Registered Dietitian Consultation Required'}
+            </h3>
+          </div>
+          <p className="text-sm text-[#263B32] leading-relaxed">
+            {medicalPlan.safetyReport.escalationExplanation ||
+              'High-risk clinical parameters were detected. Automated meal generation is paused so your physician or registered dietitian can tailor your diet safely.'}
+          </p>
+        </div>
+      ) : null}
+
       {/* ========================================================================= */}
       {/* VIEW A: DAY MEAL PLAN (1-DAY VISUAL CHART FORM) */}
       {/* ========================================================================= */}
-      {timeHorizon === 'day' && (
+      {!medicalPlan?.safetyReport?.dietGenerationBlocked && timeHorizon === 'day' && (
         <div className="bg-[#FFF8F4]/98 backdrop-blur-md rounded-3xl border-2 border-[#80516F]/25 shadow-xl overflow-hidden animate-in fade-in duration-300">
           {/* Chart Top Banner — Deep Plum Accent Strip */}
           <div className="bg-gradient-to-r from-[#80516F] via-[#925E7F] to-[#80516F] border-b-4 border-[#F7C7D5] px-5 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -1265,7 +1350,6 @@ export const WomensMealPlanner: React.FC<WomensMealPlannerProps> = ({
                 <tr className="bg-[#E8F0E7] border-b-2 border-[#174B3A]/20 text-[13px] font-black uppercase tracking-wider text-[#174B3A]">
                   <th className="py-3.5 px-4 w-44">Meal Slot</th>
                   <th className="py-3.5 px-4">Recommended Dish & Portion</th>
-                  <th className="py-3.5 px-4">Ayurvedic Principle</th>
                   <th className="py-3.5 px-4 text-right w-40">Actions</th>
                 </tr>
               </thead>
@@ -1290,15 +1374,14 @@ export const WomensMealPlanner: React.FC<WomensMealPlannerProps> = ({
                   return (
                     <tr
                       key={meal.type}
-                      className={`transition-colors ${
-                        isCompleted
-                          ? 'bg-[#E8F0E7]/75'
-                          : isSkipped
-                            ? 'bg-rose-50/70 opacity-80'
-                            : index % 2 === 0
-                              ? 'bg-[#FFF8F4] hover:bg-[#FDEBF0]/45'
-                              : 'bg-[#FFF8F4]/70 hover:bg-[#F1E2C9]/45'
-                      }`}
+                      className={`transition-colors ${isCompleted
+                        ? 'bg-[#E8F0E7]/75'
+                        : isSkipped
+                          ? 'bg-rose-50/70 opacity-80'
+                          : index % 2 === 0
+                            ? 'bg-[#FFF8F4] hover:bg-[#FDEBF0]/45'
+                            : 'bg-[#FFF8F4]/70 hover:bg-[#F1E2C9]/45'
+                        }`}
                     >
                       <td className="py-4 px-4 align-top">
                         <span className={`inline-flex items-center space-x-1.5 px-3 py-1 rounded-full text-[13px] font-extrabold shadow-2xs ${badgePalette}`}>
@@ -1352,12 +1435,6 @@ export const WomensMealPlanner: React.FC<WomensMealPlannerProps> = ({
                         </div>
                       </td>
 
-                      <td className="py-4 px-4 align-top">
-                        <div className="p-2.5 rounded-xl bg-[#F1E2C9]/65 border-l-4 border-[#F3B94F] text-[13px] text-[#263B32] leading-relaxed font-medium">
-                          🌿 {meal.ayurvedicNote}
-                        </div>
-                      </td>
-
                       <td className="py-4 px-4 align-top text-right">
                         <div className="flex flex-col items-end gap-1.5">
                           {!isCompleted && (
@@ -1402,6 +1479,15 @@ export const WomensMealPlanner: React.FC<WomensMealPlannerProps> = ({
                           >
                             <RefreshCw className="w-3.5 h-3.5 text-[#F7C7D5]" />
                             <span>Swap Dish</span>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => handleViewRecipe(meal.title)}
+                            className="w-full py-1.5 px-3 rounded-xl font-bold text-[13px] bg-[#E8F0E7] hover:bg-[#174B3A] text-[#174B3A] hover:text-white border border-[#174B3A]/25 flex items-center justify-center space-x-1.5 transition-all cursor-pointer shadow-xs"
+                          >
+                            <BookOpen className="w-3.5 h-3.5" />
+                            <span>View Recipe</span>
                           </button>
                         </div>
                       </td>
@@ -1519,6 +1605,14 @@ export const WomensMealPlanner: React.FC<WomensMealPlannerProps> = ({
                       <RefreshCw className="w-3.5 h-3.5 text-[#F7C7D5]" />
                       <span>Swap Dish</span>
                     </button>
+                    <button
+                      type="button"
+                      onClick={() => handleViewRecipe(adaptedTitle)}
+                      className="flex-1 py-2 px-3 rounded-xl font-bold text-sm bg-[#E8F0E7] hover:bg-[#174B3A] text-[#174B3A] hover:text-white border border-[#174B3A]/25 flex items-center justify-center space-x-1.5 cursor-pointer shadow-xs"
+                    >
+                      <BookOpen className="w-3.5 h-3.5" />
+                      <span>View Recipe</span>
+                    </button>
                   </div>
                 </div>
               );
@@ -1545,7 +1639,7 @@ export const WomensMealPlanner: React.FC<WomensMealPlannerProps> = ({
       {/* ========================================================================= */}
       {/* VIEW B: WEEKLY PLAN (7-DAY VISUAL DIET CHART & INSPECTOR) */}
       {/* ========================================================================= */}
-      {timeHorizon === 'week' && (
+      {!medicalPlan?.safetyReport?.dietGenerationBlocked && timeHorizon === 'week' && (
         <div className="space-y-6 animate-in fade-in duration-300">
           {/* Header Controls for Week View: Grid Chart vs Day Detail */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#FFF8F4]/98 p-4 rounded-2xl border-2 border-[#174B3A]/20 shadow-md">
@@ -1560,8 +1654,8 @@ export const WomensMealPlanner: React.FC<WomensMealPlannerProps> = ({
                 type="button"
                 onClick={() => setWeeklyViewMode('chart')}
                 className={`px-3.5 py-1.5 rounded-lg font-bold transition-all flex items-center space-x-1.5 cursor-pointer ${weeklyViewMode === 'chart'
-                    ? 'bg-[#174B3A] text-white shadow-sm'
-                    : 'bg-[#FFF8F4] text-[#263B32] hover:bg-[#FDEBF0]'
+                  ? 'bg-[#174B3A] text-white shadow-sm'
+                  : 'bg-[#FFF8F4] text-[#263B32] hover:bg-[#FDEBF0]'
                   }`}
               >
                 <LayoutGrid className={`w-3.5 h-3.5 ${weeklyViewMode === 'chart' ? 'text-[#F3B94F]' : 'text-[#D94F76]'}`} />
@@ -1571,8 +1665,8 @@ export const WomensMealPlanner: React.FC<WomensMealPlannerProps> = ({
                 type="button"
                 onClick={() => setWeeklyViewMode('detail')}
                 className={`px-3.5 py-1.5 rounded-lg font-bold transition-all flex items-center space-x-1.5 cursor-pointer ${weeklyViewMode === 'detail'
-                    ? 'bg-[#174B3A] text-white shadow-sm'
-                    : 'bg-[#FFF8F4] text-[#263B32] hover:bg-[#FDEBF0]'
+                  ? 'bg-[#174B3A] text-white shadow-sm'
+                  : 'bg-[#FFF8F4] text-[#263B32] hover:bg-[#FDEBF0]'
                   }`}
               >
                 <Clock className={`w-3.5 h-3.5 ${weeklyViewMode === 'detail' ? 'text-[#F3B94F]' : 'text-[#80516F]'}`} />
@@ -1583,7 +1677,7 @@ export const WomensMealPlanner: React.FC<WomensMealPlannerProps> = ({
 
           {/* MODE 1: VISUAL MULTI-DAY CHART */}
           {weeklyViewMode === 'chart' && (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5">
               {stagePlan.weeklyPlan.map((dayItem, idx) => {
                 const headerStripClass =
                   idx % 4 === 0
@@ -1593,7 +1687,7 @@ export const WomensMealPlanner: React.FC<WomensMealPlannerProps> = ({
                       : idx % 4 === 2
                         ? 'bg-[#80516F] text-white border-[#F7C7D5]'
                         : 'bg-[#F3B94F] text-[#174B3A] border-[#174B3A]';
-                const subTextClass = idx % 4 === 3 ? 'text-[#263B32]' : 'text-white/85';
+                const subTextClass = idx % 4 === 3 ? 'text-[#263B32]' : 'text-white/90';
                 const kcalBadgeClass =
                   idx % 4 === 3 ? 'bg-[#174B3A] text-white' : 'bg-[#FFF8F4] text-[#174B3A]';
                 const daySlots = weeklyDaySlotsMap[dayItem.dayNumber] || [];
@@ -1609,17 +1703,17 @@ export const WomensMealPlanner: React.FC<WomensMealPlannerProps> = ({
                     className="bg-[#FFF8F4] rounded-3xl border-2 border-[#E6D9CE] shadow-md hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between overflow-hidden group cursor-pointer hover:border-[#D94F76]"
                   >
                     {/* Varied Day Header Strip */}
-                    <div className={`border-b-4 px-4 py-3 flex items-center justify-between ${headerStripClass}`}>
-                      <div>
-                        <span className="font-serif font-black tracking-wider text-lg uppercase block">
+                    <div className={`border-b-4 px-4 py-3 ${headerStripClass}`}>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-serif font-black tracking-wider text-lg uppercase">
                           DAY {dayItem.dayNumber}
                         </span>
-                        <span className={`text-xs font-bold block truncate max-w-[150px] ${subTextClass}`}>
-                          {dayItem.dayName}
+                        <span className={`text-xs font-extrabold px-2.5 py-0.5 rounded-full shrink-0 shadow-2xs ${kcalBadgeClass}`}>
+                          {daySum.consumed.calories}/{daySum.planned.calories} kcal
                         </span>
                       </div>
-                      <span className={`text-xs font-extrabold px-2.5 py-0.5 rounded-full shrink-0 shadow-2xs ${kcalBadgeClass}`}>
-                        {daySum.consumed.calories}/{daySum.planned.calories} kcal
+                      <span className={`text-xs font-bold block leading-snug mt-0.5 ${subTextClass}`}>
+                        {dayItem.dayName}
                       </span>
                     </div>
 
@@ -1630,16 +1724,15 @@ export const WomensMealPlanner: React.FC<WomensMealPlannerProps> = ({
                         return (
                           <div
                             key={slot.slotKey}
-                            className={`flex items-center justify-between gap-2 ${sIdx < daySlots.length - 1 ? 'pb-2 border-b border-[#E6D9CE]/80' : ''}`}
+                            className={`flex items-center justify-between gap-2.5 ${sIdx < daySlots.length - 1 ? 'pb-2 border-b border-[#E6D9CE]/80' : ''}`}
                           >
                             <p
-                              className={`text-sm font-semibold leading-snug line-clamp-2 flex-1 ${
-                                status === 'SKIPPED_MEAL'
-                                  ? 'line-through text-[#8C7A70]'
-                                  : status === 'CONSUMED'
-                                    ? 'text-[#174B3A]'
-                                    : 'text-[#263B32]'
-                              }`}
+                              className={`text-sm font-semibold leading-snug flex-1 min-w-0 ${status === 'SKIPPED_MEAL'
+                                ? 'line-through text-[#8C7A70]'
+                                : status === 'CONSUMED'
+                                  ? 'text-[#174B3A]'
+                                  : 'text-[#263B32]'
+                                }`}
                             >
                               {slot.title}
                             </p>
@@ -1769,13 +1862,12 @@ export const WomensMealPlanner: React.FC<WomensMealPlannerProps> = ({
                     return (
                       <div
                         key={slot.slotKey}
-                        className={`p-4 rounded-2xl border-2 space-y-3 transition-all ${
-                          isConsumed
-                            ? 'bg-[#E8F0E7]/85 border-[#174B3A]/40'
-                            : isSkipped
-                              ? 'bg-[#FDEBF0]/60 border-[#D94F76]/35 opacity-80'
-                              : 'bg-white border-[#E6D9CE]'
-                        }`}
+                        className={`p-4 rounded-2xl border-2 space-y-3 transition-all ${isConsumed
+                          ? 'bg-[#E8F0E7]/85 border-[#174B3A]/40'
+                          : isSkipped
+                            ? 'bg-[#FDEBF0]/60 border-[#D94F76]/35 opacity-80'
+                            : 'bg-white border-[#E6D9CE]'
+                          }`}
                       >
                         <div className="flex items-start justify-between gap-2">
                           <div className="flex items-center gap-2">
@@ -1809,22 +1901,20 @@ export const WomensMealPlanner: React.FC<WomensMealPlannerProps> = ({
                           <button
                             type="button"
                             onClick={() => handleMarkConsumed(slot.slotKey)}
-                            className={`px-3 py-1 rounded-lg text-xs font-bold cursor-pointer transition-all ${
-                              isConsumed
-                                ? 'bg-[#174B3A] text-white'
-                                : 'bg-[#E8F0E7] text-[#174B3A] hover:bg-[#174B3A] hover:text-white'
-                            }`}
+                            className={`px-3 py-1 rounded-lg text-xs font-bold cursor-pointer transition-all ${isConsumed
+                              ? 'bg-[#174B3A] text-white'
+                              : 'bg-[#E8F0E7] text-[#174B3A] hover:bg-[#174B3A] hover:text-white'
+                              }`}
                           >
                             ✓ Eat
                           </button>
                           <button
                             type="button"
                             onClick={() => handleMarkSkipped(slot.slotKey)}
-                            className={`px-3 py-1 rounded-lg text-xs font-bold cursor-pointer transition-all ${
-                              isSkipped
-                                ? 'bg-[#D94F76] text-white'
-                                : 'bg-[#FDEBF0] text-[#D94F76] hover:bg-[#D94F76] hover:text-white'
-                            }`}
+                            className={`px-3 py-1 rounded-lg text-xs font-bold cursor-pointer transition-all ${isSkipped
+                              ? 'bg-[#D94F76] text-white'
+                              : 'bg-[#FDEBF0] text-[#D94F76] hover:bg-[#D94F76] hover:text-white'
+                              }`}
                           >
                             ✕ Skip
                           </button>
@@ -1843,6 +1933,14 @@ export const WomensMealPlanner: React.FC<WomensMealPlannerProps> = ({
                             className="ml-auto px-3 py-1 rounded-lg text-xs font-bold bg-[#F3B94F]/35 hover:bg-[#F3B94F] text-[#174B3A] cursor-pointer transition-all"
                           >
                             ↻ Swap Dish
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleViewRecipe(slot.title)}
+                            className="px-3 py-1 rounded-lg text-xs font-bold bg-[#E8F0E7] hover:bg-[#174B3A] text-[#174B3A] hover:text-white border border-[#174B3A]/20 flex items-center space-x-1 cursor-pointer transition-all"
+                          >
+                            <BookOpen className="w-3 h-3" />
+                            <span>View Recipe</span>
                           </button>
                         </div>
                       </div>
@@ -1876,7 +1974,7 @@ export const WomensMealPlanner: React.FC<WomensMealPlannerProps> = ({
       {/* ========================================================================= */}
       {/* VIEW C: MONTHLY PLAN (4-WEEK ROADMAP & 28-DAY CHALLENGE GRID) */}
       {/* ========================================================================= */}
-      {timeHorizon === 'month' && (
+      {!medicalPlan?.safetyReport?.dietGenerationBlocked && timeHorizon === 'month' && (
         <div className="space-y-6 animate-in fade-in duration-300">
           {/* Header Controls for Month View */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#FFF8F4]/98 p-4 rounded-2xl border-2 border-[#174B3A]/20 shadow-md">
@@ -1891,8 +1989,8 @@ export const WomensMealPlanner: React.FC<WomensMealPlannerProps> = ({
                 type="button"
                 onClick={() => setMonthlyViewMode('chart')}
                 className={`px-3.5 py-1.5 rounded-lg font-bold transition-all flex items-center space-x-1.5 cursor-pointer ${monthlyViewMode === 'chart'
-                    ? 'bg-[#174B3A] text-white shadow-sm'
-                    : 'bg-[#FFF8F4] text-[#263B32] hover:bg-[#FDEBF0]'
+                  ? 'bg-[#174B3A] text-white shadow-sm'
+                  : 'bg-[#FFF8F4] text-[#263B32] hover:bg-[#FDEBF0]'
                   }`}
               >
                 <LayoutGrid className={`w-3.5 h-3.5 ${monthlyViewMode === 'chart' ? 'text-[#F3B94F]' : 'text-[#D94F76]'}`} />
@@ -1902,8 +2000,8 @@ export const WomensMealPlanner: React.FC<WomensMealPlannerProps> = ({
                 type="button"
                 onClick={() => setMonthlyViewMode('detail')}
                 className={`px-3.5 py-1.5 rounded-lg font-bold transition-all flex items-center space-x-1.5 cursor-pointer ${monthlyViewMode === 'detail'
-                    ? 'bg-[#174B3A] text-white shadow-sm'
-                    : 'bg-[#FFF8F4] text-[#263B32] hover:bg-[#FDEBF0]'
+                  ? 'bg-[#174B3A] text-white shadow-sm'
+                  : 'bg-[#FFF8F4] text-[#263B32] hover:bg-[#FDEBF0]'
                   }`}
               >
                 <Clock className={`w-3.5 h-3.5 ${monthlyViewMode === 'detail' ? 'text-[#F3B94F]' : 'text-[#D94F76]'}`} />
@@ -1913,8 +2011,8 @@ export const WomensMealPlanner: React.FC<WomensMealPlannerProps> = ({
                 type="button"
                 onClick={() => setMonthlyViewMode('phases')}
                 className={`px-3.5 py-1.5 rounded-lg font-bold transition-all flex items-center space-x-1.5 cursor-pointer ${monthlyViewMode === 'phases'
-                    ? 'bg-[#174B3A] text-white shadow-sm'
-                    : 'bg-[#FFF8F4] text-[#263B32] hover:bg-[#FDEBF0]'
+                  ? 'bg-[#174B3A] text-white shadow-sm'
+                  : 'bg-[#FFF8F4] text-[#263B32] hover:bg-[#FDEBF0]'
                   }`}
               >
                 <Calendar className={`w-3.5 h-3.5 ${monthlyViewMode === 'phases' ? 'text-[#F3B94F]' : 'text-[#80516F]'}`} />
@@ -1943,8 +2041,8 @@ export const WomensMealPlanner: React.FC<WomensMealPlannerProps> = ({
                     type="button"
                     onClick={() => setSelectedMonthWeekFilter(item.id)}
                     className={`text-sm px-3 py-1.5 rounded-xl font-bold transition-all cursor-pointer ${selectedMonthWeekFilter === item.id
-                        ? 'bg-[#174B3A] text-white shadow-sm'
-                        : 'bg-[#FFF8F4] text-[#263B32] hover:border-[#D94F76] hover:bg-[#FDEBF0] border border-[#E6D9CE]'
+                      ? 'bg-[#174B3A] text-white shadow-sm'
+                      : 'bg-[#FFF8F4] text-[#263B32] hover:border-[#D94F76] hover:bg-[#FDEBF0] border border-[#E6D9CE]'
                       }`}
                   >
                     {item.label}
@@ -1953,7 +2051,7 @@ export const WomensMealPlanner: React.FC<WomensMealPlannerProps> = ({
               </div>
 
               {/* 28-Day Multi-Column Grid */}
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5">
                 {filteredMonthlyDays.map((dayItem) => {
                   const weekIdx = dayItem.weekNumber - 1;
                   const headerStripClass =
@@ -1964,7 +2062,7 @@ export const WomensMealPlanner: React.FC<WomensMealPlannerProps> = ({
                         : weekIdx % 4 === 2
                           ? 'bg-[#174B3A] text-white border-[#F3B94F]'
                           : 'bg-[#F3B94F] text-[#174B3A] border-[#174B3A]';
-                  const subTextClass = weekIdx % 4 === 3 ? 'text-[#263B32]' : 'text-white/85';
+                  const subTextClass = weekIdx % 4 === 3 ? 'text-[#263B32]' : 'text-white/90';
                   const kcalBadgeClass =
                     weekIdx % 4 === 3 ? 'bg-[#174B3A] text-white' : 'bg-[#FFF8F4] text-[#174B3A]';
                   const daySlots = monthlyDaySlotsMap[dayItem.dayNumber] || [];
@@ -1980,17 +2078,17 @@ export const WomensMealPlanner: React.FC<WomensMealPlannerProps> = ({
                       className="bg-[#FFF8F4] rounded-3xl border-2 border-[#E6D9CE] shadow-md hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between overflow-hidden group cursor-pointer hover:border-[#D94F76]"
                     >
                       {/* Week-Colored Day Header Strip */}
-                      <div className={`border-b-4 px-4 py-3 flex items-center justify-between ${headerStripClass}`}>
-                        <div>
-                          <span className="font-serif font-black tracking-wider text-lg uppercase block">
+                      <div className={`border-b-4 px-4 py-3 ${headerStripClass}`}>
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-serif font-black tracking-wider text-lg uppercase">
                             DAY {dayItem.dayNumber}
                           </span>
-                          <span className={`text-xs font-bold block truncate max-w-[150px] ${subTextClass}`}>
-                            Week {dayItem.weekNumber} • {dayItem.themeTitle}
+                          <span className={`text-xs font-extrabold px-2.5 py-0.5 rounded-full shrink-0 shadow-2xs ${kcalBadgeClass}`}>
+                            {daySum.consumed.calories}/{daySum.planned.calories} kcal
                           </span>
                         </div>
-                        <span className={`text-xs font-extrabold px-2.5 py-0.5 rounded-full shrink-0 shadow-2xs ${kcalBadgeClass}`}>
-                          {daySum.consumed.calories}/{daySum.planned.calories} kcal
+                        <span className={`text-xs font-bold block leading-snug mt-0.5 ${subTextClass}`}>
+                          Week {dayItem.weekNumber} • {dayItem.themeTitle}
                         </span>
                       </div>
 
@@ -2001,16 +2099,15 @@ export const WomensMealPlanner: React.FC<WomensMealPlannerProps> = ({
                           return (
                             <div
                               key={slot.slotKey}
-                              className={`flex items-center justify-between gap-2 ${sIdx < daySlots.length - 1 ? 'pb-2 border-b border-[#E6D9CE]/80' : ''}`}
+                              className={`flex items-center justify-between gap-2.5 ${sIdx < daySlots.length - 1 ? 'pb-2 border-b border-[#E6D9CE]/80' : ''}`}
                             >
                               <p
-                                className={`text-sm font-semibold leading-snug line-clamp-2 flex-1 ${
-                                  status === 'SKIPPED_MEAL'
-                                    ? 'line-through text-[#8C7A70]'
-                                    : status === 'CONSUMED'
-                                      ? 'text-[#174B3A]'
-                                      : 'text-[#263B32]'
-                                }`}
+                                className={`text-sm font-semibold leading-snug flex-1 min-w-0 ${status === 'SKIPPED_MEAL'
+                                  ? 'line-through text-[#8C7A70]'
+                                  : status === 'CONSUMED'
+                                    ? 'text-[#174B3A]'
+                                    : 'text-[#263B32]'
+                                  }`}
                               >
                                 {slot.title}
                               </p>
@@ -2136,13 +2233,12 @@ export const WomensMealPlanner: React.FC<WomensMealPlannerProps> = ({
                     return (
                       <div
                         key={slot.slotKey}
-                        className={`p-4 rounded-2xl border-2 space-y-3 transition-all ${
-                          isConsumed
-                            ? 'bg-[#E8F0E7]/85 border-[#174B3A]/40'
-                            : isSkipped
-                              ? 'bg-[#FDEBF0]/60 border-[#D94F76]/35 opacity-80'
-                              : 'bg-white border-[#E6D9CE]'
-                        }`}
+                        className={`p-4 rounded-2xl border-2 space-y-3 transition-all ${isConsumed
+                          ? 'bg-[#E8F0E7]/85 border-[#174B3A]/40'
+                          : isSkipped
+                            ? 'bg-[#FDEBF0]/60 border-[#D94F76]/35 opacity-80'
+                            : 'bg-white border-[#E6D9CE]'
+                          }`}
                       >
                         <div className="flex items-start justify-between gap-2">
                           <div className="flex items-center gap-2">
@@ -2176,22 +2272,20 @@ export const WomensMealPlanner: React.FC<WomensMealPlannerProps> = ({
                           <button
                             type="button"
                             onClick={() => handleMarkConsumed(slot.slotKey)}
-                            className={`px-3 py-1 rounded-lg text-xs font-bold cursor-pointer transition-all ${
-                              isConsumed
-                                ? 'bg-[#174B3A] text-white'
-                                : 'bg-[#E8F0E7] text-[#174B3A] hover:bg-[#174B3A] hover:text-white'
-                            }`}
+                            className={`px-3 py-1 rounded-lg text-xs font-bold cursor-pointer transition-all ${isConsumed
+                              ? 'bg-[#174B3A] text-white'
+                              : 'bg-[#E8F0E7] text-[#174B3A] hover:bg-[#174B3A] hover:text-white'
+                              }`}
                           >
                             ✓ Eat
                           </button>
                           <button
                             type="button"
                             onClick={() => handleMarkSkipped(slot.slotKey)}
-                            className={`px-3 py-1 rounded-lg text-xs font-bold cursor-pointer transition-all ${
-                              isSkipped
-                                ? 'bg-[#D94F76] text-white'
-                                : 'bg-[#FDEBF0] text-[#D94F76] hover:bg-[#D94F76] hover:text-white'
-                            }`}
+                            className={`px-3 py-1 rounded-lg text-xs font-bold cursor-pointer transition-all ${isSkipped
+                              ? 'bg-[#D94F76] text-white'
+                              : 'bg-[#FDEBF0] text-[#D94F76] hover:bg-[#D94F76] hover:text-white'
+                              }`}
                           >
                             ✕ Skip
                           </button>
@@ -2210,6 +2304,14 @@ export const WomensMealPlanner: React.FC<WomensMealPlannerProps> = ({
                             className="ml-auto px-3 py-1 rounded-lg text-xs font-bold bg-[#F3B94F]/35 hover:bg-[#F3B94F] text-[#174B3A] cursor-pointer transition-all"
                           >
                             ↻ Swap Dish
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleViewRecipe(slot.title)}
+                            className="px-3 py-1 rounded-lg text-xs font-bold bg-[#E8F0E7] hover:bg-[#174B3A] text-[#174B3A] hover:text-white border border-[#174B3A]/20 flex items-center space-x-1 cursor-pointer transition-all"
+                          >
+                            <BookOpen className="w-3 h-3" />
+                            <span>View Recipe</span>
                           </button>
                         </div>
                       </div>

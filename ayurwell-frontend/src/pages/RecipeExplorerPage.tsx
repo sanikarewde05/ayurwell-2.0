@@ -52,7 +52,10 @@ export const RecipeExplorerPage: React.FC = () => {
       return matchesDosha && matchesSlot;
     }
     const cleanSearch = searchTerm.toLowerCase();
-    const searchWords = cleanSearch.split(/\s+/).filter((w) => w.length > 2);
+    const stopWords = new Set(['with', 'and', 'for', 'the', 'from', 'over', 'into', 'warm', 'fresh', 'light', 'bowl', 'cup', 'tsp', 'tbsp']);
+    const searchWords = cleanSearch
+      .split(/[\s,&/+()-]+/)
+      .filter((w) => w.length > 2 && !stopWords.has(w));
     const ingredientsHay = (r.keyIngredients || []).join(' ').toLowerCase();
 
     const matchesDirect =
@@ -61,12 +64,14 @@ export const RecipeExplorerPage: React.FC = () => {
       r.suitableDiseaseConditions.toLowerCase().includes(cleanSearch) ||
       ingredientsHay.includes(cleanSearch);
 
-    const matchesWord = searchWords.some(
-      (word) =>
-        r.title.toLowerCase().includes(word) ||
-        r.description.toLowerCase().includes(word) ||
-        ingredientsHay.includes(word)
-    );
+    const matchesWord =
+      searchWords.length > 0 &&
+      searchWords.some(
+        (word) =>
+          r.title.toLowerCase().includes(word) ||
+          r.suitableDiseaseConditions.toLowerCase().includes(word) ||
+          ingredientsHay.includes(word)
+      );
 
     const matchesSearch = matchesDirect || matchesWord;
     return matchesSearch && matchesDosha && matchesSlot;

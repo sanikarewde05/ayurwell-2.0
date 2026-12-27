@@ -70,6 +70,24 @@ public class GlobalFoodRecognitionService {
             }
         }
 
+        // If few or no matches in curated catalog, query Gemini / AI Dish Recognition so any searched dish is visible
+        if (dedup.size() < 3 && q.length() >= 3) {
+            LlmCompatibilityRagService.AiDishInference aiDish = llmRagService.identifyUnfamiliarDish(query.trim());
+            if (aiDish.isRecognized()) {
+                String canon = (aiDish.getCanonicalName() == null || aiDish.getCanonicalName().isBlank())
+                        ? query.trim()
+                        : aiDish.getCanonicalName();
+                dedup.putIfAbsent(canon.toLowerCase(Locale.ROOT), AutocompleteSuggestionDTO.builder()
+                        .name(canon)
+                        .alternativeNames(String.join(", ", aiDish.getLikelyIngredients()))
+                        .category("Prepared Dish")
+                        .cuisine(aiDish.getCuisine() != null ? aiDish.getCuisine() : "Global / AI Discovered")
+                        .entityType("DISH")
+                        .verificationStatus(aiDish.getSourceTag() != null ? aiDish.getSourceTag() : "AI_IDENTIFIED_LLM")
+                        .build());
+            }
+        }
+
         List<AutocompleteSuggestionDTO> list = new ArrayList<>(dedup.values());
         return list.size() > limit ? list.subList(0, limit) : list;
     }

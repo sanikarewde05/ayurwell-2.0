@@ -36,8 +36,11 @@ public class LlmCompatibilityRagService {
     @Value("${AYURWELL_LLM_API_KEY:}")
     private String configuredLlmKey;
 
-    @Value("${GEMINI_API_KEY:}")
+    @Value("${ayurwell.gemini.api-key:${GEMINI_API_KEY:}}")
     private String geminiApiKey;
+
+    @Value("${ayurwell.gemini.model:gemini-2.0-flash}")
+    private String geminiModel;
 
     @Value("${OPENAI_API_KEY:}")
     private String openaiApiKey;
@@ -95,11 +98,20 @@ public class LlmCompatibilityRagService {
         String apiKey = !openaiApiKey.isBlank() ? openaiApiKey : configuredLlmKey;
         if (apiKey != null && !apiKey.isBlank()) {
             String prompt = "Using ONLY the retrieved evidence below, write 2 concise educational sentences explaining the pairing of "
-                    + food1 + " and " + food2 + ". Do NOT invent classical references, studies, or medical safety claims.\n"
+                    + food1 + " and " + food2 + " using Ayurvedic principles and modern nutritional science. Do NOT invent classical references, studies, or medical safety claims.\n"
                     + "Ayurvedic Evidence: " + retrievedAyurvedicContext + "\n"
                     + "Scientific Evidence: " + retrievedScientificContext;
             Optional<String> llmText = callOpenAiText(prompt, apiKey);
             if (llmText.isPresent()) return llmText.get();
+        }
+
+        if (geminiApiKey != null && !geminiApiKey.isBlank()) {
+            String prompt = "Using ONLY the retrieved evidence below, write 2 concise educational sentences explaining the pairing of "
+                    + food1 + " and " + food2 + " using Ayurvedic principles (Rasa/Virya/Agni/Dosha) and modern nutritional science. Do NOT invent classical references, studies, or medical safety claims.\n"
+                    + "Ayurvedic Evidence: " + retrievedAyurvedicContext + "\n"
+                    + "Scientific Evidence: " + retrievedScientificContext;
+            Optional<String> gemText = callGeminiText(prompt, geminiApiKey);
+            if (gemText.isPresent()) return gemText.get();
         }
 
         return retrievedScientificContext;
@@ -144,13 +156,17 @@ public class LlmCompatibilityRagService {
         try {
             String prompt = "Identify the food or dish '" + dishQuery + "'. Return strictly valid JSON with keys: "
                     + "recognized (boolean), canonicalName (string), cuisine (string), country (string), "
-                    + "preparationMethod (string), likelyIngredients (array of max 8 basic ingredient names), "
+                    + "preparationMethod (string), likelyIngredients (array of max 8 basic ingredient names such as Rice, Milk, Ghee, Tomato, Onion, Ginger, Garlic, Lentils, Wheat, Paneer, Curd, Lemon, Cumin, Cooking Oil), "
                     + "ambiguousRecipe (boolean). Do NOT include Ayurvedic properties.";
 
             Map<String, Object> body = Map.of(
-                    "contents", List.of(Map.of("parts", List.of(Map.of("text", prompt))))
+                    "contents", List.of(Map.of("parts", List.of(Map.of("text", prompt)))),
+                    "generationConfig", Map.of(
+                            "temperature", 0.1,
+                            "responseMimeType", "application/json"
+                    )
             );
-            String url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=" + apiKey;
+            String url = "https://generativelanguage.googleapis.com/v1beta/models/" + geminiModel + ":generateContent?key=" + apiKey;
             HttpRequest req = HttpRequest.newBuilder(URI.create(url))
                     .header("Content-Type", "application/json")
                     .timeout(Duration.ofSeconds(10))
@@ -164,6 +180,29 @@ public class LlmCompatibilityRagService {
             return parseAiDishJson(objectMapper.readTree(text));
         } catch (Exception ex) {
             log.debug("Gemini dish extraction fallback triggered for '{}': {}", dishQuery, ex.getMessage());
+            return Optional.empty();
+        }
+    }
+
+    private Optional<String> callGeminiText(String prompt, String apiKey) {
+        try {
+            Map<String, Object> body = Map.of(
+                    "contents", List.of(Map.of("parts", List.of(Map.of("text", prompt)))),
+                    "generationConfig", Map.of("temperature", 0.2)
+            );
+            String url = "https://generativelanguage.googleapis.com/v1beta/models/" + geminiModel + ":generateContent?key=" + apiKey;
+            HttpRequest req = HttpRequest.newBuilder(URI.create(url))
+                    .header("Content-Type", "application/json")
+                    .timeout(Duration.ofSeconds(10))
+                    .POST(HttpRequest.BodyPublishers.ofString(objectMapper.writeValueAsString(body)))
+                    .build();
+            HttpResponse<String> resp = httpClient.send(req, HttpResponse.BodyHandlers.ofString());
+            if (resp.statusCode() != 200) return Optional.empty();
+            String text = objectMapper.readTree(resp.body())
+                    .path("candidates").get(0).path("content").path("parts").get(0).path("text").asText("").trim();
+            return text.isEmpty() ? Optional.empty() : Optional.of(text);
+        } catch (Exception ex) {
+            log.debug("Gemini text synthesis fallback triggered: {}", ex.getMessage());
             return Optional.empty();
         }
     }
@@ -222,6 +261,28 @@ public class LlmCompatibilityRagService {
         knownInternational.put("butter chicken", List.of("Tomato", "Ghee", "Ginger", "Garlic", "Cumin"));
         knownInternational.put("palak paneer", List.of("Cottage Cheese (Paneer)", "Mixed Vegetables", "Ginger", "Garlic", "Cumin", "Ghee"));
         knownInternational.put("curd rice", List.of("Rice", "Curd", "Ginger", "Cumin"));
+        knownInternational.put("vada pav", List.of("Potato", "Wheat", "Garlic", "Cooking Oil"));
+        knownInternational.put("samosa", List.of("Potato", "Wheat", "Cumin", "Cooking Oil"));
+        knownInternational.put("aloo paratha", List.of("Wheat", "Potato", "Ghee", "Cumin"));
+        knownInternational.put("paratha", List.of("Wheat", "Ghee"));
+        knownInternational.put("roti", List.of("Wheat"));
+        knownInternational.put("naan", List.of("Wheat", "Curd", "Ghee"));
+        knownInternational.put("chole", List.of("Chickpeas", "Tomato", "Onion", "Ginger", "Garlic", "Cumin", "Cooking Oil"));
+        knownInternational.put("dhokla", List.of("Chickpeas", "Lemon", "Ginger", "Cooking Oil"));
+        knownInternational.put("upma", List.of("Wheat", "Onion", "Ginger", "Cooking Oil"));
+        knownInternational.put("kheer", List.of("Milk", "Rice", "Jaggery"));
+        knownInternational.put("halwa", List.of("Wheat", "Ghee", "Jaggery"));
+        knownInternational.put("lassi", List.of("Curd", "Sugar"));
+        knownInternational.put("chaas", List.of("Curd", "Cumin", "Ginger"));
+        knownInternational.put("chai", List.of("Milk", "Tea", "Ginger"));
+        knownInternational.put("coffee", List.of("Milk", "Coffee"));
+        knownInternational.put("noodles", List.of("Wheat", "Mixed Vegetables", "Garlic", "Cooking Oil"));
+        knownInternational.put("momos", List.of("Wheat", "Mixed Vegetables", "Garlic", "Ginger"));
+        knownInternational.put("omelette", List.of("Egg", "Onion", "Tomato", "Cooking Oil"));
+        knownInternational.put("pancake", List.of("Wheat", "Milk", "Egg"));
+        knownInternational.put("tiramisu", List.of("Milk", "Cheese", "Coffee", "Wheat"));
+        knownInternational.put("smoothie", List.of("Milk", "Banana"));
+        knownInternational.put("soup", List.of("Mixed Vegetables", "Garlic", "Ginger", "Olive Oil"));
 
         for (Map.Entry<String, List<String>> entry : knownInternational.entrySet()) {
             if (lower.contains(entry.getKey())) {

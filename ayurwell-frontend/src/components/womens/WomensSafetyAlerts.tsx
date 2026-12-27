@@ -9,7 +9,6 @@ import {
   AlertTriangle,
   AlertCircle,
   PhoneCall,
-  Clock,
   XCircle,
 } from 'lucide-react';
 
@@ -177,62 +176,6 @@ export const WomensSafetyAlerts: React.FC<WomensSafetyAlertsProps> = ({
           </div>
         </div>
       )}
-
-      {/* 4. DRUG-NUTRIENT TIMING & INTERACTION RULES */}
-      <div className="bg-[#FFF8F4]/98 backdrop-blur-md border-2 border-[#174B3A]/20 rounded-3xl shadow-xl overflow-hidden relative">
-        {/* Top Accent Strip */}
-        <div className="bg-gradient-to-r from-[#174B3A] to-[#236B53] px-6 sm:px-7 py-4 flex items-center space-x-3 border-b-4 border-[#F3B94F]">
-          <div className="w-9 h-9 rounded-xl bg-[#F3B94F] flex items-center justify-center shadow-sm">
-            <Clock className="w-5 h-5 text-[#174B3A]" />
-          </div>
-          <div>
-            <h3 className="text-lg sm:text-xl font-serif font-bold text-white tracking-tight">
-              Drug-Nutrient Timing & Bioavailability Guidelines
-            </h3>
-          </div>
-        </div>
-
-        <div className="p-6 sm:p-7 grid grid-cols-1 md:grid-cols-3 gap-4 text-sm relative z-10">
-          {/* Rule 1: Iron & Calcium — Berry Pink */}
-          <div className="bg-[#FDEBF0]/85 p-4 rounded-2xl border-2 border-[#D94F76]/30 border-t-4 border-t-[#D94F76] shadow-sm hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1 space-y-2">
-            <div className="flex items-center justify-between gap-2 mb-1">
-              <span className="font-bold text-[#174B3A] text-base font-serif">1. Iron & Calcium</span>
-              <span className="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-[#D94F76] text-white shrink-0">
-                2-Hour Gap
-              </span>
-            </div>
-            <p className="text-[#263B32] leading-relaxed font-sans">
-              Avoid taking iron with milk, calcium supplements, tea or coffee. Keep a 2-hour gap to help your body absorb iron better.
-            </p>
-          </div>
-
-          {/* Rule 2: Thyroid / Levothyroxine — Warm Gold */}
-          <div className="bg-[#F1E2C9]/70 p-4 rounded-2xl border-2 border-[#F3B94F]/55 border-t-4 border-t-[#F3B94F] shadow-sm hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1 space-y-2">
-            <div className="flex items-center justify-between gap-2 mb-1">
-              <span className="font-bold text-[#174B3A] text-base font-serif">2. Thyroid Medicine (Levothyroxine)</span>
-              <span className="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-[#F3B94F] text-[#174B3A] shrink-0">
-                4-Hour Window
-              </span>
-            </div>
-            <p className="text-[#263B32] leading-relaxed font-sans">
-              Take it in the morning on an empty stomach with plain water. Keep iron and calcium supplements at least 4 hours apart from your medicine.
-            </p>
-          </div>
-
-          {/* Rule 3: Vitamin A in Pregnancy — Emerald Green */}
-          <div className="bg-[#E8F0E7]/85 p-4 rounded-2xl border-2 border-[#174B3A]/25 border-t-4 border-t-[#174B3A] shadow-sm hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1 space-y-2">
-            <div className="flex items-center justify-between gap-2 mb-1">
-              <span className="font-bold text-[#174B3A] text-base font-serif">3. Vitamin A During Pregnancy</span>
-              <span className="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-[#174B3A] text-white shrink-0">
-                Food Source Safe
-              </span>
-            </div>
-            <p className="text-[#263B32] leading-relaxed font-sans">
-              Avoid high-dose Vitamin A (retinol) supplements unless prescribed. Get Vitamin A from foods like carrots, sweet potatoes and green vegetables.
-            </p>
-          </div>
-        </div>
-      </div>
     </div>
   );
 };
