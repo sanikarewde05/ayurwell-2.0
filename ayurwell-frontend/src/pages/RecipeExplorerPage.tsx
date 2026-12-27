@@ -16,28 +16,120 @@ const MEAL_SLOT_FILTERS: Array<{ id: string; label: string }> = [
   { id: 'DINNER', label: 'Dinner' },
 ];
 
+const DIET_STYLE_FILTERS: Array<{ id: string; label: string }> = [
+  { id: 'ALL', label: 'All Diets' },
+  { id: 'Vegetarian', label: 'Vegetarian' },
+  { id: 'Eggetarian', label: 'Eggetarian' },
+  { id: 'Non-Vegetarian', label: 'Non-Vegetarian' },
+];
+
+function inferRecipeDietType(recipe: Recipe): 'Vegetarian' | 'Eggetarian' | 'Non-Vegetarian' {
+  if (recipe.dietType) {
+    const dt = recipe.dietType.toLowerCase();
+    if (dt.includes('non')) return 'Non-Vegetarian';
+    if (dt.includes('egg')) return 'Eggetarian';
+    return 'Vegetarian';
+  }
+  const hay = `${recipe.title} ${recipe.description} ${(recipe.keyIngredients || []).join(' ')} ${recipe.suitableDiseaseConditions || ''}`.toLowerCase();
+  if (/(chicken|fish|salmon|rohu|mutton|keema|yakhni|shorba|poultry)/.test(hay)) {
+    return 'Non-Vegetarian';
+  }
+  if (/\beggs?\b/.test(hay)) {
+    return 'Eggetarian';
+  }
+  return 'Vegetarian';
+}
+
+function normalizeRecipeMatchKey(value: string): string {
+  return value.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
+function findMatchingRecipe(recipesList: Recipe[], rawTitle: string): Recipe | null {
+  const clean = rawTitle.trim().toLowerCase();
+  if (!clean) return null;
+  const exact = recipesList.find((r) => r.title.trim().toLowerCase() === clean);
+  if (exact) return exact;
+
+  const normTarget = normalizeRecipeMatchKey(rawTitle);
+  const byNorm = recipesList.find((r) => {
+    const nr = normalizeRecipeMatchKey(r.title);
+    return nr === normTarget || nr.includes(normTarget) || normTarget.includes(nr);
+  });
+  if (byNorm) return byNorm;
+
+  const words = normTarget.split(' ').filter((w) => w.length > 3);
+  if (words.length > 0) {
+    let best: { recipe: Recipe; hits: number } | null = null;
+    for (const r of recipesList) {
+      const nr = normalizeRecipeMatchKey(r.title);
+      const hits = words.filter((w) => nr.includes(w)).length;
+      if (hits >= Math.min(2, words.length) && (!best || hits > best.hits)) {
+        best = { recipe: r, hits };
+      }
+    }
+    if (best) return best.recipe;
+  }
+  return null;
+}
+
 export const RecipeExplorerPage: React.FC = () => {
   const dispatch = useDispatch();
   const { recipes, searchQuery } = useSelector((state: RootState) => state.recipes);
   const [searchTerm, setSearchTerm] = useState(() => {
-    return searchQuery || sessionStorage.getItem('ayurwell_recipe_search') || '';
+    return (
+      sessionStorage.getItem('ayurwell_recipe_open') ||
+      searchQuery ||
+      sessionStorage.getItem('ayurwell_recipe_search') ||
+      ''
+    );
   });
   const [selectedDosha, setSelectedDosha] = useState('ALL');
   const [selectedMealSlot, setSelectedMealSlot] = useState('ALL');
+  const [selectedDietStyle, setSelectedDietStyle] = useState('ALL');
   const [activeModalRecipe, setActiveModalRecipe] = useState<Recipe | null>(null);
 
   useEffect(() => {
-    const query = searchQuery || sessionStorage.getItem('ayurwell_recipe_search');
+    const explicitOpen = sessionStorage.getItem('ayurwell_recipe_open');
+    const query = explicitOpen || searchQuery || sessionStorage.getItem('ayurwell_recipe_search');
     if (query) {
       setSearchTerm(query);
+      if (explicitOpen) {
+        setSelectedDosha('ALL');
+        setSelectedMealSlot('ALL');
+        setSelectedDietStyle('ALL');
+      }
+      const matched = findMatchingRecipe(recipes, query);
+      if (matched) {
+        setActiveModalRecipe(matched);
+      } else if (explicitOpen) {
+        try {
+          const payloadRaw = sessionStorage.getItem('ayurwell_recipe_open_payload');
+          if (payloadRaw) {
+            setActiveModalRecipe(JSON.parse(payloadRaw) as Recipe);
+          }
+        } catch {
+          // ignore storage parse failure
+        }
+      }
+      if (explicitOpen) {
+        sessionStorage.removeItem('ayurwell_recipe_open');
+        sessionStorage.removeItem('ayurwell_recipe_open_payload');
+      }
     }
-  }, [searchQuery]);
+  }, [searchQuery, recipes]);
 
   const handleClearSearch = () => {
     setSearchTerm('');
     dispatch(setSearchQuery(''));
     sessionStorage.removeItem('ayurwell_recipe_search');
+    sessionStorage.removeItem('ayurwell_recipe_open');
+    sessionStorage.removeItem('ayurwell_recipe_open_payload');
   };
+
+  const normalizedSearch = searchTerm.trim().toLowerCase();
+  const hasExactTitleMatch =
+    Boolean(normalizedSearch) &&
+    recipes.some((r) => r.title.trim().toLowerCase() === normalizedSearch);
 
   const filtered = recipes.filter((r) => {
     const matchesDosha =
@@ -47,11 +139,24 @@ export const RecipeExplorerPage: React.FC = () => {
       selectedMealSlot === 'ALL' ||
       r.mealType === selectedMealSlot ||
       (selectedMealSlot === 'EARLY_MORNING' && r.mealType === 'MID_MORNING');
+    const dietKind = inferRecipeDietType(r);
+    const matchesDiet =
+      selectedDietStyle === 'ALL' ||
+      dietKind === selectedDietStyle ||
+      (selectedDietStyle === 'Non-Vegetarian' && (dietKind === 'Non-Vegetarian' || dietKind === 'Eggetarian'));
 
-    if (!searchTerm.trim()) {
-      return matchesDosha && matchesSlot;
+    if (!normalizedSearch) {
+      return matchesDosha && matchesSlot && matchesDiet;
     }
-    const cleanSearch = searchTerm.toLowerCase();
+    if (hasExactTitleMatch) {
+      return (
+        r.title.trim().toLowerCase() === normalizedSearch &&
+        matchesDosha &&
+        matchesSlot &&
+        matchesDiet
+      );
+    }
+    const cleanSearch = normalizedSearch;
     const stopWords = new Set(['with', 'and', 'for', 'the', 'from', 'over', 'into', 'warm', 'fresh', 'light', 'bowl', 'cup', 'tsp', 'tbsp']);
     const searchWords = cleanSearch
       .split(/[\s,&/+()-]+/)
@@ -74,7 +179,7 @@ export const RecipeExplorerPage: React.FC = () => {
       );
 
     const matchesSearch = matchesDirect || matchesWord;
-    return matchesSearch && matchesDosha && matchesSlot;
+    return matchesSearch && matchesDosha && matchesSlot && matchesDiet;
   });
 
   return (
@@ -123,6 +228,7 @@ export const RecipeExplorerPage: React.FC = () => {
                   handleClearSearch();
                   setSelectedDosha('ALL');
                   setSelectedMealSlot('ALL');
+                  setSelectedDietStyle('ALL');
                 }}
                 title="Show all curated recipes"
                 className="px-4 py-2.5 rounded-2xl bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/25 text-white text-left transition-all duration-300 hover:-translate-y-0.5 cursor-pointer shadow-sm"
@@ -203,22 +309,41 @@ export const RecipeExplorerPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Meal Slot Filter Tabs */}
-        <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-ivory-dark/70">
-          {MEAL_SLOT_FILTERS.map((slot) => (
-            <button
-              key={slot.id}
-              type="button"
-              onClick={() => setSelectedMealSlot(slot.id)}
-              className={`px-3 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${
-                selectedMealSlot === slot.id
-                  ? 'bg-emerald-100 text-emerald-950 border border-emerald-300'
-                  : 'bg-[#FAF7F2] text-charcoal-muted hover:text-forest border border-transparent'
-              }`}
-            >
-              {slot.label}
-            </button>
-          ))}
+        {/* Meal Slot & Diet Style Filter Tabs */}
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-ivory-dark/70">
+          <div className="flex flex-wrap items-center gap-1.5">
+            {MEAL_SLOT_FILTERS.map((slot) => (
+              <button
+                key={slot.id}
+                type="button"
+                onClick={() => setSelectedMealSlot(slot.id)}
+                className={`px-3 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${
+                  selectedMealSlot === slot.id
+                    ? 'bg-emerald-100 text-emerald-950 border border-emerald-300'
+                    : 'bg-[#FAF7F2] text-charcoal-muted hover:text-forest border border-transparent'
+                }`}
+              >
+                {slot.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5">
+            {DIET_STYLE_FILTERS.map((diet) => (
+              <button
+                key={diet.id}
+                type="button"
+                onClick={() => setSelectedDietStyle(diet.id)}
+                className={`px-3 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${
+                  selectedDietStyle === diet.id
+                    ? 'bg-[#143D32] text-[#F3C74D] shadow-2xs'
+                    : 'bg-[#FAF7F2] text-charcoal-muted hover:text-forest border border-ivory-dark/60'
+                }`}
+              >
+                {diet.label}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
@@ -238,6 +363,7 @@ export const RecipeExplorerPage: React.FC = () => {
               handleClearSearch();
               setSelectedDosha('ALL');
               setSelectedMealSlot('ALL');
+              setSelectedDietStyle('ALL');
             }}
             className="px-5 py-2 rounded-xl bg-forest text-white text-xs font-bold hover:bg-emerald-900 transition-colors cursor-pointer"
           >

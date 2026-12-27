@@ -1056,10 +1056,20 @@ public class DataInitializer implements CommandLineRunner {
     }
 
     private void relaxLegacyMealTypeCheckConstraints() {
-        try {
-            jdbcTemplate.execute("ALTER TABLE RECIPES ALTER COLUMN SUITABLE_DISEASE_CONDITIONS VARCHAR(1000)");
-            jdbcTemplate.execute("ALTER TABLE RECIPES ALTER COLUMN SUITABLE_WOMENS_HEALTH_STAGE VARCHAR(1000)");
-        } catch (Exception ignored) {}
+        String[] alterStatements = {
+                "ALTER TABLE RECIPES ALTER COLUMN SUITABLE_DISEASE_CONDITIONS VARCHAR(1000)",
+                "ALTER TABLE RECIPES ALTER COLUMN SUITABLE_WOMENS_HEALTH_STAGE VARCHAR(1000)",
+                "ALTER TABLE MEAL_PLAN_ITEMS ALTER COLUMN KEY_INGREDIENTS_CSV VARCHAR(4000)",
+                "ALTER TABLE MEAL_PLAN_ITEMS ALTER COLUMN AYURVEDIC_PROPERTIES VARCHAR(4000)",
+                "ALTER TABLE MEAL_PLAN_ITEMS ALTER COLUMN RECIPE_TITLE VARCHAR(500)",
+                "ALTER TABLE MEAL_PLAN_ITEMS ALTER COLUMN PLANNED_PORTION VARCHAR(500)",
+                "ALTER TABLE MEAL_PLAN_ITEMS ALTER COLUMN ACTUAL_FOOD_TITLE VARCHAR(500)"
+        };
+        for (String sql : alterStatements) {
+            try {
+                jdbcTemplate.execute(sql);
+            } catch (Exception ignored) {}
+        }
         try {
             List<String> constraints = jdbcTemplate.queryForList(
                     "SELECT CONSTRAINT_NAME FROM INFORMATION_SCHEMA.TABLE_CONSTRAINTS " +

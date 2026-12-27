@@ -641,6 +641,7 @@ export const DiseaseMealPlanner: React.FC<DiseaseMealPlannerProps> = ({
   const handleViewRecipe = (recipeTitle: string) => {
     dispatch(setSearchQuery(recipeTitle));
     sessionStorage.setItem('ayurwell_recipe_search', recipeTitle);
+    sessionStorage.setItem('ayurwell_recipe_open', recipeTitle);
     window.dispatchEvent(new CustomEvent('navigate-tab', { detail: 'recipes' }));
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };

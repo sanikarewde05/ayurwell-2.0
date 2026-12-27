@@ -37,11 +37,13 @@ public class MealPlanItem {
     @JoinColumn(name = "food_item_id")
     private FoodItem foodItem;
 
+    @Column(length = 500)
     private String recipeTitle;
 
     @Column(columnDefinition = "TEXT")
     private String recipeDescription;
 
+    @Column(length = 500)
     private String plannedPortion;
     private Double portionGrams;
     private Double itemCostInr;
@@ -58,19 +60,20 @@ public class MealPlanItem {
 
     private String suitableDosha;
 
-    @Column(length = 500)
+    @Column(length = 4000)
     private String keyIngredientsCsv;
 
     @Column(columnDefinition = "TEXT")
     private String whyRecommended;
 
-    @Column(length = 500)
+    @Column(length = 4000)
     private String ayurvedicProperties;
 
     // Consumption status tracking per meal item inside this plan
     @Column(length = 32)
     private String consumptionStatus; // NOT_TRACKED, ATE_FULL_MEAL, ATE_PARTIAL_MEAL, ATE_DIFFERENT_FOOD, SKIPPED_MEAL
 
+    @Column(length = 500)
     private String actualFoodTitle;
 
     @Column(columnDefinition = "TEXT")

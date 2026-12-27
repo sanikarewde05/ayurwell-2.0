@@ -1908,11 +1908,13 @@ public class DietPlannerService {
     }
 
     private boolean isMeatFishDish(String hay) {
-        return hay.contains("chicken") || hay.contains("fish") || hay.contains("salmon") || hay.contains("mutton");
+        return hay.contains("chicken") || hay.contains("fish") || hay.contains("salmon")
+                || hay.contains("rohu") || hay.contains("mutton") || hay.contains("keema")
+                || hay.contains("yakhni") || hay.contains("shorba") || hay.contains("poultry");
     }
 
     private boolean isEggDish(String hay) {
-        return hay.contains("egg");
+        return hay.contains("egg") && !hay.contains("eggplant");
     }
 
     private int dietaryAffinityRank(MealItemDTO item, String prefLower) {
@@ -1932,6 +1934,7 @@ public class DietPlannerService {
                                                                  List<String> includedMeals, List<String> allergies,
                                                                  boolean hasKidneyDisease, long seed) {
         String prefLower = dietaryPref != null ? dietaryPref.toLowerCase() : "vegetarian";
+        boolean prioritizeDietaryProtein = prefLower.contains("egg") || prefLower.contains("non");
         Map<MealType, List<MealItemDTO>> schedules = new EnumMap<>(MealType.class);
         for (MealType slot : CANONICAL_SLOT_ORDER) {
             if (!includedMeals.contains(slot.name())) continue;
@@ -1958,26 +1961,15 @@ public class DietPlannerService {
                 Collections.shuffle(secondaryTier, new Random(seed + (long) cycleIdx * 1009L + (long) slot.ordinal() * 131L + 29L));
                 Collections.shuffle(tridoshaTier, new Random(seed + (long) cycleIdx * 1009L + (long) slot.ordinal() * 131L + 53L));
 
-                if (cycleIdx == 0 && (prefLower.contains("egg") || prefLower.contains("non"))) {
-                    Comparator<MealItemDTO> boost = (a, b) -> Integer.compare(
-                            dietaryAffinityRank(b, prefLower), dietaryAffinityRank(a, prefLower));
-                    primaryTier.sort(boost);
-                    secondaryTier.sort(boost);
-                    tridoshaTier.sort(boost);
-                }
-
                 List<MealItemDTO> cycleDeck = new ArrayList<>(pool.size());
                 cycleDeck.addAll(primaryTier);
                 cycleDeck.addAll(secondaryTier);
                 cycleDeck.addAll(tridoshaTier);
 
-                if (cycleIdx == 0 && (prefLower.contains("egg") || prefLower.contains("non"))
-                        && !tridoshaTier.isEmpty() && dietaryAffinityRank(tridoshaTier.get(0), prefLower) > 0
-                        && (cycleDeck.isEmpty() || dietaryAffinityRank(cycleDeck.get(0), prefLower) == 0)) {
-                    // Ensure Eggetarian/Non-Veg protein dish is visibly surfaced when primaryTier has none
-                    MealItemDTO proteinPick = tridoshaTier.get(0);
-                    cycleDeck.remove(proteinPick);
-                    cycleDeck.add(0, proteinPick);
+                if (prioritizeDietaryProtein) {
+                    // Surface matching Non-Veg (meat/fish first, then egg) or Eggetarian (egg) dishes across all days & cycles
+                    cycleDeck.sort((a, b) -> Integer.compare(
+                            dietaryAffinityRank(b, prefLower), dietaryAffinityRank(a, prefLower)));
                 }
 
                 // Ensure no consecutive-day repeat across cycle boundaries
@@ -2101,8 +2093,8 @@ public class DietPlannerService {
                     + (item.getKeyIngredients() != null ? String.join(" ", item.getKeyIngredients()) : "")).toLowerCase();
 
             // 1. Dietary preference filter
-            boolean hasMeatFish = hay.contains("chicken") || hay.contains("fish") || hay.contains("salmon") || hay.contains("mutton");
-            boolean hasEgg = hay.contains("egg");
+            boolean hasMeatFish = isMeatFishDish(hay);
+            boolean hasEgg = isEggDish(hay);
             boolean hasDairy = hay.contains("milk") || hay.contains("curd") || hay.contains("dahi") || hay.contains("paneer")
                     || hay.contains("ghee") || hay.contains("takra") || hay.contains("buttermilk") || hay.contains("yogurt");
 
@@ -2159,20 +2151,26 @@ public class DietPlannerService {
             filtered = rawPool;
         }
 
-        // Strict Dosha alignment filter: only keep dishes that pacify/harmonize the user's Prakriti
+        // Strict Dosha alignment filter (always keep Egg / Non-Veg options available when requested)
         if (dosha != null && dosha != DoshaType.TRIDOSHA) {
+            boolean keepAllProteinDishes = pref.contains("egg") || pref.contains("non");
             List<MealItemDTO> doshaAligned = filtered.stream()
-                    .filter(item -> isStrictDoshaMatch(item, dosha, secondaryDosha))
+                    .filter(item -> isStrictDoshaMatch(item, dosha, secondaryDosha)
+                            || (keepAllProteinDishes && dietaryAffinityRank(item, pref) > 0))
                     .collect(Collectors.toList());
             if (!doshaAligned.isEmpty()) {
                 filtered = doshaAligned;
             }
         }
 
-        // Score by Primary Dosha + Secondary Dosha + Disease affinity
-        filtered.sort((a, b) -> Integer.compare(
-                scoreCandidate(b, dosha, secondaryDosha, dis),
-                scoreCandidate(a, dosha, secondaryDosha, dis)));
+        // Score by Dietary Affinity (when Eggetarian/Non-Vegetarian) + Primary/Secondary Dosha + Disease affinity
+        filtered.sort((a, b) -> {
+            int affinityCmp = Integer.compare(dietaryAffinityRank(b, pref), dietaryAffinityRank(a, pref));
+            if (affinityCmp != 0) return affinityCmp;
+            return Integer.compare(
+                    scoreCandidate(b, dosha, secondaryDosha, dis),
+                    scoreCandidate(a, dosha, secondaryDosha, dis));
+        });
         return filtered;
     }
 
@@ -2302,6 +2300,66 @@ public class DietPlannerService {
             list.add(buildEggWhiteBhurjiFromIfct(slot));
 
             list.add(buildMoongEggOmeletteFromIfct(slot));
+
+            list.add(MealItemDTO.builder()
+                    .mealType(slot)
+                    .recipeTitle("Poached Whole Eggs on Spiced Oats & Methi Porridge Bowl")
+                    .recipeDescription("Warm creamy rolled oats simmered with chopped fenugreek leaves and cumin, topped with two freshly poached whole eggs and cracked pepper.")
+                    .plannedPortion("2 poached whole eggs + 1 warm bowl spiced oats porridge (180g)")
+                    .calories(335.0).protein(18.5).carbs(31.0).fat(13.8).fiber(5.8).ironMg(3.4).calciumMg(85.0).vitaminB12Mcg(1.1).vitaminDIu(82.0).folateMcg(62.0).costInr(42.0)
+                    .suitableDosha("VATA").keyIngredients(List.of("Whole Eggs (2)", "Rolled Oats (40g)", "Fresh Methi Leaves", "Cumin", "Cracked Black Pepper"))
+                    .whyRecommended("Diet Type: Eggetarian | Warm, moist whole eggs and oats deeply ground Vata while delivering bioavailable choline, Vitamin D, and Vitamin B12.")
+                    .ayurvedicProperties("Diet Type: Eggetarian | Rasa: Madhura | Virya: Ushna (Warming) | Dosha: Vata Pacifying")
+                    .isGlutenFree(true).isDairyFree(true).isNutFree(true)
+                    .build());
+
+            list.add(MealItemDTO.builder()
+                    .mealType(slot)
+                    .recipeTitle("Soft Boiled Eggs with Vegetable Ragi Idli & Coriander Chutney")
+                    .recipeDescription("Two soft-boiled whole eggs paired with light steamed finger-millet (ragi) vegetable idlis and fresh coriander-mint chutney.")
+                    .plannedPortion("2 boiled eggs + 2 steamed ragi idlis + 2 tbsp chutney")
+                    .calories(315.0).protein(17.2).carbs(36.0).fat(10.8).fiber(5.2).ironMg(3.1).calciumMg(145.0).vitaminB12Mcg(1.1).vitaminDIu(80.0).folateMcg(54.0).costInr(40.0)
+                    .suitableDosha("KAPHA").keyIngredients(List.of("Whole Eggs (2)", "Ragi Flour", "Oats", "Fresh Coriander", "Mint", "Ginger"))
+                    .whyRecommended("Diet Type: Eggetarian | Oil-free steamed idlis paired with lean boiled eggs stimulate Kapha metabolism cleanly without sluggishness.")
+                    .ayurvedicProperties("Diet Type: Eggetarian | Rasa: Madhura/Kashaya | Virya: Balanced Warm | Dosha: Kapha-Pitta Balancing")
+                    .isGlutenFree(true).isDairyFree(true).isNutFree(true)
+                    .build());
+
+            list.add(MealItemDTO.builder()
+                    .mealType(slot)
+                    .recipeTitle("Herb-Scramble Whole Egg & Bottle Gourd Pesarattu with Mint Dip")
+                    .recipeDescription("Crisp green moong pesarattu crêpe folded with lightly spiced whole egg scramble, grated lauki, and cooling mint chutney.")
+                    .plannedPortion("1 moong pesarattu + 2 scrambled eggs + 2 tbsp mint dip")
+                    .calories(330.0).protein(20.4).carbs(27.0).fat(13.5).fiber(5.6).ironMg(3.5).calciumMg(78.0).vitaminB12Mcg(1.0).vitaminDIu(78.0).folateMcg(76.0).costInr(44.0)
+                    .suitableDosha("PITTA").keyIngredients(List.of("Whole Eggs (2)", "Green Moong Dal", "Bottle Gourd (Lauki)", "Fresh Mint", "Coriander"))
+                    .whyRecommended("Diet Type: Eggetarian | Cooling moong dal and bottle gourd balance the warmth of whole eggs for gentle Pitta-safe morning protein.")
+                    .ayurvedicProperties("Diet Type: Eggetarian | Rasa: Madhura/Kashaya | Virya: Balanced Cooling | Dosha: Pitta Pacifying")
+                    .isGlutenFree(true).isDairyFree(true).isNutFree(true)
+                    .build());
+
+            list.add(MealItemDTO.builder()
+                    .mealType(slot)
+                    .recipeTitle("Steamed Chicken Keema & Mint Stuffed Jowar Paratha")
+                    .recipeDescription("Hand-patted gluten-free jowar flatbread filled with moist ginger-mint minced lean chicken keema and toasted with 1 tsp A2 ghee.")
+                    .plannedPortion("2 small stuffed jowar parathas (90g minced chicken + 50g jowar)")
+                    .calories(360.0).protein(25.5).carbs(38.0).fat(10.5).fiber(6.2).ironMg(2.9).calciumMg(48.0).vitaminB12Mcg(0.6).vitaminDIu(8.0).folateMcg(38.0).costInr(68.0)
+                    .suitableDosha("VATA").keyIngredients(List.of("Minced Chicken Breast", "Jowar Flour", "Fresh Mint", "Fresh Ginger", "Cumin", "A2 Ghee (1 tsp)"))
+                    .whyRecommended("Diet Type: Non-Vegetarian | Mamsa-nourished lean poultry with warming ginger and jowar fuels Vata stamina without mid-morning hunger.")
+                    .ayurvedicProperties("Diet Type: Non-Vegetarian | Rasa: Madhura/Katu | Virya: Ushna (Warm) | Dosha: Vata-Kapha Balancing")
+                    .isGlutenFree(true).isDairyFree(false).isNutFree(true)
+                    .build());
+
+            list.add(MealItemDTO.builder()
+                    .mealType(slot)
+                    .recipeTitle("Light Ginger-Garlic Shredded Chicken & Vegetable Dalia Bowl")
+                    .recipeDescription("Savory cracked-wheat dalia cooked with carrots, zucchini, turmeric, and tender shredded poached chicken breast.")
+                    .plannedPortion("1 warm bowl (80g shredded chicken + 160g vegetable dalia)")
+                    .calories(340.0).protein(24.0).carbs(39.0).fat(7.8).fiber(6.8).ironMg(3.1).calciumMg(52.0).vitaminB12Mcg(0.5).vitaminDIu(6.0).folateMcg(42.0).costInr(65.0)
+                    .suitableDosha("TRIDOSHA").keyIngredients(List.of("Poached Chicken Breast", "Broken Wheat (Dalia)", "Carrots", "Zucchini", "Turmeric", "Ginger"))
+                    .whyRecommended("Diet Type: Non-Vegetarian | High-satiety morning poultry protein paired with slow-release dalia fiber supports stable glucose and muscle tone.")
+                    .ayurvedicProperties("Diet Type: Non-Vegetarian | Rasa: Madhura/Kashaya | Virya: Balanced Warm | Dosha: Tridoshic")
+                    .isGlutenFree(false).isDairyFree(true).isNutFree(true)
+                    .build());
         } else if (slot == MealType.LUNCH) {
             list.add(buildTridoshicKhichdiFromIfct(slot));
 
@@ -2370,6 +2428,90 @@ public class DietPlannerService {
                     .suitableDosha("PITTA").keyIngredients(List.of("Freshwater Fish", "Coconut", "Fresh Coriander", "Curry Leaves", "Red Rice", "Turmeric", "Cumin"))
                     .whyRecommended("Freshwater fish provides high-quality protein and may contribute vitamin B12 and omega-3 fatty acids, depending on the species. Coconut adds dietary fats, while fresh coriander and curry leaves provide flavour and plant compounds. Red rice contributes complex carbohydrates and dietary fibre, supporting balanced everyday nutrition.")
                     .ayurvedicProperties("Diet Type: Non-Vegetarian | Gluten-Free | Provisional nutritional estimate (species-dependent B12, omega-3 & fat) | Limit added salt for hypertension")
+                    .isGlutenFree(true).isDairyFree(true).isNutFree(true)
+                    .build());
+
+            list.add(MealItemDTO.builder()
+                    .mealType(MealType.LUNCH)
+                    .recipeTitle("Mild Spiced Boiled Egg Curry (Anda Rassa) with Brown Rice & Salad")
+                    .recipeDescription("Whole boiled eggs simmered in light cumin-turmeric-coriander tomato-onion broth served with steamed brown rice and cucumber slices.")
+                    .plannedPortion("2 boiled eggs in curry (180g) + 1 cup brown rice (140g) + cucumber salad")
+                    .calories(425.0).protein(20.5).carbs(48.0).fat(15.0).fiber(6.2).ironMg(3.8).calciumMg(92.0).vitaminB12Mcg(1.2).vitaminDIu(86.0).folateMcg(66.0).costInr(55.0)
+                    .suitableDosha("TRIDOSHA").keyIngredients(List.of("Boiled Whole Eggs (2)", "Brown Rice", "Cumin", "Turmeric", "Fresh Coriander", "Cucumber"))
+                    .whyRecommended("Diet Type: Eggetarian | Bioavailable egg protein, Vitamin B12, and choline paired with whole-grain fiber make a wholesome midday meal.")
+                    .ayurvedicProperties("Diet Type: Eggetarian | Rasa: Madhura/Katu | Virya: Balanced Warm | Dosha: Tridoshic")
+                    .isGlutenFree(true).isDairyFree(true).isNutFree(true)
+                    .build());
+
+            list.add(MealItemDTO.builder()
+                    .mealType(MealType.LUNCH)
+                    .recipeTitle("Ghee-Tempered Egg & Spinach Roast with 2 Jowar Bhakris")
+                    .recipeDescription("Soft-boiled eggs halved and tossed in warm spinach, ginger, garlic, and roasted cumin gravy served with two fresh jowar bhakris.")
+                    .plannedPortion("2 boiled eggs + 100g palak masala + 2 jowar bhakris")
+                    .calories(430.0).protein(21.2).carbs(50.0).fat(14.5).fiber(8.5).ironMg(4.9).calciumMg(142.0).vitaminB12Mcg(1.1).vitaminDIu(82.0).folateMcg(118.0).costInr(52.0)
+                    .suitableDosha("KAPHA").keyIngredients(List.of("Whole Eggs (2)", "Fresh Spinach (Palak)", "Jowar Flour", "Roasted Cumin", "Ginger", "A2 Ghee (1 tsp)"))
+                    .whyRecommended("Diet Type: Eggetarian | Light sorghum flatbreads and warming spinach-egg protein energize Kapha digestion while boosting folate and iron.")
+                    .ayurvedicProperties("Diet Type: Eggetarian | Rasa: Tikta/Madhura | Virya: Ushna (Warm) | Dosha: Kapha-Vata Balancing")
+                    .isGlutenFree(true).isDairyFree(false).isNutFree(true)
+                    .build());
+
+            list.add(MealItemDTO.builder()
+                    .mealType(MealType.LUNCH)
+                    .recipeTitle("Coconut-Fennel Poached Egg Stew (Mutta Kurma) with Red Rice")
+                    .recipeDescription("Fragrant Kerala-inspired mild stew of crushed fennel, curry leaves, green beans, and whole boiled eggs simmered in light coconut milk with red rice.")
+                    .plannedPortion("2 eggs in mild stew (200g) + 1 cup red rice (140g)")
+                    .calories(435.0).protein(19.8).carbs(49.0).fat(16.2).fiber(5.8).ironMg(3.5).calciumMg(84.0).vitaminB12Mcg(1.1).vitaminDIu(84.0).folateMcg(58.0).costInr(58.0)
+                    .suitableDosha("PITTA").keyIngredients(List.of("Whole Eggs (2)", "Light Coconut Milk", "Fennel Seeds", "Curry Leaves", "Green Beans", "Red Rice"))
+                    .whyRecommended("Diet Type: Eggetarian | Cooling fennel and light coconut soothe Pitta stomach fire while preserving full egg amino acids and Vitamin B12.")
+                    .ayurvedicProperties("Diet Type: Eggetarian | Rasa: Madhura | Virya: Shita (Cooling) | Dosha: Pitta Pacifying")
+                    .isGlutenFree(true).isDairyFree(true).isNutFree(true)
+                    .build());
+
+            list.add(MealItemDTO.builder()
+                    .mealType(MealType.LUNCH)
+                    .recipeTitle("Warm Mustard-Ajwain Whole Egg & Moong Khichdi with Ghee")
+                    .recipeDescription("Soft comforting yellow moong and aged basmati khichdi folded with diced warm boiled egg whites/yolk, ajwain, and 1 tsp A2 ghee.")
+                    .plannedPortion("1 large bowl khichdi (220g) + 2 warm boiled eggs")
+                    .calories(440.0).protein(22.0).carbs(52.0).fat(13.8).fiber(6.5).ironMg(3.9).calciumMg(88.0).vitaminB12Mcg(1.1).vitaminDIu(82.0).folateMcg(92.0).costInr(50.0)
+                    .suitableDosha("VATA").keyIngredients(List.of("Whole Eggs (2)", "Yellow Moong Dal", "Basmati Rice", "Ajwain", "Turmeric", "A2 Ghee (1 tsp)"))
+                    .whyRecommended("Diet Type: Eggetarian | Unctuous moong khichdi enriched with warm eggs nourishes Mamsa Dhatu and calms Vata dryness cleanly.")
+                    .ayurvedicProperties("Diet Type: Eggetarian | Rasa: Madhura | Virya: Ushna & Snigdha | Dosha: Vata Pacifying")
+                    .isGlutenFree(true).isDairyFree(false).isNutFree(true)
+                    .build());
+
+            list.add(MealItemDTO.builder()
+                    .mealType(MealType.LUNCH)
+                    .recipeTitle("Ayurvedic Turmeric-Ajwain Rohu Fish Curry with Steamed Basmati Rice")
+                    .recipeDescription("Fresh river Rohu steaks poached gently in warming ginger, turmeric, ajwain, and coriander curry alongside aged steamed basmati rice.")
+                    .plannedPortion("130g Rohu fish curry + 1 cup steamed basmati rice (150g)")
+                    .calories(425.0).protein(29.5).carbs(45.0).fat(12.2).fiber(3.4).ironMg(2.8).calciumMg(96.0).vitaminB12Mcg(2.6).vitaminDIu(140.0).folateMcg(44.0).costInr(90.0)
+                    .suitableDosha("VATA").keyIngredients(List.of("Fresh Rohu Fish", "Aged Basmati Rice", "Ajwain", "Fresh Ginger", "Turmeric", "Coriander"))
+                    .whyRecommended("Diet Type: Non-Vegetarian | Warming ajwain and fresh ginger aid digestibility of nutrient-dense Rohu omega-3 fatty acids and Vitamin B12.")
+                    .ayurvedicProperties("Diet Type: Non-Vegetarian | Rasa: Madhura/Katu | Virya: Ushna (Warming) | Dosha: Vata Pacifying")
+                    .isGlutenFree(true).isDairyFree(true).isNutFree(true)
+                    .build());
+
+            list.add(MealItemDTO.builder()
+                    .mealType(MealType.LUNCH)
+                    .recipeTitle("Home-Style Coriander Chicken & Bottle Gourd Curry with 2 Phulkas")
+                    .recipeDescription("Tender lean skinless chicken pieces braised with bottle gourd (lauki), fresh coriander, cumin, and mild turmeric beside two soft wheat phulkas.")
+                    .plannedPortion("120g chicken-lauki curry + 2 whole wheat phulkas")
+                    .calories(415.0).protein(30.5).carbs(44.0).fat(10.8).fiber(6.4).ironMg(3.2).calciumMg(64.0).vitaminB12Mcg(0.7).vitaminDIu(12.0).folateMcg(54.0).costInr(85.0)
+                    .suitableDosha("TRIDOSHA").keyIngredients(List.of("Chicken Breast", "Bottle Gourd (Lauki)", "Whole Wheat Atta", "Fresh Coriander", "Cumin", "Turmeric"))
+                    .whyRecommended("Diet Type: Non-Vegetarian | Pairing cooling alkaline bottle gourd with lean chicken makes poultry remarkably light on Jatharagni.")
+                    .ayurvedicProperties("Diet Type: Non-Vegetarian | Rasa: Madhura/Kashaya | Virya: Balanced | Dosha: Tridoshic")
+                    .isGlutenFree(false).isDairyFree(true).isNutFree(true)
+                    .build());
+
+            list.add(MealItemDTO.builder()
+                    .mealType(MealType.LUNCH)
+                    .recipeTitle("Slow-Simmered Mutton Yakhni (Fennel-Cardamom Broth) with Red Rice")
+                    .recipeDescription("Aromatic Kashmiri-inspired slow-simmered lean mutton yakhni seasoned with dry ginger, fennel, and green cardamom served with unpolished red rice.")
+                    .plannedPortion("120g lean mutton & broth + 1 cup steamed red rice (140g)")
+                    .calories(445.0).protein(28.0).carbs(45.0).fat(14.5).fiber(4.2).ironMg(4.1).calciumMg(58.0).vitaminB12Mcg(2.4).vitaminDIu(15.0).folateMcg(38.0).costInr(110.0)
+                    .suitableDosha("VATA").keyIngredients(List.of("Lean Mutton", "Fennel Seeds", "Dry Ginger", "Green Cardamom", "Red Rice", "Fresh Coriander"))
+                    .whyRecommended("Diet Type: Non-Vegetarian | Traditional Mamsa-Rasa preparation richly rebuilds strength, heme iron, and Vitamin B12 while calming Vata depletion.")
+                    .ayurvedicProperties("Diet Type: Non-Vegetarian | Rasa: Madhura | Virya: Ushna & Snigdha | Dosha: Vata Pacifying")
                     .isGlutenFree(true).isDairyFree(true).isNutFree(true)
                     .build());
         } else if (slot == MealType.EVENING_SNACK) {
@@ -2466,6 +2608,42 @@ public class DietPlannerService {
                     .suitableDosha("TRIDOSHA").keyIngredients(List.of("Boiled Egg Whites", "Roasted Jeera", "Fresh Coriander", "Rock Salt"))
                     .whyRecommended("Pure low-glycemic lean egg protein curbs late-afternoon cravings without heaviness.")
                     .ayurvedicProperties("Rasa: Madhura | Virya: Balanced | Vipaka: Madhura | Dosha: Tridoshic")
+                    .build());
+
+            list.add(MealItemDTO.builder()
+                    .mealType(MealType.EVENING_SNACK)
+                    .recipeTitle("Peppered Egg White & Sprouted Moong Salad with Lemon-Coriander")
+                    .recipeDescription("Diced boiled egg whites tossed with lightly steamed sprouted green moong, crisp cucumber, fresh coriander, and lemon dressing.")
+                    .plannedPortion("2 egg whites + 60g steamed moong sprouts + lemon-herb toss")
+                    .calories(148.0).protein(15.2).carbs(14.5).fat(1.8).fiber(4.2).ironMg(1.9).calciumMg(34.0).vitaminB12Mcg(0.3).vitaminDIu(8.0).folateMcg(48.0).costInr(30.0)
+                    .suitableDosha("KAPHA").keyIngredients(List.of("Boiled Egg Whites (2)", "Sprouted Moong", "Cucumber", "Fresh Coriander", "Cracked Black Pepper", "Lemon"))
+                    .whyRecommended("Diet Type: Eggetarian | Lean egg-white and moong protein stabilize late-evening appetite while stimulating sluggish Kapha digestion.")
+                    .ayurvedicProperties("Diet Type: Eggetarian | Rasa: Kashaya/Madhura | Virya: Balanced Light | Dosha: Kapha-Pitta Pacifying")
+                    .isGlutenFree(true).isDairyFree(true).isNutFree(true)
+                    .build());
+
+            list.add(MealItemDTO.builder()
+                    .mealType(MealType.EVENING_SNACK)
+                    .recipeTitle("Clear Spiced Chicken Shorba (Turmeric-Ginger Broth)")
+                    .recipeDescription("Warm restorative clear chicken soup simmered with julienned ginger, turmeric, cracked pepper, and coriander leaves.")
+                    .plannedPortion("1 warm bowl (220 ml clear chicken shorba)")
+                    .calories(145.0).protein(16.5).carbs(4.5).fat(5.8).fiber(0.8).ironMg(1.2).calciumMg(24.0).vitaminB12Mcg(0.4).vitaminDIu(6.0).folateMcg(14.0).costInr(48.0)
+                    .suitableDosha("VATA").keyIngredients(List.of("Chicken Breast / Bone Broth", "Fresh Ginger", "Turmeric", "Black Pepper", "Fresh Coriander"))
+                    .whyRecommended("Diet Type: Non-Vegetarian | Warm clear chicken shorba ignites evening Deepana without heaviness and soothes Vata fatigue.")
+                    .ayurvedicProperties("Diet Type: Non-Vegetarian | Rasa: Madhura/Katu | Virya: Ushna (Warm) | Dosha: Vata-Kapha Balancing")
+                    .isGlutenFree(true).isDairyFree(true).isNutFree(true)
+                    .build());
+
+            list.add(MealItemDTO.builder()
+                    .mealType(MealType.EVENING_SNACK)
+                    .recipeTitle("Herb-Grilled Chicken Strips with Mint-Coriander Dip")
+                    .recipeDescription("Lightly seared boneless chicken breast strips marinated in turmeric, cumin, and lemon, served alongside cool mint-coriander dip.")
+                    .plannedPortion("85g grilled chicken strips + 2 tbsp mint-coriander dip")
+                    .calories(162.0).protein(21.5).carbs(3.2).fat(6.4).fiber(1.0).ironMg(1.3).calciumMg(26.0).vitaminB12Mcg(0.4).vitaminDIu(6.0).folateMcg(18.0).costInr(55.0)
+                    .suitableDosha("PITTA").keyIngredients(List.of("Chicken Breast (85g)", "Turmeric", "Cumin", "Fresh Mint", "Fresh Coriander", "Lemon"))
+                    .whyRecommended("Diet Type: Non-Vegetarian | Clean high-protein chicken strips cooled with fresh mint-coriander dip curb sugar cravings without overheating Pitta.")
+                    .ayurvedicProperties("Diet Type: Non-Vegetarian | Rasa: Madhura/Tikta | Virya: Balanced Cooling | Dosha: Tridoshic")
+                    .isGlutenFree(true).isDairyFree(true).isNutFree(true)
                     .build());
         } else { // DINNER
             list.add(MealItemDTO.builder()
@@ -2564,6 +2742,90 @@ public class DietPlannerService {
                     .suitableDosha("VATA").keyIngredients(List.of("Chicken", "Fresh Ginger", "Turmeric", "Steamed Rice", "Coriander"))
                     .whyRecommended("Classical Mamsa Rasa warm poultry broth deeply grounds Vata, restores strength, and digests effortlessly at night.")
                     .ayurvedicProperties("Rasa: Madhura | Virya: Ushna (Gentle Warm) | Vipaka: Madhura | Dosha: Vata Pacifying")
+                    .build());
+
+            list.add(MealItemDTO.builder()
+                    .mealType(MealType.DINNER)
+                    .recipeTitle("Light Spiced Egg Drop & Yellow Moong Soup with 1 Phulka")
+                    .recipeDescription("Silky protein-rich yellow moong and vegetable broth swirled with delicate egg drop ribbons, ginger, and roasted cumin beside one soft phulka.")
+                    .plannedPortion("1 bowl egg drop moong soup (240 ml) + 1 whole wheat phulka")
+                    .calories(290.0).protein(17.5).carbs(37.0).fat(7.2).fiber(5.8).ironMg(3.1).calciumMg(62.0).vitaminB12Mcg(0.6).vitaminDIu(42.0).folateMcg(74.0).costInr(42.0)
+                    .suitableDosha("TRIDOSHA").keyIngredients(List.of("Whole Egg (1) + 1 Egg White", "Yellow Moong Dal", "Ginger", "Roasted Cumin", "Whole Wheat Phulka"))
+                    .whyRecommended("Diet Type: Eggetarian | Easy-to-digest warm evening egg drop moong soup supports overnight tissue recovery without heavy reflux.")
+                    .ayurvedicProperties("Diet Type: Eggetarian | Rasa: Madhura/Kashaya | Virya: Balanced Warm | Dosha: Tridoshic")
+                    .isGlutenFree(false).isDairyFree(true).isNutFree(true)
+                    .build());
+
+            list.add(MealItemDTO.builder()
+                    .mealType(MealType.DINNER)
+                    .recipeTitle("Steamed Ridge Gourd (Turai) & Crumbled Egg Stir-Fry with 1 Jowar Roti")
+                    .recipeDescription("Lightly stewed ridge gourd tossed with crumbled boiled eggs, curry leaves, turmeric, and black pepper alongside one soft jowar roti.")
+                    .plannedPortion("1 bowl turai & 2 eggs stir-fry + 1 jowar roti")
+                    .calories(305.0).protein(17.8).carbs(32.0).fat(11.2).fiber(6.6).ironMg(3.4).calciumMg(78.0).vitaminB12Mcg(1.0).vitaminDIu(78.0).folateMcg(62.0).costInr(45.0)
+                    .suitableDosha("KAPHA").keyIngredients(List.of("Boiled Eggs (2)", "Ridge Gourd (Turai)", "Jowar Flour", "Turmeric", "Black Pepper", "Curry Leaves"))
+                    .whyRecommended("Diet Type: Eggetarian | High-water, low-carb ridge gourd with peppery egg protein keeps Kapha digestion light before bedtime.")
+                    .ayurvedicProperties("Diet Type: Eggetarian | Rasa: Tikta/Madhura | Virya: Balanced Warm | Dosha: Kapha Pacifying")
+                    .isGlutenFree(true).isDairyFree(true).isNutFree(true)
+                    .build());
+
+            list.add(MealItemDTO.builder()
+                    .mealType(MealType.DINNER)
+                    .recipeTitle("Coriander-Coconut Poached Egg Stew with Small Steamed Basmati Rice")
+                    .recipeDescription("Soothing aromatic coriander, fennel, and light coconut broth with soft poached eggs over a light evening portion of aged basmati rice.")
+                    .plannedPortion("2 poached eggs in light stew + 3/4 cup steamed basmati rice")
+                    .calories(315.0).protein(16.4).carbs(35.0).fat(11.8).fiber(3.5).ironMg(2.8).calciumMg(68.0).vitaminB12Mcg(1.0).vitaminDIu(78.0).folateMcg(52.0).costInr(48.0)
+                    .suitableDosha("PITTA").keyIngredients(List.of("Eggs (2)", "Light Coconut Milk", "Fresh Coriander", "Fennel Seeds", "Aged Basmati Rice"))
+                    .whyRecommended("Diet Type: Eggetarian | Gently cooling coriander and aged basmati make egg protein calming for warm Pitta evenings.")
+                    .ayurvedicProperties("Diet Type: Eggetarian | Rasa: Madhura | Virya: Shita (Cooling) | Dosha: Pitta Pacifying")
+                    .isGlutenFree(true).isDairyFree(true).isNutFree(true)
+                    .build());
+
+            list.add(MealItemDTO.builder()
+                    .mealType(MealType.DINNER)
+                    .recipeTitle("Warm Ginger-Ajwain Egg Drop & Barley Soup Bowl")
+                    .recipeDescription("Restorative roasted barley broth finished with whisked whole egg ribbons, fresh ginger, ajwain, and 1/2 tsp A2 ghee.")
+                    .plannedPortion("1 warm bowl (260 ml broth with 2 eggs)")
+                    .calories(295.0).protein(18.0).carbs(30.0).fat(11.2).fiber(6.2).ironMg(3.2).calciumMg(64.0).vitaminB12Mcg(1.0).vitaminDIu(76.0).folateMcg(54.0).costInr(44.0)
+                    .suitableDosha("VATA").keyIngredients(List.of("Eggs (2)", "Barley (Jav)", "Fresh Ginger", "Ajwain", "A2 Ghee (1/2 tsp)"))
+                    .whyRecommended("Diet Type: Eggetarian | Warm spiced egg and barley soup deeply calms evening Vata without causing bloating or gas.")
+                    .ayurvedicProperties("Diet Type: Eggetarian | Rasa: Madhura/Katu | Virya: Ushna & Snigdha | Dosha: Vata Pacifying")
+                    .isGlutenFree(false).isDairyFree(false).isNutFree(true)
+                    .build());
+
+            list.add(MealItemDTO.builder()
+                    .mealType(MealType.DINNER)
+                    .recipeTitle("Steamed Turmeric-Coriander White Fish with Light Lauki & 1 Phulka")
+                    .recipeDescription("Delicate white freshwater fish fillet steamed in fresh coriander, fennel, and turmeric with tender stewed bottle gourd and one thin wheat phulka.")
+                    .plannedPortion("110g steamed fish + 100g stewed lauki + 1 soft phulka")
+                    .calories(295.0).protein(24.5).carbs(29.0).fat(7.5).fiber(4.8).ironMg(2.4).calciumMg(72.0).vitaminB12Mcg(1.8).vitaminDIu(95.0).folateMcg(46.0).costInr(78.0)
+                    .suitableDosha("PITTA").keyIngredients(List.of("Freshwater White Fish", "Bottle Gourd (Lauki)", "Whole Wheat Phulka", "Turmeric", "Fresh Coriander"))
+                    .whyRecommended("Diet Type: Non-Vegetarian | Cooling stewed bottle gourd and steamed white fish digest cleanly at night while nourishing omega-3 and Vitamin B12.")
+                    .ayurvedicProperties("Diet Type: Non-Vegetarian | Rasa: Madhura | Virya: Shita (Cooling) | Dosha: Pitta Pacifying")
+                    .isGlutenFree(false).isDairyFree(true).isNutFree(true)
+                    .build());
+
+            list.add(MealItemDTO.builder()
+                    .mealType(MealType.DINNER)
+                    .recipeTitle("Light Grilled Chicken & Zucchini Herb Bowl with Jeera Quinoa")
+                    .recipeDescription("Tender herb-marinated grilled chicken breast sliced over lightly sauteed zucchini ribbons and cumin-scented fluffy quinoa.")
+                    .plannedPortion("110g grilled chicken + 100g zucchini + 1 small bowl jeera quinoa (100g)")
+                    .calories(320.0).protein(28.5).carbs(26.0).fat(9.5).fiber(5.2).ironMg(2.6).calciumMg(48.0).vitaminB12Mcg(0.6).vitaminDIu(8.0).folateMcg(45.0).costInr(75.0)
+                    .suitableDosha("KAPHA").keyIngredients(List.of("Chicken Breast", "Zucchini", "Quinoa", "Roasted Jeera", "Black Pepper", "Coriander"))
+                    .whyRecommended("Diet Type: Non-Vegetarian | High-protein, low-starch evening poultry bowl prevents nocturnal insulin spikes and Kapha stagnation.")
+                    .ayurvedicProperties("Diet Type: Non-Vegetarian | Rasa: Madhura/Katu | Virya: Ushna (Light) | Dosha: Kapha Pacifying")
+                    .isGlutenFree(true).isDairyFree(true).isNutFree(true)
+                    .build());
+
+            list.add(MealItemDTO.builder()
+                    .mealType(MealType.DINNER)
+                    .recipeTitle("Clear Mutton Yakhni & Yellow Moong Broth with Steamed Red Rice")
+                    .recipeDescription("Slow-simmered golden mutton yakhni enriched with light yellow moong broth, dry ginger, and fennel alongside a small bowl of steamed red rice.")
+                    .plannedPortion("1 bowl yakhni-moong broth (220 ml, 85g lean mutton) + 1/2 cup steamed red rice")
+                    .calories(325.0).protein(23.5).carbs(31.0).fat(10.5).fiber(4.2).ironMg(3.8).calciumMg(52.0).vitaminB12Mcg(1.9).vitaminDIu(12.0).folateMcg(42.0).costInr(95.0)
+                    .suitableDosha("TRIDOSHA").keyIngredients(List.of("Lean Mutton Broth", "Yellow Moong Dal", "Red Rice", "Fennel Seeds", "Ginger", "Coriander"))
+                    .whyRecommended("Diet Type: Non-Vegetarian | Mineral-rich traditional evening broth provides natural collagen, heme iron, and Vitamin B12 with gentle digestibility.")
+                    .ayurvedicProperties("Diet Type: Non-Vegetarian | Rasa: Madhura | Virya: Warm Balanced | Dosha: Vata-Tridosha Balancing")
+                    .isGlutenFree(true).isDairyFree(true).isNutFree(true)
                     .build());
         }
 

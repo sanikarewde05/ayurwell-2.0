@@ -428,9 +428,40 @@ const handleSelectSwapOption = async (opt: SwapOption) => {
   }
 };
 
-const handleOpenInRecipeExplorer = (recipeTitle: string) => {
-  dispatch(setSearchQuery(recipeTitle));
-  sessionStorage.setItem('ayurwell_recipe_search', recipeTitle);
+const handleOpenInRecipeExplorer = (mealOrTitle: MealItem | string) => {
+  const title = typeof mealOrTitle === 'string' ? mealOrTitle : mealOrTitle.recipeTitle;
+  dispatch(setSearchQuery(title));
+  sessionStorage.setItem('ayurwell_recipe_search', title);
+  sessionStorage.setItem('ayurwell_recipe_open', title);
+  if (typeof mealOrTitle !== 'string') {
+    sessionStorage.setItem(
+      'ayurwell_recipe_open_payload',
+      JSON.stringify({
+        id: mealOrTitle.id || Date.now(),
+        title: mealOrTitle.recipeTitle,
+        description: mealOrTitle.recipeDescription,
+        mealType: mealOrTitle.mealType || 'LUNCH',
+        suitableDosha: (mealOrTitle.suitableDosha || 'TRIDOSHA') as any,
+        suitableSeason: 'VASANTA',
+        prepTimeMins: 20,
+        costPerServingInr: mealOrTitle.costInr || 45,
+        calories: mealOrTitle.calories || 250,
+        proteinGrams: mealOrTitle.protein || 10,
+        carbsGrams: mealOrTitle.carbs || 30,
+        fatGrams: mealOrTitle.fat || 6,
+        fiberGrams: mealOrTitle.fiber || 4,
+        ironMg: mealOrTitle.ironMg || 2,
+        calciumMg: mealOrTitle.calciumMg,
+        vitaminB12Mcg: mealOrTitle.vitaminB12Mcg,
+        folateMcg: mealOrTitle.folateMcg,
+        keyIngredients: mealOrTitle.keyIngredients,
+        whyRecommended: mealOrTitle.whyRecommended,
+        instructions: mealOrTitle.recipeDescription || 'Prepare fresh with Ayurvedic spices and serve warm.',
+        suitableDiseaseConditions: 'Personalized Dosha Support',
+        suitableWomensHealthStage: 'General Wellness',
+      })
+    );
+  }
   setRecipeModalMeal(null);
   setActiveTab('recipes');
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -665,23 +696,7 @@ const renderLinewiseMealCard = (meal: MealItem, idx: number) => {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-1 print:pt-0.5">
-          <div className="flex flex-wrap items-center gap-1.5 min-w-0">
-            {meal.keyIngredients && meal.keyIngredients.length > 0 && (
-              <>
-                <span className="text-[10.5px] font-bold text-[#143D32] mr-0.5">Ingredients:</span>
-                {meal.keyIngredients.map((ing) => (
-                  <span
-                    key={ing}
-                    className="text-[10.5px] print:text-[10px] font-medium bg-white px-2.5 print:px-2 py-0.5 rounded-full border border-[#E6DFCE] text-charcoal"
-                  >
-                    {ing}
-                  </span>
-                ))}
-              </>
-            )}
-          </div>
-
+        <div className="flex flex-wrap items-center justify-end gap-3 pt-1 print:hidden">
           <div className="flex flex-wrap items-center gap-2 shrink-0 ml-auto print:hidden">
             {!isTracked ? (
               <>
@@ -1404,7 +1419,7 @@ return (
           <div className="px-6 py-4 bg-[#FAF8F4] border-t border-[#EAE2D0] flex items-center justify-between gap-3 shrink-0">
             <button
               type="button"
-              onClick={() => handleOpenInRecipeExplorer(recipeModalMeal.recipeTitle)}
+              onClick={() => handleOpenInRecipeExplorer(recipeModalMeal)}
               className="px-4 py-2 rounded-xl border border-[#143D32]/25 bg-white hover:bg-[#EEF4EE] text-[#143D32] text-xs font-bold cursor-pointer"
             >
               Browse in Recipe Hub
