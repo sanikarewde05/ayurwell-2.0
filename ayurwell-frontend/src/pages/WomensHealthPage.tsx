@@ -26,17 +26,14 @@ import {
   CheckCircle2,
   AlertCircle,
   ShieldAlert,
-  Leaf,
   RefreshCw,
   Save,
   X,
   ArrowRight,
   RotateCcw,
-  Utensils,
   Bot,
 } from 'lucide-react';
 import { WomensMealPlanner } from '../components/womens/WomensMealPlanner';
-import { WomensAyurvedicLayer } from '../components/womens/WomensAyurvedicLayer';
 import { WomensSafetyAlerts } from '../components/womens/WomensSafetyAlerts';
 import { WomensAiAssistantModal } from '../components/womens/WomensAiAssistantModal';
 import { WomensPersonalizationModal } from '../components/womens/WomensPersonalizationModal';
@@ -208,8 +205,6 @@ export const WomensHealthPage: React.FC = () => {
   const { result: doshaResult } = useSelector((state: RootState) => state.dosha);
   const { profileData } = useSelector((state: RootState) => state.womensHealth);
 
-  // Tab Navigation for Completed Modules
-  const [activeModuleTab, setActiveModuleTab] = useState<'meals' | 'ayurveda'>('meals');
   const [showAiModal, setShowAiModal] = useState<boolean>(false);
 
   // Journey Selection State
@@ -648,7 +643,6 @@ export const WomensHealthPage: React.FC = () => {
     : (profileData?.prakriti || profile?.primaryDosha || doshaResult?.primaryPrakriti || null);
 
   const hasWomensAssessment = Boolean(rawWomensPrakriti);
-  const userPrakriti = rawWomensPrakriti || 'TRIDOSHA';
 
   // ---------------------------------------------------------------------------
   // DYNAMIC PHYSIOLOGICAL & BIOMETRIC ENGINE (ICMR-NIN 2024 / WHO ASIAN REFERENCE)
@@ -1020,93 +1014,51 @@ export const WomensHealthPage: React.FC = () => {
               </div>
             </div>
 
-            {/* MODULE NAVIGATION TABS */}
-            <div className="flex flex-wrap items-center gap-2.5 pb-2">
-              <button
-                type="button"
-                onClick={() => setActiveModuleTab('meals')}
-                className={`px-4 py-2.5 rounded-2xl text-sm font-bold transition-all duration-200 flex items-center space-x-2 cursor-pointer ${activeModuleTab === 'meals'
-                  ? 'bg-[#174B3A] text-white shadow-lg'
-                  : 'bg-[#FFF8F4] text-[#263B32] border border-[#E6D9CE] hover:border-[#80516F] hover:bg-[#F4EAF1] shadow-sm'
-                  }`}
-              >
-                <Utensils className={`w-4 h-4 ${activeModuleTab === 'meals' ? 'text-[#F3B94F]' : 'text-[#80516F]'}`} />
-                <span>Personal Diet Plan</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setActiveModuleTab('ayurveda')}
-                className={`px-4 py-2.5 rounded-2xl text-sm font-bold transition-all duration-200 flex items-center space-x-2 cursor-pointer ${activeModuleTab === 'ayurveda'
-                  ? 'bg-[#174B3A] text-white shadow-lg'
-                  : 'bg-[#FFF8F4] text-[#263B32] border border-[#E6D9CE] hover:border-[#174B3A] hover:bg-[#E8F0E7] shadow-sm'
-                  }`}
-              >
-                <Leaf className={`w-4 h-4 ${activeModuleTab === 'ayurveda' ? 'text-[#F3B94F]' : 'text-[#174B3A]'}`} />
-                <span>Ayurvedic & Seasonal Ahara</span>
-              </button>
-            </div>
-
-            {/* TAB 3: PERSONAL DIET PLAN */}
-            {activeModuleTab === 'meals' && (
-              <ErrorBoundary fallbackTitle="Personal Diet Plan">
-                <div className="space-y-6">
-                  {!stageAgeEligibility.eligible ? (
-                    <div className="bg-[#FFF8F4] rounded-3xl border-2 border-[#D94F76] p-6 sm:p-8 shadow-lg space-y-4">
-                      <div className="flex items-center gap-3 text-[#B0305B]">
-                        <ShieldAlert className="w-6 h-6 shrink-0" />
-                        <h3 className="text-xl font-serif font-bold">{stageAgeEligibility.title}</h3>
-                      </div>
-                      <p className="text-sm text-[#263B32] leading-relaxed">{stageAgeEligibility.message}</p>
-                      <div className="flex flex-wrap gap-2">
-                        <button
-                          type="button"
-                          onClick={() => setShowSetupModal(true)}
-                          className="px-4 py-2 rounded-xl bg-[#174B3A] text-white text-sm font-bold cursor-pointer"
-                        >
-                          Update Profile Age / Condition
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setIsChangingJourney(true)}
-                          className="px-4 py-2 rounded-xl bg-[#D94F76] text-white text-sm font-bold cursor-pointer"
-                        >
-                          Change Health Condition
-                        </button>
-                      </div>
+            {/* PERSONAL DIET PLAN */}
+            <ErrorBoundary fallbackTitle="Personal Diet Plan">
+              <div className="space-y-6">
+                {!stageAgeEligibility.eligible ? (
+                  <div className="bg-[#FFF8F4] rounded-3xl border-2 border-[#D94F76] p-6 sm:p-8 shadow-lg space-y-4">
+                    <div className="flex items-center gap-3 text-[#B0305B]">
+                      <ShieldAlert className="w-6 h-6 shrink-0" />
+                      <h3 className="text-xl font-serif font-bold">{stageAgeEligibility.title}</h3>
                     </div>
-                  ) : (
-                    <>
-                      {medicalPlan?.safetyReport && (
-                        <WomensSafetyAlerts
-                          currentStage={currentActiveJourney}
-                          profileData={profileData}
-                          medicalPlan={medicalPlan}
-                        />
-                      )}
-                      <WomensMealPlanner
+                    <p className="text-sm text-[#263B32] leading-relaxed">{stageAgeEligibility.message}</p>
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setShowSetupModal(true)}
+                        className="px-4 py-2 rounded-xl bg-[#174B3A] text-white text-sm font-bold cursor-pointer"
+                      >
+                        Update Profile Age / Condition
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setIsChangingJourney(true)}
+                        className="px-4 py-2 rounded-xl bg-[#D94F76] text-white text-sm font-bold cursor-pointer"
+                      >
+                        Change Health Condition
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    {medicalPlan?.safetyReport && (
+                      <WomensSafetyAlerts
                         currentStage={currentActiveJourney}
-                        dietaryPreference={profileData?.dietaryPreference || profile?.dietaryPreference}
+                        profileData={profileData}
                         medicalPlan={medicalPlan}
                       />
-                    </>
-                  )}
-                </div>
-              </ErrorBoundary>
-            )}
-
-            {/* TAB 4: AYURVEDIC INTEGRATION LAYER */}
-            {activeModuleTab === 'ayurveda' && (
-              <ErrorBoundary fallbackTitle="Ayurvedic & Seasonal Ahara">
-                <div className="space-y-6">
-                  <WomensAyurvedicLayer
-                    currentStage={currentActiveJourney}
-                    userPrakriti={userPrakriti}
-                    onOpenQuiz={() => window.dispatchEvent(new CustomEvent('navigate-tab', { detail: 'prakriti' }))}
-                  />
-                </div>
-              </ErrorBoundary>
-            )}
+                    )}
+                    <WomensMealPlanner
+                      currentStage={currentActiveJourney}
+                      dietaryPreference={profileData?.dietaryPreference || profile?.dietaryPreference}
+                      medicalPlan={medicalPlan}
+                    />
+                  </>
+                )}
+              </div>
+            </ErrorBoundary>
           </div>
         )}
 

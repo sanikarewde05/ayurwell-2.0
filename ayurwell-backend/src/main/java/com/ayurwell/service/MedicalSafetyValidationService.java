@@ -430,7 +430,7 @@ public class MedicalSafetyValidationService {
         return true;
     }
 
-    private void expandAllergenTerms(String input, Set<String> excludedTerms) {
+    public void expandAllergenTerms(String input, Set<String> excludedTerms) {
         String lower = input.toLowerCase(Locale.ROOT);
         excludedTerms.add(lower);
         for (Map.Entry<String, List<String>> entry : ALLERGEN_SYNONYMS.entrySet()) {

@@ -126,7 +126,7 @@ const BARLEY_UPMA_COMPUTED = calculateRecipeMacrosFromIfctWeights([
   { weightGrams: 2.0, kcalPer100g: 64.0, proteinPer100g: 7.4, carbsPer100g: 4.5, fatPer100g: 1.1, fiberPer100g: 16.8, ironPer100g: 0.9 }, // IFCT-C007: Curry Leaves
   { weightGrams: 3.0, kcalPer100g: 67.0, proteinPer100g: 2.3, carbsPer100g: 12.3, fatPer100g: 0.9, fiberPer100g: 2.4, ironPer100g: 3.5 }, // IFCT-H005: Fresh Ginger
   { weightGrams: 1.5, kcalPer100g: 510.0, proteinPer100g: 19.5, carbsPer100g: 16.8, fatPer100g: 40.2, fiberPer100g: 14.1, ironPer100g: 13.5 }, // IFCT-H009: Mustard Seeds
-  { weightGrams: 2.5, kcalPer100g: 899.0, proteinPer100g: 0.0, carbsPer100g: 0.0, fatPer100g: 99.5, fiberPer100g: 0.0, ironPer100g: 0.0 }, // IFCT-F001: Optional A2 Cow Ghee (½ tsp)
+  { weightGrams: 2.5, kcalPer100g: 899.0, proteinPer100g: 0.0, carbsPer100g: 0.0, fatPer100g: 99.5, fiberPer100g: 0.0, ironPer100g: 0.0 }, // IFCT-F001: Optional A2 Cow Ghee (Â½ tsp)
 ]);
 
 // Dynamic calculation for Warm Ragi Porridge across liquid base (Fortified Almond Milk vs Water) and optional ghee (2.5 g)
@@ -142,9 +142,9 @@ function buildRagiPorridgeVariant(label: string, almondMilkMl: number, gheeGrams
 }
 
 const RAGI_PORRIDGE_VARIANTS = [
-  buildRagiPorridgeVariant('Fortified Almond Milk (240 ml) + ½ tsp Ghee', 240.0, 2.5),
+  buildRagiPorridgeVariant('Fortified Almond Milk (240 ml) + Â½ tsp Ghee', 240.0, 2.5),
   buildRagiPorridgeVariant('Fortified Almond Milk (240 ml), No Ghee', 240.0, 0.0),
-  buildRagiPorridgeVariant('Water (240 ml) + ½ tsp Ghee', 0.0, 2.5),
+  buildRagiPorridgeVariant('Water (240 ml) + Â½ tsp Ghee', 0.0, 2.5),
   buildRagiPorridgeVariant('Water (240 ml), No Ghee', 0.0, 0.0),
 ];
 
@@ -452,18 +452,18 @@ const FISH_CURRY_SPECIES_VARIANTS = [
     vitaminB12Mcg: 2.2,
     folateMcg: 48.0,
   },
-  buildFishCurrySpeciesVariant('Rohu (135 g, Lean Carp)', 'Freshwater Fish — Rohu (135 g)', {
+  buildFishCurrySpeciesVariant('Rohu (135 g, Lean Carp)', 'Freshwater Fish â€” Rohu (135 g)', {
     kcalPer100g: 97.0, proteinPer100g: 16.6, fatPer100g: 1.4, saturatedFatPer100g: 0.4, ironPer100g: 1.0, calciumPer100g: 45.0, magnesiumPer100g: 28.0, vitaminB12McgPer100g: 1.5,
   }),
-  buildFishCurrySpeciesVariant('Catla (135 g)', 'Freshwater Fish — Catla (135 g)', {
+  buildFishCurrySpeciesVariant('Catla (135 g)', 'Freshwater Fish â€” Catla (135 g)', {
     kcalPer100g: 111.0, proteinPer100g: 19.5, fatPer100g: 2.4, saturatedFatPer100g: 0.7, ironPer100g: 1.2, calciumPer100g: 50.0, magnesiumPer100g: 30.0, vitaminB12McgPer100g: 1.8,
   }),
-  buildFishCurrySpeciesVariant('Pangasius / Basa (135 g)', 'Freshwater Fish — Pangasius / Basa (135 g)', {
+  buildFishCurrySpeciesVariant('Pangasius / Basa (135 g)', 'Freshwater Fish â€” Pangasius / Basa (135 g)', {
     kcalPer100g: 124.0, proteinPer100g: 15.0, fatPer100g: 6.8, saturatedFatPer100g: 2.2, ironPer100g: 0.7, calciumPer100g: 20.0, magnesiumPer100g: 24.0, vitaminB12McgPer100g: 1.2,
   }),
 ];
 
-// Dynamic verification for CCF Digestive Elixir (strained 10% extract of ½ tsp each cumin, coriander, fennel in 250 ml water) + 30 g unsalted roasted Bengal gram
+// Dynamic verification for CCF Digestive Elixir (strained 10% extract of Â½ tsp each cumin, coriander, fennel in 250 ml water) + 30 g unsalted roasted Bengal gram
 const CCF_ELIXIR_CHANA_COMPUTED = calculateRecipeMacrosFromIfctWeights([
   { weightGrams: 30.0, kcalPer100g: 369.0, proteinPer100g: 19.2, carbsPer100g: 59.5, fatPer100g: 5.8, saturatedFatPer100g: 0.6, fiberPer100g: 16.8, ironPer100g: 7.2, calciumPer100g: 140.0, magnesiumPer100g: 115.0, folateMcgPer100g: 148.0, sodiumMgPer100g: 24.0 }, // IFCT: Unsalted Dry-Roasted Bengal Gram (30 g)
   { weightGrams: 1.2, kcalPer100g: 375.0, proteinPer100g: 17.8, carbsPer100g: 44.2, fatPer100g: 22.3, saturatedFatPer100g: 1.5, fiberPer100g: 10.5, ironPer100g: 66.4, calciumPer100g: 931.0, magnesiumPer100g: 366.0, folateMcgPer100g: 10.0, sodiumMgPer100g: 168.0, retentionFactor: 0.1, fiberRetentionFactor: 0.0 }, // IFCT-H001: Cumin Seeds (1/2 tsp strained)
@@ -505,14 +505,14 @@ function buildMakhanaVariant(label: string, gheeGrams: number, saltGrams: number
 }
 
 const MAKHANA_VARIANTS = [
-  buildMakhanaVariant('With ½ tsp Ghee (2.5 g) & Pinch Sendha Namak', 2.5, 0.3, 'Vegetarian'),
+  buildMakhanaVariant('With Â½ tsp Ghee (2.5 g) & Pinch Sendha Namak', 2.5, 0.3, 'Vegetarian'),
   buildMakhanaVariant('Dry-Roasted (No Ghee, Pinch Sendha Namak)', 0.0, 0.3, 'Vegetarian / Vegan (Dairy-Free)'),
   buildMakhanaVariant('Unsalted Dry-Roasted (No Ghee, No Added Salt)', 0.0, 0.0, 'Vegetarian / Vegan (Dairy-Free)'),
 ];
 
 // Dynamic IFCT verification for Ginger-Tulsi Herbal Tea (10% strained aqueous extract of 6 tulsi leaves ~3 g + small ginger ~5 g in 200 ml water) + 2 soaked whole walnut kernels (4 halves ~12 g)
 const GINGER_TULSI_WALNUT_COMPUTED = calculateRecipeMacrosFromIfctWeights([
-  { weightGrams: 12.0, kcalPer100g: 671.0, proteinPer100g: 14.9, carbsPer100g: 10.1, fatPer100g: 64.3, saturatedFatPer100g: 6.1, fiberPer100g: 5.4, ironPer100g: 2.9, calciumPer100g: 98.0, magnesiumPer100g: 158.0, folateMcgPer100g: 98.0, sodiumMgPer100g: 2.0 }, // IFCT-G006: Walnuts — 2 whole kernels (4 halves, ~12 g)
+  { weightGrams: 12.0, kcalPer100g: 671.0, proteinPer100g: 14.9, carbsPer100g: 10.1, fatPer100g: 64.3, saturatedFatPer100g: 6.1, fiberPer100g: 5.4, ironPer100g: 2.9, calciumPer100g: 98.0, magnesiumPer100g: 158.0, folateMcgPer100g: 98.0, sodiumMgPer100g: 2.0 }, // IFCT-G006: Walnuts â€” 2 whole kernels (4 halves, ~12 g)
   { weightGrams: 3.0, kcalPer100g: 23.0, proteinPer100g: 3.2, carbsPer100g: 2.7, fatPer100g: 0.6, saturatedFatPer100g: 0.1, fiberPer100g: 1.6, ironPer100g: 3.2, calciumPer100g: 177.0, magnesiumPer100g: 64.0, sodiumMgPer100g: 4.0, retentionFactor: 0.1, fiberRetentionFactor: 0.0 }, // Fresh Tulsi Leaves (6 leaves ~3 g, strained aqueous extract)
   { weightGrams: 5.0, kcalPer100g: 67.0, proteinPer100g: 2.3, carbsPer100g: 12.3, fatPer100g: 0.9, saturatedFatPer100g: 0.2, fiberPer100g: 2.4, ironPer100g: 3.5, calciumPer100g: 20.0, magnesiumPer100g: 43.0, sodiumMgPer100g: 13.0, retentionFactor: 0.1, fiberRetentionFactor: 0.0 }, // IFCT-H005: Fresh Ginger (small piece ~5 g, strained aqueous extract)
 ]);
@@ -715,7 +715,7 @@ export const AYURVEDIC_RECIPES_CATALOG: Recipe[] = [
     whyRecommended:
       'Fresh amla supplies natural vitamin C that supports immune health and helps absorb plant-based non-heme iron.',
     instructions:
-      '1. Wash 1 medium fresh amla thoroughly and remove the seed.\n2. Blend with 5–6 fresh mint leaves and 1 glass clean water.\n3. Strain if preferred, add a pinch of roasted cumin, and serve fresh.',
+      '1. Wash 1 medium fresh amla thoroughly and remove the seed.\n2. Blend with 5â€“6 fresh mint leaves and 1 glass clean water.\n3. Strain if preferred, add a pinch of roasted cumin, and serve fresh.',
     suitableDiseaseConditions: 'Anemia (Vitamin C support), Diabetes, High Cholesterol',
     suitableWomensHealthStage: 'Anemia, PCOS',
   },
@@ -742,7 +742,7 @@ export const AYURVEDIC_RECIPES_CATALOG: Recipe[] = [
     whyRecommended:
       'Coconut water provides natural potassium electrolytes for hydration, while soaked sabja seeds add gentle dietary fibre.',
     instructions:
-      '1. Soak 1 tsp sabja seeds in 3 tbsp water for 10–15 minutes until swollen.\n2. Pour 250 ml tender coconut water into a glass.\n3. Stir in the soaked sabja seeds and serve fresh.',
+      '1. Soak 1 tsp sabja seeds in 3 tbsp water for 10â€“15 minutes until swollen.\n2. Pour 250 ml tender coconut water into a glass.\n3. Stir in the soaked sabja seeds and serve fresh.',
     suitableDiseaseConditions: 'Hypertension, GERD, Constipation (avoid in hyperkalemic CKD)',
     suitableWomensHealthStage: 'Pregnancy, Menopause, Menstruation',
   },
@@ -750,7 +750,7 @@ export const AYURVEDIC_RECIPES_CATALOG: Recipe[] = [
     id: 5,
     title: 'Jeera-Ajwain Digestive Warm Elixir with 2 Soaked Walnuts',
     description:
-      'Traditional warm infusion of ½ tsp cumin (Jeera) and ¼ tsp ajwain seeds simmered in 250 ml clean drinking water and strained, served alongside 2 overnight-soaked walnut halves (~4 g).',
+      'Traditional warm infusion of Â½ tsp cumin (Jeera) and Â¼ tsp ajwain seeds simmered in 250 ml clean drinking water and strained, served alongside 2 overnight-soaked walnut halves (~4 g).',
     mealType: 'EARLY_MORNING',
     suitableDosha: 'VATA',
     suitableSeason: 'SHISHIRA',
@@ -769,7 +769,7 @@ export const AYURVEDIC_RECIPES_CATALOG: Recipe[] = [
     whyRecommended:
       'Warm cumin-ajwain infusion offers traditional digestive comfort, while walnuts supply plant omega-3 (ALA) and healthy fats.',
     instructions:
-      '1. Soak 2 walnut halves overnight in clean water and drain.\n2. Simmer ½ tsp cumin and ¼ tsp ajwain in 250 ml water for 4 minutes.\n3. Strain warm into a cup and eat with the soaked walnuts.',
+      '1. Soak 2 walnut halves overnight in clean water and drain.\n2. Simmer Â½ tsp cumin and Â¼ tsp ajwain in 250 ml water for 4 minutes.\n3. Strain warm into a cup and eat with the soaked walnuts.',
     suitableDiseaseConditions: 'Thyroid, Hypertension (unsalted), IBS (individual tolerance)',
     suitableWomensHealthStage: 'PCOS, Menopause, Postpartum',
   },
@@ -777,7 +777,7 @@ export const AYURVEDIC_RECIPES_CATALOG: Recipe[] = [
     id: 6,
     title: 'Pomegranate (Dadima) Pearls with Roasted Cumin',
     description:
-      'Fresh edible ruby pomegranate arils (100 g) lightly seasoned with ¼ teaspoon (~0.5 g) freshly roasted cumin powder and garnished with 1 fresh mint leaf.',
+      'Fresh edible ruby pomegranate arils (100 g) lightly seasoned with Â¼ teaspoon (~0.5 g) freshly roasted cumin powder and garnished with 1 fresh mint leaf.',
     mealType: 'EARLY_MORNING',
     suitableDosha: 'TRIDOSHA',
     suitableSeason: 'SHARAD',
@@ -796,7 +796,7 @@ export const AYURVEDIC_RECIPES_CATALOG: Recipe[] = [
     whyRecommended:
       'Pomegranate provides dietary fibre and natural polyphenols, paired with aromatic roasted cumin.',
     instructions:
-      '1. Wash pomegranate and collect 100 g fresh arils in a clean bowl.\n2. Dry-roast cumin seeds briefly and crush coarsely.\n3. Sprinkle ¼ tsp cumin over the arils with a mint leaf and serve fresh.',
+      '1. Wash pomegranate and collect 100 g fresh arils in a clean bowl.\n2. Dry-roast cumin seeds briefly and crush coarsely.\n3. Sprinkle Â¼ tsp cumin over the arils with a mint leaf and serve fresh.',
     suitableDiseaseConditions: 'Hypertension, Heart Wellness, Anemia (supportive), GERD (tolerance varies)',
     suitableWomensHealthStage: 'Anemia, Pregnancy, Menstruation',
   },
@@ -823,7 +823,7 @@ export const AYURVEDIC_RECIPES_CATALOG: Recipe[] = [
     whyRecommended:
       'Warm tulsi-ginger infusion pairs with unsalted pumpkin seeds for plant protein, healthy fats and zinc.',
     instructions:
-      '1. Wash and crush 6–8 fresh Tulsi leaves and ½ inch ginger.\n2. Simmer in 220 ml water for 5 minutes and strain warm.\n3. Serve with 10 g lightly toasted unsalted pumpkin seeds.',
+      '1. Wash and crush 6â€“8 fresh Tulsi leaves and Â½ inch ginger.\n2. Simmer in 220 ml water for 5 minutes and strain warm.\n3. Serve with 10 g lightly toasted unsalted pumpkin seeds.',
     suitableDiseaseConditions: 'Thyroid, Obesity, PCOS, Immunity',
     suitableWomensHealthStage: 'PCOS, Menopause',
   },
@@ -840,7 +840,7 @@ export const AYURVEDIC_RECIPES_CATALOG: Recipe[] = [
     suitableDosha: 'TRIDOSHA',
     suitableSeason: 'VASANTA',
     prepTimeMins: 23,
-    prepTimeNote: '20–25 minutes',
+    prepTimeNote: '20â€“25 minutes',
     costPerServingInr: 28.0,
     calories: BARLEY_UPMA_COMPUTED.calories,
     proteinGrams: BARLEY_UPMA_COMPUTED.proteinGrams,
@@ -848,7 +848,7 @@ export const AYURVEDIC_RECIPES_CATALOG: Recipe[] = [
     fatGrams: BARLEY_UPMA_COMPUTED.fatGrams,
     fiberGrams: BARLEY_UPMA_COMPUTED.fiberGrams,
     nutritionSourceNote:
-      'Calculated dynamically from ICMR-NIN IFCT 2017 weights per 1-bowl serving (~200 g cooked): 50 g pearled barley, 60 g bottle gourd, 30 g carrots, 2 g curry leaves, 3 g fresh ginger, 1.5 g mustard seeds, and optional 2.5 g (½ tsp) A2 cow ghee (~22.5 kcal, ~2.5 g fat incl. saturated fat; omit ghee for ~211.3 kcal and ~1.9 g fat). Water (125 ml) and limited rock salt add zero calories.',
+      'Calculated dynamically from ICMR-NIN IFCT 2017 weights per 1-bowl serving (~200 g cooked): 50 g pearled barley, 60 g bottle gourd, 30 g carrots, 2 g curry leaves, 3 g fresh ginger, 1.5 g mustard seeds, and optional 2.5 g (Â½ tsp) A2 cow ghee (~22.5 kcal, ~2.5 g fat incl. saturated fat; omit ghee for ~211.3 kcal and ~1.9 g fat). Water (125 ml) and limited rock salt add zero calories.',
     ironMg: BARLEY_UPMA_COMPUTED.ironMg,
     keyIngredients: [
       'Pearled Barley',
@@ -890,7 +890,7 @@ export const AYURVEDIC_RECIPES_CATALOG: Recipe[] = [
     vitaminDMcg: RAGI_PORRIDGE_VARIANTS[0].vitaminDMcg,
     nutritionVariants: RAGI_PORRIDGE_VARIANTS,
     nutritionSourceNote:
-      'Calculated dynamically from ICMR-NIN IFCT 2017 & fortified plant-milk values: 30 g sprouted ragi flour, 10 g soaked peeled almonds, 0.5 g green cardamom, 240 ml unsweetened fortified almond milk (or water), and optional 2.5 g ghee. Select an option above to update Calcium, Vitamin D (µg), Fat, and Calories accordingly.',
+      'Calculated dynamically from ICMR-NIN IFCT 2017 & fortified plant-milk values: 30 g sprouted ragi flour, 10 g soaked peeled almonds, 0.5 g green cardamom, 240 ml unsweetened fortified almond milk (or water), and optional 2.5 g ghee. Select an option above to update Calcium, Vitamin D (Âµg), Fat, and Calories accordingly.',
     keyIngredients: [
       'Sprouted Ragi Flour',
       'Water or Unsweetened Almond Milk',
@@ -901,7 +901,7 @@ export const AYURVEDIC_RECIPES_CATALOG: Recipe[] = [
     whyRecommended:
       'Ragi naturally provides calcium and fibre, while almonds add healthy fats and magnesium in a warming Vata-friendly porridge.',
     instructions:
-      '1. Whisk 3 tablespoons of sprouted ragi flour in ¼ cup water to create a lump-free slurry.\n2. Bring 1 cup of water or unsweetened fortified almond milk to a gentle boil with crushed green cardamom.\n3. Slowly add the ragi slurry while continuously whisking.\n4. Cook for 6–7 minutes on low heat until smooth, glossy and fully cooked.\n5. Top with sliced soaked and peeled almonds.\n6. Serve warm.',
+      '1. Whisk 3 tablespoons of sprouted ragi flour in Â¼ cup water to create a lump-free slurry.\n2. Bring 1 cup of water or unsweetened fortified almond milk to a gentle boil with crushed green cardamom.\n3. Slowly add the ragi slurry while continuously whisking.\n4. Cook for 6â€“7 minutes on low heat until smooth, glossy and fully cooked.\n5. Top with sliced soaked and peeled almonds.\n6. Serve warm.',
     suitableDiseaseConditions: 'Hypertension, Anemia (supportive), Bone Health, Diabetes (portion-monitored)',
     suitableWomensHealthStage: 'Pregnancy, Menopause, Anemia, PCOS',
   },
@@ -981,7 +981,7 @@ export const AYURVEDIC_RECIPES_CATALOG: Recipe[] = [
     whyRecommended:
       'Oats provide beta-glucan soluble fibre for LDL cholesterol support, while methi leaves and tur dal add folate and plant protein.',
     instructions:
-      'Oats Methi Idli:\n1. Dry roast rolled oats and grind them coarsely.\n2. Sauté finely chopped methi leaves with mustard seeds and curry leaves using a small quantity of oil or ghee.\n3. Mix the oats, sautéed methi and plain yogurt or water to form a thick batter.\n4. Rest the batter for approximately 15 minutes.\n5. Pour into lightly greased idli moulds and steam for 10–12 minutes or until fully cooked.\n\nVegetable Sambar:\n6. Cook tur dal separately until soft.\n7. Simmer cooked dal with diced bottle gourd, turmeric and sambar spice until vegetables are tender.\n8. Serve hot with vegetable sambar.',
+      'Oats Methi Idli:\n1. Dry roast rolled oats and grind them coarsely.\n2. SautÃ© finely chopped methi leaves with mustard seeds and curry leaves using a small quantity of oil or ghee.\n3. Mix the oats, sautÃ©ed methi and plain yogurt or water to form a thick batter.\n4. Rest the batter for approximately 15 minutes.\n5. Pour into lightly greased idli moulds and steam for 10â€“12 minutes or until fully cooked.\n\nVegetable Sambar:\n6. Cook tur dal separately until soft.\n7. Simmer cooked dal with diced bottle gourd, turmeric and sambar spice until vegetables are tender.\n8. Serve hot with vegetable sambar.',
     suitableDiseaseConditions: 'Diabetes (portion-monitored), High Cholesterol, Obesity, PCOS',
     suitableWomensHealthStage: 'PCOS, Menopause',
   },
@@ -1050,7 +1050,7 @@ export const AYURVEDIC_RECIPES_CATALOG: Recipe[] = [
     gerdCustomizations: [
       { key: 'excludeMint', label: 'Exclude Mint Leaves', ...MISSI_ROTI_OPTIONAL_MINT },
       { key: 'excludeLemon', label: 'Exclude Lemon Juice', ...MISSI_ROTI_OPTIONAL_LEMON },
-      { key: 'reduceAjwain', label: 'Reduce Ajwain Spice (¼ vs 1 g)', ...MISSI_ROTI_REDUCED_AJWAIN },
+      { key: 'reduceAjwain', label: 'Reduce Ajwain Spice (Â¼ vs 1 g)', ...MISSI_ROTI_REDUCED_AJWAIN },
     ],
     nutritionSourceNote:
       'Calculated per complete serving (2 medium Missi Rotis + Coriander Dip) from IFCT 2017 weights: 60 g besan, 60 g bottle gourd, 20 g coriander (5 g roti + 15 g dip), 1 g ajwain, 0.5 g turmeric, 4 g measured ghee (~2.8 g saturated fat from ghee), optional 5 g mint & 5 ml lemon juice, water (~65 ml) and limited salt (~1 g). Use the GERD-customizable toggles above to exclude mint, lemon juice, or reduce ajwain spice.',
@@ -1136,7 +1136,7 @@ export const AYURVEDIC_RECIPES_CATALOG: Recipe[] = [
     whyRecommended:
       'Warm whole-grain porridge offering dietary fibre and beta-carotene from carrots; supports bowel regularity with adequate fluids.',
     instructions:
-      '1. Wash carrots thoroughly, grate finely (40 g), and roast whole wheat dalia (55 g) lightly in 3.5 g A2 cow ghee.\n2. Add grated carrots, jeera (1 g), grated ginger (3 g), and water (~300 ml).\n3. Simmer covered for 12–14 minutes until the dalia is soft, creamy, and thoroughly cooked.\n4. Season lightly with minimal rock salt or crushed cardamom as preferred and serve warm.',
+      '1. Wash carrots thoroughly, grate finely (40 g), and roast whole wheat dalia (55 g) lightly in 3.5 g A2 cow ghee.\n2. Add grated carrots, jeera (1 g), grated ginger (3 g), and water (~300 ml).\n3. Simmer covered for 12â€“14 minutes until the dalia is soft, creamy, and thoroughly cooked.\n4. Season lightly with minimal rock salt or crushed cardamom as preferred and serve warm.',
     suitableDiseaseConditions: 'Constipation, Hypertension (low-salt), GERD / IBS (conditional) [Contains Gluten]',
     suitableWomensHealthStage: 'Pregnancy, Postpartum',
   },
@@ -1167,7 +1167,7 @@ export const AYURVEDIC_RECIPES_CATALOG: Recipe[] = [
     isDairyFree: true,
     isNutFree: true,
     nutritionSourceNote:
-      'Recalculated per serving (3 egg whites = 100 g, 50 g spinach, 40 g jowar flour / 1 medium bhakri, 0.5 g turmeric, 1 g jeera, 4 g oil/ghee): 245.5 kcal, 16.3 g protein, 32.0 g carbs. Note: Egg whites contain minimal Vitamin B12 (~0.1 µg per 3 whites; most egg B12 is in the yolk).',
+      'Recalculated per serving (3 egg whites = 100 g, 50 g spinach, 40 g jowar flour / 1 medium bhakri, 0.5 g turmeric, 1 g jeera, 4 g oil/ghee): 245.5 kcal, 16.3 g protein, 32.0 g carbs. Note: Egg whites contain minimal Vitamin B12 (~0.1 Âµg per 3 whites; most egg B12 is in the yolk).',
     keyIngredients: ['Egg Whites (3)', 'Fresh Spinach', 'Jowar Flour / Bhakri', 'Turmeric', 'Jeera', 'Cooking Oil or Ghee'],
     whyRecommended:
       'Combines lean egg-white protein for muscle maintenance with spinach micronutrients and jowar complex carbohydrates.',
@@ -1197,7 +1197,7 @@ export const AYURVEDIC_RECIPES_CATALOG: Recipe[] = [
     folateMcg: MOONG_EGG_OMELETTE_COMPUTED.folateMcg,
     vitaminB12Mcg: MOONG_EGG_OMELETTE_COMPUTED.vitaminB12Mcg,
     dietType: 'Eggetarian',
-    glutenStatusNote: 'Contains Gluten (Whole Wheat Phulka — Not for Celiac / Wheat Allergy / Strict Gluten-Free)',
+    glutenStatusNote: 'Contains Gluten (Whole Wheat Phulka â€” Not for Celiac / Wheat Allergy / Strict Gluten-Free)',
     isGlutenFree: false,
     isDairyFree: true,
     isNutFree: true,
@@ -1254,7 +1254,7 @@ export const AYURVEDIC_RECIPES_CATALOG: Recipe[] = [
     whyRecommended:
       'Traditional soft-cooked khichdi pairing yellow moong dal, rice and bottle gourd for balanced protein, carbs and gentle fibre.',
     instructions:
-      '1. Measure equal parts by dry weight of split yellow moong dal (40 g) and aged parboiled rice (40 g), then wash thoroughly in clean water.\n2. Warm 1 tsp (5 g) A2 cow ghee in a pot; temper cumin seeds (1.5 g), a small pinch of hing (0.2 g), and turmeric (1 g).\n3. Stir in diced or grated bottle gourd (lauki, 100 g), washed split yellow moong dal, aged parboiled rice, limited rock salt (1 g), and 650 ml (~2.75 cups) water.\n4. Pressure cook 3–4 whistles until soft and thoroughly cooked; top with 1/2 tsp (2.5 g) A2 cow ghee and serve warm.',
+      '1. Measure equal parts by dry weight of split yellow moong dal (40 g) and aged parboiled rice (40 g), then wash thoroughly in clean water.\n2. Warm 1 tsp (5 g) A2 cow ghee in a pot; temper cumin seeds (1.5 g), a small pinch of hing (0.2 g), and turmeric (1 g).\n3. Stir in diced or grated bottle gourd (lauki, 100 g), washed split yellow moong dal, aged parboiled rice, limited rock salt (1 g), and 650 ml (~2.75 cups) water.\n4. Pressure cook 3â€“4 whistles until soft and thoroughly cooked; top with 1/2 tsp (2.5 g) A2 cow ghee and serve warm.',
     suitableDiseaseConditions: 'Hypertension (low-salt), GERD / IBS / Diabetes (portion-monitored)',
     suitableWomensHealthStage: 'Pregnancy, Postpartum, Menstruation',
   },
@@ -1307,7 +1307,7 @@ export const AYURVEDIC_RECIPES_CATALOG: Recipe[] = [
     id: 20,
     title: 'Whole Wheat Phulkas with Tur Dal, Karela Poriyal & Cucumber',
     description:
-      'Two puffed whole wheat phulkas served with cumin-hing tempered pigeon pea dal (tur dal), sautéed bitter gourd (karela poriyal), and sliced fresh cucumber.',
+      'Two puffed whole wheat phulkas served with cumin-hing tempered pigeon pea dal (tur dal), sautÃ©ed bitter gourd (karela poriyal), and sliced fresh cucumber.',
     mealType: 'LUNCH',
     suitableDosha: 'KAPHA',
     suitableSeason: 'VASANTA',
@@ -1329,7 +1329,7 @@ export const AYURVEDIC_RECIPES_CATALOG: Recipe[] = [
     isDairyFree: true,
     isNutFree: true,
     glutenStatusNote:
-      'Contains Gluten (Whole Wheat Phulkas) — Excluded for Celiac Disease, Wheat Allergy & Strict Gluten-Free',
+      'Contains Gluten (Whole Wheat Phulkas) â€” Excluded for Celiac Disease, Wheat Allergy & Strict Gluten-Free',
     nutritionSourceNote:
       'Calculated from IFCT 2017 composition of 60 g whole wheat atta (2 phulkas: 42.7 g carbs), 35 g dry tur dal (21.7 g carbs), 100 g karela, 60 g fresh cucumber, 4.5 g cooking oil (~1 tsp), spices, and 1 g limited rock salt.',
     keyIngredients: [
@@ -1343,7 +1343,7 @@ export const AYURVEDIC_RECIPES_CATALOG: Recipe[] = [
     whyRecommended:
       'Pairs plant protein from tur dal with whole wheat complex carbohydrates and dietary fibre from karela and cucumber.',
     instructions:
-      '1. Rinse tur dal (35 g dry), soak briefly, and pressure-cook with ~200 ml water, turmeric (0.5 g), and half the limited rock salt (0.5 g); finish with a tempering of 1.5 g cooking oil, cumin seeds (1.5 g), and a pinch of hing (0.2 g).\n2. Heat 3 g cooking oil in a pan; temper mustard seeds (1 g) and curry leaves (2 g), add thinly sliced deseeded karela (100 g) with remaining rock salt (0.5 g), and sauté gently until crisp-tender.\n3. Knead whole wheat atta (60 g) with warm water (~45 ml) into a soft dough, divide into 2 balls, roll thinly, and puff 2 light phulkas over dry heat.\n4. Wash and slice fresh cucumber (60 g) and serve warm alongside the 2 phulkas, tur dal, and karela poriyal.',
+      '1. Rinse tur dal (35 g dry), soak briefly, and pressure-cook with ~200 ml water, turmeric (0.5 g), and half the limited rock salt (0.5 g); finish with a tempering of 1.5 g cooking oil, cumin seeds (1.5 g), and a pinch of hing (0.2 g).\n2. Heat 3 g cooking oil in a pan; temper mustard seeds (1 g) and curry leaves (2 g), add thinly sliced deseeded karela (100 g) with remaining rock salt (0.5 g), and sautÃ© gently until crisp-tender.\n3. Knead whole wheat atta (60 g) with warm water (~45 ml) into a soft dough, divide into 2 balls, roll thinly, and puff 2 light phulkas over dry heat.\n4. Wash and slice fresh cucumber (60 g) and serve warm alongside the 2 phulkas, tur dal, and karela poriyal.',
     suitableDiseaseConditions: 'Obesity, High Cholesterol, Diabetes (portion-monitored) [Contains Gluten]',
     suitableWomensHealthStage: 'PCOS, Menstruation',
   },
@@ -1375,7 +1375,7 @@ export const AYURVEDIC_RECIPES_CATALOG: Recipe[] = [
     glutenStatusNote:
       'Naturally Gluten-free, subject to ingredient purity and cross-contamination control',
     nutritionSourceNote:
-      'IFCT 2017 component breakdown — 2 Bajra Rotis (60 g flour): 216.6 kcal, 7.0 g P, 40.5 g C | Palak Dal Tadka (35 g dry moong dal + 75 g spinach + 4 g cooking oil + spices): 186.0 kcal, 10.5 g P, 24.5 g C | Steamed Carrot Salad (60 g carrot + 5 g lemon juice): 29.9 kcal, 0.6 g P, 6.7 g C.',
+      'IFCT 2017 component breakdown â€” 2 Bajra Rotis (60 g flour): 216.6 kcal, 7.0 g P, 40.5 g C | Palak Dal Tadka (35 g dry moong dal + 75 g spinach + 4 g cooking oil + spices): 186.0 kcal, 10.5 g P, 24.5 g C | Steamed Carrot Salad (60 g carrot + 5 g lemon juice): 29.9 kcal, 0.6 g P, 6.7 g C.',
     keyIngredients: [
       'Bajra Flour',
       'Yellow Moong Dal',
@@ -1431,7 +1431,7 @@ export const AYURVEDIC_RECIPES_CATALOG: Recipe[] = [
     whyRecommended:
       'Provides brown rice carbohydrates, yellow moong protein and ash gourd hydration in a gently spiced balanced meal.',
     instructions:
-      '1. Rinse unpolished brown rice (55 g dry), soak 30 minutes in clean water (~120 ml), and steam thoroughly until tender (1 serving).\n2. Rinse yellow moong dal (35 g dry) and simmer with diced ash gourd (100 g), turmeric (0.5 g), cumin seeds (1 g), rock salt (0.5 g), and ~180 ml water until completely soft.\n3. Simmer ~200 ml water with washed coriander stalks (15 g), crushed black pepper (0.5 g; omit or reduce for a milder GERD preparation), and remaining rock salt (0.5 g) for 6–8 minutes for coriander rasam.\n4. Warm measured cooking oil (3 g), temper remaining cumin seeds (1 g) and curry leaves (2 g), pour over the dal and rasam, and serve warm alongside steamed brown rice.',
+      '1. Rinse unpolished brown rice (55 g dry), soak 30 minutes in clean water (~120 ml), and steam thoroughly until tender (1 serving).\n2. Rinse yellow moong dal (35 g dry) and simmer with diced ash gourd (100 g), turmeric (0.5 g), cumin seeds (1 g), rock salt (0.5 g), and ~180 ml water until completely soft.\n3. Simmer ~200 ml water with washed coriander stalks (15 g), crushed black pepper (0.5 g; omit or reduce for a milder GERD preparation), and remaining rock salt (0.5 g) for 6â€“8 minutes for coriander rasam.\n4. Warm measured cooking oil (3 g), temper remaining cumin seeds (1 g) and curry leaves (2 g), pour over the dal and rasam, and serve warm alongside steamed brown rice.',
     suitableDiseaseConditions: 'Celiac (certified GF), Hypertension (low-salt), GERD / Diabetes (conditional)',
     suitableWomensHealthStage: 'General Wellness, Pregnancy (conditional)',
   },
@@ -1464,7 +1464,7 @@ export const AYURVEDIC_RECIPES_CATALOG: Recipe[] = [
     whyRecommended:
       'Foxtail millet supplies complex carbs and fibre, chana dal adds plant protein, and curd offers protein and calcium for satiety.',
     instructions:
-      '1. Rinse foxtail millet thoroughly and soak for 20 minutes.\n2. Temper cumin seeds, green peas, and chopped mixed vegetables in 1 tsp ghee; drain millet, add 2 parts water, and simmer covered until fluffy.\n3. Wash bottle gourd (lauki) thoroughly, peel and grate, then steam until cooked (~3–4 minutes); let it cool completely before folding into whisked, safely stored fresh curd with roasted jeera for raita.\n4. Finish the warm pulao by adding crisp roasted chana dal as a topping (rather than cooking it directly in the pulao) and serve alongside the freshly prepared lauki raita.',
+      '1. Rinse foxtail millet thoroughly and soak for 20 minutes.\n2. Temper cumin seeds, green peas, and chopped mixed vegetables in 1 tsp ghee; drain millet, add 2 parts water, and simmer covered until fluffy.\n3. Wash bottle gourd (lauki) thoroughly, peel and grate, then steam until cooked (~3â€“4 minutes); let it cool completely before folding into whisked, safely stored fresh curd with roasted jeera for raita.\n4. Finish the warm pulao by adding crisp roasted chana dal as a topping (rather than cooking it directly in the pulao) and serve alongside the freshly prepared lauki raita.',
     suitableDiseaseConditions: 'PCOS, Diabetes (portion-monitored), Obesity, Celiac (certified GF)',
     suitableWomensHealthStage: 'PCOS, Menopause',
   },
@@ -1659,12 +1659,12 @@ export const AYURVEDIC_RECIPES_CATALOG: Recipe[] = [
     glutenStatusNote: 'Naturally Gluten-Free (use uncontaminated chana & spices)',
     nutritionVariants: CCF_ELIXIR_VARIANTS,
     nutritionSourceNote:
-      'Approximate nutritional values per serving. Actual values may vary depending on ingredient quantities and preparation. Verified from 30 g unsalted roasted Bengal gram plus ~10% aqueous extract of strained ½ tsp each cumin, coriander, and fennel seeds in 250 ml water (~112 kcal, 5.8 g protein, 18 g carbs, 1.8 g fat, 5.0 g fibre), as seed residue is discarded when straining.',
+      'Approximate nutritional values per serving. Actual values may vary depending on ingredient quantities and preparation. Verified from 30 g unsalted roasted Bengal gram plus ~10% aqueous extract of strained Â½ tsp each cumin, coriander, and fennel seeds in 250 ml water (~112 kcal, 5.8 g protein, 18 g carbs, 1.8 g fat, 5.0 g fibre), as seed residue is discarded when straining.',
     keyIngredients: ['Cumin Seeds', 'Coriander Seeds', 'Fennel Seeds', 'Roasted Bengal Gram', 'Water'],
     whyRecommended:
       'Traditional cumin-coriander-fennel infusion paired with protein- and fibre-rich unsalted roasted Bengal gram.',
     instructions:
-      '1. Simmer ½ teaspoon each of whole cumin, coriander and fennel seeds in 250 ml water for 5 minutes.\n2. Strain the infusion into a mug and serve warm.\n3. Enjoy alongside 30 g of unsalted dry-roasted Bengal gram.',
+      '1. Simmer Â½ teaspoon each of whole cumin, coriander and fennel seeds in 250 ml water for 5 minutes.\n2. Strain the infusion into a mug and serve warm.\n3. Enjoy alongside 30 g of unsalted dry-roasted Bengal gram.',
     suitableDiseaseConditions: 'GERD / IBS (tolerance varies), Diabetes (portion-monitored), Hypertension (unsalted)',
     suitableWomensHealthStage: 'PCOS, Menstruation',
   },
@@ -1672,7 +1672,7 @@ export const AYURVEDIC_RECIPES_CATALOG: Recipe[] = [
     id: 29,
     title: 'Roasted Phool Makhana (Foxnuts) with Turmeric & Pink Salt',
     description:
-      'Roasted lotus seeds (phool makhana) tossed with turmeric and a minimal pinch of sendha namak (rock salt), prepared dry-roasted or with optional ½ tsp cow ghee.',
+      'Roasted lotus seeds (phool makhana) tossed with turmeric and a minimal pinch of sendha namak (rock salt), prepared dry-roasted or with optional Â½ tsp cow ghee.',
     mealType: 'EVENING_SNACK',
     suitableDosha: 'VATA',
     suitableSeason: 'HEMANTA',
@@ -1700,7 +1700,7 @@ export const AYURVEDIC_RECIPES_CATALOG: Recipe[] = [
     whyRecommended:
       'Light roasted lotus seeds seasoned with turmeric, providing carbohydrates, fibre and minerals.',
     instructions:
-      '1. Warm a heavy skillet on low flame; optionally add ½ tsp (2.5 g) cow ghee, or leave the pan dry for a dairy-free roast.\n2. Add 1 bowl (30 g) phool makhana and roast on low heat for 6–7 minutes, stirring continuously until crisp.\n3. Remove from heat and toss lightly with ¼ tsp turmeric and a minimal pinch of sendha namak (omit salt for strict hypertension or CKD sodium restriction).',
+      '1. Warm a heavy skillet on low flame; optionally add Â½ tsp (2.5 g) cow ghee, or leave the pan dry for a dairy-free roast.\n2. Add 1 bowl (30 g) phool makhana and roast on low heat for 6â€“7 minutes, stirring continuously until crisp.\n3. Remove from heat and toss lightly with Â¼ tsp turmeric and a minimal pinch of sendha namak (omit salt for strict hypertension or CKD sodium restriction).',
     suitableDiseaseConditions: 'Obesity, Diabetes (portion-monitored), Hypertension / CKD (unsalted)',
     suitableWomensHealthStage: 'Pregnancy, Menopause',
   },
@@ -1811,12 +1811,12 @@ export const AYURVEDIC_RECIPES_CATALOG: Recipe[] = [
     glutenStatusNote: 'Naturally Gluten-Free (use pure chana sattu & avoid cross-contamination)',
     nutritionVariants: SATTU_COOLER_VARIANTS,
     nutritionSourceNote:
-      'Approximate nutritional values per serving. Actual values may vary depending on ingredient quantities, serving size and preparation method. Based on 2 tablespoons (30 g) roasted chana sattu, ¼ tsp roasted cumin powder, 3 g fresh mint leaves, and optional 5 ml fresh lemon juice in 250 ml drinking water (IFCT calculation: ~115.4 kcal, 7.4 g protein, 18.9 g carbs, 1.9 g fat, 5.0 g fibre).',
+      'Approximate nutritional values per serving. Actual values may vary depending on ingredient quantities, serving size and preparation method. Based on 2 tablespoons (30 g) roasted chana sattu, Â¼ tsp roasted cumin powder, 3 g fresh mint leaves, and optional 5 ml fresh lemon juice in 250 ml drinking water (IFCT calculation: ~115.4 kcal, 7.4 g protein, 18.9 g carbs, 1.9 g fat, 5.0 g fibre).',
     keyIngredients: ['Roasted Chana Sattu', 'Drinking Water', 'Roasted Cumin', 'Fresh Mint', 'Lemon Juice (optional)'],
     whyRecommended:
       'Roasted chana sattu offers plant protein, fibre and complex carbs in a filling beverage flavoured with cumin, mint and lemon.',
     instructions:
-      '1. Add 2 tablespoons (30 g) of roasted chana sattu to 250 ml of clean, room-temperature drinking water.\n2. Whisk thoroughly until smooth and free of lumps.\n3. Add ¼ teaspoon roasted cumin powder, finely chopped fresh mint and fresh lemon juice (omit lemon if you experience acidity or reflux).\n4. Mix well and serve immediately without refined sugar.',
+      '1. Add 2 tablespoons (30 g) of roasted chana sattu to 250 ml of clean, room-temperature drinking water.\n2. Whisk thoroughly until smooth and free of lumps.\n3. Add Â¼ teaspoon roasted cumin powder, finely chopped fresh mint and fresh lemon juice (omit lemon if you experience acidity or reflux).\n4. Mix well and serve immediately without refined sugar.',
     suitableDiseaseConditions: 'Diabetes (portion-monitored), Obesity, GERD (omit lemon), Hypertension (no salt)',
     suitableWomensHealthStage: 'PCOS, Menopause',
   },
@@ -1988,7 +1988,7 @@ export const AYURVEDIC_RECIPES_CATALOG: Recipe[] = [
     keyIngredients: ['Zucchini', 'Carrots', 'Green Beans', 'Basmati Rice', 'Ginger'],
     whyRecommended: 'Cooling, hydrating vegetables soothe Pitta inflammation and promote restful nocturnal digestion.',
     instructions:
-      '1. Lightly sauté zucchini, carrots, and green beans with ginger and cumin in 1 tsp ghee.\n2. Simmer in mild vegetable stock with coriander powder until tender.\n3. Serve warm beside 1 small bowl steamed aged basmati rice.',
+      '1. Lightly sautÃ© zucchini, carrots, and green beans with ginger and cumin in 1 tsp ghee.\n2. Simmer in mild vegetable stock with coriander powder until tender.\n3. Serve warm beside 1 small bowl steamed aged basmati rice.',
     suitableDiseaseConditions: 'GERD, Hypertension, IBS, Pitta Balance',
     suitableWomensHealthStage: 'Pregnancy, Menstruation',
   },
@@ -2072,7 +2072,7 @@ export const AYURVEDIC_RECIPES_CATALOG: Recipe[] = [
     keyIngredients: ['Tofu', 'Zucchini', 'Quinoa', 'Jeera', 'Coriander'],
     whyRecommended: 'High-protein, low-carbohydrate evening option ideal for weight management, PCOS, and stable night glycemia.',
     instructions:
-      '1. Toss tofu or fresh paneer cubes with turmeric, dried oregano/coriander, and pan-sear until golden.\n2. Lightly sauté zucchini slices in the same skillet.\n3. Arrange over cumin-steamed quinoa with fresh herbs.',
+      '1. Toss tofu or fresh paneer cubes with turmeric, dried oregano/coriander, and pan-sear until golden.\n2. Lightly sautÃ© zucchini slices in the same skillet.\n3. Arrange over cumin-steamed quinoa with fresh herbs.',
     suitableDiseaseConditions: 'PCOS, Diabetes, Obesity, Celiac',
     suitableWomensHealthStage: 'PCOS, Menopause',
   },
@@ -2225,7 +2225,7 @@ export const AYURVEDIC_RECIPES_CATALOG: Recipe[] = [
   {
     id: 50,
     title: 'Roasted Phool Makhana with Turmeric & Pink Salt',
-    description: 'Crisp roasted lotus foxnuts tossed with golden haldi and rock salt—calcium-dense, kidney-friendly, and naturally low in sodium.',
+    description: 'Crisp roasted lotus foxnuts tossed with golden haldi and rock saltâ€”calcium-dense, kidney-friendly, and naturally low in sodium.',
     mealType: 'EVENING_SNACK',
     suitableDosha: 'VATA_PITTA',
     suitableSeason: 'HEMANTA',
@@ -2341,7 +2341,7 @@ export const AYURVEDIC_RECIPES_CATALOG: Recipe[] = [
   {
     id: 55,
     title: 'Herb-Scramble Whole Egg & Bottle Gourd Pesarattu with Mint Dip',
-    description: 'Crisp green moong pesarattu crêpe folded with lightly spiced whole egg scramble, grated lauki, and cooling mint chutney.',
+    description: 'Crisp green moong pesarattu crÃªpe folded with lightly spiced whole egg scramble, grated lauki, and cooling mint chutney.',
     mealType: 'BREAKFAST',
     suitableDosha: 'PITTA',
     suitableSeason: 'GRISHMA',
@@ -2438,7 +2438,7 @@ export const AYURVEDIC_RECIPES_CATALOG: Recipe[] = [
     keyIngredients: ['Whole Eggs (2)', 'Fresh Spinach', 'Jowar Flour', 'Roasted Cumin', 'Ginger', 'A2 Ghee'],
     whyRecommended: 'Folate-rich spinach plus warming ginger-egg protein energizes Kapha digestion cleanly.',
     instructions:
-      '1. Sauté chopped spinach with ginger, roasted jeera, and turmeric in 1 tsp A2 ghee.\n2. Fold in halved boiled eggs until coated evenly.\n3. Serve hot with 2 freshly puffed jowar bhakris.',
+      '1. SautÃ© chopped spinach with ginger, roasted jeera, and turmeric in 1 tsp A2 ghee.\n2. Fold in halved boiled eggs until coated evenly.\n3. Serve hot with 2 freshly puffed jowar bhakris.',
     suitableDiseaseConditions: 'Obesity, PCOS, Celiac, Anemia (Eggetarian)',
     suitableWomensHealthStage: 'PCOS, Anemia',
   },
@@ -2719,7 +2719,7 @@ export const AYURVEDIC_RECIPES_CATALOG: Recipe[] = [
     keyIngredients: ['Boiled Eggs (2)', 'Ridge Gourd (Turai)', 'Jowar Flour', 'Turmeric', 'Black Pepper', 'Curry Leaves'],
     whyRecommended: 'High-water, low-carb ridge gourd with peppery egg protein keeps Kapha digestion light before bedtime.',
     instructions:
-      '1. Sauté diced ridge gourd with curry leaves and turmeric until tender.\n2. Crumble boiled eggs over the cooked gourd, season with cracked pepper, and toss briefly.\n3. Serve hot with 1 fresh jowar roti.',
+      '1. SautÃ© diced ridge gourd with curry leaves and turmeric until tender.\n2. Crumble boiled eggs over the cooked gourd, season with cracked pepper, and toss briefly.\n3. Serve hot with 1 fresh jowar roti.',
     suitableDiseaseConditions: 'Obesity, Diabetes, High Cholesterol (Eggetarian)',
     suitableWomensHealthStage: 'PCOS, Menopause',
   },
@@ -2804,7 +2804,7 @@ export const AYURVEDIC_RECIPES_CATALOG: Recipe[] = [
   {
     id: 73,
     title: 'Light Grilled Chicken & Zucchini Herb Bowl with Jeera Quinoa',
-    description: 'Tender herb-marinated grilled chicken breast sliced over lightly sautéed zucchini ribbons and cumin-scented fluffy quinoa.',
+    description: 'Tender herb-marinated grilled chicken breast sliced over lightly sautÃ©ed zucchini ribbons and cumin-scented fluffy quinoa.',
     mealType: 'DINNER',
     suitableDosha: 'KAPHA',
     suitableSeason: 'VASANTA',
@@ -2823,7 +2823,7 @@ export const AYURVEDIC_RECIPES_CATALOG: Recipe[] = [
     keyIngredients: ['Chicken Breast', 'Zucchini', 'Quinoa', 'Roasted Jeera', 'Black Pepper', 'Coriander'],
     whyRecommended: 'High-protein, low-starch evening poultry bowl prevents nocturnal insulin spikes and Kapha stagnation.',
     instructions:
-      '1. Grill marinated chicken breast slices with roasted cumin and black pepper.\n2. Lightly sauté zucchini ribbons and steam quinoa with toasted jeera seeds.\n3. Combine in a warm bowl with fresh coriander.',
+      '1. Grill marinated chicken breast slices with roasted cumin and black pepper.\n2. Lightly sautÃ© zucchini ribbons and steam quinoa with toasted jeera seeds.\n3. Combine in a warm bowl with fresh coriander.',
     suitableDiseaseConditions: 'Obesity, PCOS, Diabetes (Non-Vegetarian)',
     suitableWomensHealthStage: 'PCOS, Menopause',
   },
@@ -2876,20 +2876,20 @@ export const AYURVEDIC_RECIPES_CATALOG: Recipe[] = [
     isDairyFree: false,
     isNutFree: true,
     keyIngredients: [
-      'A2 Cow Milk – 100 ml',
-      'Clean Drinking Water – 100 ml',
-      'Assam Black Tea Leaves – 1 tsp (strained)',
-      'Fresh Ginger (Adrak) – 4 g (crushed)',
-      'Green Cardamom (Elaichi) – 2 crushed pods',
-      'Ceylon Cinnamon – small pinch',
-      'Organic Jaggery – 1 tsp (5 g)',
+      'A2 Cow Milk â€“ 100 ml',
+      'Clean Drinking Water â€“ 100 ml',
+      'Assam Black Tea Leaves â€“ 1 tsp (strained)',
+      'Fresh Ginger (Adrak) â€“ 4 g (crushed)',
+      'Green Cardamom (Elaichi) â€“ 2 crushed pods',
+      'Ceylon Cinnamon â€“ small pinch',
+      'Organic Jaggery â€“ 1 tsp (5 g)',
     ],
     whyRecommended:
       'Fresh ginger and cardamom temper the astringency of black tea while kindling digestive fire (Agni) and relieving Kapha sluggishness in cool weather.',
     safetyInformation:
-      'Limit to 1–2 small cups daily and avoid on an empty stomach if prone to acidity/GERD. Use A2 dairy or unsweetened almond/oat milk if dairy-sensitive.',
+      'Limit to 1â€“2 small cups daily and avoid on an empty stomach if prone to acidity/GERD. Use A2 dairy or unsweetened almond/oat milk if dairy-sensitive.',
     instructions:
-      '1. Simmer crushed fresh ginger, cardamom pods, and cinnamon in 100 ml water for 3 minutes until aromatic.\n2. Add 1 tsp black tea leaves and simmer gently for 1–2 minutes.\n3. Pour in 100 ml A2 milk, bring to one gentle boil, remove from heat, stir in jaggery, strain, and serve warm.',
+      '1. Simmer crushed fresh ginger, cardamom pods, and cinnamon in 100 ml water for 3 minutes until aromatic.\n2. Add 1 tsp black tea leaves and simmer gently for 1â€“2 minutes.\n3. Pour in 100 ml A2 milk, bring to one gentle boil, remove from heat, stir in jaggery, strain, and serve warm.',
     suitableDiseaseConditions: 'Low Energy, Cold & Congestion, Mild Kapha Sluggishness',
     suitableWomensHealthStage: 'Menstruation, Menopause',
   },
@@ -2916,12 +2916,12 @@ export const AYURVEDIC_RECIPES_CATALOG: Recipe[] = [
     isDairyFree: false,
     isNutFree: true,
     keyIngredients: [
-      'Roasted Coffee Decoction / Powder – 1 tsp (2.5 g)',
-      'Steamed A2 Cow Milk – 150 ml',
-      'Hot Water – 50 ml',
-      'Green Cardamom Powder – ¼ tsp',
-      'Ceylon Cinnamon – 1 pinch',
-      'Organic Jaggery / Coconut Sugar – 1 tsp (5 g)',
+      'Roasted Coffee Decoction / Powder â€“ 1 tsp (2.5 g)',
+      'Steamed A2 Cow Milk â€“ 150 ml',
+      'Hot Water â€“ 50 ml',
+      'Green Cardamom Powder â€“ Â¼ tsp',
+      'Ceylon Cinnamon â€“ 1 pinch',
+      'Organic Jaggery / Coconut Sugar â€“ 1 tsp (5 g)',
     ],
     whyRecommended:
       'Traditional Middle Eastern and South Indian spice pairing: green cardamom helps buffer caffeine acidity and keeps the brew warming yet gentle for Kapha mornings or afternoons.',
@@ -2955,19 +2955,522 @@ export const AYURVEDIC_RECIPES_CATALOG: Recipe[] = [
     isDairyFree: false,
     isNutFree: true,
     keyIngredients: [
-      'Cooled Coffee Decoction – 30 ml',
-      'Chilled A2 Cow Milk – 180 ml',
-      'Green Cardamom Powder – ¼ tsp',
-      'Organic Jaggery / Date Syrup – 1.5 tsp (7 g)',
-      'Ice Cubes – 2–3 cubes (optional)',
+      'Cooled Coffee Decoction â€“ 30 ml',
+      'Chilled A2 Cow Milk â€“ 180 ml',
+      'Green Cardamom Powder â€“ Â¼ tsp',
+      'Organic Jaggery / Date Syrup â€“ 1.5 tsp (7 g)',
+      'Ice Cubes â€“ 2â€“3 cubes (optional)',
     ],
     whyRecommended:
       'Sweet milk, cardamom, and unrefined jaggery cool summer Pitta heat better than refined sugar syrups while providing calcium and afternoon refreshment.',
     safetyInformation:
       'Best enjoyed moderately chilled (rather than ice-cold) in warm summer afternoons. Avoid if experiencing Kapha congestion, weak digestion (Mandagni), or GERD.',
     instructions:
-      '1. Dissolve jaggery syrup and cardamom powder into 30 ml cooled coffee decoction.\n2. Blend briefly with 180 ml chilled milk until frothy.\n3. Pour over 2–3 ice cubes in a tall glass and sip slowly.',
+      '1. Dissolve jaggery syrup and cardamom powder into 30 ml cooled coffee decoction.\n2. Blend briefly with 180 ml chilled milk until frothy.\n3. Pour over 2â€“3 ice cubes in a tall glass and sip slowly.',
     suitableDiseaseConditions: 'Summer Heat Fatigue (Pitta), Occasional Refreshment',
     suitableWomensHealthStage: 'Menopause',
+  },
+  // =========================================================================
+  // WOMEN'S HEALTH MODULE RECIPES (Menstruation, PCOS, Pregnancy, Postpartum, Menopause)
+  // =========================================================================
+  {
+    id: 101,
+    title: 'Warm Sprouted Ragi & Jaggery Porridge with Soaked Almonds',
+    description: 'Iron- and calcium-rich sprouted finger millet porridge lightly sweetened with organic jaggery and topped with peeled soaked almonds for gentle menstrual nourishment.',
+    mealType: 'BREAKFAST',
+    suitableDosha: 'TRIDOSHA',
+    suitableSeason: 'HEMANTA',
+    prepTimeMins: 10,
+    costPerServingInr: 35.0,
+    calories: 280.0,
+    proteinGrams: 7.8,
+    carbsGrams: 50.4,
+    fatGrams: 5.5,
+    ironMg: 4.5,
+    keyIngredients: ['Sprouted Ragi Flour', 'Organic Jaggery', 'Soaked Almonds', 'Cardamom'],
+    instructions:
+      '1. Whisk 3 tbsp sprouted ragi flour in 1 cup water or milk without lumps.\n2. Cook on low heat for 5â€“6 minutes while stirring until smooth and glossy.\n3. Stir in 1 tbsp grated jaggery, a pinch of cardamom, and top with 5 peeled sliced almonds.',
+    suitableDiseaseConditions: 'Anemia, Iron Deficiency, Bone Weakness',
+    suitableWomensHealthStage: 'Menstruation, Menopause',
+  },
+  {
+    id: 102,
+    title: 'Soaked Black Raisin (Munakka) & Warm Cumin-Fennel Infusion',
+    description: 'Traditional Rakta-Poshan morning elixir combining iron-rich soaked black raisins with a soothing warm cumin and fennel seed infusion.',
+    mealType: 'EARLY_MORNING',
+    suitableDosha: 'VATA_PITTA',
+    suitableSeason: 'SHARAD',
+    prepTimeMins: 5,
+    costPerServingInr: 25.0,
+    calories: 105.0,
+    proteinGrams: 1.3,
+    carbsGrams: 26.0,
+    fatGrams: 0.2,
+    ironMg: 2.1,
+    keyIngredients: ['Black Raisins (Munakka)', 'Cumin Seeds', 'Fennel Seeds', 'Warm Water'],
+    instructions:
+      '1. Soak 10 black raisins (munakka) overnight in 1/2 cup clean water.\n2. In the morning, boil 1/2 tsp cumin seeds and 1/2 tsp fennel seeds in 1 cup water for 3 minutes and strain.\n3. Chew the soaked raisins well and sip the warm cumin-fennel infusion.',
+    suitableDiseaseConditions: 'Anemia, Menstrual Cramps, Bloating',
+    suitableWomensHealthStage: 'Menstruation, Pregnancy',
+  },
+  {
+    id: 103,
+    title: 'Palak Moong Dal with Cumin Ghee Tadka & Red Rice / Jowar Roti',
+    description: 'Bioavailable plant-iron spinach and yellow moong dal finished with cumin-ghee tadka, paired with red rice or jowar roti and lemon kachumber.',
+    mealType: 'LUNCH',
+    suitableDosha: 'TRIDOSHA',
+    suitableSeason: 'VASANTA',
+    prepTimeMins: 25,
+    costPerServingInr: 55.0,
+    calories: 440.0,
+    proteinGrams: 16.8,
+    carbsGrams: 67.2,
+    fatGrams: 9.8,
+    ironMg: 6.2,
+    keyIngredients: ['Yellow Moong Dal', 'Fresh Spinach (Palak)', 'A2 Cow Ghee', 'Cumin Seeds', 'Red Rice or Jowar Roti'],
+    instructions:
+      '1. Pressure cook 1/2 cup yellow moong dal with turmeric and chopped spinach until soft.\n2. Prepare a light tadka in 1 tsp A2 cow ghee with cumin seeds and a pinch of hing.\n3. Serve warm with steamed red rice or 2 jowar rotis and fresh lemon-dressed cucumber salad.',
+    suitableDiseaseConditions: 'Anemia, Fatigue, Digestive Sensitivity',
+    suitableWomensHealthStage: 'Menstruation, Postpartum',
+  },
+  {
+    id: 104,
+    title: 'Roasted Makhana (Foxnuts) with Turmeric & Himalayan Pink Salt',
+    description: 'Light, crisp dry-roasted lotus seeds seasoned with anti-inflammatory turmeric and mineral-rich Himalayan pink salt.',
+    mealType: 'EVENING_SNACK',
+    suitableDosha: 'TRIDOSHA',
+    suitableSeason: 'SHISHIRA',
+    prepTimeMins: 8,
+    costPerServingInr: 30.0,
+    calories: 145.0,
+    proteinGrams: 3.9,
+    carbsGrams: 28.9,
+    fatGrams: 1.5,
+    ironMg: 1.2,
+    keyIngredients: ['Phool Makhana (Foxnuts)', 'A2 Cow Ghee', 'Turmeric', 'Himalayan Pink Salt'],
+    instructions:
+      '1. Heat 1/2 tsp ghee in a heavy pan on low flame.\n2. Add 1 bowl (30g) makhana and dry-roast for 5â€“6 minutes until crunchy.\n3. Sprinkle 1/4 tsp turmeric and a pinch of pink salt; toss well and serve warm.',
+    suitableDiseaseConditions: 'PCOS, Diabetes, Weight Management',
+    suitableWomensHealthStage: 'Menstruation, Pregnancy, Menopause',
+  },
+  {
+    id: 105,
+    title: 'Comforting Moong Dal & Bottle Gourd (Lauki) Khichdi with Pure Cow Ghee',
+    description: 'Gentle, easily digestible one-pot moong dal and bottle gourd khichdi tempered with cumin and pure cow ghee.',
+    mealType: 'DINNER',
+    suitableDosha: 'TRIDOSHA',
+    suitableSeason: 'VARSHA',
+    prepTimeMins: 20,
+    costPerServingInr: 45.0,
+    calories: 325.0,
+    proteinGrams: 12.6,
+    carbsGrams: 54.0,
+    fatGrams: 6.0,
+    ironMg: 2.8,
+    keyIngredients: ['Split Moong Dal', 'Rice', 'Bottle Gourd (Lauki)', 'A2 Cow Ghee', 'Cumin'],
+    instructions:
+      '1. Rinse 1/3 cup rice and 1/3 cup yellow moong dal.\n2. Cook with 1 cup diced bottle gourd, turmeric, and 2.5 cups water until soft.\n3. Finish with 1 tsp pure cow ghee and roasted cumin.',
+    suitableDiseaseConditions: 'GERD, Bloating, Indigestion',
+    suitableWomensHealthStage: 'Menstruation, Postpartum, Pregnancy',
+  },
+  {
+    id: 106,
+    title: 'Sprouted Moong & Methi Chilla with Fresh Mint Coriander Chutney',
+    description: 'High-protein, low-glycemic savory crepes made from sprouted green moong and fenugreek leaves.',
+    mealType: 'BREAKFAST',
+    suitableDosha: 'PITTA_KAPHA',
+    suitableSeason: 'VASANTA',
+    prepTimeMins: 15,
+    costPerServingInr: 40.0,
+    calories: 250.0,
+    proteinGrams: 14.5,
+    carbsGrams: 34.0,
+    fatGrams: 5.5,
+    ironMg: 3.4,
+    keyIngredients: ['Sprouted Green Moong', 'Fresh Methi Leaves', 'Ginger', 'Mint-Coriander Chutney'],
+    instructions:
+      '1. Blend soaked/sprouted green moong with ginger, green chili, and water into a smooth batter.\n2. Fold in finely chopped fresh methi leaves and salt.\n3. Cook thin chillas on a lightly greased tawa and serve with fresh mint-coriander chutney.',
+    suitableDiseaseConditions: 'PCOS, Insulin Resistance, Diabetes',
+    suitableWomensHealthStage: 'PCOS',
+  },
+  {
+    id: 107,
+    title: 'Warm Ceylon Cinnamon Infusion with 4 Soaked Walnuts & 1 tbsp Flaxseed Powder',
+    description: 'Metabolic-supportive mid-morning infusion paired with omega-3 rich soaked walnuts and freshly ground flaxseed.',
+    mealType: 'EARLY_MORNING',
+    suitableDosha: 'VATA_KAPHA',
+    suitableSeason: 'HEMANTA',
+    prepTimeMins: 5,
+    costPerServingInr: 35.0,
+    calories: 135.0,
+    proteinGrams: 3.8,
+    carbsGrams: 4.5,
+    fatGrams: 11.5,
+    ironMg: 1.1,
+    keyIngredients: ['Ceylon Cinnamon Stick', 'Soaked Walnuts', 'Ground Flaxseed', 'Warm Water'],
+    instructions:
+      '1. Steep 1 small Ceylon cinnamon stick in 1 cup hot water for 5 minutes.\n2. Stir in 1 tbsp freshly ground flaxseed powder or take alongside.\n3. Pair with 4 peeled soaked walnut halves.',
+    suitableDiseaseConditions: 'PCOS, Insulin Resistance, High Cholesterol',
+    suitableWomensHealthStage: 'PCOS',
+  },
+  {
+    id: 108,
+    title: 'Ancient Barley (Jav) & Mixed Vegetable Khichdi with Low-Fat Curd',
+    description: 'Low-GI, beta-glucan rich barley khichdi cooked with seasonal vegetables and served with probiotic low-fat curd.',
+    mealType: 'LUNCH',
+    suitableDosha: 'PITTA_KAPHA',
+    suitableSeason: 'VASANTA',
+    prepTimeMins: 25,
+    costPerServingInr: 50.0,
+    calories: 380.0,
+    proteinGrams: 14.2,
+    carbsGrams: 62.0,
+    fatGrams: 7.0,
+    ironMg: 3.1,
+    keyIngredients: ['Pearl Barley (Jav)', 'Yellow Moong Dal', 'Carrots & Peas', 'Low-Fat Curd'],
+    instructions:
+      '1. Soak 1/2 cup barley for 30 minutes, then pressure cook with 1/4 cup moong dal, diced vegetables, turmeric, and cumin.\n2. Cook until tender and fluffy.\n3. Serve warm alongside a small bowl of fresh low-fat curd.',
+    suitableDiseaseConditions: 'PCOS, Diabetes, Obesity',
+    suitableWomensHealthStage: 'PCOS',
+  },
+  {
+    id: 109,
+    title: 'Boiled Kala Chana Chaat with Cucumber, Tomato & Lemon Juice',
+    description: 'High-fibre, slow-digesting black chickpea chaat tossed with crisp cucumber, tomato, roasted cumin, and lemon juice.',
+    mealType: 'EVENING_SNACK',
+    suitableDosha: 'PITTA_KAPHA',
+    suitableSeason: 'HEMANTA',
+    prepTimeMins: 10,
+    costPerServingInr: 30.0,
+    calories: 175.0,
+    proteinGrams: 9.2,
+    carbsGrams: 28.0,
+    fatGrams: 2.5,
+    ironMg: 3.2,
+    keyIngredients: ['Boiled Kala Chana', 'Cucumber', 'Tomato', 'Lemon Juice', 'Roasted Cumin'],
+    instructions:
+      '1. Toss 1 cup boiled black chickpeas with finely chopped cucumber, tomato, and fresh coriander.\n2. Season with roasted cumin powder, black salt, and fresh lemon juice.\n3. Serve immediately as a protein-rich snack.',
+    suitableDiseaseConditions: 'PCOS, Diabetes, Anemia',
+    suitableWomensHealthStage: 'PCOS',
+  },
+  {
+    id: 110,
+    title: 'Steamed Tofu / Paneer Tikka with SautÃ©ed French Beans & Carrots',
+    description: 'Light, high-protein evening meal of herb-marinated grilled tofu or paneer paired with lightly sautÃ©ed green beans and carrots.',
+    mealType: 'DINNER',
+    suitableDosha: 'TRIDOSHA',
+    suitableSeason: 'SHARAD',
+    prepTimeMins: 20,
+    costPerServingInr: 65.0,
+    calories: 310.0,
+    proteinGrams: 21.0,
+    carbsGrams: 18.0,
+    fatGrams: 16.5,
+    ironMg: 2.6,
+    keyIngredients: ['Tofu or Low-Fat Paneer', 'French Beans', 'Carrots', 'Turmeric & Ajwain'],
+    instructions:
+      '1. Marinate tofu or paneer cubes with yogurt/lemon, turmeric, cumin, and ajwain for 10 minutes.\n2. Pan-sear or steam-grill until lightly golden.\n3. Serve with French beans and carrots sautÃ©ed lightly with garlic and black pepper.',
+    suitableDiseaseConditions: 'PCOS, Diabetes, High Protein Need',
+    suitableWomensHealthStage: 'PCOS, Menopause',
+  },
+  {
+    id: 111,
+    title: 'Warm Cardamom Milk with Dry Roasted Poha / Suji Upma & Steamed Peas',
+    description: 'Gentle prenatal breakfast pairing warm cardamom-infused milk with light, easy-to-digest roasted poha or suji upma and green peas.',
+    mealType: 'BREAKFAST',
+    suitableDosha: 'VATA_PITTA',
+    suitableSeason: 'SHARAD',
+    prepTimeMins: 15,
+    costPerServingInr: 45.0,
+    calories: 340.0,
+    proteinGrams: 11.2,
+    carbsGrams: 54.0,
+    fatGrams: 8.5,
+    ironMg: 2.4,
+    keyIngredients: ['Flattened Rice (Poha) or Suji', 'Green Peas', 'Pasteurized Milk', 'Cardamom'],
+    instructions:
+      '1. Dry roast poha or suji lightly; temper mustard seeds, curry leaves, and steamed green peas in 1 tsp ghee.\n2. Simmer briefly with warm water until soft.\n3. Serve alongside 1 cup warm pasteurized milk flavored with crushed green cardamom.',
+    suitableDiseaseConditions: 'Pregnancy Nausea, Mild Acidity',
+    suitableWomensHealthStage: 'Pregnancy',
+  },
+  {
+    id: 112,
+    title: 'Fresh Coconut Water & Sweet Seasonal Fruit Plate (Pomegranate & Sweet Lime)',
+    description: 'Hydrating electrolyte-rich coconut water paired with vitamin C and folate-rich pomegranate and sweet lime.',
+    mealType: 'EARLY_MORNING',
+    suitableDosha: 'VATA_PITTA',
+    suitableSeason: 'GRISHMA',
+    prepTimeMins: 5,
+    costPerServingInr: 50.0,
+    calories: 145.0,
+    proteinGrams: 2.4,
+    carbsGrams: 34.0,
+    fatGrams: 0.5,
+    ironMg: 0.8,
+    keyIngredients: ['Tender Coconut Water', 'Pomegranate Arils', 'Sweet Lime (Mosambi)'],
+    instructions:
+      '1. Peel and segment fresh sweet lime and deseed 1/2 cup pomegranate arils.\n2. Serve fresh alongside 1 glass of natural tender coconut water.',
+    suitableDiseaseConditions: 'Dehydration, Morning Sickness',
+    suitableWomensHealthStage: 'Pregnancy',
+  },
+  {
+    id: 113,
+    title: 'Wholesome Moong Dal Khichdi with Mixed Veggies, Desi Ghee & Fresh Curd',
+    description: 'Balanced maternal lunch combining complete grain-legume amino acids, seasonal vegetables, A2 ghee, and probiotic curd.',
+    mealType: 'LUNCH',
+    suitableDosha: 'TRIDOSHA',
+    suitableSeason: 'VARSHA',
+    prepTimeMins: 25,
+    costPerServingInr: 55.0,
+    calories: 460.0,
+    proteinGrams: 16.5,
+    carbsGrams: 72.0,
+    fatGrams: 11.2,
+    ironMg: 3.5,
+    keyIngredients: ['Rice', 'Yellow Moong Dal', 'Carrots & Bottle Gourd', 'Desi Ghee', 'Fresh Curd'],
+    instructions:
+      '1. Pressure cook rice, yellow moong dal, and finely chopped carrots and bottle gourd with turmeric.\n2. Top with 1 tsp pure desi ghee and cumin.\n3. Serve warm with 1 small bowl of fresh homemade curd.',
+    suitableDiseaseConditions: 'Pregnancy Nutrition, Gentle Digestion',
+    suitableWomensHealthStage: 'Pregnancy, Postpartum',
+  },
+  {
+    id: 114,
+    title: 'Roasted Makhana with 5 Soaked Almonds & 2 Soft Medjool Dates',
+    description: 'Nourishing afternoon snack delivering natural iron, potassium, vitamin E, and clean energy.',
+    mealType: 'EVENING_SNACK',
+    suitableDosha: 'VATA_PITTA',
+    suitableSeason: 'HEMANTA',
+    prepTimeMins: 8,
+    costPerServingInr: 45.0,
+    calories: 215.0,
+    proteinGrams: 5.1,
+    carbsGrams: 36.0,
+    fatGrams: 6.0,
+    ironMg: 1.8,
+    keyIngredients: ['Phool Makhana', 'Soaked Almonds', 'Medjool Dates'],
+    instructions:
+      '1. Dry-roast 1 bowl makhana until crisp.\n2. Pair with 5 peeled soaked almonds and 2 soft pitted Medjool dates.',
+    suitableDiseaseConditions: 'Fatigue, Anemia',
+    suitableWomensHealthStage: 'Pregnancy, Menstruation',
+  },
+  {
+    id: 115,
+    title: 'Soft Whole Wheat Chapati with Mild Lauki-Chana Dal Curry',
+    description: 'Soothing evening meal pairing soft whole wheat phulkas with hydrating bottle gourd and protein-rich chana dal curry.',
+    mealType: 'DINNER',
+    suitableDosha: 'VATA_PITTA',
+    suitableSeason: 'SHARAD',
+    prepTimeMins: 25,
+    costPerServingInr: 45.0,
+    calories: 375.0,
+    proteinGrams: 13.8,
+    carbsGrams: 62.0,
+    fatGrams: 7.5,
+    ironMg: 3.4,
+    keyIngredients: ['Whole Wheat Flour', 'Bottle Gourd (Lauki)', 'Chana Dal', 'Cumin & Coriander'],
+    instructions:
+      '1. Pressure cook soaked chana dal with cubed bottle gourd, turmeric, and mild coriander powder.\n2. Temper lightly with cumin and ghee.\n3. Serve hot with 2 soft whole wheat chapatis.',
+    suitableDiseaseConditions: 'Acidity, Constipation',
+    suitableWomensHealthStage: 'Pregnancy',
+  },
+  {
+    id: 116,
+    title: 'Warm Spiced Broken Wheat (Dalia) Porridge with A2 Ghee & Crushed Almonds',
+    description: 'Restorative Sutika breakfast porridge cooked gently with broken wheat, A2 ghee, cardamom, and crushed almonds.',
+    mealType: 'BREAKFAST',
+    suitableDosha: 'VATA',
+    suitableSeason: 'HEMANTA',
+    prepTimeMins: 18,
+    costPerServingInr: 40.0,
+    calories: 330.0,
+    proteinGrams: 9.2,
+    carbsGrams: 52.0,
+    fatGrams: 9.5,
+    ironMg: 2.5,
+    keyIngredients: ['Broken Wheat (Dalia)', 'A2 Cow Ghee', 'Crushed Almonds', 'Cardamom'],
+    instructions:
+      '1. Roast 1/2 cup broken wheat in 1 tsp A2 ghee for 3 minutes until fragrant.\n2. Add 2 cups water or milk and simmer until soft.\n3. Garnish with crushed soaked almonds and a pinch of cardamom.',
+    suitableDiseaseConditions: 'Postpartum Recovery, Vata Imbalance',
+    suitableWomensHealthStage: 'Postpartum',
+  },
+  {
+    id: 117,
+    title: 'Warm Roasted Cumin & Fennel Seed Water with 1 Small Traditional Gond Ladoo',
+    description: 'Digestive-supporting warm cumin-fennel water paired with a small portion-controlled traditional edible-gum and nut ladoo.',
+    mealType: 'EARLY_MORNING',
+    suitableDosha: 'VATA',
+    suitableSeason: 'SHISHIRA',
+    prepTimeMins: 5,
+    costPerServingInr: 40.0,
+    calories: 170.0,
+    proteinGrams: 3.1,
+    carbsGrams: 22.0,
+    fatGrams: 7.8,
+    ironMg: 1.4,
+    keyIngredients: ['Roasted Cumin', 'Fennel Seeds', 'Gond Ladoo (Edible Gum, Wheat, Nuts, Ghee)'],
+    instructions:
+      '1. Steep 1/2 tsp roasted cumin and 1/2 tsp fennel in 1 cup hot water for 4 minutes and strain.\n2. Enjoy warm alongside 1 small homemade gond ladoo.',
+    suitableDiseaseConditions: 'Postpartum Recovery, Lactation Support',
+    suitableWomensHealthStage: 'Postpartum',
+  },
+  {
+    id: 118,
+    title: 'Soft Moong Dal & Rice Khichdi with Boiled Garlic Tadka & Stewed Bottle Gourd',
+    description: 'Warm, gentle postpartum lunch supporting gut comfort and steady maternal energy.',
+    mealType: 'LUNCH',
+    suitableDosha: 'VATA',
+    suitableSeason: 'VARSHA',
+    prepTimeMins: 25,
+    costPerServingInr: 50.0,
+    calories: 430.0,
+    proteinGrams: 15.2,
+    carbsGrams: 70.0,
+    fatGrams: 9.2,
+    ironMg: 3.2,
+    keyIngredients: ['Yellow Moong Dal', 'Rice', 'Garlic', 'Bottle Gourd', 'A2 Cow Ghee'],
+    instructions:
+      '1. Cook soft moong dal and rice khichdi with stewed bottle gourd and turmeric.\n2. Prepare a mild ghee tadka with crushed garlic and cumin.\n3. Drizzle over khichdi and serve warm.',
+    suitableDiseaseConditions: 'Postpartum Recovery, Bloating',
+    suitableWomensHealthStage: 'Postpartum',
+  },
+  {
+    id: 119,
+    title: 'Warm Turmeric Spiced Milk with Pinch of Nutmeg & Roasted Makhana',
+    description: 'Calming evening nourishment with warm turmeric-nutmeg milk and crisp roasted foxnuts.',
+    mealType: 'EVENING_SNACK',
+    suitableDosha: 'VATA_PITTA',
+    suitableSeason: 'SHISHIRA',
+    prepTimeMins: 8,
+    costPerServingInr: 40.0,
+    calories: 210.0,
+    proteinGrams: 8.4,
+    carbsGrams: 24.0,
+    fatGrams: 8.5,
+    ironMg: 1.0,
+    keyIngredients: ['Milk or Almond Milk', 'Turmeric', 'Nutmeg Pinch', 'Roasted Makhana'],
+    instructions:
+      '1. Simmer 1 cup milk with 1/4 tsp turmeric and a tiny pinch of nutmeg for 3 minutes.\n2. Serve warm with a small bowl of dry-roasted makhana.',
+    suitableDiseaseConditions: 'Sleep Continuity, Postpartum Fatigue',
+    suitableWomensHealthStage: 'Postpartum, Menopause',
+  },
+  {
+    id: 126,
+    title: 'Light Masoor Dal Soup with Steamed Carrots & Soft Phulka with Ghee',
+    description: 'Iron-rich red lentil soup paired with tender steamed carrots and soft ghee-brushed phulkas.',
+    mealType: 'DINNER',
+    suitableDosha: 'TRIDOSHA',
+    suitableSeason: 'HEMANTA',
+    prepTimeMins: 20,
+    costPerServingInr: 45.0,
+    calories: 340.0,
+    proteinGrams: 14.5,
+    carbsGrams: 54.0,
+    fatGrams: 6.8,
+    ironMg: 4.1,
+    keyIngredients: ['Red Lentils (Masoor Dal)', 'Carrots', 'Whole Wheat Phulka', 'A2 Cow Ghee'],
+    instructions:
+      '1. Simmer 1/2 cup masoor dal with diced carrots, ginger, and turmeric until smooth.\n2. Season with roasted cumin and black pepper.\n3. Serve hot with 1â€“2 soft phulkas brushed with ghee.',
+    suitableDiseaseConditions: 'Anemia, Postpartum Recovery',
+    suitableWomensHealthStage: 'Postpartum',
+  },
+  {
+    id: 120,
+    title: 'Sprouted Ragi & Sesame (Til) Dosa with Fresh Coconut Coriander Chutney',
+    description: 'Calcium-dense breakfast crepes made from sprouted finger millet and white sesame seeds for bone mineral density.',
+    mealType: 'BREAKFAST',
+    suitableDosha: 'VATA_PITTA',
+    suitableSeason: 'HEMANTA',
+    prepTimeMins: 15,
+    costPerServingInr: 40.0,
+    calories: 260.0,
+    proteinGrams: 7.2,
+    carbsGrams: 42.0,
+    fatGrams: 6.5,
+    ironMg: 3.6,
+    keyIngredients: ['Sprouted Ragi Flour', 'White Sesame Seeds', 'Fresh Coconut', 'Coriander'],
+    instructions:
+      '1. Whisk sprouted ragi flour with water, cumin, and 1 tbsp lightly toasted sesame seeds into a thin dosa batter.\n2. Cook crisp dosas on a hot tawa with a few drops of sesame oil or ghee.\n3. Serve with fresh coconut-coriander chutney.',
+    suitableDiseaseConditions: 'Osteoporosis Risk, Bone Health',
+    suitableWomensHealthStage: 'Menopause',
+  },
+  {
+    id: 121,
+    title: 'Cooling Fennel (Saunf) & Coriander Seed Infusion with 5 Soaked Almonds',
+    description: 'Pitta-soothing herbal seed infusion paired with vitamin E-rich peeled soaked almonds.',
+    mealType: 'EARLY_MORNING',
+    suitableDosha: 'PITTA',
+    suitableSeason: 'GRISHMA',
+    prepTimeMins: 5,
+    costPerServingInr: 25.0,
+    calories: 60.0,
+    proteinGrams: 1.8,
+    carbsGrams: 3.5,
+    fatGrams: 4.5,
+    ironMg: 0.6,
+    keyIngredients: ['Fennel Seeds (Saunf)', 'Coriander Seeds', 'Soaked Almonds'],
+    instructions:
+      '1. Steep 1/2 tsp crushed fennel and 1/2 tsp coriander seeds in 200ml warm or room-temperature water.\n2. Strain and sip alongside 5 peeled soaked almonds.',
+    suitableDiseaseConditions: 'Hot Flashes, Acidity',
+    suitableWomensHealthStage: 'Menopause',
+  },
+  {
+    id: 122,
+    title: 'Tofu / Paneer Curry with SautÃ©ed Palak & 2 Multigrain Jowar Rotis',
+    description: 'Protein- and calcium-rich tofu or paneer curry with iron-dense spinach and 2 fiber-rich jowar rotis.',
+    mealType: 'LUNCH',
+    suitableDosha: 'TRIDOSHA',
+    suitableSeason: 'SHARAD',
+    prepTimeMins: 25,
+    costPerServingInr: 65.0,
+    calories: 390.0,
+    proteinGrams: 17.5,
+    carbsGrams: 48.0,
+    fatGrams: 12.0,
+    ironMg: 4.8,
+    keyIngredients: ['Tofu or Paneer', 'Spinach (Palak)', 'Jowar Flour', 'Cumin & Garlic'],
+    instructions:
+      '1. SautÃ© chopped spinach with garlic and cumin, then simmer with cubed tofu or paneer in a light tomato-herb gravy.\n2. Prepare 2 fresh jowar rotis on a tawa.\n3. Serve hot with crisp cucumber slices.',
+    suitableDiseaseConditions: 'Osteoporosis Risk, Sarcopenia Prevention',
+    suitableWomensHealthStage: 'Menopause, PCOS',
+  },
+  {
+    id: 123,
+    title: 'Fresh Pomegranate & Roasted Pumpkin/Sunflower Seed Trail Bowl',
+    description: 'Antioxidant-rich pomegranate arils paired with zinc- and magnesium-dense roasted pumpkin and sunflower seeds.',
+    mealType: 'EVENING_SNACK',
+    suitableDosha: 'TRIDOSHA',
+    suitableSeason: 'VASANTA',
+    prepTimeMins: 5,
+    costPerServingInr: 40.0,
+    calories: 165.0,
+    proteinGrams: 5.4,
+    carbsGrams: 18.0,
+    fatGrams: 8.2,
+    ironMg: 2.0,
+    keyIngredients: ['Pomegranate Arils', 'Roasted Pumpkin Seeds', 'Sunflower Seeds'],
+    instructions:
+      '1. Combine 1 cup fresh pomegranate arils with 1 tbsp roasted pumpkin and sunflower seeds.\n2. Toss lightly with a pinch of black salt or chaat masala if desired.',
+    suitableDiseaseConditions: 'Heart Health, Bone Health',
+    suitableWomensHealthStage: 'Menopause, Menstruation',
+  },
+  {
+    id: 124,
+    title: 'Light Vegetable & Moong Dal Soup with 1 Soft Besan Chilla',
+    description: 'Easy-to-digest evening soup packed with seasonal vegetables and yellow moong, paired with a savory besan chilla.',
+    mealType: 'DINNER',
+    suitableDosha: 'TRIDOSHA',
+    suitableSeason: 'VARSHA',
+    prepTimeMins: 20,
+    costPerServingInr: 40.0,
+    calories: 295.0,
+    proteinGrams: 14.0,
+    carbsGrams: 42.0,
+    fatGrams: 7.2,
+    ironMg: 3.1,
+    keyIngredients: ['Yellow Moong Dal', 'Mixed Vegetables', 'Besan (Gram Flour)', 'Ajwain'],
+    instructions:
+      '1. Simmer 1/3 cup yellow moong dal with carrots, bottle gourd, and ginger into a warm soup.\n2. Whisk besan with ajwain, turmeric, and water to cook 1 thin savory chilla.\n3. Serve warm together for a light dinner.',
+    suitableDiseaseConditions: 'Sleep Continuity, Gentle Digestion',
+    suitableWomensHealthStage: 'Menopause, PCOS',
   },
 ];

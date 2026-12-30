@@ -647,10 +647,49 @@ export const WomensMealPlanner: React.FC<WomensMealPlannerProps> = ({
 
   // Compute personalized target calories & scale factor from user's height, weight, age, activity, or backend medicalPlan
   const dispatch = useDispatch();
-  const handleViewRecipe = (dishTitle: string) => {
-    const cleanTitle = dishTitle.replace(/\s*\(.*?\)\s*/g, ' ').trim();
+  const handleViewRecipe = (
+    dishTitle: string,
+    meta?: {
+      mealType?: string;
+      calories?: number;
+      proteinG?: number;
+      carbsG?: number;
+      fatG?: number;
+      description?: string;
+      servingSize?: string;
+    }
+  ) => {
+    const cleanTitle = dishTitle.replace(/\s*\(.*?\)\s*/g, ' ').replace(/\s+/g, ' ').trim();
+    const ingredients = cleanTitle
+      .split(/\s*(?:with|&|,|\+|\/|and)\s*/i)
+      .map((s) => s.trim())
+      .filter((s) => s.length > 2)
+      .slice(0, 6);
+    const fallbackRecipe = {
+      id: 9900 + (cleanTitle.length % 900),
+      title: dishTitle,
+      description:
+        meta?.description ||
+        `Personalized ${currentStage.toLowerCase()} wellness dish (${meta?.servingSize || '1 serving'}) prepared fresh for balanced nourishment.`,
+      mealType: (meta?.mealType || 'BREAKFAST').toUpperCase().replace(/[\s-]+/g, '_'),
+      suitableDosha: 'TRIDOSHA',
+      suitableSeason: 'VASANTA',
+      prepTimeMins: 15,
+      costPerServingInr: 45,
+      calories: Math.round(meta?.calories || 260),
+      proteinGrams: Number((meta?.proteinG || 8.5).toFixed(1)),
+      carbsGrams: Number((meta?.carbsG || 36.0).toFixed(1)),
+      fatGrams: Number((meta?.fatG || 6.5).toFixed(1)),
+      ironMg: 2.5,
+      keyIngredients: ingredients.length > 0 ? ingredients : [cleanTitle],
+      instructions: `1. Measure fresh ingredients for ${cleanTitle} (${meta?.servingSize || '1 standard serving'}).\n2. Cook or soak gently using mild digestive spices (cumin, ginger, or cardamom) without overheating.\n3. Serve fresh and warm according to your ${currentStage.toLowerCase()} meal plan.`,
+      suitableDiseaseConditions: `${currentStage} Support`,
+      suitableWomensHealthStage: currentStage,
+    };
     dispatch(setSearchQuery(cleanTitle));
     sessionStorage.setItem('ayurwell_recipe_search', cleanTitle);
+    sessionStorage.setItem('ayurwell_recipe_open_modal', 'true');
+    sessionStorage.setItem('ayurwell_recipe_fallback', JSON.stringify(fallbackRecipe));
     window.dispatchEvent(new CustomEvent('navigate-tab', { detail: 'recipes' }));
   };
 
@@ -1483,7 +1522,17 @@ export const WomensMealPlanner: React.FC<WomensMealPlannerProps> = ({
 
                           <button
                             type="button"
-                            onClick={() => handleViewRecipe(meal.title)}
+                            onClick={() =>
+                              handleViewRecipe(meal.title, {
+                                mealType: meal.type,
+                                calories: meal.calories,
+                                proteinG: meal.proteinG,
+                                carbsG: meal.carbsG,
+                                fatG: meal.fatG,
+                                description: meal.whyRecommended,
+                                servingSize: meal.servingSize,
+                              })
+                            }
                             className="w-full py-1.5 px-3 rounded-xl font-bold text-[13px] bg-[#E8F0E7] hover:bg-[#174B3A] text-[#174B3A] hover:text-white border border-[#174B3A]/25 flex items-center justify-center space-x-1.5 transition-all cursor-pointer shadow-xs"
                           >
                             <BookOpen className="w-3.5 h-3.5" />
@@ -1607,7 +1656,17 @@ export const WomensMealPlanner: React.FC<WomensMealPlannerProps> = ({
                     </button>
                     <button
                       type="button"
-                      onClick={() => handleViewRecipe(adaptedTitle)}
+                      onClick={() =>
+                        handleViewRecipe(adaptedTitle, {
+                          mealType: meal.type,
+                          calories: meal.calories,
+                          proteinG: meal.proteinG,
+                          carbsG: meal.carbsG,
+                          fatG: meal.fatG,
+                          description: meal.whyRecommended,
+                          servingSize: meal.servingSize,
+                        })
+                      }
                       className="flex-1 py-2 px-3 rounded-xl font-bold text-sm bg-[#E8F0E7] hover:bg-[#174B3A] text-[#174B3A] hover:text-white border border-[#174B3A]/25 flex items-center justify-center space-x-1.5 cursor-pointer shadow-xs"
                     >
                       <BookOpen className="w-3.5 h-3.5" />
@@ -1936,7 +1995,15 @@ export const WomensMealPlanner: React.FC<WomensMealPlannerProps> = ({
                           </button>
                           <button
                             type="button"
-                            onClick={() => handleViewRecipe(slot.title)}
+                            onClick={() =>
+                              handleViewRecipe(slot.title, {
+                                mealType: slot.type,
+                                calories: slot.calories,
+                                proteinG: slot.proteinG,
+                                carbsG: slot.carbsG,
+                                fatG: slot.fatG,
+                              })
+                            }
                             className="px-3 py-1 rounded-lg text-xs font-bold bg-[#E8F0E7] hover:bg-[#174B3A] text-[#174B3A] hover:text-white border border-[#174B3A]/20 flex items-center space-x-1 cursor-pointer transition-all"
                           >
                             <BookOpen className="w-3 h-3" />
@@ -2307,7 +2374,15 @@ export const WomensMealPlanner: React.FC<WomensMealPlannerProps> = ({
                           </button>
                           <button
                             type="button"
-                            onClick={() => handleViewRecipe(slot.title)}
+                            onClick={() =>
+                              handleViewRecipe(slot.title, {
+                                mealType: slot.type,
+                                calories: slot.calories,
+                                proteinG: slot.proteinG,
+                                carbsG: slot.carbsG,
+                                fatG: slot.fatG,
+                              })
+                            }
                             className="px-3 py-1 rounded-lg text-xs font-bold bg-[#E8F0E7] hover:bg-[#174B3A] text-[#174B3A] hover:text-white border border-[#174B3A]/20 flex items-center space-x-1 cursor-pointer transition-all"
                           >
                             <BookOpen className="w-3 h-3" />

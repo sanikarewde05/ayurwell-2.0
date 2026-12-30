@@ -116,6 +116,22 @@ export const RecipeExplorerPage: React.FC = () => {
         sessionStorage.removeItem('ayurwell_recipe_open_payload');
       }
     }
+    if (sessionStorage.getItem('ayurwell_recipe_open_modal') === 'true' && query) {
+      sessionStorage.removeItem('ayurwell_recipe_open_modal');
+      const cleanQ = query.toLowerCase().replace(/\s*\(.*?\)\s*/g, ' ').replace(/\s+/g, ' ').trim();
+      const exactMatch = recipes.find((r) => {
+        const norm = r.title.toLowerCase().replace(/\s*\(.*?\)\s*/g, ' ').replace(/\s+/g, ' ').trim();
+        return norm === cleanQ || norm.includes(cleanQ) || cleanQ.includes(norm);
+      });
+      if (exactMatch) {
+        setActiveModalRecipe(exactMatch);
+      } else {
+        try {
+          const fb = sessionStorage.getItem('ayurwell_recipe_fallback');
+          if (fb) setActiveModalRecipe(JSON.parse(fb));
+        } catch {}
+      }
+    }
   }, [searchQuery, recipes]);
 
   const handleClearSearch = () => {
@@ -124,6 +140,8 @@ export const RecipeExplorerPage: React.FC = () => {
     sessionStorage.removeItem('ayurwell_recipe_search');
     sessionStorage.removeItem('ayurwell_recipe_open');
     sessionStorage.removeItem('ayurwell_recipe_open_payload');
+    sessionStorage.removeItem('ayurwell_recipe_fallback');
+    sessionStorage.removeItem('ayurwell_recipe_open_modal');
   };
 
   const normalizedSearch = searchTerm.trim().toLowerCase();
@@ -162,9 +180,11 @@ export const RecipeExplorerPage: React.FC = () => {
       .split(/[\s,&/+()-]+/)
       .filter((w) => w.length > 2 && !stopWords.has(w));
     const ingredientsHay = (r.keyIngredients || []).join(' ').toLowerCase();
+    const normalizedTitle = r.title.toLowerCase().replace(/\s*\(.*?\)\s*/g, ' ').replace(/\s+/g, ' ').trim();
 
     const matchesDirect =
       r.title.toLowerCase().includes(cleanSearch) ||
+      normalizedTitle.includes(cleanSearch) ||
       r.description.toLowerCase().includes(cleanSearch) ||
       r.suitableDiseaseConditions.toLowerCase().includes(cleanSearch) ||
       ingredientsHay.includes(cleanSearch);
@@ -181,6 +201,19 @@ export const RecipeExplorerPage: React.FC = () => {
     const matchesSearch = matchesDirect || matchesWord;
     return matchesSearch && matchesDosha && matchesSlot && matchesDiet;
   });
+
+  const displayedRecipes = (() => {
+    if (filtered.length > 0) return filtered;
+    if (!searchTerm.trim()) return filtered;
+    try {
+      const fb = sessionStorage.getItem('ayurwell_recipe_fallback');
+      if (fb) {
+        const parsed = JSON.parse(fb) as Recipe;
+        return [parsed];
+      }
+    } catch {}
+    return filtered;
+  })();
 
   return (
     <div className="space-y-6 max-w-6xl mx-auto">
@@ -348,7 +381,7 @@ export const RecipeExplorerPage: React.FC = () => {
       </div>
 
       {/* Recipe Cards Grid */}
-      {filtered.length === 0 ? (
+      {displayedRecipes.length === 0 ? (
         <div className="bg-white rounded-3xl border border-ivory-dark p-12 text-center space-y-4">
           <div className="w-16 h-16 rounded-full bg-emerald-50 text-emerald-800 flex items-center justify-center mx-auto">
             <Utensils className="w-8 h-8" />
@@ -372,7 +405,7 @@ export const RecipeExplorerPage: React.FC = () => {
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filtered.map((recipe) => {
+          {displayedRecipes.map((recipe) => {
             const imgUrl = getFoodImage(recipe.title);
             return (
               <div
