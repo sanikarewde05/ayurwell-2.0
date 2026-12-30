@@ -1,17 +1,16 @@
 import { useState, useEffect } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import type { RootState } from './store';
-import { setProfile } from './store/slices/authSlice';
+import { setProfile, logout } from './store/slices/authSlice';
 import { setResult, clearDoshaState } from './store/slices/doshaSlice';
 import { setCurrentPlan, clearDietState } from './store/slices/dietSlice';
 import { setSummary, clearAnalyticsState } from './store/slices/analyticsSlice';
+import { clearReminderState } from './store/slices/reminderSlice';
 import { axiosClient } from './api/axiosClient';
 import { ThemeProvider } from '@mui/material/styles';
 import CssBaseline from '@mui/material/CssBaseline';
 import { muiTheme } from './theme/muiTheme';
 
-import { SplashScreen } from './components/SplashScreen';
-import { OnboardingScreen } from './components/OnboardingScreen';
 import { Navbar } from './components/layout/Navbar';
 import { Sidebar } from './components/layout/Sidebar';
 import { BotanicalBackground } from './components/common/BotanicalBackground';
@@ -28,27 +27,14 @@ import { ViruddhaCheckerPage } from './pages/ViruddhaCheckerPage';
 import { SeasonalRitucharyaPage } from './pages/SeasonalRitucharyaPage';
 import { RecipeExplorerPage } from './pages/RecipeExplorerPage';
 import { RemindersPage } from './pages/RemindersPage';
+import { SmartReminderEngine } from './components/reminders/SmartReminderEngine';
 import { ProfilePage } from './pages/ProfilePage';
 import { AiAssistantPage } from './pages/AiAssistantPage';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
 
 export function App() {
   const dispatch = useDispatch();
-  const { isAuthenticated } = useSelector((state: RootState) => state.auth);
-
-  // Splash & Onboarding State: Splash -> 4-Slide Onboarding -> Main App
-  const [showSplash, setShowSplash] = useState<boolean>(true);
-  const [showOnboarding, setShowOnboarding] = useState<boolean>(false);
-
-  const handleSplashFinish = () => {
-    setShowSplash(false);
-    setShowOnboarding(true);
-  };
-
-  const handleOnboardingComplete = () => {
-    localStorage.setItem('ayurwell_onboarded', 'true');
-    setShowOnboarding(false);
-  };
+  const { isAuthenticated, user } = useSelector((state: RootState) => state.auth);
 
   const [activeTab, setActiveTab] = useState<string>(() => {
     const redirect = sessionStorage.getItem('ayurwell_redirect_tab');
@@ -81,9 +67,20 @@ export function App() {
     const handleNavigateTab = (e: any) => {
       if (e?.detail) setActiveTab(e.detail);
     };
+    const handleAuthExpired = () => {
+      dispatch(logout());
+      dispatch(clearDoshaState());
+      dispatch(clearDietState());
+      dispatch(clearAnalyticsState());
+      dispatch(clearReminderState());
+    };
     window.addEventListener('navigate-tab', handleNavigateTab);
-    return () => window.removeEventListener('navigate-tab', handleNavigateTab);
-  }, []);
+    window.addEventListener('ayurwell-auth-expired', handleAuthExpired);
+    return () => {
+      window.removeEventListener('navigate-tab', handleNavigateTab);
+      window.removeEventListener('ayurwell-auth-expired', handleAuthExpired);
+    };
+  }, [dispatch]);
 
   // Synchronize authenticated user profile, assessment, and diet plan
   useEffect(() => {
@@ -99,6 +96,19 @@ export function App() {
     axiosClient.get('/users/profile')
       .then((res) => {
         const profileData = res.data;
+        if (
+          user?.email &&
+          profileData?.email &&
+          user.email.toLowerCase() !== profileData.email.toLowerCase()
+        ) {
+          // Stored JWT belongs to a different account (e.g. stale demo fallback token)
+          dispatch(logout());
+          dispatch(clearDoshaState());
+          dispatch(clearDietState());
+          dispatch(clearAnalyticsState());
+          dispatch(clearReminderState());
+          return;
+        }
         const isRetakeActive = localStorage.getItem('ayurwell_retake_active') === 'true';
         dispatch(
           setProfile(
@@ -114,6 +124,7 @@ export function App() {
               .then((doshaRes) => {
                 if (doshaRes.data) {
                   dispatch(setResult(doshaRes.data));
+                  localStorage.setItem('ayurwell_latest_prakriti', JSON.stringify(doshaRes.data));
                 }
               })
               .catch(() => { });
@@ -147,25 +158,18 @@ export function App() {
       })
       .catch((err) => {
         console.error('Failed to sync authenticated user profile:', err);
+        if (err.response?.status === 401) {
+          dispatch(logout());
+        }
       });
-  }, [isAuthenticated, dispatch]);
+  }, [isAuthenticated, user?.id, dispatch]);
 
-  // 1. Display Splash Screen on initial launch (2.8 seconds)
-  if (showSplash) {
-    return <SplashScreen onFinish={handleSplashFinish} />;
-  }
-
-  // 2. Display Interactive 4-Step Onboarding Screen (Splash -> Onboarding -> Auth)
-  if (showOnboarding) {
-    return <OnboardingScreen onComplete={handleOnboardingComplete} />;
-  }
-
-  // 3. Display Authentication Page if user is not logged in
+  // 1. Require Authentication first whenever the app is opened
   if (!isAuthenticated) {
     return <AuthPage setActiveTab={setActiveTab} />;
   }
 
-  // 4. Render Dashboard Views for Authenticated Users
+  // 2. Render Dashboard Views for Authenticated Users
   const renderContent = () => {
     switch (activeTab) {
       case 'about':
@@ -237,6 +241,8 @@ export function App() {
             {renderContent()}
           </main>
         </div>
+
+        <SmartReminderEngine setActiveTab={setActiveTab} />
       </div>
     </ThemeProvider>
   );

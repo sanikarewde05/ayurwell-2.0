@@ -42,6 +42,7 @@ export const PrakritiQuizPage: React.FC<PrakritiQuizPageProps> = ({ onComplete, 
   const [submitting, setSubmitting] = useState<boolean>(false);
   const [submitted, setSubmitted] = useState<boolean>(Boolean(result));
   const [errorMsg, setErrorMsg] = useState<string>('');
+  const [attemptedSubmit, setAttemptedSubmit] = useState<boolean>(false);
   const isRetakingRef = useRef<boolean>(false);
 
   // Extract distinct sections
@@ -71,9 +72,20 @@ export const PrakritiQuizPage: React.FC<PrakritiQuizPageProps> = ({ onComplete, 
     return { vata, pitta, kapha };
   }, [answers]);
 
-  const totalAnswered = useMemo(() => {
-    return Object.keys(answers).length;
+  const totalQuestions = AYUSH_30_PRAKRITI_QUESTIONS.length;
+
+  const unansweredQuestions = useMemo(() => {
+    return AYUSH_30_PRAKRITI_QUESTIONS.filter((q) => !answers[q.id]?.value?.trim());
   }, [answers]);
+
+  const totalAnswered = totalQuestions - unansweredQuestions.length;
+
+  useEffect(() => {
+    const isRetake = localStorage.getItem('ayurwell_retake_active') === 'true';
+    if (!isRetake && !isRetakingRef.current && result) {
+      setSubmitted(true);
+    }
+  }, [result]);
 
   useEffect(() => {
     const isRetake = localStorage.getItem('ayurwell_retake_active') === 'true';
@@ -90,6 +102,7 @@ export const PrakritiQuizPage: React.FC<PrakritiQuizPageProps> = ({ onComplete, 
         .then((res) => {
           if (res.data && !isRetakingRef.current && localStorage.getItem('ayurwell_retake_active') !== 'true') {
             dispatch(setResult(res.data));
+            localStorage.setItem('ayurwell_latest_prakriti', JSON.stringify(res.data));
             setSubmitted(true);
           }
         })
@@ -168,13 +181,24 @@ export const PrakritiQuizPage: React.FC<PrakritiQuizPageProps> = ({ onComplete, 
   const calculateResult = async () => {
     setErrorMsg('');
 
-    // Ensure at least 10 questions are answered for an assessment
-    const answeredCount = Object.keys(answers).length;
-    if (answeredCount < 10) {
-      setErrorMsg(`Please answer at least 10 questions for an accurate diagnostic assessment (Answered: ${answeredCount}/30).`);
+    // User must attend all 30 questions for the Dosha assessment
+    if (unansweredQuestions.length > 0) {
+      setAttemptedSubmit(true);
+      const firstMissing = unansweredQuestions[0];
+      setActiveSection('All');
+      setErrorMsg(
+        `Please attend all ${totalQuestions} questions for your Dosha assessment (${totalAnswered}/${totalQuestions} completed — ${unansweredQuestions.length} remaining, starting at Q${firstMissing.num}).`
+      );
+      window.setTimeout(() => {
+        document.getElementById(`quiz-question-${firstMissing.id}`)?.scrollIntoView({
+          behavior: 'smooth',
+          block: 'center',
+        });
+      }, 60);
       return;
     }
 
+    setAttemptedSubmit(false);
     setSubmitting(true);
 
     // 1. Calculate classical CCRAS AyuSoft diagnosis directly from current responses
@@ -237,11 +261,20 @@ export const PrakritiQuizPage: React.FC<PrakritiQuizPageProps> = ({ onComplete, 
     localStorage.setItem('ayurwell_latest_prakriti', JSON.stringify(assessmentData));
 
     if (profile) {
+      const derivedAgni =
+        assessmentData.primaryPrakriti === 'PITTA'
+          ? 'TIKSHNA'
+          : assessmentData.primaryPrakriti === 'VATA'
+          ? 'VISHAMA'
+          : assessmentData.primaryPrakriti === 'KAPHA'
+          ? 'MANDA'
+          : 'SAMA';
       dispatch(
         setProfile({
           ...profile,
           profileCompleted: true,
           primaryDosha: assessmentData.primaryPrakriti,
+          digestiveFireAgni: derivedAgni,
         })
       );
     }
@@ -273,6 +306,7 @@ export const PrakritiQuizPage: React.FC<PrakritiQuizPageProps> = ({ onComplete, 
     localStorage.removeItem('ayurwell_latest_prakriti');
     setSubmitted(false);
     setAnswers({});
+    setAttemptedSubmit(false);
     setErrorMsg('');
     dispatch(clearDoshaState());
     dispatch(clearDietState());
@@ -677,10 +711,13 @@ export const PrakritiQuizPage: React.FC<PrakritiQuizPageProps> = ({ onComplete, 
 
             return (
               <div
+                id={`quiz-question-${q.id}`}
                 key={q.id}
                 className={`bg-white rounded-3xl p-6 md:p-7 border transition-all duration-300 relative overflow-hidden ${
                   isAnswered
                     ? 'border-[#C8E6C9] bg-gradient-to-b from-[#FBFDFB] to-white shadow-[0_4px_24px_rgba(46,125,82,0.06)]'
+                    : attemptedSubmit
+                    ? 'border-amber-400 ring-2 ring-amber-200/80 bg-amber-50/20 shadow-sm'
                     : 'border-[#EAE5D9] shadow-[0_2px_16px_rgba(20,61,50,0.03)] hover:border-[#D5CFBF]'
                 }`}
               >
@@ -689,6 +726,8 @@ export const PrakritiQuizPage: React.FC<PrakritiQuizPageProps> = ({ onComplete, 
                   className={`absolute left-0 top-0 bottom-0 w-1.5 transition-all duration-300 ${
                     isAnswered
                       ? 'bg-gradient-to-b from-[#143D32] via-[#2E7D52] to-[#DFB45E]'
+                      : attemptedSubmit
+                      ? 'bg-amber-400'
                       : 'bg-transparent'
                   }`}
                 />
@@ -718,6 +757,10 @@ export const PrakritiQuizPage: React.FC<PrakritiQuizPageProps> = ({ onComplete, 
                       <span className="text-[#166534] bg-[#E8F5E9] border border-[#A5D6A7]/60 px-3 py-1 rounded-full text-xs font-bold flex items-center space-x-1.5 shadow-2xs">
                         <Check className="w-3.5 h-3.5 text-[#16A34A] stroke-[3]" />
                         <span>Completed</span>
+                      </span>
+                    ) : attemptedSubmit ? (
+                      <span className="text-[11px] font-bold text-amber-900 bg-amber-100 border border-amber-300 px-2.5 py-0.5 rounded-full">
+                        Required
                       </span>
                     ) : (
                       <span className="text-[11px] font-medium text-[#8C7E6A] bg-[#FAF8F5] border border-[#EAE5D9] px-2.5 py-0.5 rounded-full">
@@ -879,14 +922,20 @@ export const PrakritiQuizPage: React.FC<PrakritiQuizPageProps> = ({ onComplete, 
                 Ready to Unveil Your Constitutional Blueprint?
               </h3>
               <p className="text-xs sm:text-sm text-[#E2ECE5] leading-relaxed">
-                {totalAnswered >= 30 ? (
-                  <span className="text-[#98E2B2] font-semibold">✨ Excellent! All 30 mind-body indicators answered for maximum diagnostic precision.</span>
-                ) : totalAnswered >= 10 ? (
-                  <span>You have answered <span className="text-[#DFB45E] font-bold font-mono">{totalAnswered} of 30</span> questions. You can submit now or answer more for enhanced clinical depth.</span>
+                {unansweredQuestions.length === 0 ? (
+                  <span className="text-[#98E2B2] font-semibold">✨ Excellent! All {totalQuestions} mind-body indicators answered for maximum diagnostic precision.</span>
                 ) : (
-                  <span>Please answer at least <span className="text-[#FFB86C] font-bold">10 questions</span> to generate your assessment ({totalAnswered}/30 answered).</span>
+                  <span>
+                    Please answer all <span className="text-[#FFB86C] font-bold">{totalQuestions} questions</span> to generate your assessment ({totalAnswered}/{totalQuestions} answered, {unansweredQuestions.length} remaining).
+                  </span>
                 )}
               </p>
+              {errorMsg && (
+                <p className="text-xs font-semibold text-amber-200 flex items-center gap-1.5 pt-1">
+                  <AlertCircle className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+                  <span>{errorMsg}</span>
+                </p>
+              )}
             </div>
 
             <button

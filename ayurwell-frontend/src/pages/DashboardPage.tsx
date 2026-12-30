@@ -28,6 +28,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
   const { result: doshaResult } = useSelector((state: RootState) => state.dosha);
   const { currentPlan } = useSelector((state: RootState) => state.diet);
   const { summary } = useSelector((state: RootState) => state.analytics);
+  const { totalWaterConsumedMl, waterGoal } = useSelector((state: RootState) => state.reminders);
 
   // Check if assessment has been completed or if user is currently retaking
   const isRetakeActive = Boolean(localStorage.getItem('ayurwell_retake_active') === 'true');
@@ -133,7 +134,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
 
     // 2. Persisted user object in localStorage
     try {
-      const savedUser = localStorage.getItem('ayurwell_user');
+      const savedUser = sessionStorage.getItem('ayurwell_user');
       if (savedUser) {
         const parsed = JSON.parse(savedUser);
         const savedName = parsed?.fullName?.trim() || parsed?.name?.trim();
@@ -221,19 +222,13 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
 
     const norm = String(effectivePrakriti).toUpperCase();
 
-    // 1. DYNAMIC WATER INTAKE BASED ON USER INFO (ICMR-NIN & Ayurvedic clinical standards)
+    // 1. WATER INTAKE SYNCED WITH TIMETABLE & REMINDERS
+    const goalMl = waterGoal?.dailyGoalMl && waterGoal.dailyGoalMl > 0 ? waterGoal.dailyGoalMl : 2500;
+    const consumedMl = Math.max(0, totalWaterConsumedMl || 0);
+    const targetWaterLiters = Number((goalMl / 1000).toFixed(2));
+    const consumedLiters = Number((consumedMl / 1000).toFixed(2));
+    const waterPercent = Math.min(100, Math.round((consumedMl / goalMl) * 100));
     const weight = Number(profile?.weightKg) || 60;
-    const baseWater = weight * 0.035; // 35 ml per kg of body weight
-    const act = (profile?.activityLevel || '').toLowerCase();
-    const actAdd = act.includes('very') || act.includes('heavy') ? 0.4 : act.includes('moderate') ? 0.2 : 0;
-    const doshaAdd = norm.includes('PITTA') ? 0.3 : norm.includes('VATA') ? 0.1 : norm.includes('KAPHA') ? -0.1 : 0;
-    const targetWaterLiters = Math.round((baseWater + actAdd + doshaAdd) * 10) / 10;
-
-    // Consumed water from analytics logs or calculated daily proportional progress
-    const consumedLiters = (summary?.averageWaterLiters && summary.averageWaterLiters > 0)
-      ? Math.round(summary.averageWaterLiters * 10) / 10
-      : Math.round(targetWaterLiters * 0.6 * 10) / 10;
-    const waterPercent = Math.min(100, Math.round((consumedLiters / targetWaterLiters) * 100));
 
     // 2. DYNAMIC NUTRITION BASED ON USER INFO & DIET PLAN
     let nutritionScoreVal = 85;
@@ -322,7 +317,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
       agniTip,
       consistencyStatus: 'Optimal (85%)',
     };
-  }, [hasUserInfo, effectivePrakriti, profile, currentPlan, summary]);
+  }, [hasUserInfo, effectivePrakriti, profile, currentPlan, summary, totalWaterConsumedMl, waterGoal]);
 
   return (
     <div className="space-y-7 sm:space-y-8 animate-fade-in pb-16 font-sans text-charcoal">
@@ -467,7 +462,11 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
         </div>
 
         {/* Card 3: Water Intake */}
-        <div className="bg-gradient-to-br from-[#FCF1DF] via-[#FDF6EB] to-[#F5E5CD] border border-[#F5E6CC] hover:border-[#C89438]/40 rounded-2xl p-4.5 sm:p-5 shadow-2xs hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 flex items-center justify-between min-h-[108px] group">
+        <div
+          onClick={() => setActiveTab('reminders')}
+          title="Synced with Timetable & Reminders — click to log or update water goal"
+          className="bg-gradient-to-br from-[#FCF1DF] via-[#FDF6EB] to-[#F5E5CD] border border-[#F5E6CC] hover:border-[#C89438]/40 rounded-2xl p-4.5 sm:p-5 shadow-2xs hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 flex items-center justify-between min-h-[108px] group cursor-pointer"
+        >
           <div className="flex items-center space-x-3.5">
             {/* Solid Golden Droplet in warm circle */}
             <div className="w-12 h-12 rounded-2xl bg-[#FAEAD2] flex items-center justify-center shrink-0 shadow-inner group-hover:scale-105 transition-transform">

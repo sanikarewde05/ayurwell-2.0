@@ -11,10 +11,14 @@ interface AuthState {
   error: string | null;
 }
 
-const initialToken = localStorage.getItem('ayurwell_jwt');
+// Require login first whenever the app is freshly opened (sessionStorage clears when tab/app closes)
+localStorage.removeItem('ayurwell_jwt');
+localStorage.removeItem('ayurwell_user');
+
+const initialToken = sessionStorage.getItem('ayurwell_jwt');
 const initialUser = (() => {
   try {
-    const saved = localStorage.getItem('ayurwell_user');
+    const saved = sessionStorage.getItem('ayurwell_user');
     return saved ? JSON.parse(saved) : null;
   } catch {
     return null;
@@ -45,11 +49,19 @@ const authSlice = createSlice({
         fullName: action.payload.fullName,
         role: 'ROLE_USER',
       };
+      state.profile = null;
       state.isAuthenticated = true;
-      localStorage.setItem('ayurwell_jwt', action.payload.token);
-      localStorage.setItem('ayurwell_user', JSON.stringify(state.user));
+      sessionStorage.setItem('ayurwell_jwt', action.payload.token);
+      sessionStorage.setItem('ayurwell_user', JSON.stringify(state.user));
     },
     setProfile: (state, action: PayloadAction<UserProfile | null>) => {
+      if (
+        action.payload?.email &&
+        state.user?.email &&
+        action.payload.email.toLowerCase() !== state.user.email.toLowerCase()
+      ) {
+        return;
+      }
       state.profile = action.payload;
       if (action.payload?.fullName) {
         if (!state.user) {
@@ -59,10 +71,10 @@ const authSlice = createSlice({
             fullName: action.payload.fullName,
             role: 'ROLE_USER',
           };
-        } else if (!state.user.fullName || state.user.fullName === 'User') {
+        } else {
           state.user.fullName = action.payload.fullName;
         }
-        localStorage.setItem('ayurwell_user', JSON.stringify(state.user));
+        sessionStorage.setItem('ayurwell_user', JSON.stringify(state.user));
       }
     },
     logout: (state) => {
@@ -70,6 +82,8 @@ const authSlice = createSlice({
       state.user = null;
       state.profile = null;
       state.isAuthenticated = false;
+      sessionStorage.removeItem('ayurwell_jwt');
+      sessionStorage.removeItem('ayurwell_user');
       localStorage.removeItem('ayurwell_jwt');
       localStorage.removeItem('ayurwell_user');
       localStorage.removeItem('ayurwell_latest_prakriti');

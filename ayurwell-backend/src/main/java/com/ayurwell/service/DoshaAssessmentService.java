@@ -4,6 +4,7 @@ import com.ayurwell.dto.DoshaDTOs.*;
 import com.ayurwell.entity.DoshaAssessment;
 import com.ayurwell.entity.User;
 import com.ayurwell.entity.UserProfile;
+import com.ayurwell.enums.AgniType;
 import com.ayurwell.enums.DoshaType;
 import com.ayurwell.repository.DoshaAssessmentRepository;
 import com.ayurwell.repository.UserProfileRepository;
@@ -70,9 +71,10 @@ public class DoshaAssessmentService {
 
             assessmentRepository.save(assessment);
 
-            // Update user profile primary dosha and mark completed
+            // Update user profile primary dosha, corresponding Agni state, and mark completed
             UserProfile profile = profileRepository.findByUserId(user.getId()).orElse(UserProfile.builder().user(user).build());
             profile.setPrimaryDosha(primary);
+            profile.setDigestiveFireAgni(deriveAgniForDosha(primary));
             profile.setProfileCompleted(true);
             profileRepository.save(profile);
         }
@@ -110,6 +112,13 @@ public class DoshaAssessmentService {
         }
         return buildResultDTO(latest.getVataScore(), latest.getPittaScore(), latest.getKaphaScore(),
                 latest.getPrimaryPrakriti(), latest.getSecondaryPrakriti());
+    }
+
+    private AgniType deriveAgniForDosha(DoshaType primary) {
+        if (primary == DoshaType.PITTA) return AgniType.TIKSHNA;
+        if (primary == DoshaType.VATA) return AgniType.VISHAMA;
+        if (primary == DoshaType.KAPHA) return AgniType.MANDA;
+        return AgniType.SAMA;
     }
 
     private DoshaType determinePrimaryDosha(int v, int p, int k) {

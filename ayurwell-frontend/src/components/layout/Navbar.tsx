@@ -1,11 +1,34 @@
-import React from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import type { RootState } from '../../store';
 import { logout } from '../../store/slices/authSlice';
 import { clearDoshaState } from '../../store/slices/doshaSlice';
 import { clearDietState } from '../../store/slices/dietSlice';
 import { clearAnalyticsState } from '../../store/slices/analyticsSlice';
-import { Bell, ChevronDown, Info, LogOut, Menu, User } from 'lucide-react';
+import { completeReminderAction, snoozeReminderAction } from '../../api/reminderApi';
+import { dismissDueAlert, enqueueDueAlerts, clearReminderState } from '../../store/slices/reminderSlice';
+import {
+  formatIndianTime,
+  getEffectiveDisplayTime,
+  getNextTriggerLabel,
+  getNotificationPermissionState,
+  isCompletedToday,
+  playGentleReminderChime,
+  requestDesktopNotificationPermission,
+  triggerBrowserNotification,
+} from '../../utils/reminderScheduler';
+import {
+  Bell,
+  CheckCircle2,
+  ChevronDown,
+  Clock,
+  Info,
+  LogOut,
+  Menu,
+  User,
+  Volume2,
+  X,
+} from 'lucide-react';
 import { AyurWellLogo } from '../AyurWellLogo';
 
 interface NavbarProps {
@@ -26,6 +49,80 @@ export const Navbar: React.FC<NavbarProps> = ({
   const dispatch = useDispatch();
   const { user, profile } = useSelector((state: RootState) => state.auth);
   const { result } = useSelector((state: RootState) => state.dosha);
+  const { reminders, dueAlerts } = useSelector((state: RootState) => state.reminders);
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [notifPerm, setNotifPerm] = useState(getNotificationPermissionState());
+  const bellWrapperRef = useRef<HTMLDivElement>(null);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  const visibleEnabledReminders = useMemo(() => {
+    const allowed = new Set(['HYDRATION', 'YOGA_EXERCISE', 'MEAL', 'SLEEP']);
+    const now = new Date();
+    return reminders
+      .filter((r) => r.enabled && allowed.has(r.category) && r.subType !== 'SCREEN_FREE')
+      .sort((a, b) => getEffectiveDisplayTime(a, now).localeCompare(getEffectiveDisplayTime(b, now)));
+  }, [reminders]);
+
+  const activeReminderBadge = dueAlerts.length > 0 ? dueAlerts.length : visibleEnabledReminders.length;
+
+  useEffect(() => {
+    if (!notifOpen) return;
+    setNotifPerm(getNotificationPermissionState());
+    const handleOutside = (e: MouseEvent) => {
+      const target = e.target as Node;
+      if (
+        bellWrapperRef.current?.contains(target) ||
+        dropdownRef.current?.contains(target)
+      ) {
+        return;
+      }
+      setNotifOpen(false);
+    };
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setNotifOpen(false);
+    };
+    document.addEventListener('mousedown', handleOutside);
+    document.addEventListener('keydown', handleEsc);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      document.removeEventListener('keydown', handleEsc);
+    };
+  }, [notifOpen]);
+
+  const handleOpenTimetable = () => {
+    setNotifOpen(false);
+    setActiveTab('reminders');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleTestBellAlert = async () => {
+    const perm = notifPerm === 'default' ? await requestDesktopNotificationPermission() : notifPerm;
+    setNotifPerm(perm);
+    playGentleReminderChime();
+    const target = visibleEnabledReminders[0] || {
+      id: Date.now(),
+      title: 'Water Break Reminder (Every 1 Hour)',
+      category: 'HYDRATION' as const,
+      description: 'Time for a refreshing water break (250 ml).',
+      reminderTime: new Date().toTimeString().slice(0, 5),
+      enabled: true,
+    };
+    dispatch(
+      enqueueDueAlerts([
+        {
+          uid: `bell-test:${Date.now()}`,
+          reminderId: target.id,
+          title: target.title,
+          category: target.category,
+          description: target.description,
+          scheduledTime: target.reminderTime,
+          waterAmountMl: target.waterAmountMl,
+          triggeredAtIso: new Date().toISOString(),
+        },
+      ])
+    );
+    await triggerBrowserNotification(target, false);
+  };
 
   const prakritiLabel = result?.primaryPrakriti;
 
@@ -38,7 +135,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     }
 
     try {
-      const savedUser = localStorage.getItem('ayurwell_user');
+      const savedUser = sessionStorage.getItem('ayurwell_user');
       if (savedUser) {
         const parsed = JSON.parse(savedUser);
         const savedName = parsed?.fullName?.trim() || parsed?.name?.trim();
@@ -67,9 +164,11 @@ export const Navbar: React.FC<NavbarProps> = ({
     dispatch(clearDoshaState());
     dispatch(clearDietState());
     dispatch(clearAnalyticsState());
+    dispatch(clearReminderState());
   };
 
   return (
+    <>
     <header className="relative sticky top-0 z-30 bg-gradient-to-b from-[#FFFFFF] via-[#FBFDF7] to-[#F3F6EC] border-b-[2px] border-[#1B4D3E]/85 shadow-[0_6px_20px_rgba(27,77,62,0.08)] print:hidden overflow-hidden animate-navbar-enter">
       {/* Subtle Botanical Leaf Clusters Framing Left & Right Outer Corners */}
       <svg
@@ -198,17 +297,25 @@ export const Navbar: React.FC<NavbarProps> = ({
             </button>
 
             {/* Notification Bell with Badge */}
-            <button
-              type="button"
-              onClick={() => setActiveTab('reminders')}
-              className="group relative w-9 h-9 rounded-xl bg-[#FAFBF6] border border-[#D8E0CA] hover:bg-[#F1F5E8] hover:-translate-y-0.5 active:translate-y-0 active:scale-95 text-[#1B4D3E] transition-all duration-200 shadow-[0_1px_4px_rgba(27,77,62,0.06)] flex items-center justify-center cursor-pointer"
-              title="Notifications"
-            >
-              <Bell className="w-4 h-4 group-hover:rotate-12 transition-transform duration-200" />
-              <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#DC2626] text-white text-[9px] font-bold flex items-center justify-center leading-none shadow-xs animate-soft-pulse">
-                2
-              </span>
-            </button>
+            <div ref={bellWrapperRef} className="relative">
+              <button
+                type="button"
+                onClick={() => setNotifOpen((prev) => !prev)}
+                aria-expanded={notifOpen}
+                aria-label="Notifications"
+                className={`group relative w-9 h-9 rounded-xl border hover:-translate-y-0.5 active:translate-y-0 active:scale-95 text-[#1B4D3E] transition-all duration-200 shadow-[0_1px_4px_rgba(27,77,62,0.06)] flex items-center justify-center cursor-pointer ${
+                  notifOpen
+                    ? 'bg-[#E5EFE2] border-[#1B4D3E]/50 ring-2 ring-[#1B4D3E]/20'
+                    : 'bg-[#FAFBF6] border-[#D8E0CA] hover:bg-[#F1F5E8]'
+                }`}
+                title="Notifications & Reminders"
+              >
+                <Bell className="w-4 h-4 group-hover:rotate-12 transition-transform duration-200" />
+                <span className="absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-[#DC2626] text-white text-[9px] font-bold flex items-center justify-center leading-none shadow-xs animate-soft-pulse">
+                  {activeReminderBadge}
+                </span>
+              </button>
+            </div>
 
             {/* Logout Button */}
             <button
@@ -224,5 +331,166 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
       </div>
     </header>
+
+    {notifOpen && (
+      <div
+        ref={dropdownRef}
+        className="fixed top-[72px] right-3 sm:right-6 z-50 w-[340px] sm:w-[390px] max-w-[calc(100vw-24px)] bg-white rounded-2xl border border-[#DCE4CF] shadow-2xl overflow-hidden print:hidden"
+      >
+        <div className="px-4 py-3 bg-gradient-to-r from-[#0F3D2E] to-[#1B5E46] text-white flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <Bell className="w-4 h-4 text-amber-300" />
+            <span className="font-serif font-bold text-sm">
+              Notifications ({activeReminderBadge})
+            </span>
+          </div>
+          <div className="flex items-center gap-1.5">
+            {notifPerm !== 'granted' && notifPerm !== 'unsupported' && (
+              <button
+                type="button"
+                onClick={async () => setNotifPerm(await requestDesktopNotificationPermission())}
+                className="px-2 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-[#0B291E] text-[10px] font-bold cursor-pointer"
+              >
+                Enable Desktop
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={handleTestBellAlert}
+              className="px-2 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white text-[10px] font-bold inline-flex items-center gap-1 cursor-pointer"
+              title="Trigger test notification alert"
+            >
+              <Volume2 className="w-3 h-3 text-amber-300" />
+              <span>Test</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setNotifOpen(false)}
+              className="p-1 rounded-lg hover:bg-white/15 text-emerald-100 cursor-pointer"
+              aria-label="Close notifications"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+
+        <div className="max-h-[380px] overflow-y-auto divide-y divide-ivory-dark">
+          {dueAlerts.length > 0 && (
+            <div className="p-3 bg-amber-50/70 space-y-2">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-amber-900">
+                Active Due Alerts ({dueAlerts.length})
+              </div>
+              {dueAlerts.map((alert) => {
+                const rem = reminders.find((r) => r.id === alert.reminderId);
+                return (
+                  <div
+                    key={alert.uid}
+                    className="p-2.5 rounded-xl bg-white border border-amber-200 shadow-2xs space-y-2"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <p className="text-xs font-bold text-forest leading-snug">{alert.title}</p>
+                        <p className="text-[11px] text-charcoal-muted line-clamp-2">{alert.description}</p>
+                      </div>
+                      <span className="text-[10px] font-mono font-bold text-amber-900 bg-amber-100 px-2 py-0.5 rounded-md shrink-0">
+                        {formatIndianTime(alert.scheduledTime)}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      {rem && (
+                        <button
+                          type="button"
+                          onClick={() => completeReminderAction(dispatch, rem)}
+                          className="flex-1 py-1 rounded-lg bg-forest hover:bg-forest-light text-white text-[11px] font-bold inline-flex items-center justify-center gap-1 cursor-pointer"
+                        >
+                          <CheckCircle2 className="w-3 h-3" />
+                          <span>Done</span>
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => snoozeReminderAction(dispatch, alert.reminderId, 10)}
+                        className="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-950 text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                      >
+                        <Clock className="w-3 h-3" />
+                        <span>+10m</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => dispatch(dismissDueAlert(alert.reminderId))}
+                        className="px-2 py-1 rounded-lg bg-ivory hover:bg-ivory-dark text-charcoal-muted text-[11px] font-semibold cursor-pointer"
+                      >
+                        Dismiss
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          <div className="p-3 space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-charcoal-muted">
+                Today&apos;s Scheduled Reminders ({visibleEnabledReminders.length})
+              </span>
+            </div>
+
+            {visibleEnabledReminders.length === 0 ? (
+              <p className="text-xs text-charcoal-muted py-4 text-center">
+                No active reminders scheduled. Open Timetable &amp; Reminders to add one.
+              </p>
+            ) : (
+              visibleEnabledReminders.map((r) => {
+                const now = new Date();
+                const isInterval = r.frequency === 'INTERVAL';
+                const doneToday = !isInterval && isCompletedToday(r, now);
+                const displayTime = getEffectiveDisplayTime(r, now);
+
+                return (
+                  <div
+                    key={r.id}
+                    className={`p-2.5 rounded-xl border flex items-center justify-between gap-2 transition-colors ${
+                      doneToday
+                        ? 'bg-emerald-50/50 border-emerald-200/70'
+                        : 'bg-ivory/70 border-ivory-dark hover:bg-ivory'
+                    }`}
+                  >
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold text-forest truncate">{r.title}</p>
+                      <p className="text-[10px] text-charcoal-muted truncate">
+                        {formatIndianTime(displayTime)} &bull; {getNextTriggerLabel(r, now)}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => completeReminderAction(dispatch, r)}
+                      className={`px-2.5 py-1 rounded-lg text-[10px] font-bold shrink-0 cursor-pointer transition-colors ${
+                        doneToday
+                          ? 'bg-emerald-600 text-white'
+                          : 'bg-white border border-sage/40 text-forest hover:bg-forest hover:text-white'
+                      }`}
+                    >
+                      {doneToday ? 'Done' : 'Complete'}
+                    </button>
+                  </div>
+                );
+              })
+            )}
+          </div>
+        </div>
+
+        <div className="p-2.5 bg-ivory border-t border-ivory-dark flex items-center justify-between gap-2">
+          <button
+            type="button"
+            onClick={handleOpenTimetable}
+            className="w-full py-2 rounded-xl bg-forest hover:bg-forest-light text-white text-xs font-bold cursor-pointer transition-colors"
+          >
+            Open Timetable &amp; Smart Reminders
+          </button>
+        </div>
+      </div>
+    )}
+    </>
   );
 };

@@ -234,12 +234,14 @@ export const AuthPage: React.FC<AuthPageProps> = ({ setActiveTab }) => {
           dispatch(clearAnalyticsState());
           localStorage.removeItem('ayurwell_latest_prakriti');
           localStorage.removeItem('ayurwell_user_allergies');
-          localStorage.setItem('ayurwell_retake_active', 'true');
-          sessionStorage.setItem('ayurwell_redirect_tab', 'dashboard');
+          localStorage.removeItem('ayurwell_retake_active');
+          const hasAssessment = Boolean(res.data?.profileCompleted || res.data?.primaryDosha);
+          const nextTab = hasAssessment ? 'dashboard' : 'dosha';
+          sessionStorage.setItem('ayurwell_redirect_tab', nextTab);
           if (setActiveTab) {
-            setActiveTab('dashboard');
+            setActiveTab(nextTab);
           }
-          window.dispatchEvent(new CustomEvent('navigate-tab', { detail: 'dashboard' }));
+          window.dispatchEvent(new CustomEvent('navigate-tab', { detail: nextTab }));
           dispatch(
             setCredentials({
               token: res.data?.token,
@@ -249,11 +251,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ setActiveTab }) => {
             })
           );
           if (res.data?.profile) {
-            dispatch(setProfile({
-              ...res.data.profile,
-              primaryDosha: undefined,
-              profileCompleted: false,
-            }));
+            dispatch(setProfile(res.data.profile));
           }
         })
         .catch((err) => {
@@ -320,12 +318,12 @@ export const AuthPage: React.FC<AuthPageProps> = ({ setActiveTab }) => {
           dispatch(clearAnalyticsState());
           localStorage.removeItem('ayurwell_latest_prakriti');
           localStorage.removeItem('ayurwell_user_allergies');
-          localStorage.setItem('ayurwell_retake_active', 'true');
-          sessionStorage.setItem('ayurwell_redirect_tab', 'about');
+          localStorage.removeItem('ayurwell_retake_active');
+          sessionStorage.setItem('ayurwell_redirect_tab', 'dosha');
           if (setActiveTab) {
-            setActiveTab('about');
+            setActiveTab('dosha');
           }
-          window.dispatchEvent(new CustomEvent('navigate-tab', { detail: 'about' }));
+          window.dispatchEvent(new CustomEvent('navigate-tab', { detail: 'dosha' }));
           dispatch(
             setCredentials({
               token: res.data?.token,

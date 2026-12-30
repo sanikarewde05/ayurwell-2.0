@@ -459,11 +459,13 @@ const handleOpenInRecipeExplorer = (mealOrTitle: MealItem | string) => {
         instructions: mealOrTitle.recipeDescription || 'Prepare fresh with Ayurvedic spices and serve warm.',
         suitableDiseaseConditions: 'Personalized Dosha Support',
         suitableWomensHealthStage: 'General Wellness',
+        imageUrl: getFoodImage(mealOrTitle.recipeTitle),
       })
     );
   }
   setRecipeModalMeal(null);
-  setActiveTab('recipes');
+  setActiveTab?.('recipes');
+  window.dispatchEvent(new CustomEvent('navigate-tab', { detail: 'recipes' }));
   window.scrollTo({ top: 0, behavior: 'smooth' });
 };
 
@@ -751,9 +753,9 @@ const renderLinewiseMealCard = (meal: MealItem, idx: number) => {
             </button>
             <button
               type="button"
-              onClick={() => setRecipeModalMeal(meal)}
+              onClick={() => handleOpenInRecipeExplorer(meal)}
               className="px-3.5 py-1.5 rounded-xl bg-[#143D32] hover:bg-[#1B4B3D] text-[#F3C74D] text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-xs"
-              title="View full recipe & nutrition details"
+              title="Open this recipe in Ayurvedic Recipe Hub"
             >
               <BookOpen className="w-3.5 h-3.5" />
               <span>View Recipe</span>

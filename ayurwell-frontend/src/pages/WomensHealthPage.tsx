@@ -406,6 +406,18 @@ export const WomensHealthPage: React.FC = () => {
         dispatch(setWomensProfileData(mergedSaved));
         dispatch(setStage(mergedSaved.stage || payload.stage));
         setFormStage(mergedSaved.stage || payload.stage);
+        if (journeyStage !== 'NONE') {
+          axiosClient
+            .put('/users/profile', { targetDiseaseCondition: journeyStage })
+            .then((profRes) => {
+              if (profRes.data) dispatch(setProfile(profRes.data));
+            })
+            .catch(() => {
+              if (profile) {
+                dispatch(setProfile({ ...profile, targetDiseaseCondition: journeyStage }));
+              }
+            });
+        }
       } catch {
         // Offline / client demo fallback
         const demoProfile: any = {
@@ -479,8 +491,21 @@ export const WomensHealthPage: React.FC = () => {
           prakriti: pAny.prakriti ?? rAny.prakriti ?? profile?.primaryDosha,
         };
         dispatch(setWomensProfileData(mergedSaved));
-        dispatch(setStage(mergedSaved.stage || payload.stage));
-        setFormStage(mergedSaved.stage || payload.stage);
+        const nextStage = mergedSaved.stage || payload.stage;
+        dispatch(setStage(nextStage));
+        setFormStage(nextStage);
+        if (nextStage && nextStage !== 'NONE') {
+          axiosClient
+            .put('/users/profile', { targetDiseaseCondition: nextStage })
+            .then((profRes) => {
+              if (profRes.data) dispatch(setProfile(profRes.data));
+            })
+            .catch(() => {
+              if (profile) {
+                dispatch(setProfile({ ...profile, targetDiseaseCondition: nextStage }));
+              }
+            });
+        }
       } catch {
         // Offline / Demo fallback
         const updatedProfile: any = {

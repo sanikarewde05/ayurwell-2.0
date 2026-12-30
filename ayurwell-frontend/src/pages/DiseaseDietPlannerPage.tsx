@@ -727,6 +727,19 @@ export const DiseaseDietPlannerPage: React.FC = () => {
     setShowDetailedPlan(false);
     setActiveTab('MEALS');
     window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    if (conditionId) {
+      axiosClient
+        .put('/users/profile', { targetDiseaseCondition: conditionId })
+        .then((res) => {
+          if (res.data) dispatch(setProfile(res.data));
+        })
+        .catch(() => {
+          if (profile) {
+            dispatch(setProfile({ ...profile, targetDiseaseCondition: conditionId }));
+          }
+        });
+    }
   };
 
   const isRetakeActive = localStorage.getItem('ayurwell_retake_active') === 'true';

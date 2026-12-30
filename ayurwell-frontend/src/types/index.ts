@@ -512,11 +512,123 @@ export interface AnalyticsSummary {
   monthlyDigestiveHealthInsight: string;
 }
 
+export type ReminderCategory =
+  | 'HYDRATION'
+  | 'YOGA_EXERCISE'
+  | 'MEAL'
+  | 'SLEEP'
+  | 'WELLNESS_CHECKIN'
+  | 'HERBAL_TEA'
+  | 'MEDITATION';
+
+export type ReminderFrequency =
+  | 'DAILY'
+  | 'INTERVAL'
+  | 'WEEKDAYS'
+  | 'WEEKENDS'
+  | 'CUSTOM_DAYS'
+  | 'ONCE';
+
 export interface Reminder {
   id: number;
   title: string;
   reminderTime: string;
-  category: 'MEAL' | 'HYDRATION' | 'HERBAL_TEA' | 'MEDITATION';
+  category: ReminderCategory;
+  subType?: string;
   description: string;
+  frequency?: ReminderFrequency;
+  intervalMinutes?: number | null;
+  activeStartTime?: string | null;
+  activeEndTime?: string | null;
+  daysOfWeekCsv?: string;
+  waterAmountMl?: number | null;
+  snoozedUntilIso?: string | null;
+  lastCompletedAtIso?: string | null;
+  lastTriggeredDate?: string | null;
+  soundEnabled?: boolean;
   enabled: boolean;
+}
+
+export interface ReminderCompletionLog {
+  id: number;
+  reminderId: number;
+  reminderTitle: string;
+  category: string;
+  subType?: string | null;
+  actionStatus: 'COMPLETED' | 'SNOOZED' | 'SKIPPED' | string;
+  logDate: string;
+  loggedAtIso: string;
+  waterMlLogged?: number | null;
+  notes?: string | null;
+}
+
+export interface WaterGoalPreference {
+  dailyGoalMl: number;
+  cupSizeMl: number;
+  intervalMinutes: number;
+  windowStart: string;
+  windowEnd: string;
+  autoRemindersEnabled: boolean;
+}
+
+export interface WaterIntakeLog {
+  id: number;
+  logDate: string;
+  amountMl: number;
+  loggedAtIso: string;
+  note?: string | null;
+}
+
+export interface SleepScheduleConfig {
+  targetBedtime: string;
+  targetWakeTime: string;
+  screenOffMinutesBefore: number;
+  relaxationMinutesBefore: number;
+  consistentScheduleEnabled: boolean;
+}
+
+export interface WellnessCheckIn {
+  id: number;
+  checkInDate: string;
+  mood: string;
+  energyLevel: number;
+  skinCondition: string;
+  sleepHours?: number | null;
+  journalEntry?: string | null;
+  createdAtIso: string;
+}
+
+export interface WeeklyWellnessReport {
+  totalCheckInsLast7Days: number;
+  averageEnergyLevel: number;
+  averageSleepHours: number;
+  dominantMood: string;
+  dominantSkinCondition: string;
+  currentStreakDays: number;
+  moodCounts: Record<string, number>;
+  entries: WellnessCheckIn[];
+}
+
+export interface SmartReminderState {
+  reminders: Reminder[];
+  completionHistory: ReminderCompletionLog[];
+  waterGoal: WaterGoalPreference;
+  todayWaterLogs: WaterIntakeLog[];
+  totalWaterConsumedMl: number;
+  sleepConfig: SleepScheduleConfig;
+  wellnessCheckIns: WellnessCheckIn[];
+  weeklyWellnessReport: WeeklyWellnessReport;
+}
+
+export interface ActiveAlertNotification {
+  uid: string;
+  reminderId: number;
+  title: string;
+  category: ReminderCategory;
+  subType?: string;
+  description: string;
+  scheduledTime: string;
+  waterAmountMl?: number | null;
+  triggeredAtIso: string;
+  isCatchUp?: boolean;
 }

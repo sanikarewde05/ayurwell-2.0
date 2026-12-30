@@ -13,24 +13,7 @@ export const axiosClient = axios.create({
 axiosClient.interceptors.request.use(
   async (config) => {
     const isAuthEndpoint = config.url?.includes('/auth/login') || config.url?.includes('/auth/register');
-    let token = localStorage.getItem('ayurwell_jwt');
-
-    // Auto-acquire valid demo session if token is missing and not an auth endpoint
-    if (!token && !isAuthEndpoint) {
-      try {
-        const authRes = await axios.post(`${API_BASE_URL}/auth/login`, {
-          email: 'demo@ayurwell.com',
-          password: 'Password123!',
-        });
-        if (authRes.data && typeof authRes.data.token === 'string') {
-          const freshToken: string = authRes.data.token;
-          token = freshToken;
-          localStorage.setItem('ayurwell_jwt', freshToken);
-        }
-      } catch {
-        // Ignore silent login failure
-      }
-    }
+    const token = sessionStorage.getItem('ayurwell_jwt');
 
     if (token && !isAuthEndpoint) {
       config.headers.Authorization = `Bearer ${token}`;
@@ -63,8 +46,13 @@ axiosClient.interceptors.response.use(
         error.response?.data?.message || error.message
       );
     }
-    if (error.response && (error.response.status === 401 || error.response.status === 403)) {
+    const isAuthEndpoint = error.config?.url?.includes('/auth/');
+    if (error.response && error.response.status === 401 && !isAuthEndpoint) {
+      sessionStorage.removeItem('ayurwell_jwt');
+      sessionStorage.removeItem('ayurwell_user');
       localStorage.removeItem('ayurwell_jwt');
+      localStorage.removeItem('ayurwell_user');
+      window.dispatchEvent(new CustomEvent('ayurwell-auth-expired'));
     }
     return Promise.reject(error);
   }
